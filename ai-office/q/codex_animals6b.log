@@ -1,0 +1,990 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27068-27ab-78f0-b6c0-405dd548d56d
+--------
+user
+대표님 지시: 동물 손님 6종 더 — 말, 수달, 해달, 사막여우, 북극여우, 돼지. 옷 입혀서 (바지 입혀도 됨). 지난번 양·사슴 등과 똑같은 방식으로 블렌더 3D 만들어 주세요.
+첨부: 제미나이 설정화 (art/ref3d/). 한 줄에 한 동물, 앞·옆·뒤. _1 = 앞·옆, _2 = 뒤.
+- horse_otter_seaotter: 1줄 말(멜빵 청바지·노란 줄무늬 티), 2줄 수달(세일러 셔츠·남색 바지), 3줄 해달(민트 줄무늬 스웨터·청바지, 조개를 들고 있음)
+- fennec_arcticfox_pig: 1줄 사막여우(아주 큰 귀, 카키 셔츠·갈색 반바지), 2줄 북극여우(새하얀 털·큰 꼬리, 하늘색 눈꽃 스웨터·남색 바지), 3줄 돼지(분홍, 빨간 멜빵바지·줄무늬 티, 돌돌 말린 꼬리)
+shop3d/models/ 에 horse.glb, otter.glb, seaotter.glb, fennec.glb, arcticfox.glb, pig.glb. 게임 코드는 건드리지 말고 모델만. outputs/guests2.png 로 앞·옆·뒤 렌더.
+
+codex
+지난번 양·사슴 모델의 제작 스크립트와 크기, 방향을 먼저 확인하겠습니다. 같은 기준으로 6종을 만들고 게임 코드는 그대로 두겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; rg --files | Select-String 'guest|sheep|deer|\\.py"'$|AGENTS.md'"' | Select-Object -First 90; Get-Command blender -ErrorAction SilentlyContinue; Get-ChildItem 'C:\\Program Files\\Blender Foundation'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2159ms:
+fatal: not a git repository (or any of the parent directories): .git
+
+tools\cut_road.py
+tools\cut_out.py
+tools\cut_hud.py
+tools\build_yard.py
+tools\build_guests.py
+shop3d\models\sheep.glb.import
+shop3d\models\sheep.glb
+shop3d\models\deer.glb.import
+shop3d\models\deer.glb
+outputs\check.py
+outputs\guests_fix.png.import
+outputs\guests_fix.png
+outputs\guests.png.import
+outputs\guests.png
+outputs\guests.log
+art\ref3d\sheep_deer_tiger_2.png.import
+art\ref3d\sheep_deer_tiger_2.png
+art\ref3d\sheep_deer_tiger_1.png.import
+art\ref3d\sheep_deer_tiger_1.png
+art\hud\m_guest.png.import
+art\hud\m_guest.png
+art\soft\m_guest.svg.import
+art\soft\m_guest.svg
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::C:\Program Files\Blender Foundation\Blender 5.0
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::C:\Program Files\Blender Foundation
+PSChildName       : Blender 5.0
+PSDrive           : C
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : Blender 5.0
+FullName          : C:\Program Files\Blender Foundation\Blender 5.0
+Parent            : Blender Foundation
+Exists            : True
+Root              : C:\
+Extension         : .0
+CreationTime      : 2026-03-13 오후 5:40:41
+CreationTimeUtc   : 2026-03-13 오전 8:40:41
+LastAccessTime    : 2026-05-13 오후 10:17:34
+LastAccessTimeUtc : 2026-05-13 오후 1:17:34
+LastWriteTime     : 2026-03-13 오후 5:40:49
+LastWriteTimeUtc  : 2026-03-13 오전 8:40:49
+Attributes        : Directory
+Mode              : d-----
+BaseName          : Blender 5.0
+Target            : {}
+LinkType          : 
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content tools/build_guests.py -Encoding UTF8' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 316ms:
+"""Blender -b -t 6 -P tools/build_guests.py [-- preview]"""
+import bpy as b
+from math import sin, cos, pi, tau, sqrt, exp
+from mathutils import Vector
+from pathlib import Path
+import sys, json, struct
+
+root = Path(__file__).resolve().parents[1]
+folder = root/'shop3d/models'
+b.ops.wm.read_factory_settings(use_empty=True)
+ink, milk, blush, gold = '38212A','FFF3D9','FD9292','FFB432'
+fur = dict(sheep='FFF7E7', deer='CF834D', tiger='FF9B32',
+           lion='FFC462', elephant='95B8D3', cheetah='FFCB56')
+cloth = dict(sheep=('CE6895','FFBACA'), deer=('317B61','91CC94'),
+             tiger=('235594','72C4EF'), lion=('B73849','F17852'),
+             elephant=('347FA7','69C9CD'), cheetah=('168C87','FF774B'))
+signs=(-1,1)
+
+def material(c):
+    if c not in b.data.materials:
+        m=b.data.materials.new(c)
+        m.diffuse_color=[((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(c)]+[1]
+        m.roughness=.8
+        m.use_nodes=True
+        bs=m.node_tree.nodes.get("Principled BSDF")
+        bs.inputs["Base Color"].default_value=m.diffuse_color
+        bs.inputs["Roughness"].default_value=.8
+    return b.data.materials[c]
+
+# Coordinates in design space are right, forward, up.
+def grid(c,n,m,fn,wrap=True,poles=False):
+    verts,faces,colors=parts[group]
+    prev=[]
+    for j in range(m+1):
+        row=[]
+        for i in range(n+int(not wrap)):
+            if i and ((poles and j==0) or (poles is True and j==m)):
+                row.append(row[0])
+            else:
+                row.append(len(verts))
+                x,y,z=fn(i/n,j/m)
+                verts.append((x,-y,z))
+        if j:
+            for i in range(n):
+                k=(i+1)%len(row)
+                face=tuple(dict.fromkeys((prev[i],prev[k],row[k],row[i])))
+                if len(face)>2:
+                    faces.append(face)
+                    colors.append(c((i+.5)/n,(j-.5)/m) if callable(c) else c)
+        prev=row
+
+def ball(c,x,y,z,a,bh=None,h=None,tilt=0,n=16,yaw=0):
+    def fn(u,v):
+        t,r=tau*u,pi*(v-.5)
+        X,Y,Z=a*sin(t)*cos(r),(bh or a)*cos(t)*cos(r),(h or a)*sin(r)
+        X,Z=X*cos(tilt)+Z*sin(tilt),Z*cos(tilt)-X*sin(tilt)
+        return x+X*cos(yaw)+Y*sin(yaw),y+Y*cos(yaw)-X*sin(yaw),z+Z
+    grid(c,n,n//2,fn,poles=True)
+
+def tube(c,pts,r,n=10):
+    path=list(map(Vector,pts))
+    frames=[]
+    for i,p in enumerate(path):
+        t=(path[min(i+1,len(path)-1)]-path[max(i-1,0)]).normalized()
+        if not i:
+            a=Vector((0,1,0)) if abs(t.y)<.9 else Vector((1,0,0))
+        a=(a-t*t.dot(a)).normalized()
+        frames.append((a,a.cross(t)))
+    def fn(u,v):
+        i=round(v*(len(path)-1))
+        a,d=frames[i]
+        return path[i]+(a*cos(tau*u)+d*sin(tau*u))*(r[i] if isinstance(r,list) else r)
+    grid(c,n,len(path)-1,fn)
+
+def patch(c,fn,x,z,w,h,angle=0,n=12):
+    def point(u,v):
+        a,d=w*sin(tau*u)*v,h*cos(tau*u)*v
+        return fn(x+a*cos(angle)+d*sin(angle),z+d*cos(angle)-a*sin(angle))
+    grid(c,n,3,point,poles='center')
+
+def head(t,z,off=0):
+    k=(z-1.93)/.91
+    r=sqrt(max(0,1-k*k))*(1-.095*k)+off
+    return W*sin(t)*r,D*cos(t)*r,z
+
+def stripe(c,fn,centers,widths):
+    if centers[0][0]>centers[-1][0]:
+        centers,widths=centers[::-1],widths[::-1]
+    def point(u,v):
+        i=round(v*(len(centers)-1))
+        x,z=centers[i]
+        return fn(x,z+(2*u-1)*widths[i])
+    grid(c,3,len(centers)-1,point,False)  # orient along increasing longitude
+
+def face():
+    global W,D
+    W,D={'lion':(.86,.78),'sheep':(.94,.79),'elephant':(.95,.85)}.get(kind,(1.105,.88))
+    grid('FFDAB4' if sheep else skin,48,32,
+         lambda u,v:head(tau*u,1.93-.91*cos(pi*v)),poles=True)
+    for s in signs:
+        if deer:
+            ball('FFE3B6',s*.43,.657,1.81,.405,.191,.444,-s*.23,n=24)
+        if cat:
+            ball(milk,s*.478,.602,1.604,.481,.216,.241,s*.25,n=20)
+            ball(milk,s*.834,.461,1.615,.22,.132,.112,s*.37)
+        ex=.39 if W>1 else .345
+        ey=head(.38,1.918)[1]+(.045 if deer else .008)
+        ball(ink,s*ex,ey,1.913,.113,.064,.144,n=20,yaw=s*.32)
+        ball('FFFFFF',s*ex-.029,ey+.058+s*.011,1.975,.032,n=10)
+        if not cat:
+            a=.59 if sheep or lion else .69
+            x,y,z=head(s*a,1.724,.007)
+            ball(blush,x,y+(.088 if deer else 0),z,.134,.036,.069,yaw=s*a)
+    if elephant:
+        trunk=[(0,.745,1.86),(0,.88,1.78),(0,.958,1.65),(0,1.03,1.5),
+               (0,1.135,1.411),(0,1.258,1.41),(0,1.36,1.49),(0,1.42,1.6),
+               (0,1.428,1.62),(0,1.41,1.59)]
+        tube(skin,trunk,[.195,.212,.186,.165,.145,.125,.122,.144,.098,.001],20)
+        for s in signs:
+            ball('587891',s*.05,1.449,1.62,.033,.03,.021)
+        for i in range(2):
+            ball('7EA1BD',0,1.086+.056*i,1.74-.092*i,.082,.019,.015)
+        return
+    y=D+.008
+    if not sheep:
+        ball(milk,0,D-.056,1.658,.417,.171,.249,n=24)
+        y=D+.121
+        if cat or lion:
+            for s in signs:
+                ball('FFF9EC',s*.145,D+.038,1.695,.196,.108,.139)
+            y+=.026
+    if sheep: ball('FFE4C5',0,.733,1.668,.243,.061,.138)
+    nose='905446' if sheep else ink
+    ball(nose,0,y,1.775,.106 if sheep else .147,.071,.086,n=16)
+    ball('AC7763',-.038,y+.064,1.805,.028,.012,.014,n=10)
+    for s in signs:
+        tube(nose,[(0,y,1.74),(0,y,1.671),(s*.049,y,1.625),
+                   (s*.112,y-.009,1.619),(s*.167,y-.022,1.661)],[.015,.018,.017,.016,.008],8)
+
+def crown():
+    if sheep:
+        ball(skin,0,-.189,2,.998,.778,.96,n=28)
+        for j,(count,r,z,rad) in enumerate([(11,.56,2.72,.307),(14,.817,2.415,.304),
+                                              (11,.86,2.04,.27),(10,.741,1.69,.259),(8,.52,1.41,.22)]):
+            for i in range(count):
+                t=tau*(i+.5*(j%2))/count
+                if j>=2 and cos(t)>.595: continue
+                ball(skin,sin(t)*r,cos(t)*r*.9-.042,z+.04*cos(5*t),rad,n=12)
+        ball(skin,0,0,2.84,.48,.46,.254)
+        for s in signs:
+            ball(skin,s*1.055,.035,1.943,.355,.18,.151,s*1.3-pi/2)
+            ball('F4AE90',s*1.132,.19,1.928,.194,.048,.074,s*.2)
+            p=[]
+            for i in range(35):
+                t=i*.246-2.66
+                r=.397-.0097*i
+                p.append((s*(1.018+sin(t)*r),.18+.011*i,2.425+cos(t)*r))
+            tube(lambda u,v:'D5A469' if round(v*34-.5)%4==1 else 'EFC68C',
+                 p,[.173-.0029*i for i in range(35)],14)
+            ball('EFC68C',*p[-1],.075)
+    if lion:
+        mane='A95629'
+        ball(mane,0,-.181,1.987,1.19,.896,1.083,n=32)
+        for j in range(3):
+            for i in range(16-j*3):
+                t=tau*(i+j*.44)/(16-j*3)
+                r=[.969,.971,.62][j]
+                ball(['BB632D','AB5524','AD5726'][j],r*sin(t),[.295,-.223,-.714][j],
+                     1.983+.952*r*cos(t),.277,.373,.361,t+.32,n=14)
+        ball(mane,0,-.928,2,.47,.24,.51)
+    for s in signs:
+        if deer:
+            for c,y,a,h in [(skin,0,.283,.542),('8A462B',.148,.211,.412),('FFC993',.181,.17,.336)]:
+                ball(c,s*1.037,y,2.536,a,.16 if y==0 else .056,h,s*1.014,n=20)
+            for path in [[(.34,2.59),(.51,2.916),(.738,3.092),(.748,3.37)],
+                         [(.53,2.92),(.454,3.14)],[(.73,3.09),(.953,3.187)]]:
+                pts=[(s*x,-.113,z) for x,z in path]
+                tube('F4D096',pts,[.105,.091,.084,.076] if len(path)>2 else [.08,.067])
+                ball('F4D096',*pts[-1],.076)
+        if elephant:
+            def ear(u,v):
+                t=u*tau
+                r=sin(pi*v)
+                x=-.544*r*sin(t)*(1+.2*cos(t))
+                return s*1.063+x,-.13-.22*cos(pi*v)-.11*r**4*cos(pi*v)*5,1.988+.799*r*cos(t)+s*x*.16
+            grid(lambda u,v:'C8CCDF' if v>.702 else skin,32,22,ear,poles=True)
+        if cat or lion:
+            x,z=(.874,2.755) if lion else (.851,2.548)
+            offset=.408 if lion else 0
+            ball(skin if lion else dark,s*x,offset+.099,z,.325,.192,.349,s*.5,n=20)
+            ball('FFCD8F' if lion else skin,s*x,offset+.2,z-.033,.284,.128,.282)
+            ball('F5967D',s*x,offset+.281,z-.027,.192,.071,.193)
+
+def markings():
+    surface=lambda t,z:head(t,z,.009)
+    if deer:
+        for x,z in [(0,2.27),(.17,2.51),(-.17,2.51),(.385,2.374),(-.385,2.374)]:
+            patch(milk,surface,x,z,.061,.067)
+    if tiger:
+        for center in [0,pi]:
+            for j in range(3):
+                stripe(dark,surface,[(center+i*.063,2.319+j*.179-.074*(i/7)**2)
+                       for i in range(-7,8)],[.002+.059*sin(pi*i/14)**.69 for i in range(15)])
+            grid(dark,4,18,lambda u,v:head(center+(u-.5)*(.018+.298*sqrt(v)),2.126+.71*v,.016),False)
+        for s in signs:
+            for j in range(3):
+                stripe(dark,surface,[(s*(.875+.098*i),1.645+.198*j+.145*sin(pi*i/15))
+                       for i in range(15)],[.003+.086*sin(pi*i/14) for i in range(15)])
+            patch(milk,surface,s*.414,2.146,.101,.041)
+    if cheetah:
+        for j,(z,count) in enumerate([(1.392,16),(1.661,19),(1.94,21),(2.191,19),(2.406,16),(2.615,12),(2.744,7)]):
+            for i in range(count):
+                t=(i+.5*(j%2))*tau/count
+                if cos(t)>.695 and z<2.26: continue
+                patch(dark,surface,t,z+.035*sin(i*7),.067+.017*sin(i*4),.068-.006*j+.01*cos(i*5))
+        for s in signs:
+            tube(dark,[(s*.389,.839,1.872),(s*.383,.848,1.803),(s*.435,.814,1.715),
+                       (s*.466,.795,1.62),(s*.459,.78,1.53),(s*.405,.749,1.445)],
+                 [.039,.048,.045,.04,.031,.004])
+            for x,z in [(.591,1.621),(.697,1.578),(.625,1.534)]:
+                ball(dark,s*x,.602+.216*sqrt(1-((x-.478)/.481)**2-((z-1.604)/.241)**2),z,.032,n=8)
+
+def tail():
+    if sheep:
+        ball(skin,0,-.604,.534,.196)
+        for i in range(6):
+            ball(skin,.116*sin(i*tau/6),-.701,.54+.116*cos(i*tau/6),.098,n=10)
+    elif deer:
+        ball(milk,0,-.536,.551,.156,.151,.217)
+        ball(skin,0,-.6,.628,.133,.101,.159)
+    else:
+        pts=[]
+        for i in range(65):
+            t=i/64
+            pts.append(((.295 if elephant else 1.016)*sin(t*pi/2),-.37-.709*t,
+                        .534-.236*sin(pi*t)+(.53 if cat else -.06 if elephant else .177)*t*t))
+        radius=.104 if cat else .046 if elephant else .06
+
+        def tail_color(u,v):
+            if tiger and int(v*8)%2: return dark
+            if cheetah and (v>.85 or ((u*5+int(v*8)*.5)%1-.5)**2+((v*8)%1-.5)**2<.104): return dark
+            return skin
+        tube(tail_color,pts,radius,32 if cheetah else 12)
+        if cat: ball(dark,*pts[-1],radius)
+        else:
+            c='587991' if elephant else '954525'
+            ball(c,*pts[-1],radius*2,radius*2,radius*3,.6)
+            x,y,z=pts[-1]
+            ball(c,x+.07,y-.042,z+.098,radius,radius,radius*2,.65)
+
+def outfit():
+    global group
+    base,trim=cloth[kind]
+    ball(skin,0,0,.812,.581,.496,.593,n=28)
+    if deer or cat:
+        ball(milk,0,.321,.745,.373,.204,.412,n=24)
+    def body(t,z,off=.011):
+        r=sqrt(max(0,1-((z-.812)/.593)**2))+off
+        return .581*r*sin(t),.496*r*cos(t),z
+    if deer or cheetah:
+        for s in signs:
+            for a,z in [(.212,.637),(.485,.534),(.783,.649),(1.13,.514),(1.426,.628),(1.77,.495)]:
+                patch(milk if deer else dark,body,pi+s*a,z,.092,.044)
+    if tiger:
+        for s in signs:
+            for z in [.493,.627]:
+                stripe(dark,body,[(s*(1+i*.124),z+.033*sin(i*.3)) for i in range(17)],
+                       [.043*sin(pi*i/16)+.001 for i in range(17)])
+    if sheep:
+        for i in range(15):
+            ball(skin,.404*sin(i*tau/15),.341*cos(i*tau/15),.416,.132,n=12)
+    # Rounded hems, then a fitted bodice. The front gap reveals the bib.
+    hem=.378 if sheep else .415 if lion or elephant else .727
+    gap=.418 if deer or tiger else 0
+    def jacket(u,v):
+        z=hem+(.015 if v==0 else v*(1.347-hem))
+        r=sqrt(1-((z-.812)/.593)**2)+.072
+        if sheep: r+=.491*(1-v)**2
+        if v==0: r-=.085
+        t=gap+(tau-2*gap)*u
+        return .586*r*sin(t),.504*r*cos(t),z
+    grid(lambda u,v:trim if v<.118 else base,48,20,jacket,not gap)
+    if gap:
+        for u in [0,1]:
+            tube(trim,[jacket(u,i/20) for i in range(1,20)],.022)
+    if elephant:
+        ball('225983',0,.507,.683,.235,.062,.168)
+        ball(trim,0,.558,.742,.216,.024,.067)
+    if cheetah or lion:
+        tube(gold if lion else milk,[jacket(0,i/20) for i in range(1,19)],.019)
+    for s in signs:
+        if lion or elephant:
+            for z in ([.63,.833] if lion else [.96]):
+                ball(gold,.135*s,.543 if z>.7 else .513,z,.048,.031,.048)
+        if sheep or deer or elephant:
+            ball(milk,s*.171,.459,1.023,.195,.079,.127,s*.42)
+        if tiger:
+            ball(milk,s*.363,.439,.954,.066,.029,.082,yaw=s*.62)
+        group='ArmL' if s<0 else 'ArmR'
+        ball(skin,s*.683,.081,.786,.166,.173,.384,-s*.445,n=18)
+        ball(base,s*.585,.029,.994,.206,.209,.272,-s*.445)
+        ball(trim,s*.655,.056,.864,.202,.206,.069,-s*.445)
+        if sheep or deer:
+            ball('795044' if deer else 'BB9271',s*.795,.119,.54,.134,.141,.12,-s*.425)
+        if cat:
+            for j in range(2):
+                if tiger:
+                    ball(dark,s*(.722+.045*j),.079,.739-.114*j,.17-.017*j,.177-.016*j,.042,-s*.445)
+                else:
+                    for k in range(5):
+                        a=k*1.2+j*.6
+                        r=.153-.014*j
+                        ball(dark,s*(.707+.052*j+r*.9*sin(a)),.081+r*cos(a),.733-.112*j+r*.43*sin(a),.04,n=8)
+        group='Left' if s<0 else 'Right'
+        hoof='795044' if deer else 'BB9271' if sheep else skin
+        ball(skin,s*.269,0,.302,.197,.202,.217)
+        ball(hoof,s*.269,.057,.173,.217,.279,.174,n=20)
+        if elephant or lion or cat:
+            for i in range(-1,2):
+                ball('D6E2ED' if elephant else 'FFDB96',s*.269+i*.094,.302-.026*abs(i),.125,.05,.043,.061,n=10)
+        group='Body'
+    if sheep or deer:
+        for s in signs:
+            ball('A72D45' if deer else 'B12C66',s*.113,.56,.954,.113,.061,.092,s*.337)
+        ball(gold,0,.601,.952,.066)
+    if sheep:
+        for j in range(5):
+            ball(milk,.062*sin(tau*j/5),.65,.645+.062*cos(tau*j/5),.043,n=10)
+        ball(gold,0,.686,.645,.039)
+    if cheetah:
+        ball(trim,0,.562,.967,.046,.024,.078)
+        for i in range(2):
+            ball(milk,.316+.079*i,.469-.045*i,.955,.023,.022,.088,.495)
+    tail()
+
+origins={'Body':(0,0,0),'ArmL':(-.611,-.099,.692),'Left':(-.269,-.057,.173),
+         'ArmR':(.611,-.099,.692),'Right':(.269,-.057,.173)}
+for kind,skin in fur.items():
+    sheep,deer,tiger,lion,elephant,cheetah=[kind==k for k in fur]
+    cat=tiger or cheetah
+    dark='613529' if tiger else '41272A'
+    parts={k:([],[],[]) for k in origins}
+    group='Body'
+    face()
+    crown()
+    markings()
+    outfit()
+    for name,(verts,faces,colors) in parts.items():
+        me=b.data.meshes.new(name)
+        origin=Vector(origins[name])
+        me.from_pydata([Vector(v)-origin for v in verts],[],faces)
+        mats=list(dict.fromkeys(colors))
+        for c in mats: me.materials.append(material(c))
+        me.polygons.foreach_set('material_index',[mats.index(c) for c in colors])
+        me.shade_smooth()
+        me.update()
+        obj=b.data.objects.new(name,me)
+        obj.location=origin
+        b.context.collection.objects.link(obj)
+    file=folder/(kind+'.glb')
+    b.ops.export_scene.gltf(filepath=str(file),export_format='GLB',export_animations=False,export_texcoords=False)
+    data=file.read_bytes()
+    g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+    assert [o['name'] for o in g['nodes']]==list(origins)
+    print('CHECK',kind,len(data),sum(len(f) for v,f,c in parts.values()))
+    for o in list(b.data.objects): b.data.objects.remove(o,do_unlink=True)
+
+if 'preview' in sys.argv:
+    scene=b.context.scene
+    for i,k in enumerate([*fur,'cat']):
+        b.ops.import_scene.gltf(filepath=str(folder/(k+'.glb')))
+        for o in list(b.context.selected_objects):
+            for j,angle in enumerate([0,-pi/2,pi]):
+                copy=o.copy()
+                copy.rotation_mode="XYZ"
+                copy.rotation_euler.z=angle
+                copy.location=copy.rotation_euler.to_matrix()@o.location+Vector(((i-3)*3.41,0,3.63*(1-j)))
+                scene.collection.objects.link(copy)
+            b.data.objects.remove(o,do_unlink=True)
+    b.ops.object.camera_add(location=(0,-45,4.94))
+    cam=b.context.object
+    cam.rotation_euler=(Vector((0,0,1.69))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.type='ORTHO'
+    cam.data.ortho_scale=23.95
+    scene.camera=cam
+    scene.world=b.data.worlds.new('studio')
+    scene.world.use_nodes=True
+    scene.world.node_tree.nodes.get("Background").inputs[0].default_value=(.57,.594,.645,1)
+    b.ops.object.light_add(type='SUN',location=(-4,-5,7))
+    sun=b.context.object
+    sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
+    sun.data.energy=1.55
+    sun.data.angle=.44
+    scene.render.engine='CYCLES'
+    scene.cycles.samples=4
+    scene.cycles.max_bounces=2
+    scene.cycles.use_denoising=True
+    scene.view_settings.view_transform='Standard'
+    scene.render.resolution_x=2100
+    scene.render.resolution_y=990
+    scene.render.filepath=str(root/'outputs/guests.png')
+    b.ops.render.render(write_still=True)
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-ChildItem shop3d/models -Filter *.glb | Select-Object Name,Length; Test-Path outputs/guests2.png; $env:TEMP; Get-ChildItem art/ref3d -Filter '"'*.png' | Select-Object Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 337ms:
+
+Name                         Length
+----                         ------
+bear.glb                     334984
+candy.glb                     17344
+cat.glb                      348492
+cheetah.glb                  532724
+chick.glb                    243840
+counter.glb                   30488
+deer.glb                     358856
+delivery_van.glb             433388
+dog.glb                      283616
+drink.glb                      8360
+elephant.glb                 336360
+eraser.glb                     9948
+freezer.glb                   36200
+fridge.glb                    41476
+gcat.glb                     318912
+hamster.glb                  320936
+icecream.glb                   5012
+lion.glb                     614784
+note.glb                       9948
+pen.glb                       13396
+penguin.glb                  241808
+rabbit.glb                   272048
+ramen.glb                      5036
+sheep.glb                    460316
+shelf.glb                     42904
+snack.glb                     17344
+tiger.glb                    372212
+turtle.glb                   359864
+van_tire.glb                 171916
+wcat.glb                     307708
+wdog.glb                     338728
+yard.glb                    1784904
+False
+C:\Users\jjh45\AppData\Local\Temp
+fennec_arcticfox_pig_1.png         
+fennec_arcticfox_pig_2.png         
+horse_otter_seaotter_1.png         
+horse_otter_seaotter_2.png         
+lion_elephant_cheetah_1.png        
+lion_elephant_cheetah_2.png        
+sheep_deer_tiger_1.png             
+sheep_deer_tiger_2.png             
+
+
+
+codex
+기존 모델은 몸통과 양팔, 양다리의 다섯 부위로 나뉘어 있어 같은 이름과 회전축을 유지하겠습니다. 돼지는 뒷면 설정화에 파란 멜빵이 보이지만, 요청하신 빨간 멜빵바지로 앞뒤 색을 통일하겠습니다.
+codex
+얼굴과 귀, 꼬리의 기본 형태를 잡았습니다. 이제 옷과 소품을 만들고, 내보낸 GLB를 블렌더에 다시 불러와 세 방향에서 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+fur=dict(horse='D99154',otter='986044',seaotter='A68B7B',fennec='F7C47A',arcticfox='FCFDFF',pig='FFACA9')
+def ear(s,x,z,w,h,lean):
+    def fn(u,v):
+        t=tau*u
+        r=sin(pi*v)*(1+.42*cos(pi*v))
+        X=w*r*sin(t)
+        Z=-h*cos(pi*v)
+        return s*x+X*cos(lean)+s*Z*sin(lean),.015+.216*r*cos(t)-.11*Z,z+Z*cos(lean)-s*X*sin(lean)
+    def col(u,v):
+        q=(min(u,1-u)/.18)**2+((v-.485)/.365)**2
+        return ('FFA78A' if horse or fennec else 'F8BBC1') if q<.78 else milk if q<1 else skin
+    grid(col,40,24,fn,poles=True)
+def portrait():
+    W=.83 if horse else 1.03 if fox else 1.065
+    D=.87
+    def pt(t,z,add=0):
+        k=(z-1.94)/.91
+        r=sqrt(max(0,1-k*k))*(1-.136*k+(.085*exp(-((k+.42)/.23)**2) if fox else 0))+add
+        return W*r*sin(t),D*r*cos(t),z
+    def line(t):
+        a=abs(t)
+        return 1.21+(.56 if otter else .6)*exp(-(a/1.16)**4)+(.595*exp(-((a-.452)/.32)**2) if sea or fennec else 0)
+    mask=otter or sea or fennec
+    def surface(u,v):
+        t=(u-.5)*tau
+        l=line(t) if mask else 1.94
+        z=1.03+(l-1.03)*sin(pi*v) if v<.5 else 2.85-(2.85-l)*sin(pi*v)
+        return pt(t,z)
+    grid(lambda u,v:milk if mask and v<.5 else skin,80,40,surface,poles=True)
+    if horse:
+        grid('FFE5BE',10,24,lambda u,v:pt((u-.5)*(.36+.29*(2*v-1)**2),1.57+1.21*v,.007),False)
+        for i in range(8):
+            t=i*.365-.33
+            y,z=-.83*sin(t),1.94+.87*cos(t)
+            ball('693929',.046*sin(i*4),y,z,.235,.221,.247,.35*sin(i))
+            tube('693929',[(0,y,z),(.13,y-.12,z-.09),(.29,y-.17,z-.24)],[.182,.14,.002])
+        for x,z,a in [(-.235,2.702,.64),(.21,2.676,-.43),(-.042,2.61,.24)]:
+            ball('75402C',x,.533,z,.165,.194,.33,a,n=20)
+    elif not pig:
+        for x in [-.09,.05]:
+            tube(skin,[(x,0,2.756),(x,-.03,2.866),(x-.125,-.071,2.974+x*.33)],[.145,.097,.002])
+    for s in signs:
+        if horse: ear(s,.597,2.767,.19,.461,.387)
+        if fox:
+            ear(s,.943 if fennec else .751,2.684 if fennec else 2.582,.42 if fennec else .347,.873 if fennec else .578,.651 if fennec else .402)
+            for i in range(2):
+                c=milk if fennec and i==0 else skin
+                tube(c,[(s*.814,.066,1.65+i*.198),(s*.992,.076,1.622+i*.187),(s*(1.216-i*.053),.077,1.713+i*.232)],[.205,.151,.002],16)
+        if otter or sea:
+            ball(skin,s*.913,.036,2.416,.208,.147,.218)
+            ball('71463A',s*.932,.156,2.423,.114,.048,.127)
+        if pig:
+            tube(skin,[(s*.57,.08,2.56),(s*.768,.163,2.711),(s*.929,.305,2.58),(s*.99,.401,2.373)],[.146,.204,.183,.01],20)
+            ball('FA908F',s*.843,.414,2.55,.181,.092,.262,-s*.62)
+        x,y,z=pt(s*.431,1.924,.012)
+        ball(ink,x,y,z,.118,.068,.151,n=20,yaw=s*.32)
+        ball('FFFFFF',x-.032,y+.06+s*.011,z+.052,.033,n=12)
+        x,y,z=pt(s*.732,1.734,.009)
+        ball('FF9294' if pig else 'FFAC99',x,y,z,.139,.031,.068,yaw=s*.66)
+        if pig or otter or arctic:
+            ball('D87877' if pig else 'DEC8A9' if otter else 'CBD6E8',*pt(s*.446,2.207,.006),.075,.021,.028,-s*.18,yaw=s*.4)
+    if horse or pig:
+        c='FF8188' if pig else 'FFDBB3'
+        ball(c,0,.878,1.68,.352 if pig else .421,.223,.226 if pig else .301,n=28)
+        for s in signs:
+            ball('B74859' if pig else 'A16044',s*.119,1.088,1.706,.052 if pig else .038,.022,.082 if pig else .045)
+        tube('7C3A37',[(i*.024, (.927 if pig else 1.054)+.017*(i/7)**2, (1.405 if pig else 1.49)+.058*(i/7)**2) for i in range(-7,8)],.016)
+    else:
+        ball(milk if not arctic else 'FFFFFF',0,.839,1.65,.404,.185,.226,n=24)
+        for s in signs:
+            ball('FFF9E9',s*.135,.938,1.694,.196,.104,.13)
+            tube(ink,[(0,1.049,1.75),(0,1.046,1.665),(s*.045,1.039,1.62),(s*.119,1.026,1.607),(s*.177,1.019,1.65)],[.016,.017,.017,.016,.009])
+            if otter or sea:
+                for i in range(3):
+                    tube('593736',[(s*.39,.872,1.694-.065*i),(s*.746,.762,1.756-.11*i),(s*(1.207-.06*i),.599,1.734-.153*i)],[.014,.014,.005],8)
+        ball(ink,0,1.036,1.785,.153 if not fox else .12,.075,.089)
+        ball('B88065',-.041,1.1,1.81,.035,.012,.019)
+def rear():
+    if pig:
+        p=[(0,-.39,.48),(0,-.63,.433)]
+        for i in range(34):
+            t=i*.227
+            p.append((.13*sin(t),-.701-.009*i,.566-.128*cos(t)))
+        p.extend([(.21,-1.06,.568),(.314,-1.1,.644)])
+        tube('FF9397',p,[.043]*(len(p)-1)+[.014])
+    elif horse:
+        for j in [-1,0,1]:
+            tube('693929' if j else '854B32',[(0,-.38,.588),(.067*j,-.695,.613),(.132*j+.07,-.907,.528),(.132*j+.137,-1,.293),(.113*j+.242,-1.144,.209),(.293,-1.352,.264)],[.078,.116,.131,.11,.075,.002],14)
+    else:
+        def path(i):
+            t=i/32
+            return ((.93 if fox else .832)*sin(1.52*t),-.374-(1.171 if fox else 1.323)*t,.54-.31*sin(2.56*t)+(1.07 if arctic else .334 if fennec else -.161)*t*t)
+        tube(lambda u,v:milk if fennec and v>.671 else skin,[path(i) for i in range(33)],[(.122*(1-t)+(.403 if arctic else .286)*sin(pi*t)**.77+.002 if fox else (.232-.151*t)*sqrt(1-t**5)+.001) for t in [i/32 for i in range(33)]],20)
+def dress():
+    global group
+    top,trim,pants,cuff=dict(horse=('FFCC46','FFF3CA','477CA6','86B3D1'),pig=('FFF0D9','E66459','D84249','FF7570'),otter=('FFF9EA','204577','263D6B','375683'),seaotter=('63BDAF','FFF3D7','476F99','709AC2'),fennec=('C8B37A','9C804A','8B5233','B77B4A'),arcticfox=('81C4F4','539CD9','2C456C','415E85'))[kind]
+    bib=horse or pig
+    ball(pants,0,0,.49,.614,.493,.318,n=32)
+    def shirt(t,z,d=0):
+        r=1-.65*(z-.66)**2+d
+        return .63*r*sin(t),.527*r*cos(t),z
+    hem=.556
+    def fabric(u,v):
+        if otter or fennec:return top
+        if arctic:return trim if v<.16 or v>.72 else top
+        return [top,trim][int(v*8)%2]
+    grid(fabric,48,32,lambda u,v:shirt(tau*u,hem+.736*v,-.09 if v==0 else 0))
+    if bib:
+        grid(lambda u,v:cuff if v>.929 else pants,48,14,lambda u,v:shirt(tau*u,.515+.225*v,.017 if v else -.08))
+        grid(pants,24,12,lambda u,v:shirt((u-.5)*1.404,.683+.287*v,.033),False)
+        patch(cuff,lambda t,z:shirt(t,z,.05),0,.746,.27,.12)
+        tube(pants,[shirt(i*.034,.808,.064) for i in range(-8,9)],.014)
+    if fennec:
+        tube(trim,[shirt(0,z,.013) for z in [.56,.78,1.09]],.016)
+        for z in [.642,.827,1.012]:ball('734A32',*shirt(0,z,.044),.033)
+    if otter:
+        grid(trim,24,10,lambda u,v:shirt(pi+(u-.5)*2,.794+.454*v,.037),False)
+        tube('FFFFFF',[shirt(pi+i*.088,.844,.049) for i in range(-10,11)],.014)
+    if arctic:
+        for j in range(16):
+            a=tau*j/16
+            for k in range(3):
+                t=k*pi/3
+                tube('FFFFFF',[shirt(a+q*.137*sin(t),.849+q*.093*cos(t),.019) for q in [-1,0,1]],.018,7)
+            for z in [.693,1.001]:ball('EFFAFF',*shirt(a+.19,z,.012),.024,n=8)
+    for s in signs:
+        if bib:
+            for back in [False,True]:
+                def strap(u,v):
+                    t=s*(.515+.345*v) if not back else pi+s*(.666-1.536*v)
+                    return shirt(t+.274*(u-.5),(.9+.358*v if not back else .704+.548*v),.053+(.02 if s==1 else 0))
+                grid(pants,5,18,strap,False)
+            ball(gold,*shirt(s*.536,.921,.092),.056,.041,.056)
+        if fennec:
+            ball(trim,*shirt(s*.55,.787,.012),.147,.046,.113,yaw=s*.5)
+            ball('DECA93',*shirt(s*.55,.835,.059),.148,.022,.044,yaw=s*.5)
+            ball('EDD39A',s*.186,.51,1.017,.176,.059,.087,s*.532)
+        if otter:
+            for c,d,r in [(trim,.035,.092),('FFFFFF',.195,.015)]:
+                tube(c,[shirt(s*(.026+.088*i),.838+.031*i,d) for i in range(13)],r)
+            ball('DF3A44',s*.078,.563,.737,.056,.044,.144,-s*.465)
+            ball('FB504A',0,.598,.844,.074)
+        group='ArmL' if s<0 else 'ArmR'
+        end='65382C' if horse else 'A85050' if pig else skin
+        if sea:
+            tube(lambda u,v:[top,trim][int(v*6)%2],[(s*(.474+.246*sin(pi*i/12)),.026+.59*(i/12)**1.32,1.063-.334*sin(i*pi/24)) for i in range(13)],.172,18)
+            ball(skin,s*.343,.65,.732,.162,.16,.157)
+        else:
+            ball(skin,s*.686,.076,.757,.149,.161,.348,-s*.463)
+            ball(end,s*.798,.129,.519,.136,.154,.127,-s*.44)
+            def sleeve(i):
+                t=i/16
+                return (s*(.493+.245*t),.092*t,1.129-.494*t)
+            tube(lambda u,v:(trim if v>.78 else top) if not bib else [top,trim][int(v*5)%2],[sleeve(i) for i in range(17)],[.156]+[.192]*15+[.128],20)
+            if otter:ball('FFFFFF',s*.707,.084,.701,.195,.194,.021,-s*.46)
+        group='Left' if s<0 else 'Right'
+        ball(skin,s*.269,0,.26,.185,.198,.217)
+        ball(end,s*.269,.061,.144,.213,.272,.145,n=20)
+        ball(pants,s*.269,0,.381,.259,.314,.239,n=24)
+        ball(cuff,s*.269,0,.241,.246,.303,.068,n=20)
+        group='Body'
+    if sea:
+        ball('F28D87',0,.68,.754,.271,.076,.206)
+        for i in range(-3,4):
+            t=.324*i
+            ball('FFBCAB' if i%2 else 'FFD1B8',.122*sin(t),.741,.567+.177*cos(t),.061,.061,.216,t)
+        ball('FFAA9A',0,.778,.566,.125,.047,.042)
+    rear()
+
+'@ | Set-Content \""'$env:TEMP'"\\guestparts2.txt\" -Encoding UTF8
+"'$p=Join-Path $env:TEMP '"'guestset2.py'
+"'$src=Get-Content tools/build_guests.py -Raw -Encoding UTF8
+$pre=$src.Substring(0,$src.IndexOf('"'def head(')).Replace('Path(__file__).resolve().parents[1]','Path.cwd()')
+"'$post=$src.Substring($src.IndexOf('"'origins='))
+"'$post=$post.Substring(0,$post.IndexOf('"'    sheep,deer'))+@'
+    horse,otter,sea,fennec,arctic,pig=[kind==k for k in fur]
+    fox=fennec or arctic
+    parts={k:([],[],[]) for k in origins}
+    group='Body'
+    portrait()
+    dress()
+'@ + \""'`n"+$post.Substring($post.IndexOf('"'    for name,(verts'))
+"'$post=$post.Replace("[*fur,'"'cat']\",\"fur\").Replace('(i-3)*3.41','(i-2.5)*3.41').Replace('23.95','20.52').Replace('2100','2400').Replace('990','1280').Replace('guests.png','guests2.png')
+Set-Content "'$p ($pre+(Get-Content "$env:TEMP'"\\guestparts2.txt\" -Raw)+"'$post) -Encoding UTF8
+& '"'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 8 --python-exit-code 1 -P "'$p -- preview 2>&1 | Select-String '"'CHECK|Error|line |Saved|Time: .*Rendering'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 9652ms:
+
+Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppData\\Roaming\\Blender Fo
+undation\\Blender\\5.0\\extensions\\.cache').
+CHECK horse 550296 15546
+CHECK otter 436912 12944
+CHECK seaotter 402616 11688
+CHECK fennec 470996 13612
+CHECK arcticfox 504824 14392
+CHECK pig 427580 12394
+00:09.109  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\guests2
+.png'
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Add-Type -AssemblyName System.Drawing; $im=[Drawing.Image]::FromFile((Resolve-Path outputs/guests2.png)); $sm=New-Object Drawing.Bitmap($im,1500,800); $sm.Save("$env:TEMP'"\\guests2small.png\",[Drawing.Imaging.ImageFormat]::Png); "'$im.Dispose()' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 411ms:
+codex
+첫 렌더에서 해달 소매 안쪽이 비어 보이고 돼지 입이 옆에서 주둥이와 떨어져 보였습니다. 두 부분을 고치고, 사막여우 귀 안쪽의 계단 모양 경계도 다듬겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+fur=dict(horse='D99154',otter='986044',seaotter='A68B7B',fennec='F7C47A',arcticfox='FCFDFF',pig='FFACA9')
+def ear(s,x,z,w,h,lean):
+    def fn(u,v):
+        q=abs(u-.5)*2
+        f=.002+.169*sqrt(max(0,1-((v-.5)/.375)**2))
+        t=(1 if u>.5 else -1)*pi*((f*2*q/.4) if q<.4 else 2*f+(1-2*f)*(q-.4)/.6)
+        r=sin(pi*v)*(1+.42*cos(pi*v))
+        X=w*r*sin(t)
+        Z=-h*cos(pi*v)
+        return s*x+X*cos(lean)+s*Z*sin(lean),.015+.216*r*cos(t)-.11*Z,z+Z*cos(lean)-s*X*sin(lean)
+    def col(u,v):
+        q=abs(u-.5)*5 if .125<v<.875 else 2
+        return ('FFA78A' if horse or fennec else 'F8BBC1') if q<.875 else milk if q<1 else skin
+    grid(col,40,32,fn,poles=True)
+def portrait():
+    W=.83 if horse else 1.03 if fox else 1.065
+    D=.87
+    def pt(t,z,add=0):
+        k=(z-1.94)/.91
+        r=sqrt(max(0,1-k*k))*(1-.136*k+(.085*exp(-((k+.42)/.23)**2) if fox else 0))+add
+        return W*r*sin(t),D*r*cos(t),z
+    def line(t):
+        a=abs(t)
+        return 1.21+(.56 if otter else .6)*exp(-(a/1.16)**4)+(.595*exp(-((a-.452)/.32)**2) if sea or fennec else 0)
+    mask=otter or sea or fennec
+    def surface(u,v):
+        t=(u-.5)*tau
+        l=line(t) if mask else 1.94
+        z=1.03+(l-1.03)*sin(pi*v) if v<.5 else 2.85-(2.85-l)*sin(pi*v)
+        return pt(t,z)
+    grid(lambda u,v:milk if mask and v<.5 else skin,80,40,surface,poles=True)
+    if horse:
+        grid('FFE5BE',10,24,lambda u,v:pt((u-.5)*(.36+.29*(2*v-1)**2),1.57+1.21*v,.007),False)
+        for i in range(8):
+            t=i*.365-.33
+            y,z=-.83*sin(t),1.94+.87*cos(t)
+            ball('693929',.046*sin(i*4),y,z,.235,.221,.247,.35*sin(i))
+            tube('693929',[(0,y,z),(.13,y-.12,z-.09),(.29,y-.17,z-.24)],[.182,.14,.002])
+        for x,z,a in [(-.235,2.702,.64),(.21,2.676,-.43),(-.042,2.61,.24)]:
+            ball('75402C',x,.533,z,.165,.194,.33,a,n=20)
+    elif not pig:
+        for x in [-.09,.05]:
+            tube(skin,[(x,0,2.756),(x,-.03,2.866),(x-.125,-.071,2.937+x*.33)],[.145,.097,.002])
+    for s in signs:
+        if horse: ear(s,.597,2.767,.19,.461,.387)
+        if fox:
+            ear(s,.943 if fennec else .751,2.684 if fennec else 2.582,.42 if fennec else .347,.873 if fennec else .578,.651 if fennec else .402)
+            for i in range(2):
+                c=milk if fennec and i==0 else skin
+                tube(c,[(s*.814,.066,1.65+i*.198),(s*.992,.076,1.622+i*.187),(s*(1.216-i*.053),.077,1.713+i*.232)],[.205,.151,.002],16)
+        if otter or sea:
+            ball(skin,s*.913,.036,2.416,.208,.147,.218)
+            ball('71463A',s*.932,.156,2.423,.114,.048,.127)
+        if pig:
+            tube(skin,[(s*.57,.08,2.56),(s*.768,.163,2.647),(s*.929,.305,2.55),(s*.99,.401,2.373)],[.146,.204,.183,.01],20)
+            ball(skin,s*.868,.356,2.546,.211,.157,.277,-s*.62)
+        x,y,z=pt(s*.431,1.924,.012)
+        ball(ink,x,y,z,.118,.068,.151,n=20,yaw=s*.32)
+        ball('FFFFFF',x-.032,y+.06+s*.011,z+.052,.033,n=12)
+        x,y,z=pt(s*.732,1.734,.009)
+        ball('FF9294' if pig else 'FFAC99',x,y,z,.139,.031,.068,yaw=s*.66)
+        if pig or otter or arctic:
+            ball('D87877' if pig else 'DEC8A9' if otter else 'CBD6E8',*pt(s*.446,2.207,.006),.075,.021,.028,-s*.18,yaw=s*.4)
+    if horse or pig:
+        c='FF8188' if pig else 'FFDBB3'
+        ball(c,0,.878,1.68,.352 if pig else .421,.223,.226 if pig else .301,n=28)
+        for s in signs:
+            ball('B74859' if pig else 'A16044',s*.119,1.088,1.706,.052 if pig else .038,.022,.082 if pig else .045)
+        tube('7C3A37',[(i*.024, (.78-.015*(i/7)**2 if pig else 1.054+.017*(i/7)**2), (1.438 if pig else 1.49)+.058*(i/7)**2) for i in range(-7,8)],.016)
+    else:
+        ball(milk if not arctic else 'FFFFFF',0,.839,1.65,.404,.185,.226,n=24)
+        for s in signs:
+            ball('FFF9E9',s*.135,.938,1.694,.196,.104,.13)
+            tube(ink,[(0,1.049,1.75),(0,1.046,1.665),(s*.045,1.039,1.62),(s*.119,1.026,1.607),(s*.177,1.019,1.65)],[.016,.017,.017,.016,.009])
+            if otter or sea:
+                for i in range(3):
+                    tube('593736',[(s*.39,.872,1.694-.065*i),(s*.746,.762,1.756-.11*i),(s*(1.207-.06*i),.599,1.734-.153*i)],[.014,.014,.005],8)
+        ball(ink,0,1.036,1.785,.153 if not fox else .12,.075,.089)
+        ball('B88065',-.041,1.1,1.81,.035,.012,.019)
+def rear():
+    if pig:
+        p=[(0,-.39,.48),(0,-.63,.433)]
+        for i in range(34):
+            t=i*.227
+            p.append((.13*sin(t),-.701-.009*i,.566-.128*cos(t)))
+        p.extend([(.21,-1.06,.568),(.314,-1.1,.644)])
+        tube('FF9397',p,[.043]*(len(p)-1)+[.014])
+    elif horse:
+        for j in [-1,0,1]:
+            tube('693929' if j else '854B32',[(0,-.38,.588),(.067*j,-.695,.613),(.132*j+.07,-.907,.528),(.132*j+.137,-1,.293),(.113*j+.242,-1.144,.209),(.293,-1.352,.264)],[.078,.116,.131,.11,.075,.002],14)
+    else:
+        def path(i):
+            t=i/32
+            return ((.93 if fox else .832)*sin(1.52*t),-.374-(1.171 if fox else 1.222)*t,.54-.31*sin(2.56*t)+(1.07 if arctic else .334 if fennec else -.161)*t*t)
+        tube(lambda u,v:milk if fennec and v>.671 else skin,[path(i) for i in range(33)],[(.122*(1-t)+(.403 if arctic else .286)*sin(pi*t)**.77+.002 if fox else (.232-.151*t)*sqrt(1-t**5)+.001) for t in [i/32 for i in range(33)]],20)
+def dress():
+    global group
+    top,trim,pants,cuff=dict(horse=('FFCC46','FFF3CA','477CA6','86B3D1'),pig=('FFF0D9','E66459','D84249','FF7570'),otter=('FFF9EA','204577','263D6B','375683'),seaotter=('63BDAF','FFF3D7','476F99','709AC2'),fennec=('C8B37A','9C804A','8B5233','B77B4A'),arcticfox=('81C4F4','539CD9','2C456C','415E85'))[kind]
+    bib=horse or pig
+    ball(pants,0,0,.49,.614,.493,.318,n=32)
+    def shirt(t,z,d=0):
+        r=1-.65*(z-.66)**2+d
+        return .63*r*sin(t),.527*r*cos(t),z
+    hem=.556
+    def fabric(u,v):
+        if otter or fennec:return top
+        if arctic:return trim if v<.16 or v>.72 else top
+        return [top,trim][int(v*8)%2]
+    grid(fabric,48,32,lambda u,v:shirt(tau*u,hem+.736*v,-.09 if v==0 else 0))
+    if bib:
+        grid(lambda u,v:cuff if v>.929 else pants,48,14,lambda u,v:shirt(tau*u,.515+.225*v,.017 if v else -.08))
+        grid(pants,24,12,lambda u,v:shirt((u-.5)*1.404,.683+.287*v,.033),False)
+        patch(cuff,lambda t,z:shirt(t,z,.069),0,.743,.28,.111)
+        tube(pants,[shirt(i*.034,.808,.079) for i in range(-8,9)],.014)
+    if fennec:
+        tube(trim,[shirt(0,z,.013) for z in [.56,.78,1.09]],.016)
+        for z in [.642,.827,1.012]:ball('734A32',*shirt(0,z,.044),.033)
+    if otter:
+        grid(trim,24,10,lambda u,v:shirt(pi+(u-.5)*2,.794+.454*v,.037),False)
+        tube('FFFFFF',[shirt(pi+i*.088,.844,.049) for i in range(-10,11)],.014)
+    if arctic:
+        for j in range(16):
+            a=tau*j/16
+            for k in range(3):
+                t=k*pi/3
+                tube('FFFFFF',[shirt(a+q*.137*sin(t),.849+q*.093*cos(t),.019) for q in [-1,0,1]],.018,7)
+            for z in [.693,1.001]:ball('EFFAFF',*shirt(a+.19,z,.012),.024,n=8)
+    for s in signs:
+        if bib:
+            for back in [False,True]:
+                def strap(u,v):
+                    t=s*(.515+.345*v) if not back else pi+s*(.666-1.536*v)
+                    return shirt(t+.274*(u-.5),(.9+.358*v if not back else .704+.548*v),.053+(.02 if s==1 else 0))
+                grid(pants,5,18,strap,False)
+            ball(gold,*shirt(s*.536,.921,.092),.056,.041,.056)
+        if fennec:
+            ball(trim,*shirt(s*.55,.787,.012),.147,.046,.113,yaw=s*.5)
+            ball('DECA93',*shirt(s*.55,.835,.059),.148,.022,.044,yaw=s*.5)
+            ball('EDD39A',s*.186,.51,1.017,.176,.059,.087,s*.532)
+        if otter:
+            for c,d,r in [(trim,.035,.092),('FFFFFF',.195,.015)]:
+                tube(c,[shirt(s*(.026+.088*i),.838+.031*i,d) for i in range(13)],r)
+            ball('DF3A44',s*.078,.563,.737,.056,.044,.144,-s*.465)
+            ball('FB504A',0,.598,.844,.074)
+        group='ArmL' if s<0 else 'ArmR'
+        end='65382C' if horse else 'A85050' if pig else skin
+        if sea:
+            tube(lambda u,v:[top,trim][int(v*6)%2],[(s*(.474+.246*sin(pi*i/12)),.026+.59*(i/12)**1.32,1.063-.334*sin(i*pi/24)) for i in range(13)],.172,18)
+            ball(trim,s*.484,.606,.732,.167,.155,.169)
+            ball(skin,s*.339,.691,.732,.166,.16,.157)
+        else:
+            ball(skin,s*.686,.076,.757,.149,.161,.348,-s*.463)
+            ball(end,s*.798,.129,.519,.136,.154,.127,-s*.44)
+            def sleeve(i):
+                t=i/16
+                return (s*(.493+.245*t),.092*t,1.129-.494*t)
+            tube(lambda u,v:(trim if v>.78 else top) if not bib else [top,trim][int(v*5)%2],[sleeve(i) for i in range(17)],[.156]+[.192]*15+[.128],20)
+            if otter:ball('FFFFFF',s*.707,.084,.701,.195,.194,.021,-s*.46)
+        group='Left' if s<0 else 'Right'
+        ball(skin,s*.269,0,.26,.185,.198,.217)
+        ball(end,s*.269,.061,.144,.213,.272,.145,n=20)
+        ball(pants,s*.269,0,.381,.259,.314,.239,n=24)
+        ball(cuff,s*.269,0,.241,.246,.303,.068,n=20)
+        group='Body'
+    if sea:
+        ball('F28D87',0,.68,.754,.271,.076,.206)
+        for i in range(-3,4):
+            t=.324*i
+            ball('FFBCAB' if i%2 else 'FFD1B8',.122*sin(t),.741,.567+.177*cos(t),.061,.061,.216,t)
+        ball('FFAA9A',0,.778,.566,.125,.047,.042)
+    rear()
+
+'@ | Set-Content \""'$env:TEMP'"\\guestparts2.txt\" -Encoding UTF8
+"'$p=Join-Path $env:TEMP '"'guestset2.py'
+"'$src=Get-Content tools/build_guests.py -Raw -Encoding UTF8
+$pre=$src.Substring(0,$src.IndexOf('"'def head(')).Replace('Path(__file__).resolve().parents[1]','Path.cwd()')
+"'$post=$src.Substring($src.IndexOf('"'origins='))
+"'$post=$post.Substring(0,$post.IndexOf('"'    sheep,deer'))+@'
+    horse,otter,sea,fennec,arctic,pig=[kind==k for k in fur]
+    fox=fennec or arctic
+    parts={k:([],[],[]) for k in origins}
+    group='Body'
+    portrait()
+    dress()
+'@ + \""'`n"+$post.Substring($post.IndexOf('"'    for name,(verts'))
+"'$post=$post.Replace("[*fur,'"'cat']\",\"fur\").Replace('(i-3)*3.41','(i-2.5)*3.41').Replace('23.95','20.52').Replace('2100','2400').Replace('990','1280').Replace('guests.png','guests2.png')
+ "'$post=$post.Replace("samples=4","samples=10"); Set-Content $p ($pre+(Get-Content "$env:TEMP'"\\guestparts2.txt\" -Raw)+"'$post) -Encoding UTF8
+& '"'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 8 --python-exit-code 1 -P "'$p -- preview 2>&1 | Select-String '"'CHECK|Error|line |Saved|Time: .*Rendering'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 10860ms:
+
+Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppData\\Roaming\\Blender Fo
+undation\\Blender\\5.0\\extensions\\.cache').
+CHECK horse 574004 16186
+CHECK otter 436908 12944
+CHECK seaotter 410856 11944
+CHECK fennec 494708 14252
+CHECK arcticfox 528536 15032
+CHECK pig 429612 12394
+00:10.312  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\guests2
+.png'
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Add-Type -AssemblyName System.Drawing; $im=[Drawing.Image]::FromFile((Resolve-Path outputs/guests2.png)); $sm=New-Object Drawing.Bitmap($im,1500,800); $sm.Save("$env:TEMP'"\\guests2small.png\",[Drawing.Imaging.ImageFormat]::Png); "'$im.Dispose()' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 648ms:
+codex
+동물 손님 6종의 블렌더 3D 모델을 완성했습니다.
+
+![동물 손님 6종 앞·옆·뒤 렌더](outputs/guests2.png)
+
+왼쪽부터 말, 수달, 해달, 사막여우, 북극여우, 돼지입니다.
+
+**모델 저장 위치** `shop3d/models/`
+
+- [말](shop3d/models/horse.glb) · [수달](shop3d/models/otter.glb) · [해달](shop3d/models/seaotter.glb)
+- [사막여우](shop3d/models/fennec.glb) · [북극여우](shop3d/models/arcticfox.glb) · [돼지](shop3d/models/pig.glb)
+
+기존 양·사슴과 동일한 부위 구조와 회전축을 적용했습니다. 돼지의 멜빵바지는 요청대로 앞뒤 모두 빨간색으로 통일했습니다.
+
+6개 GLB 모두 블렌더 재불러오기와 렌더 검증을 완료했습니다. 게임 코드는 수정하지 않았으며, 게임 내 작동은 별도로 테스트하지 않았습니다.
+tokens used
+25,531
+동물 손님 6종의 블렌더 3D 모델을 완성했습니다.
+
+![동물 손님 6종 앞·옆·뒤 렌더](outputs/guests2.png)
+
+왼쪽부터 말, 수달, 해달, 사막여우, 북극여우, 돼지입니다.
+
+**모델 저장 위치** `shop3d/models/`
+
+- [말](shop3d/models/horse.glb) · [수달](shop3d/models/otter.glb) · [해달](shop3d/models/seaotter.glb)
+- [사막여우](shop3d/models/fennec.glb) · [북극여우](shop3d/models/arcticfox.glb) · [돼지](shop3d/models/pig.glb)
+
+기존 양·사슴과 동일한 부위 구조와 회전축을 적용했습니다. 돼지의 멜빵바지는 요청대로 앞뒤 모두 빨간색으로 통일했습니다.
+
+6개 GLB 모두 블렌더 재불러오기와 렌더 검증을 완료했습니다. 게임 코드는 수정하지 않았으며, 게임 내 작동은 별도로 테스트하지 않았습니다.

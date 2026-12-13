@@ -1,0 +1,891 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2704e-f889-71f1-bfd8-26472f30715f
+--------
+user
+대표님 지시: 새 동물 손님 6종(양, 사슴, 호랑이, 사자, 코끼리, 치타)을 블렌더로 3D 만들어 주세요. 지금 있는 동물 모델(shop3d/models/*.glb)과 비슷하게.
+대표님 추가 지시: "애들 옷 입혀". 설정화는 옷 없이 그려졌지만, 지금 있는 동물 손님들처럼 동물마다 어울리는 옷을 입혀 주세요.
+
+첨부: 제미나이가 그린 설정화 (art/ref3d/). 한 줄에 한 동물, 왼쪽부터 앞·옆·뒤. 화면 너비 때문에 한 장이 두 조각으로 나뉘어 있습니다 (_1 = 앞·옆, _2 = 옆 일부·뒤).
+- sheep_deer_tiger: 1줄 양, 2줄 사슴, 3줄 호랑이
+- lion_elephant_cheetah: 1줄 사자, 2줄 코끼리, 3줄 치타
+
+동물별 특징:
+- 양(sheep): 몽글몽글 흰 털 덩어리 몸·머리, 동그랗게 말린 베이지 뿔, 분홍 볼, 작은 흰 꼬리
+- 사슴(deer): 갈색 몸, 크림색 배·주둥이, 작은 나뭇가지 뿔, 이마·엉덩이 흰 점무늬, 짧은 흰 꼬리
+- 호랑이(tiger): 주황 몸, 흰 볼·배, 이마·몸·꼬리 갈색 줄무늬
+- 사자(lion): 연노랑 몸, 둥글고 풍성한 갈색 갈기, 끝이 갈색 술인 꼬리
+- 코끼리(elephant): 회청색 몸, 크게 펄럭이는 귀, 짧게 말린 코, 분홍 볼, 작은 꼬리
+- 치타(cheetah): 노란 몸, 흰 배, 검은 점무늬, 눈 아래 검은 눈물 줄, 점무늬 꼬리
+
+shop3d/models/ 에 sheep.glb, deer.glb, tiger.glb, lion.glb, elephant.glb, cheetah.glb 로 저장해 주세요.
+
+codex
+기존 손님 모델의 크기와 방향, 옷 스타일을 먼저 확인한 뒤 설정화에 맞춰 여섯 종을 만들고 앞·옆·뒤 모습을 렌더링해 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem shop3d/models | Select-Object Name,Length; Get-ChildItem -Recurse -Filter *.py | Select-Object -First 60 FullName | Format-Table -HideTableHeaders -Wrap; Get-Command blender -ErrorAction SilentlyContinue; Get-ChildItem 'C:\\Program Files\\Blender Foundation' ; git status --short" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 2038ms:
+
+Name                     Length
+----                     ------
+bear.glb                 334984
+bear.glb.import            1141
+candy.glb                 17344
+candy.glb.import           1143
+cat.glb                  322236
+cat.glb.import             1138
+chick.glb                243840
+chick.glb.import           1143
+counter.glb               30488
+counter.glb.import         1149
+delivery_van.glb         433388
+delivery_van.glb.import    1164
+dog.glb                  283616
+dog.glb.import             1138
+drink.glb                  8360
+drink.glb.import           1144
+eraser.glb                 9948
+eraser.glb.import          1147
+freezer.glb               36200
+freezer.glb.import         1150
+fridge.glb                41476
+fridge.glb.import          1147
+gcat.glb                 318912
+gcat.glb.import            1141
+hamster.glb              320936
+hamster.glb.import         1150
+icecream.glb               5012
+icecream.glb.import        1153
+note.glb                   9948
+note.glb.import            1141
+pen.glb                   13396
+pen.glb.import             1138
+penguin.glb              241808
+penguin.glb.import         1150
+rabbit.glb               272048
+rabbit.glb.import          1146
+ramen.glb                  5036
+ramen.glb.import           1143
+shelf.glb                 42904
+shelf.glb.import           1143
+snack.glb                 17344
+snack.glb.import           1144
+turtle.glb               359864
+turtle.glb.import          1147
+van_tire.glb             171916
+van_tire.glb.import        1153
+wcat.glb                 307708
+wcat.glb.import            1141
+wdog.glb                 338728
+wdog.glb.import            1141
+yard.glb                1595244
+yard.glb.import            1141
+
+
+
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\check.py   
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\build_yard.py
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\cut_hud.py   
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\cut_out.py   
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\cut_road.py  
+
+
+
+fatal: not a git repository (or any of the parent directories): .git
+
+    디렉터리: C:\Program Files\Blender Foundation
+
+
+Mode          LastWriteTime Length Name       
+----          ------------- ------ ----       
+d----- 2026-03-13   오후 5:40        Blender 5.0
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content outputs/check.py -TotalCount 45; Get-ChildItem outputs -Name | Select-Object -First 35; Get-ChildItem shop3d -Recurse -Filter *.gd | Select-String 'bear|customer.*scale|glb.*cat' | Select-Object -First 15; "'$b=[IO.File]::ReadAllBytes("shop3d/models/bear.glb");$g=[Text.Encoding]::UTF8.GetString($b,20,[BitConverter]::ToInt32($b,12))|ConvertFrom-Json;$g.nodes|Select-Object name,translation,scale|Format-Table; $g.materials|ForEach-Object {$_.name+'"' '+"'$_.pbrMetallicRoughness.baseColorFactor}; $g.accessors[0]' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 411ms:
+import bpy as b
+from mathutils import Vector
+b.ops.wm.read_factory_settings(use_empty=True)
+for name in ['store','courier','models/delivery_van','models/cat']:
+ b.ops.import_scene.gltf(filepath='shop3d/'+name+'.glb')
+ objs=[o for o in b.context.selected_objects if o.type=='MESH']
+ def bounds(obs):
+  pts=[o.matrix_world@Vector(v) for o in obs for v in o.bound_box]
+  return [[round(f(a),2) for a in zip(*pts)] for f in [min,max]]
+ print(name,len(objs),bounds(objs))
+ if name=='store':
+  for o in sorted(objs,key=lambda o:-o.dimensions.length)[:20]: print(o.name,bounds([o]))
+yard
+check.log
+check.py
+godot-yard.log
+
+shop3d\simulation.gd:3:const GUESTS := ["rabbit", "bear", "penguin", "turtle", "chick", "dog", "gcat", "hamster", "wdog
+", "wcat"]
+shop3d\walk.gd:66:		var amount := 0.07 if j==1 and species in ["bear","penguin"] else 0.39
+
+
+
+name  translation                                                     scale                                            
+----  -----------                                                     -----                                            
+Body                                                                                                                   
+ArmL  {-0.6110000014305115, 0.6919999718666077, 0.0989999994635582}   {0.1589999794960022, 0.1899999976158142, 0.160...
+Left  {-0.27399998903274536, 0.1809999942779541, 0.05299999937415123} {0.22100000083446503, 0.1850000023841858, 0.28...
+ArmR  {0.6110000014305115, 0.6919999718666077, 0.0989999994635582}    {0.1589999794960022, 0.1899999976158142, 0.160...
+Right {0.27399998903274536, 0.1809999942779541, 0.05299999937415123}  {0.22100000083446503, 0.1850000023841858, 0.28...
+
+
+78C6F3 0.1904628723859787 0.573158860206604 0.8993844985961914 1
+FFFBEE 1 0.9658146500587463 0.859173595905304 1
+9F283B 0.3537409007549286 0.016988052055239677 0.03994717076420784 1
+BB3347 0.5054324865341187 0.02899118699133396 0.06003160774707794 1
+24212A 0.013473397120833397 0.011126082390546799 0.018912984058260918 1
+373543 0.03423020616173744 0.03155139088630676 0.05284162610769272 1
+F8B943 0.9406006932258606 0.4936161935329437 0.05284162610769272 1
+AC653F 0.42050793766975403 0.13035227358341217 0.04614884406328201 1
+673529 0.13609854876995087 0.03155139088630676 0.017936432734131813 1
+FFF0D8 1 0.8751375675201416 0.6940805315971375 1
+38212A 0.03561437129974365 0.011126082390546799 0.018912984058260918 1
+FFFFFF 
+FD9292 0.9828262329101562 0.29321613907814026 0.29321613907814026 1
+
+
+bufferView    : 0
+componentType : 5126
+count         : 826
+max           : {0.765685498714447, 1.409000039100647, 0.5070000290870667}
+min           : {-0.7656856179237366, 0.21700000762939453, -0.5070000290870667}
+type          : VEC3
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/walk.gd -TotalCount 92; foreach($n in '"'cat','bear','rabbit','dog','gcat'){ "'$b=[IO.File]::ReadAllBytes("shop3d/models/$n.glb");$g=[Text.Encoding]::UTF8.GetString($b,20,[BitConverter]::ToInt32($b,12))|ConvertFrom-Json; $n; $g.meshes[0].primitives | ForEach-Object {$a=$g.accessors[$_.attributes.POSITION];$g.materials[$_.material].name+'"' '+ (("'$a.min+$a.max|ForEach-Object {[math]::Round($_,2)}) -join '"' ')}}; Get-Content outputs/check.log -Tail 6" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 413ms:
+extends Node
+
+var stride := 1.46
+var phase := 0.0
+var weight := 0.0
+var species: String
+var torso := Node3D.new()
+var feet: Array[Node3D] = []
+var rest: Array[Vector3] = []
+var arms: Array[Node3D] = []
+var cane: Node3D
+var grip: Node3D
+
+func bind(actor: Node3D, kind: String) -> void:
+	name = "Walk"
+	actor.add_child(self)
+	species = kind
+	stride = {"turtle":1.14, "penguin":1.23, "chick":1.26, "raccoon":1.62}.get(kind,1.46)
+	torso.name = "Torso"
+	actor.add_child(torso)
+	torso.position.y = 0.58
+	for node in actor.get_children():
+		if node == self or node == torso: continue
+		match node.name:
+			&"Left", &"Right":
+				feet.append(node)
+				rest.append(node.position)
+			&"Cane": cane = node
+			&"Grip": grip = node
+			&"ArmL", &"ArmR":
+				var shoulder := Node3D.new()
+				torso.add_child(shoulder)
+				shoulder.position = Vector3(node.position.x,0.44,0.03)
+				node.reparent(shoulder,true)
+				arms.append(shoulder)
+			_: node.reparent(torso,true)
+
+# A planted foot travels backwards in local space at the exact forward speed.
+func step_at(t: float, stance: float) -> Vector2:
+	var half := stride * stance * 0.5
+	if t < stance: return Vector2(half - stride*t,0)
+	var u := (t-stance)/(1.0-stance)
+	return Vector2(lerpf(-half,half,smoothstep(0,1,u)),sin(PI*u)**2)
+
+func advance(distance: float, dt: float) -> void:
+	if distance > 0.00001:
+		phase = fposmod(phase+distance/stride,1.0)
+		weight = move_toward(weight,1.0,dt*10)
+	else:
+		weight = move_toward(weight,0.0,dt*7)
+	var sway := sin(TAU*phase)*weight
+	var rise := sway*sway
+	var waddling := species in ["penguin","chick"]
+	torso.position.x = (-0.083 if waddling else -0.04)*sway
+	torso.position.y = 0.58 + rise*(0.027 if cane else 0.051)
+	torso.rotation.z = sway*(0.084 if waddling else 0.033)
+	torso.rotation.y = cos(TAU*phase)*weight*0.047
+	torso.rotation.x = (0.044 if cane else 0.019)*weight
+	for j in feet.size():
+		var step := step_at(fposmod(phase+j*0.5,1),0.53)
+		var lift := step.y*(0.105 if cane else 0.166)
+		feet[j].position = rest[j]+Vector3(0,lift,step.x)*weight
+		if species != "raccoon":
+			feet[j].rotation.x = -step.y*step.x*weight*1.2
+	for j in arms.size():
+		var amount := 0.07 if j==1 and species in ["bear","penguin"] else 0.39
+		arms[j].rotation.x = cos(TAU*phase)*weight*amount*(1 if j==0 else -1)
+	if cane:
+		var step := step_at(phase,0.61)
+		var z := step.x*weight
+		var pitch := -z*0.86
+		var tip := Vector3(0.809,0.049,0.344)
+		cane.rotation.x = pitch
+		cane.position = tip + Vector3(0,0.145*step.y*weight,z) - cane.basis*tip
+		grip.transform = cane.transform
+cat
+39854D -0.62 0.22 -0.54 0.62 1.41 0.53
+F8B943 -0.30 0.53 0.51 0.30 1.07 0.56
+207344 -0.25 0.49 0.47 0.25 0.71 0.54
+FFF0D8 -0.39 0.68 0.53 0.39 1.89 0.98
+F8A639 -1.13 1.02 -0.89 1.13 3.00 0.89
+BA6327 -0.41 2.28 0.00 0.41 2.84 0.81
+FD9292 -0.96 1.63 0.00 0.96 2.87 1.04
+38212A -0.50 1.58 0.76 0.50 2.06 0.99
+FFFFFF -0.46 1.96 0.85 0.42 2.01 0.88
+bear
+78C6F3 -0.77 0.22 -0.51 0.77 1.41 0.51
+FFFBEE -0.31 0.93 0.41 0.31 1.23 0.55
+9F283B -0.08 0.54 0.50 0.08 1.00 0.56
+BB3347 -0.11 0.93 0.48 0.11 1.11 0.60
+24212A 0.43 0.09 -0.02 1.22 0.82 0.29
+373543 0.44 0.31 0.25 1.22 0.56 0.31
+F8B943 0.77 0.31 0.32 0.89 0.39 0.34
+AC653F -1.16 0.61 -0.89 1.15 2.89 0.89
+673529 -1.03 2.33 0.04 1.03 2.77 0.28
+FFF0D8 -0.39 1.47 0.66 0.39 1.89 0.98
+38212A -0.50 1.58 0.76 0.50 2.06 1.04
+FFFFFF -0.46 1.96 0.85 0.42 2.01 0.88
+FD9292 -0.83 1.63 0.66 0.83 1.78 0.75
+rabbit
+DE6159 -0.59 0.22 -0.49 0.59 1.41 0.49
+FFF4EA -1.13 1.02 -0.89 1.13 3.58 0.89
+FD9292 -0.83 1.63 0.10 0.83 3.45 0.96
+38212A -0.50 1.58 0.76 0.50 2.06 0.87
+FFFFFF -0.46 1.96 0.85 0.42 2.01 0.88
+FFF0D8 -0.46 1.03 0.25 0.46 1.29 0.46
+FFB432 -0.06 0.90 0.44 0.06 1.03 0.52
+dog
+3368B3 -0.59 0.22 -0.49 0.59 1.41 0.49
+E9AD69 -1.13 1.02 -0.89 1.13 2.83 0.89
+A55B36 -1.38 1.39 -0.32 1.38 2.58 0.45
+FFF0D8 -0.46 1.03 0.25 0.46 1.89 0.98
+38212A -0.50 1.58 0.76 0.50 2.06 1.04
+FFFFFF -0.46 1.96 0.85 0.42 2.01 0.88
+FD9292 -0.83 1.63 0.66 0.83 1.78 0.75
+FFB432 -0.06 0.90 0.44 0.06 1.03 0.52
+gcat
+E983A4 -0.74 0.22 -0.60 0.74 1.41 0.60
+FFC2D6 -0.74 0.36 -0.61 0.74 0.41 0.61
+B93868 -0.61 0.74 -0.51 0.61 0.83 0.51
+FFF0D8 -0.39 0.95 0.37 0.39 1.89 0.98
+C53268 -0.23 0.72 0.47 0.23 0.92 0.60
+FFABBF -0.07 0.75 0.52 0.07 0.88 0.62
+A1A3AE -1.13 1.02 -0.89 1.13 3.00 0.89
+535565 -0.41 2.28 0.00 0.41 2.84 0.81
+FD9292 -0.96 1.63 0.00 0.96 2.87 1.04
+38212A -0.50 1.58 0.76 0.50 2.06 0.99
+FFFFFF -0.46 1.96 0.85 0.42 2.01 0.88
+01:30:28 | INFO: Blender create Mesh node 구체.017
+01:30:28 | INFO: glTF import finished in 0.02s
+models/cat 7 [[-1.13, -1.04, -0.0], [1.13, 1.15, 3.0]]
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+codex
+기존 모델은 `Body`, `ArmL`, `ArmR`, `Left`, `Right`로 나뉘고, 게임이 이 이름으로 팔다리를 움직입니다. 새 모델도 같은 구조와 발바닥 높이를 맞추겠습니다. 배와 등 무늬가 보이도록 옷 길이와 앞트임은 동물마다 다르게 잡겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools/build_yard.py -TotalCount 22; Get-ChildItem -Name; Get-ChildItem shop3d -Filter *.gd | Select-String 'GUESTS|guest.*glb' | Select-Object -First 15" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 316ms:
+"""Run from project root with Blender -b -P tools/build_yard.py."""
+import bpy as b
+from math import sin, cos, pi, tau
+from mathutils import Vector
+from pathlib import Path
+from random import Random
+
+b.ops.wm.read_factory_settings(use_empty=True)
+root = Path(__file__).resolve().parents[1]
+out = root / 'outputs/yard'
+scene = b.context.scene
+rng = Random(48)
+assets = {}
+parts = []
+mesh = b.ops.mesh
+
+def paint(color, bevel=0):
+    o = b.context.object
+    mat = b.data.materials.get(color)
+    if not mat:
+        mat = b.data.materials.new(color)
+        mat.diffuse_color = [((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(color)] + [1]
+.godot
+art
+docs
+fonts
+outputs
+shop3d
+tools
+web
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+
+shop3d\simulation.gd:3:const GUESTS := ["rabbit", "bear", "penguin", "turtle", "chick", "dog", "gcat", "hamster", "wdog
+", "wcat"]
+shop3d\simulation.gd:47:	customers.back().animal = GUESTS[next_guest]
+shop3d\simulation.gd:48:	next_guest = (next_guest + 1) % GUESTS.size()
+
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\build_guests.py
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/tools/build_guests.py b/2026-12-13/gumeong-iso/gumeong-iso/tools/build_guests.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..85e142bea087c104379d0034c86f558703201188
+--- /dev/null
++++ b/2026-12-13/gumeong-iso/gumeong-iso/tools/build_guests.py
+@@ -0,0 +1,184 @@
++"""Blender -b -t 6 -P tools/build_guests.py [-- preview]"""
++import bpy as b
++from math import sin, cos, pi, tau, sqrt, exp
++from mathutils import Vector
++from pathlib import Path
++import sys, json, struct
++
++root = Path(__file__).resolve().parents[1]
++folder = root/'shop3d/models'
++b.ops.wm.read_factory_settings(use_empty=True)
++ink, milk, blush, gold = '38212A','FFF3D9','FD9292','FFB432'
++fur = dict(sheep='FFF7E7', deer='CF834D', tiger='FF9B32',
++           lion='FFC462', elephant='95B8D3', cheetah='FFCB56')
++cloth = dict(sheep=('CE6895','FFBACA'), deer=('317B61','91CC94'),
++             tiger=('235594','72C4EF'), lion=('B73849','F17852'),
++             elephant=('347FA7','69C9CD'), cheetah=('168C87','FF774B'))
++signs=(-1,1)
++
++def material(c):
++    if c not in b.data.materials:
++        m=b.data.materials.new(c)
++        m.diffuse_color=[((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(c)]+[1]
++        m.roughness=.8
++    return b.data.materials[c]
++
++# Coordinates in design space are right, forward, up.
++def grid(c,n,m,fn,wrap=True,poles=False):
++    verts,faces,colors=parts[group]
++    prev=[]
++    for j in range(m+1):
++        row=[]
++        for i in range(n+int(not wrap)):
++            if poles and j in (0,m) and i:
++                row.append(row[0])
++            else:
++                row.append(len(verts))
++                x,y,z=fn(i/n,j/m)
++                verts.append((x,-y,z))
++        if j:
++            for i in range(n):
++                k=(i+1)%len(row)
++                face=tuple(dict.fromkeys((prev[i],prev[k],row[k],row[i])))
++                if len(face)>2:
++                    faces.append(face)
++                    colors.append(c((i+.5)/n,(j-.5)/m) if callable(c) else c)
++        prev=row
++
++def ball(c,x,y,z,a,bh=None,h=None,tilt=0,n=16,yaw=0):
++    def fn(u,v):
++        t,r=tau*u,pi*(v-.5)
++        X,Y,Z=a*sin(t)*cos(r),(bh or a)*cos(t)*cos(r),(h or a)*sin(r)
++        X,Z=X*cos(tilt)+Z*sin(tilt),Z*cos(tilt)-X*sin(tilt)
++        return x+X*cos(yaw)+Y*sin(yaw),y+Y*cos(yaw)-X*sin(yaw),z+Z
++    grid(c,n,n//2,fn,poles=True)
++
++def tube(c,pts,r,n=10):
++    path=list(map(Vector,pts))
++    frames=[]
++    for i,p in enumerate(path):
++        t=(path[min(i+1,len(path)-1)]-path[max(i-1,0)]).normalized()
++        if not i:
++            a=Vector((0,1,0)) if abs(t.y)<.9 else Vector((1,0,0))
++        a=(a-t*t.dot(a)).normalized()
++        frames.append((a,a.cross(t)))
++    def fn(u,v):
++        i=round(v*(len(path)-1))
++        a,d=frames[i]
++        return path[i]+(a*cos(tau*u)+d*sin(tau*u))*(r[i] if isinstance(r,list) else r)
++    grid(c,n,len(path)-1,fn)
++
++def patch(c,fn,x,z,w,h,angle=0,n=12):
++    def point(u,v):
++        a,d=w*sin(tau*u)*v,h*cos(tau*u)*v
++        return fn(x+a*cos(angle)+d*sin(angle),z+d*cos(angle)-a*sin(angle))
++    grid(c,n,3,point)
++
++def head(t,z,off=0):
++    k=(z-1.93)/.91
++    r=sqrt(max(0,1-k*k))*(1-.095*k)+off
++    return W*sin(t)*r,D*cos(t)*r,z
++
++def stripe(c,fn,centers,widths):
++    def point(u,v):
++        i=round(v*(len(centers)-1))
++        x,z=centers[i]
++        return fn(x,z+(2*u-1)*widths[i])
++    grid(c,3,len(centers)-1,point,False)
++
++def face():
++    global W,D
++    W,D={'lion':(.86,.78),'sheep':(.94,.79),'elephant':(.95,.85)}.get(kind,(1.105,.88))
++    grid('FFDAB4' if sheep else skin,48,32,
++         lambda u,v:head(tau*u,1.93-.91*cos(pi*v)),poles=True)
++    for s in signs:
++        if deer:
++            ball('FFE3B6',s*.43,.657,1.81,.405,.191,.444,-s*.23,n=24)
++        if cat:
++            ball(milk,s*.53,.59,1.59,.433,.205,.242,s*.25,n=20)
++            ball(milk,s*.865,.461,1.615,.22,.132,.112,s*.37)
++        ex=.39 if W>1 else .345
++        ey=head(.38,1.918)[1]+(.045 if deer else .008)
++        ball(ink,s*ex,ey,1.913,.113,.064,.144,n=20,yaw=s*.32)
++        ball('FFFFFF',s*ex-.029,ey+.058+s*.011,1.975,.032,n=10)
++        if not cheetah:
++            a=.59 if sheep or lion else .69
++            x,y,z=head(s*a,1.724,.01)
++            ball(blush,x,y+(.06 if deer else 0),z,.134,.036,.069,yaw=s*a)
++    if elephant:
++        trunk=[(0,.745,1.86),(0,.88,1.78),(0,.958,1.65),(0,1.03,1.5),
++               (0,1.135,1.411),(0,1.258,1.41),(0,1.36,1.49),(0,1.42,1.6),
++               (0,1.428,1.62),(0,1.41,1.59)]
++        tube(skin,trunk,[.195,.212,.186,.165,.145,.125,.122,.144,.098,.001],20)
++        for s in signs:
++            ball('587891',s*.05,1.449,1.62,.033,.03,.021)
++        for i in range(2):
++            ball('7EA1BD',0,1.086+.056*i,1.74-.092*i,.082,.019,.015)
++        return
++    y=D+.012
++    if not sheep:
++        ball(milk,0,D-.056,1.658,.417,.171,.249,n=24)
++        y=D+.121
++        if cat or lion:
++            for s in signs:
++                ball('FFF9EC',s*.145,D+.038,1.695,.196,.108,.139)
++            y+=.026
++    nose='905446' if sheep else ink
++    ball(nose,0,y,1.775,.106 if sheep else .147,.071,.086,n=16)
++    ball('AC7763',-.038,y+.064,1.805,.028,.012,.014,n=10)
++    for s in signs:
++        tube(nose,[(0,y,1.74),(0,y,1.671),(s*.049,y,1.625),
++                   (s*.112,y-.009,1.619),(s*.167,y-.022,1.661)],[.015,.018,.017,.016,.008],8)
++
++def crown():
++    if sheep:
++        ball(skin,0,-.189,2,.998,.778,.96,n=28)
++        for j,(count,r,z,rad) in enumerate([(11,.56,2.72,.307),(14,.817,2.415,.304),
++                                              (11,.86,2.04,.27),(10,.741,1.69,.259),(8,.52,1.41,.22)]):
++            for i in range(count):
++                t=tau*(i+.5*(j%2))/count
++                if j>=2 and cos(t)>.595: continue
++                ball(skin,sin(t)*r,cos(t)*r*.9-.042,z+.04*cos(5*t),rad,n=12)
++        ball(skin,0,0,2.84,.48,.46,.254)
++        for s in signs:
++            ball(skin,s*1.055,.035,1.943,.355,.18,.151,s*1.3-pi/2)
++            ball('F4AE90',s*1.132,.19,1.928,.194,.048,.074,s*.2)
++            p=[]
++            for i in range(35):
++                t=i*.246-2.66
++                r=.397-.0097*i
++                p.append((s*(1.018+sin(t)*r),.18+.011*i,2.425+cos(t)*r))
++            tube(lambda u,v:'D5A469' if round(v*34-.5)%4==1 else 'EFC68C',
++                 p,[.173-.0029*i for i in range(35)],14)
++            ball('EFC68C',*p[-1],.075)
++    if lion:
++        mane='A95629'
++        ball(mane,0,-.181,1.987,1.19,.896,1.083,n=32)
++        for j in range(3):
++            for i in range(16-j*3):
++                t=tau*(i+j*.44)/(16-j*3)
++                r=[.969,.971,.62][j]
++                ball(['BB632D','AB5524','AD5726'][j],r*sin(t),[.295,-.223,-.714][j],
++                     1.983+.952*r*cos(t),.277,.373,.361,t+.32,n=14)
++        ball(mane,0,-.928,2,.47,.24,.51)
++    for s in signs:
++        if deer:
++            for c,y,a,h in [(skin,0,.283,.542),('8A462B',.148,.211,.412),('FFC993',.181,.17,.336)]:
++                ball(c,s*1.037,y,2.536,a,.16 if y==0 else .056,h,s*1.014,n=20)
++            for path in [[(.34,2.59),(.51,2.916),(.738,3.092),(.748,3.37)],
++                         [(.53,2.92),(.454,3.14)],[(.73,3.09),(.953,3.187)]]:
++                pts=[(s*x,-.113,z) for x,z in path]
++                tube('F4D096',pts,[.105,.091,.084,.076] if len(path)>2 else [.08,.067])
++                ball('F4D096',*pts[-1],.076)
++        if elephant:
++            def ear(u,v):
++                t=u*tau
++                r=sin(pi*v)
++                x=.544*r*sin(t)*(1+.2*cos(t))
++                return s*1.063+x,-.13-.22*cos(pi*v)-.11*r**4*cos(pi*v)*5,1.988+.799*r*cos(t)+s*x*.16
++            grid(lambda u,v:'C8CCDF' if v>.702 else skin,32,22,ear,poles=True)
++        if cat or lion:
++            x,z=(.849,2.659) if lion else (.851,2.548)
++            ball(skin if lion else dark,s*x,.099,z,.325,.192,.349,s*.5,n=20)
++            ball('FFCD8F' if lion else skin,s*x,.2,z-.033,.284,.128,.282)
++            ball('F5967D',s*x,.281,z-.027,.192,.071,.193)
+
+codex
+六종의 얼굴과 귀, 뿔, 갈기 형태를 잡았습니다. 이제 호랑이 줄무늬와 치타의 눈물 줄을 얼굴 곡면에 맞추고, 옷과 꼬리를 더한 뒤 기존 고양이 모델과 나란히 비교하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+
+def markings():
+    surface=lambda t,z:head(t,z,.009)
+    if deer:
+        for x,z in [(0,2.27),(.17,2.51),(-.17,2.51),(.385,2.374),(-.385,2.374)]:
+            patch(milk,surface,x,z,.061,.067)
+    if tiger:
+        for center in [0,pi]:
+            for j in range(3):
+                stripe(dark,surface,[(center+i*.063,2.319+j*.179-.074*(i/7)**2)
+                       for i in range(-7,8)],[.002+.059*sin(pi*i/14)**.69 for i in range(15)])
+            grid(dark,4,18,lambda u,v:head(center+(u-.5)*(.018+.298*sqrt(v)),2.126+.71*v,.016),False)
+        for s in signs:
+            for j in range(3):
+                stripe(dark,surface,[(s*(.875+.098*i),1.645+.198*j+.145*sin(pi*i/15))
+                       for i in range(15)],[.003+.086*sin(pi*i/14) for i in range(15)])
+            patch(milk,surface,s*.414,2.146,.101,.041)
+    if cheetah:
+        for j,(z,count) in enumerate([(1.392,16),(1.661,19),(1.94,21),(2.191,19),(2.406,16),(2.615,12),(2.744,7)]):
+            for i in range(count):
+                t=(i+.5*(j%2))*tau/count
+                if cos(t)>.695 and z<2.26: continue
+                patch(dark,surface,t,z+.035*sin(i*7),.067+.017*sin(i*4),.068-.006*j+.01*cos(i*5))
+        for s in signs:
+            tube(dark,[(s*.389,.839,1.872),(s*.383,.848,1.803),(s*.435,.814,1.715),
+                       (s*.466,.795,1.62),(s*.459,.78,1.53),(s*.405,.749,1.445)],
+                 [.039,.048,.045,.04,.031,.004])
+            for x,z in [(.591,1.621),(.697,1.578),(.625,1.507)]:
+                ball(dark,s*x,.59+.205*sqrt(1-((x-.53)/.433)**2-((z-1.59)/.242)**2),z,.032,n=8)
+
+def tail():
+    if sheep:
+        ball(skin,0,-.495,.534,.196)
+        for i in range(6):
+            ball(skin,.116*sin(i*tau/6),-.579,.54+.116*cos(i*tau/6),.098,n=10)
+    elif deer:
+        ball(milk,0,-.536,.551,.156,.151,.217)
+        ball(skin,0,-.6,.628,.133,.101,.159)
+    else:
+        pts=[]
+        for i in range(25):
+            t=i/24
+            pts.append(((.295 if elephant else 1.016)*sin(t*pi/2),-.4-.709*t,
+                        .534-.236*sin(pi*t)+(.53 if cat else -.06 if elephant else .177)*t*t))
+        radius=.104 if cat else .046 if elephant else .06
+        tube(lambda u,v:dark if cat and int(v*8)%2 else skin,pts,radius,12)
+        if cat: ball(dark,*pts[-1],radius)
+        else:
+            c='587991' if elephant else '954525'
+            ball(c,*pts[-1],radius*2,radius*2,radius*3,.6)
+            x,y,z=pts[-1]
+            ball(c,x+.07,y-.042,z+.098,radius,radius,radius*2,.65)
+
+def outfit():
+    global group
+    base,trim=cloth[kind]
+    ball(skin,0,0,.812,.581,.496,.593,n=28)
+    if deer or cat:
+        ball(milk,0,.321,.745,.373,.204,.412,n=24)
+    def body(t,z,off=.011):
+        r=sqrt(max(0,1-((z-.812)/.593)**2))+off
+        return .581*r*sin(t),.496*r*cos(t),z
+    if deer or cheetah:
+        for s in signs:
+            for a,z in [(.212,.637),(.485,.534),(.783,.649),(1.13,.514),(1.426,.628),(1.77,.495)]:
+                patch(milk if deer else dark,body,pi+s*a,z,.092,.044)
+    if tiger:
+        for s in signs:
+            for z in [.493,.627]:
+                stripe(dark,body,[(s*(1+i*.124),z+.033*sin(i*.3)) for i in range(17)],
+                       [.043*sin(pi*i/16)+.001 for i in range(17)])
+    if sheep:
+        for i in range(15):
+            ball(skin,.404*sin(i*tau/15),.341*cos(i*tau/15),.416,.132,n=12)
+    # Rounded hems, then a fitted bodice. The front gap reveals the bib.
+    hem=.378 if sheep else .415 if lion or elephant else .727
+    gap=.418 if deer or tiger else 0
+    def jacket(u,v):
+        z=hem+(.015 if v==0 else v*(1.347-hem))
+        r=sqrt(1-((z-.812)/.593)**2)+.072
+        if sheep: r+=.491*(1-v)**2
+        if v==0: r-=.085
+        t=gap+(tau-2*gap)*u
+        return .586*r*sin(t),.504*r*cos(t),z
+    grid(lambda u,v:trim if v<.118 else base,48,20,jacket,not gap)
+    if gap:
+        for u in [0,1]:
+            tube(trim,[jacket(u,i/20) for i in range(1,20)],.022)
+    if elephant:
+        ball('225983',0,.507,.683,.235,.062,.168)
+        ball(trim,0,.558,.742,.216,.024,.067)
+    if cheetah or lion:
+        tube(gold if lion else milk,[jacket(0,i/20) for i in range(1,19)],.019)
+    for s in signs:
+        if lion or elephant:
+            for z in ([.63,.833] if lion else [.96]):
+                ball(gold,.135*s,.543 if z>.7 else .513,z,.048,.031,.048)
+        if sheep or deer or elephant:
+            ball(milk,s*.171,.459,1.023,.195,.079,.127,s*.42)
+        if tiger:
+            ball(milk,s*.363,.439,.954,.066,.029,.082,yaw=s*.62)
+        group='ArmL' if s<0 else 'ArmR'
+        ball(skin,s*.683,.081,.786,.166,.173,.384,-s*.445,n=18)
+        ball(base,s*.585,.029,.994,.206,.209,.272,-s*.445)
+        ball(trim,s*.655,.056,.864,.202,.206,.069,-s*.445)
+        if sheep or deer:
+            ball('795044' if deer else 'BB9271',s*.795,.119,.54,.134,.141,.12,-s*.425)
+        if cat:
+            for j in range(2):
+                if tiger:
+                    ball(dark,s*(.722+.045*j),.079,.739-.114*j,.17-.017*j,.177-.016*j,.042,-s*.445)
+                else:
+                    for k in range(5):
+                        a=k*1.2+j*.6
+                        ball(dark,s*(.705+.045*j+.15*sin(a)),.08+.162*cos(a),.733-.123*j+.056*sin(a),.039,n=8)
+        group='Left' if s<0 else 'Right'
+        hoof='795044' if deer else 'BB9271' if sheep else skin
+        ball(skin,s*.269,0,.302,.197,.202,.217)
+        ball(hoof,s*.269,.057,.173,.217,.279,.174,n=20)
+        if elephant or lion or cat:
+            for i in range(-1,2):
+                ball('D6E2ED' if elephant else 'FFDB96',s*.269+i*.094,.302-.026*abs(i),.125,.05,.043,.061,n=10)
+        group='Body'
+    if sheep or deer:
+        for s in signs:
+            ball('A72D45' if deer else 'B12C66',s*.113,.56,.954,.113,.061,.092,s*.337)
+        ball(gold,0,.601,.952,.066)
+    if sheep:
+        for j in range(5):
+            ball(milk,.062*sin(tau*j/5),.593,.645+.062*cos(tau*j/5),.043,n=10)
+        ball(gold,0,.625,.645,.039)
+    if cheetah:
+        ball(trim,0,.562,.967,.046,.024,.078)
+        for i in range(2):
+            ball(milk,.316+.079*i,.469-.045*i,.955,.023,.022,.088,.495)
+    tail()
+
+origins={'Body':(0,0,0),'ArmL':(-.611,-.099,.692),'Left':(-.269,-.057,.173),
+         'ArmR':(.611,-.099,.692),'Right':(.269,-.057,.173)}
+for kind,skin in fur.items():
+    sheep,deer,tiger,lion,elephant,cheetah=[kind==k for k in fur]
+    cat=tiger or cheetah
+    dark='613529' if tiger else '41272A'
+    parts={k:([],[],[]) for k in origins}
+    group='Body'
+    face()
+    crown()
+    markings()
+    outfit()
+    for name,(verts,faces,colors) in parts.items():
+        me=b.data.meshes.new(name)
+        origin=Vector(origins[name])
+        me.from_pydata([Vector(v)-origin for v in verts],[],faces)
+        mats=list(dict.fromkeys(colors))
+        for c in mats: me.materials.append(material(c))
+        me.polygons.foreach_set('material_index',[mats.index(c) for c in colors])
+        me.shade_smooth()
+        me.update()
+        obj=b.data.objects.new(name,me)
+        obj.location=origin
+        b.context.collection.objects.link(obj)
+    file=folder/(kind+'.glb')
+    b.ops.export_scene.gltf(filepath=str(file),export_format='GLB',export_animations=False,export_texcoords=False)
+    data=file.read_bytes()
+    g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+    assert [o['name'] for o in g['nodes']]==list(origins)
+    print('CHECK',kind,len(data),sum(len(f) for v,f,c in parts.values()))
+    for o in list(b.data.objects): b.data.objects.remove(o,do_unlink=True)
+
+if 'preview' in sys.argv:
+    scene=b.context.scene
+    for i,k in enumerate([*fur,'cat']):
+        b.ops.import_scene.gltf(filepath=str(folder/(k+'.glb')))
+        for o in list(b.context.selected_objects):
+            for j,angle in enumerate([0,-pi/2,pi]):
+                copy=o.copy()
+                copy.rotation_euler.z=angle
+                copy.location=copy.rotation_euler.to_matrix()@o.location+Vector(((i-3)*3.41,0,3.63*(1-j)))
+                scene.collection.objects.link(copy)
+            b.data.objects.remove(o,do_unlink=True)
+    b.ops.object.camera_add(location=(0,-45,4.94))
+    cam=b.context.object
+    cam.rotation_euler=(Vector((0,0,1.69))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.type='ORTHO'
+    cam.data.ortho_scale=23.95
+    scene.camera=cam
+    scene.world=b.data.worlds.new('studio')
+    scene.world.color=(.78,.807,.855)
+    b.ops.object.light_add(type='SUN',location=(-4,-5,7))
+    sun=b.context.object
+    sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
+    sun.data.energy=2.06
+    sun.data.angle=.44
+    scene.render.engine='CYCLES'
+    scene.cycles.samples=4
+    scene.cycles.max_bounces=2
+    scene.cycles.use_denoising=True
+    scene.view_settings.view_transform='Standard'
+    scene.render.resolution_x=2100
+    scene.render.resolution_y=990
+    scene.render.filepath=str(root/'outputs/guests.png')
+    b.ops.render.render(write_still=True)
+'@ | Add-Content tools/build_guests.py -Encoding utf8
+& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 6 --python-exit-code 1 -P tools/build_guests.py -- preview *> outputs/guests.log; Get-Content outputs/guests.log -Tail 10" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 8555ms:
+01:52:24 | INFO: Blender create Mesh node Tail
+01:52:24 | INFO: Blender create Mesh node 구체.010
+01:52:24 | INFO: Blender create Mesh node 구체.011
+01:52:24 | INFO: Blender create Mesh node 구체.016
+01:52:24 | INFO: Blender create Mesh node 구체.017
+01:52:24 | INFO: glTF import finished in 0.02s
+00:07.953  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\guests.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$f='"'tools/build_guests.py';(Get-Content "'$f -Raw).Replace('"'m.roughness=.8','m.roughness=.8
+        m.use_nodes=True
+        bs=m.node_tree.nodes.get(\"Principled BSDF\")
+        bs.inputs[\"Base Color\"].default_value=m.diffuse_color
+        bs.inputs[\"Roughness\"].default_value=.8').Replace('copy.rotation_euler.z=angle','copy.rotation_mode=\"XYZ\"
+                copy.rotation_euler.z=angle').Replace('scene.world.color=(.78,.807,.855)','scene.world.use_nodes=True
+    scene.world.node_tree.nodes.get(\"Background\").inputs[0].default_value=(.78,.807,.855,1)').Replace('x=.544*r*sin(t)','x=-.544*r*sin(t)')|Set-Content "'$f -Encoding utf8
+& '"'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 6 --python-exit-code 1 -P tools/build_guests.py -- preview *> outputs/guests.log; Select-String 'CHECK|Error|Saved' outputs/guests.log" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 8851ms:
+
+outputs\guests.log:7:    + FullyQualifiedErrorId : NativeCommandError
+outputs\guests.log:10:Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppDat
+a\\Roaming\\Blender Foundation\\Blender\\5.0\\extensions\\.cache').
+outputs\guests.log:28:CHECK sheep 456944 13712
+outputs\guests.log:42:CHECK deer 364568 10722
+outputs\guests.log:56:CHECK tiger 361736 10534
+outputs\guests.log:70:CHECK lion 420400 12822
+outputs\guests.log:84:CHECK elephant 291520 8848
+outputs\guests.log:98:CHECK cheetah 489284 13468
+outputs\guests.log:153:00:08.266  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gume
+ong-iso\outputs\guests.png'
+
+
+
+codex
+GLB를 다시 불러와 세 방향으로 확인했습니다. 양의 꽃 장식과 사자의 귀가 일부 가려지고, 치타 팔의 점이 표면에서 튀어나와 보여서 다듬고 있습니다. 치타 꼬리에도 점무늬를 넣어 호랑이와 구분하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$f='"'tools/build_guests.py';(Get-Content "'$f -Raw).Replace('"'grid(c,3,len(centers)-1,point,False)','grid(c,3,len(centers)-1,point,False)  # orient along increasing longitude').Replace('    def point(u,v):
+        i=round(v*(len(centers)-1))','    if centers[0][0]>centers[-1][0]:
+        centers,widths=centers[::-1],widths[::-1]
+    def point(u,v):
+        i=round(v*(len(centers)-1))').Replace('y=D+.012','y=D-.023').Replace('    nose=',\"    if sheep: ball('FFE4C5',0,.733,1.668,.243,.061,.138)
+    nose=\").Replace('(.849,2.659)','(.874,2.755)').Replace('ball(skin if lion else dark,s*x,.099','offset=.408 if lion else 0
+            ball(skin if lion else dark,s*x,offset+.099').Replace('s*x,.2,z-.033','s*x,offset+.2,z-.033').Replace('s*x,.281,z-.027','s*x,offset+.281,z-.027').Replace('y+(.06 if deer else 0)','y+(.088 if deer else 0)').Replace('if not cheetah:', 'if not cat:').Replace('s*.53,.59,1.59,.433,.205,.242','s*.509,.59,1.604,.448,.205,.241').Replace('s*.865,.461,1.615','s*.834,.461,1.615').Replace('(.591,1.621),(.697,1.578),(.625,1.507)','(.591,1.621),(.697,1.578),(.625,1.534)').Replace('((x-.53)/.433)**2-((z-1.59)/.242)**2','((x-.509)/.448)**2-((z-1.604)/.241)**2').Replace('tube(lambda u,v:dark if cat and int(v*8)%2 else skin,pts,radius,12)','
+        def tail_color(u,v):
+            if tiger and int(v*8)%2: return dark
+            if cheetah and (v>.85 or ((u*5+int(v*8)*.5)%1-.5)**2+((v*8)%1-.5)**2<.104): return dark
+            return skin
+        tube(tail_color,pts,radius,32 if cheetah else 12)').Replace('for i in range(25):','for i in range(65):').Replace('t=i/24','t=i/64').Replace('-.4-.709*t','-.37-.709*t').Replace('-.495,.534','-.604,.534').Replace('-.579,.54','-.701,.54').Replace(',.593,.645',',.65,.645').Replace('0,.625,.645','0,.686,.645').Replace('ball(dark,s*(.705+.045*j+.15*sin(a)),.08+.162*cos(a),.733-.123*j+.056*sin(a),.039,n=8)','r=.153-.014*j
+                        ball(dark,s*(.707+.052*j+r*.9*sin(a)),.081+r*cos(a),.733-.112*j+r*.43*sin(a),.04,n=8)').Replace('sun.data.energy=2.06','sun.data.energy=1.55').Replace('(.78,.807,.855,1)','(.57,.594,.645,1)').Replace('1.913,.113','1.913,.113').Replace('1.724,.01','1.724,.007').Replace('grid(c,n,3,point)','grid(c,n,3,point,poles=False)').Replace('v>.702','v>.702')|Set-Content "'$f -Encoding utf8
+& '"'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 6 --python-exit-code 1 -P tools/build_guests.py -- preview *> outputs/guests.log; Select-String 'CHECK|Error|Saved' outputs/guests.log" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 8798ms:
+
+outputs\guests.log:7:    + FullyQualifiedErrorId : NativeCommandError
+outputs\guests.log:10:Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppDat
+a\\Roaming\\Blender Foundation\\Blender\\5.0\\extensions\\.cache').
+outputs\guests.log:28:CHECK sheep 460316 13840
+outputs\guests.log:42:CHECK deer 364568 10722
+outputs\guests.log:56:CHECK tiger 372884 10758
+outputs\guests.log:70:CHECK lion 437680 13302
+outputs\guests.log:84:CHECK elephant 308800 9328
+outputs\guests.log:98:CHECK cheetah 567668 15228
+outputs\guests.log:153:00:08.219  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gume
+ong-iso\outputs\guests.png'
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$f='"'tools/build_guests.py';(Get-Content "'$f -Raw).Replace('"'y=D-.023','y=D+.008').Replace('if poles and j in (0,m) and i:',\"if i and ((poles and j==0) or (poles is True and j==m)):\").Replace('grid(c,n,3,point,poles=False)',\"grid(c,n,3,point,poles='center')\").Replace('s*.509,.59,1.604,.448,.205,.241','s*.478,.602,1.604,.481,.216,.241').Replace('.59+.205*sqrt(1-((x-.509)/.448)', '.602+.216*sqrt(1-((x-.478)/.481)').Replace('        '+[char]10+'        def tail_color',''+[char]10+'        def tail_color') | Set-Content "'$f -Encoding utf8
+& '"'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 6 --python-exit-code 1 -P tools/build_guests.py -- preview *> outputs/guests.log; Select-String 'CHECK|Error|Saved' outputs/guests.log" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 8820ms:
+
+outputs\guests.log:7:    + FullyQualifiedErrorId : NativeCommandError
+outputs\guests.log:10:Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppDat
+a\\Roaming\\Blender Foundation\\Blender\\5.0\\extensions\\.cache').
+outputs\guests.log:28:CHECK sheep 460316 13840
+outputs\guests.log:42:CHECK deer 358856 10722
+outputs\guests.log:56:CHECK tiger 372212 10758
+outputs\guests.log:70:CHECK lion 437680 13302
+outputs\guests.log:84:CHECK elephant 308800 9328
+outputs\guests.log:98:CHECK cheetah 532724 15228
+outputs\guests.log:153:00:08.157  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gume
+ong-iso\outputs\guests.png'
+
+
+
+codex
+블렌더로 **동물 손님 6종을 제작하고 옷까지 입혔습니다.**
+
+![동물 손님 6종 앞·옆·뒤 비교](outputs/guests.png)
+
+맨 오른쪽은 비교용 기존 고양이 모델입니다.
+
+| 동물 | 의상 | 모델 파일 |
+|---|---|---|
+| 양 | 꽃 장식 분홍 원피스 | [sheep.glb](shop3d/models/sheep.glb) |
+| 사슴 | 초록 재킷과 빨간 나비넥타이 | [deer.glb](shop3d/models/deer.glb) |
+| 호랑이 | 파란 야구 점퍼 | [tiger.glb](shop3d/models/tiger.glb) |
+| 사자 | 금단추가 달린 붉은 재킷 | [lion.glb](shop3d/models/lion.glb) |
+| 코끼리 | 주머니가 달린 하늘색 셔츠 | [elephant.glb](shop3d/models/elephant.glb) |
+| 치타 | 청록색 트레이닝복 | [cheetah.glb](shop3d/models/cheetah.glb) |
+
+기존 손님과 크기, 얼굴 비율, 팔다리 노드 구조를 맞췄으며, GLB를 다시 불러와 앞·옆·뒤 렌더링까지 확인했습니다.
+
+게임 내 손님 출현 목록은 변경하지 않았으며, 실제 게임에서의 걷기 동작은 아직 검증하지 않았습니다.
+tokens used
+32,931
+블렌더로 **동물 손님 6종을 제작하고 옷까지 입혔습니다.**
+
+![동물 손님 6종 앞·옆·뒤 비교](outputs/guests.png)
+
+맨 오른쪽은 비교용 기존 고양이 모델입니다.
+
+| 동물 | 의상 | 모델 파일 |
+|---|---|---|
+| 양 | 꽃 장식 분홍 원피스 | [sheep.glb](shop3d/models/sheep.glb) |
+| 사슴 | 초록 재킷과 빨간 나비넥타이 | [deer.glb](shop3d/models/deer.glb) |
+| 호랑이 | 파란 야구 점퍼 | [tiger.glb](shop3d/models/tiger.glb) |
+| 사자 | 금단추가 달린 붉은 재킷 | [lion.glb](shop3d/models/lion.glb) |
+| 코끼리 | 주머니가 달린 하늘색 셔츠 | [elephant.glb](shop3d/models/elephant.glb) |
+| 치타 | 청록색 트레이닝복 | [cheetah.glb](shop3d/models/cheetah.glb) |
+
+기존 손님과 크기, 얼굴 비율, 팔다리 노드 구조를 맞췄으며, GLB를 다시 불러와 앞·옆·뒤 렌더링까지 확인했습니다.
+
+게임 내 손님 출현 목록은 변경하지 않았으며, 실제 게임에서의 걷기 동작은 아직 검증하지 않았습니다.

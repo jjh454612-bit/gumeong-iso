@@ -1,0 +1,2557 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27053-a1e4-7501-9044-8ba19444e251
+--------
+user
+대표님 지시로 날씨 연출을 구현해 주세요. 방금 답해 주신 내용 그대로입니다.
+- 눈·비 내리기 (sim.weather 와 연결: rain/snow)
+- 눈 쌓이기, 동물이 밟으면 눈 발자국이 남고 서서히 사라짐
+- 비 오면 물웅덩이가 생기고 그치면 마름, 웅덩이에 빗방울 파장, 동물이 밟으면 발 파장
+대표님: "무거운지 생각하지마. 안 돌아가면 개구린 폰이니까" — 성능 때문에 줄이지 말고 가장 예쁘게.
+
+codex
+먼저 `sim.weather`와 동물 이동, 지형 렌더링 코드를 확인하겠습니다. 눈과 웅덩이가 날씨가 바뀐 뒤에도 자연스럽게 남고, 동물 발에 맞춰 반응하도록 연결하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -Name; git status --short; rg -n 'sim\\.weather' | Select-Object -First 35" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 347ms:
+.godot
+art
+docs
+fonts
+outputs
+shop3d
+tools
+web
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+fatal: not a git repository (or any of the parent directories): .git
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -in 'weather|snow|rain|func _draw|func _process' main.gd; Get-ChildItem web -Name; Get-ChildItem tools -Name; Get-Command godot*; Get-ChildItem .. -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2225ms:
+102:	_pick_weather()
+389:func _process(dt: float) -> void:
+662:var weather := "sun"
+663:var weather_icon: TextureRect
+689:func _pick_weather() -> void:
+690:	var pool: Array = {"봄": ["sun", "sun", "cloud", "rain"], "여름": ["sun", "sun", "rain", "rain", "cloud"],
+691:		"가을": ["sun", "cloud", "cloud", "rain"], "겨울": ["snow", "snow", "cloud", "sun"]}[_season()]
+692:	weather = pool[randi() % pool.size()]
+736:	weather_icon = TextureRect.new(); weather_icon.position = Vector2(6, 3); weather_icon.size = Vector2(20, 20)
+737:	weather_icon.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED; left.add_child(weather_icon)
+770:	weather_icon.texture = _hud("w_" + weather)
+780:	_pick_weather(); _refresh_hud()
+index.apple-touch-icon.png
+index.apple-touch-icon.png.import
+index.audio.position.worklet.js
+index.audio.worklet.js
+index.html
+index.icon.png
+index.icon.png.import
+index.js
+index.pck
+index.png
+index.png.import
+index.wasm
+bottom_bar_fix.png
+bottom_bar_fix.png.import
+build_guests.py
+build_yard.py
+cap.gd
+cap.gd.uid
+cap_menu.gd
+cap_menu.gd.uid
+cap_order.gd
+cap_order.gd.uid
+cap_stock.gd
+cap_stock.gd.uid
+cap_street.gd
+cap_street.gd.uid
+cut.gd
+cut.gd.uid
+cut_hud.py
+cut_out.py
+cut_road.py
+order_title_fix.png
+order_title_fix.png.import
+preview.png
+preview.png.import
+preview_hud.png
+preview_hud.png.import
+preview_out.png
+preview_out.png.import
+preview_road.png
+preview_road.png.import
+preview_small.png
+preview_small.png.import
+preview_stock.png
+preview_stock.png.import
+preview_stock2.png
+preview_stock2.png.import
+preview_ui.png
+preview_ui.png.import
+run.log
+serve_web.js
+street_view.png
+street_view.png.import
+sz_menu.gd
+sz_menu.gd.uid
+test_editcam.gd
+test_editcam.gd.uid
+test_layout_nav.gd
+top_menu_fix.png
+top_menu_fix.png.import
+.claude
+.codex-attachments
+ai-office
+gumeong
+gumeong-iso
+outputs
+templates
+work
+참고_고양이_앞옆뒤.png
+참고_물품.png
+캐릭터_앞모습.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem shop3d -Name; rg -n 'weather|sim\\b' -g '*.gd' | Select-Object -First 55; Get-Content project.godot -TotalCount 55; Get-ChildItem docs -Name; Get-ChildItem ..\\work -Name; Get-ChildItem C:\\Users\\jjh45\\Downloads -Filter '*Godot*' -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 335ms:
+models
+courier.glb
+courier.glb.import
+delivery.gd
+delivery.gd.uid
+layout.gd
+layout.gd.uid
+shop.gd
+shop.gd.uid
+shop.tscn
+simulation.gd
+simulation.gd.uid
+store.glb
+store.glb.import
+tail_motion.gd
+tail_motion.gd.uid
+walk.gd
+walk.gd.uid
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="援щ찉媛寃??ㅼ슦湲?(?꾩씠?뚮찓?몃┃)"
+run/main_scene="res://shop3d/shop.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=360
+window/size/viewport_height=640
+window/size/window_width_override=360
+window/size/window_height_override=640
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep_width"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
+2d/snap/snap_2d_transforms_to_pixel=true
+order_mockup.jpg
+order_mockup.jpg.import
+screen_mockup.jpg
+screen_mockup.jpg.import
+gait
+trip_film
+check_business.gd
+check_shop.gd
+delivery.py
+export_shop.py
+front_check.gd
+gallery.gd
+input_shop.gd
+layout-39668.cfg
+layout-41020.cfg
+layout-44448.cfg
+outfits.gd
+raccoon.py
+run_delivery.gd
+shop.py
+shop_assets.py
+shop_large.py
+test_controls.gd
+test_layout.gd
+test_zoom.gd
+van.py
+van_view.gd
+verify_cold.gd
+walk_preview.gd
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64.exe.zip
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'weather|func |sim\\b' shop3d/shop.gd | Select-Object -First 155; rg -n 'weather|position|walk' shop3d/simulation.gd; Get-Content ..\\work\\check_shop.gd -Encoding utf8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 340ms:
+8:var sim := preload("res://shop3d/simulation.gd").new()
+30:func _ready() -> void:
+48:	add_child(sim)
+54:		button.theme = sim.mode_btn.theme
+55:		sim._gold_btn(button)
+56:	for f in sim.furniture:
+78:func model(id: String, parent: Node = self) -> Node3D:
+87:func block(parent: Node, pos: Vector3, size: Vector3, color: String) -> void:
+98:func build_fridge(f) -> void:
+125:func take_drink(cu: Dictionary,j: int) -> void:
+127:	var start: Vector3=sim.fridge.goods[j].global_position
+129:	end+=(sim.fridge.model.position-world_point(cu.pos)).normalized()*0.72
+135:func furniture_position(kind:String,c:Vector2i,turn:int) -> Vector3:
+139:		var direction: Vector2i=sim.DIRS[turn]
+144:func frame_shop() -> void:
+147:func toggle_zoom() -> void:
+153:func cell_position(cell: Vector2i) -> Vector3:
+156:func world_point(p: Vector2) -> Vector3:
+159:func floor_hit(point: Vector2) -> Vector3:
+162:func _unhandled_input(event: InputEvent) -> void:
+163:	if sim.order_panel.visible: return
+164:	if sim.edit_mode:
+214:	if close and sim.in_room(cell):
+217:func popup(t: String, cell: Vector2i, color: Color) -> void:
+219:	label.theme = sim.mode_btn.theme
+233:func _process(delta: float) -> void:
+236:	clerk.position = cell_position(sim._owner_cell())
+237:	clerk.rotation.y = sim._counter().turn*PI/2 + 0.22
+238:	for f in sim.furniture:
+251:	for cu in sim.customers:
+252:		if is_same(cu.shelf,sim.fridge) and (cu.state=="pick" or cu.get("taking",0.0)>0): opening=true
+253:	openness=move_toward(openness,1.0 if opening and not sim.edit_mode else 0.0,delta*2.25)
+257:	for cu in sim.customers:
+273:			if cu.state == "pay": heading = cell_position(sim.counter_cell) - pos
+277:		actor.visible = not sim.edit_mode and absf(pos.x)<37.0
+283:	if sim.edit_mode: return
+286:		focus = (delivery.focus() if pan.is_zero_approx() and not sim.edit_mode else pan) + Vector3.UP*1.5
+294:func orbit_camera(delta: Vector2) -> void:
+extends SceneTree
+func _initialize():
+	run.call_deferred()
+func run():
+	var g = load("res://shop3d/shop.tscn").instantiate()
+	root.add_child(g)
+	current_scene = g
+	for p in g.courier.find_children("*","MeshInstance3D"):
+		print(p.name, " ",p.mesh.surface_get_arrays(0)[Mesh.ARRAY_COLOR] != null)
+	await create_timer(0.5).timeout
+	for n in ["room","close"]:
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../outputs/godot_"+n+".png"))
+		g.toggle_zoom()
+	await process_frame
+	var e = InputEventScreenTouch.new()
+	e.pressed = true
+	e.position = g.camera.unproject_position(g.cell_position(Vector2i(4,4)))
+	root.push_input(e)
+	await create_timer(1.3).timeout
+	print("movement: ",g.courier.position)
+	g.get_node("HUD/Controls/Legacy").pressed.emit()
+	await create_timer(0.5).timeout
+	print("legacy: ",current_scene.name)
+	quit()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/shop.gd -Encoding utf8 | Select-Object -First 86 -Skip 0; Get-Content shop3d/shop.gd -Encoding utf8 | Select-Object -Skip 143 -First 18; Get-Content shop3d/shop.gd -Encoding utf8 | Select-Object -Skip 232; Get-Content shop3d/simulation.gd -Encoding utf8 -TotalCount 55; Get-Content shop3d/shop.tscn -TotalCount 65; rg -n 'road|ground|grass|floor|street|sidewalk|snow' ../work -g \"shop*.py\"" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 381ms:
+extends Node3D
+
+const GRID := 7
+const CELL := 21.6 / GRID
+const CENTER := Vector2i(3, 3)
+@onready var courier: Node3D = $Courier
+@onready var camera: Camera3D = $Camera
+var sim := preload("res://shop3d/simulation.gd").new()
+var delivery := preload("res://shop3d/delivery.gd").new()
+var layout := preload("res://shop3d/layout.gd").new()
+var clerk: Node3D
+var doors: Array[Node3D] = []
+var restocking := false
+var openness := 0.0
+var actors := {}
+var cache := {}
+var pan := Vector3.ZERO
+var press := Vector2.ZERO
+var moved := false
+var elapsed := 0.0
+var close := false
+var orbit_yaw := 45.0
+var orbit_pitch := 38.0
+var orbit_distance := 37.0
+var touch_points := {}
+var pinch_distance := 0.0
+var orbiting := false
+var orbit_start := Vector2.ZERO
+
+func _ready() -> void:
+	preload("res://shop3d/tail_motion.gd").new().attach(courier, "raccoon")
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+	for part in $Store.find_children("*", "MeshInstance3D"):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for part in courier.find_children("*", "MeshInstance3D"):
+		if part.name == "Head":
+			var fur := ShaderMaterial.new()
+			fur.shader = Shader.new()
+			fur.shader.code = """
+shader_type spatial;
+void fragment() {
+	ALBEDO = OUTPUT_IS_SRGB ? pow(COLOR.rgb, vec3(0.454545)) : COLOR.rgb;
+	ROUGHNESS = 0.9;
+}
+"""
+			part.material_override = fur
+	preload("res://shop3d/walk.gd").new().bind(courier,"raccoon")
+	add_child(sim)
+	$HUD.layer = 0
+	$HUD/Hint.hide()
+	$HUD/Controls.offset_top = -151
+	$HUD/Controls.offset_bottom = -107
+	for button in $HUD/Controls.get_children():
+		button.theme = sim.mode_btn.theme
+		sim._gold_btn(button)
+	for f in sim.furniture:
+		f.model = model(f.kind)
+		if f.kind=="fridge":
+			build_fridge(f)
+		if f.kind == "shelf":
+			f.model.scale=Vector3((CELL-0.015)/2.894,1,1.38)
+			f.goods = []
+			for j in f.slots.size():
+				var item := model(f.want[j], f.model)
+				var count := 7 if f.slots.size()==20 else 4
+				var row := floori(float(j)/count)
+				var n := mini(count,f.slots.size()-row*count)
+				item.position = Vector3((j%count-(n-1)*0.5)*2.48/n,0.26+row*0.871,0.35)
+				f.goods.append(item)
+	clerk = model("cat")
+	add_child(layout)
+	layout.setup(self)
+	add_child(delivery)
+	delivery.setup(self)
+	get_viewport().size_changed.connect(frame_shop)
+	frame_shop()
+
+func model(id: String, parent: Node = self) -> Node3D:
+	if not cache.has(id):
+		cache[id] = load("res://shop3d/models/" + id + ".glb")
+	var instance: Node3D = cache[id].instantiate()
+	parent.add_child(instance)
+	if instance.has_node("Tail"):
+		preload("res://shop3d/tail_motion.gd").new().attach(instance, id)
+	return instance
+
+func frame_shop() -> void:
+	camera.size = orbit_distance
+
+func toggle_zoom() -> void:
+	close = not close
+	pan = Vector3.ZERO
+	orbit_distance = 22.0 if close else 37.0
+	frame_shop()
+
+func cell_position(cell: Vector2i) -> Vector3:
+	return world_point(Vector2(cell))
+
+func world_point(p: Vector2) -> Vector3:
+	return Vector3(p.x - CENTER.x, 0, p.y - CENTER.y) * CELL
+
+func floor_hit(point: Vector2) -> Vector3:
+	return Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+
+func _process(delta: float) -> void:
+	elapsed += delta
+	$HUD/Controls.visible = false
+	clerk.position = cell_position(sim._owner_cell())
+	clerk.rotation.y = sim._counter().turn*PI/2 + 0.22
+	for f in sim.furniture:
+		f.model.position = furniture_position(f.kind,f.cell,f.turn)
+		f.model.rotation.y = f.turn*PI/2
+		if f==layout.selected: layout.preview()
+		if f.kind == "freezer":
+			# Keep the outdoor row usable when the freezer is moved.
+			var p: Vector3 = f.model.position
+			$Yard/SandwichBoard.position.x = 3.08 if p.z > 10 and absf(p.x + 3.08) < 3 else -3.08
+			$Yard/Flowerpot.visible = p.z < 10 or absf(p.x + 9.4) > 2.8
+			$Yard/RightPot.visible = p.z < 10 or absf(p.x - 10.05) > 2.8
+		if f.has("goods"):
+			for j in f.goods.size(): f.goods[j].visible = f.slots[j] != ""
+	var opening:=restocking
+	for cu in sim.customers:
+		if is_same(cu.shelf,sim.fridge) and (cu.state=="pick" or cu.get("taking",0.0)>0): opening=true
+	openness=move_toward(openness,1.0 if opening and not sim.edit_mode else 0.0,delta*2.25)
+	doors[0].rotation.y=-1.44*smoothstep(0,1,openness)
+	doors[1].rotation.y=-doors[0].rotation.y
+	var active := {}
+	for cu in sim.customers:
+		var id: int = cu.node.get_instance_id()
+		active[id] = true
+		var pos := world_point(cu.pos)
+		if not actors.has(id):
+			actors[id] = model(cu.animal)
+			actors[id].position = pos
+			preload("res://shop3d/walk.gd").new().bind(actors[id],cu.animal)
+			actors[id].scale = Vector3.ONE * (0.67 if cu.animal in ["chick","hamster"] else 0.83)
+		var actor: Node3D = actors[id]
+		var heading := pos - actor.position
+		heading.y = 0
+		var travel := heading.length()
+		var walking := travel > 0.00001
+		if not walking:
+			if cu.state == "pick": heading = cell_position(cu.shelf.cell) - pos
+			if cu.state == "pay": heading = cell_position(sim.counter_cell) - pos
+		if heading.length_squared() > 0.000001:
+			actor.rotation.y = lerp_angle(actor.rotation.y,atan2(heading.x,heading.z),1.0-exp(-17*delta))
+		actor.position = pos
+		actor.visible = not sim.edit_mode and absf(pos.x)<37.0
+		actor.get_node("Walk").advance(travel/actor.scale.x,delta)
+	for id in actors.keys():
+		if not active.has(id):
+			actors[id].queue_free()
+			actors.erase(id)
+	if sim.edit_mode: return
+	var focus := Vector3(0,0.55,0)
+	if close:
+		focus = (delivery.focus() if pan.is_zero_approx() and not sim.edit_mode else pan) + Vector3.UP*1.5
+	var yaw:=deg_to_rad(orbit_yaw)
+	var pitch:=deg_to_rad(clampf(orbit_pitch,28,62))
+	var target:=focus+Vector3.UP*1.2
+	var desired:=target+Vector3(cos(pitch)*sin(yaw),sin(pitch),cos(pitch)*cos(yaw))*orbit_distance
+	camera.position=camera.position.lerp(desired,1.0-exp(-7*delta))
+	camera.look_at(target)
+
+func orbit_camera(delta: Vector2) -> void:
+	orbit_yaw=wrapf(orbit_yaw-delta.x*0.32,-180,180)
+	orbit_pitch=clampf(orbit_pitch+delta.y*0.24,28,62)
+extends "res://main.gd"
+
+const GUESTS := ["rabbit", "bear", "penguin", "turtle", "chick", "dog", "gcat", "hamster", "wdog", "wcat"]
+var next_guest := 0
+var fridge: Dictionary
+
+func _build_room() -> void:
+	pass
+
+func _unhandled_input(_event: InputEvent) -> void:
+	pass
+
+func _ready() -> void:
+	super()
+	hide()
+	cam.enabled = false
+	for f in furniture:
+		f.turn = 0 if f.kind == "counter" else 1
+		if f.kind=="fridge": fridge=f
+		if f.kind=="shelf" and "drink" in f.want:
+			f.slots=f.slots.filter(func(id): return id!="drink")
+			f.want=f.slots.duplicate()
+	fridge.slots=[]
+	for i in 10: fridge.slots.append("drink")
+	fridge.want=fridge.slots.duplicate()
+	furniture.append({"kind":"freezer","cell":Vector2i(1,7),"turn":0,"flip":false})
+	var restored := restore_layout()
+	_spawn_customer()
+	var guest: Dictionary=customers.back()
+	guest.cell=DOOR
+	guest.pos=Vector2(DOOR)
+	guest.shelf=fridge
+	guest.state="in"
+	_go(guest,_stand_cell(fridge))
+	if restored: return
+	for i in range(3):
+		_spawn_customer()
+		var cu: Dictionary = customers.back()
+		cu.cell = [Vector2i(3, 1), Vector2i(6, 4), Vector2i(2, 5)][i]
+		cu.pos = Vector2(cu.cell)
+		cu.shelf = furniture[[0,3,1][i]]
+		cu.state = "in"
+		_go(cu, _stand_cell(cu.shelf))
+
+func _spawn_customer() -> void:
+	super()
+	customers.back().animal = GUESTS[next_guest]
+	next_guest = (next_guest + 1) % GUESTS.size()
+
+func _update_customer(cu: Dictionary, dt: float) -> bool:
+	if cu.get("taking",0.0)>0:
+		cu.taking-=dt
+		return true
+	var cold: bool = cu.state=="pick" and is_same(cu.shelf,fridge)
+	var before: Array = _stocked_slots(fridge) if cold else []
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shop3d/shop.gd" id="1"]
+[ext_resource type="PackedScene" path="res://shop3d/store.glb" id="2"]
+[ext_resource type="PackedScene" path="res://shop3d/courier.glb" id="3"]
+
+[ext_resource type="PackedScene" path="res://shop3d/models/yard.glb" id="4"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.52, 0.69, 0.67, 1)
+ambient_light_source = 3
+ambient_light_color = Color(1, 0.96, 0.91, 1)
+ambient_light_energy = 0.42
+
+[node name="Shop3D" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Store" parent="." instance=ExtResource("2")]
+
+[node name="Yard" parent="." instance=ExtResource("4")]
+
+[node name="Courier" parent="." instance=ExtResource("3")]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-54, 34, 0)
+light_color = Color(1, 0.98, 0.97, 1)
+light_energy = 0.235
+shadow_bias = 0.15
+shadow_normal_bias = 2.0
+shadow_enabled = true
+directional_shadow_max_distance = 70.0
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(30, 26.85, 30)
+rotation_degrees = Vector3(-29.8, 45, 0)
+projection = 1
+keep_aspect = 1
+near = 0.05
+far = 500.0
+size = 33.5
+current = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Controls" type="HBoxContainer" parent="HUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -124.0
+offset_right = 124.0
+offset_top = -68.0
+offset_bottom = -24.0
+theme_override_constants/separation = 12
+
+[node name="Hint" type="Label" parent="HUD"]
+anchor_right = 1.0
+offset_top = 48.0
+horizontal_alignment = 1
+../work\shop.py:38:group('07 | Oak floor')
+../work\shop_large.py:32:group('07 | Oak floor')
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools/build_yard.py -Encoding utf8 -TotalCount 105; Get-Content shop3d/walk.gd -Encoding utf8 -TotalCount 80; rg -n 'courier|advance' shop3d/delivery.gd; rg -n 'ROAD|SIDE|spawn_customer|outside' main.gd; Get-ChildItem outputs -Name | Select-Object -Last 15" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 363ms:
+"""Run from project root with Blender -b -P tools/build_yard.py."""
+import bpy as b
+from math import sin, cos, pi, tau
+from mathutils import Vector
+from pathlib import Path
+from random import Random
+
+b.ops.wm.read_factory_settings(use_empty=True)
+root = Path(__file__).resolve().parents[1]
+out = root / 'outputs/yard'
+scene = b.context.scene
+rng = Random(48)
+assets = {}
+parts = []
+mesh = b.ops.mesh
+
+def paint(color, bevel=0):
+    o = b.context.object
+    mat = b.data.materials.get(color)
+    if not mat:
+        mat = b.data.materials.new(color)
+        mat.diffuse_color = [((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(color)] + [1]
+        mat.roughness = .72
+        mat.use_nodes = True
+        shader = mat.node_tree.nodes.get("Principled BSDF")
+        shader.inputs["Base Color"].default_value = mat.diffuse_color
+        shader.inputs["Roughness"].default_value = .72
+    o.data.materials.append(mat)
+    if bevel:
+        mod = o.modifiers.new('Edge', 'BEVEL')
+        mod.width, mod.segments = bevel, 2
+        b.ops.object.modifier_apply(modifier=mod.name)
+    parts.append(o)
+    return o
+
+def box(p, size, color, bevel=.03, rot=(0,0,0)):
+    mesh.primitive_cube_add(size=1, location=p, rotation=rot)
+    o = b.context.object
+    o.dimensions = size
+    b.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    return paint(color,bevel)
+
+def rod(a, end, r, color, tip=None, n=12):
+    d = Vector(end)-Vector(a)
+    mesh.primitive_cone_add(vertices=n, radius1=r, radius2=r if tip is None else tip,
+                            depth=d.length, location=Vector(a)+d/2,
+                            rotation=d.to_track_quat('Z','Y').to_euler())
+    return paint(color)
+
+def post(z,h,r,c,tip=None,x=0,y=0,n=24):
+    return rod((x,y,z),(x,y,z+h),r,c,tip,n)
+
+def oval(p,s,c):
+    mesh.primitive_ico_sphere_add(subdivisions=2,radius=1,location=p)
+    o=paint(c)
+    o.scale=s
+    return o
+
+def finish(name,x,y,angle=0):
+    b.ops.object.select_all(action='DESELECT')
+    for o in parts: o.select_set(True)
+    b.context.view_layer.objects.active=parts[0]
+    if len(parts)>1: b.ops.object.join()
+    b.ops.object.transform_apply(location=True,rotation=True,scale=True)
+    o=b.context.object
+    o.name=o.data.name=name
+    o.location=(x,y,0)
+    o.rotation_euler.z=angle
+    assets[name]=o
+    parts.clear()
+
+def copy(name,x,y,s=1,a=0):
+    o=assets[name].copy()
+    scene.collection.objects.link(o)
+    o.location=(x,y,0)
+    o.scale=(s,)*3
+    o.rotation_euler.z=a
+    return o
+
+cream,gold,wood,dark,ink='FFF0D8','FFC254','C77A42','85452D','283D42'
+blue,navy='458BD6','305898'
+box((0,0,-.22),(160,160,.42),'A6CB70',0)
+finish('Lawn',0,0)
+
+# Two hinged chalk faces with a little striped awning and a chalk paw.
+for side in (-1,1):
+    t=-side*.245
+    def board(x,z,d,w,h,depth,c,bev=.02):
+        box((x,side*.68+side*d*cos(t)-z*sin(-t),z*cos(t)+side*d*sin(t)),
+            (w,depth,h),c,bev,(-t,0,0))
+    for x in (-.97,.97): board(x,1.35,0,.19,2.74,.18,wood)
+    for z in (.58,2.58): board(0,z,0,1.9,.18,.16,wood)
+    board(0,1.58,0,1.8,1.94,.11,ink)
+    for i in range(7): board((i-3)*.24,2.32,.075,.24,.24,.045,cream if i%2 else 'ED7050')
+    for x,z,r in [(0,1.43,.24),(-.32,1.65,.095),(-.12,1.84,.11),(.12,1.84,.11),(.32,1.65,.095)]:
+        oval((x,side*(.759-z*.25),z),(r,.052,r*.93),cream)
+    for z,w in [(1,.98),(.84,.64)]: board(0,z,.07,w,.044,.03,gold,.01)
+for x in (-.97,.97): rod((x,-.43,1),(x,.43,1),.036,dark)
+rod((-1.1,0,2.56),(1.1,0,2.56),.083,gold)
+finish('SandwichBoard',-3.08,-11.92,.32)
+
+for z,w,h,c in [(.012,3,1.61,dark),(.036,2.84,1.46,'F6C374'),(.055,2.68,1.30,'B95632')]:
+    box((0,0,z),(w,h,.032),c,.014)
+for i in range(-9,10):
+    box((i*.137,0,.076),(.072,1.14,.019),'D67743',.008)
+extends Node
+
+var stride := 1.46
+var phase := 0.0
+var weight := 0.0
+var species: String
+var torso := Node3D.new()
+var feet: Array[Node3D] = []
+var rest: Array[Vector3] = []
+var arms: Array[Node3D] = []
+var cane: Node3D
+var grip: Node3D
+
+func bind(actor: Node3D, kind: String) -> void:
+	name = "Walk"
+	actor.add_child(self)
+	species = kind
+	stride = {"turtle":1.14, "penguin":1.23, "chick":1.26, "raccoon":1.62}.get(kind,1.46)
+	torso.name = "Torso"
+	actor.add_child(torso)
+	torso.position.y = 0.58
+	for node in actor.get_children():
+		if node == self or node == torso: continue
+		match node.name:
+			&"Left", &"Right":
+				feet.append(node)
+				rest.append(node.position)
+			&"Cane": cane = node
+			&"Grip": grip = node
+			&"ArmL", &"ArmR":
+				var shoulder := Node3D.new()
+				torso.add_child(shoulder)
+				shoulder.position = Vector3(node.position.x,0.44,0.03)
+				node.reparent(shoulder,true)
+				arms.append(shoulder)
+			_: node.reparent(torso,true)
+
+# A planted foot travels backwards in local space at the exact forward speed.
+func step_at(t: float, stance: float) -> Vector2:
+	var half := stride * stance * 0.5
+	if t < stance: return Vector2(half - stride*t,0)
+	var u := (t-stance)/(1.0-stance)
+	return Vector2(lerpf(-half,half,smoothstep(0,1,u)),sin(PI*u)**2)
+
+func advance(distance: float, dt: float) -> void:
+	if distance > 0.00001:
+		phase = fposmod(phase+distance/stride,1.0)
+		weight = move_toward(weight,1.0,dt*10)
+	else:
+		weight = move_toward(weight,0.0,dt*7)
+	var sway := sin(TAU*phase)*weight
+	var rise := sway*sway
+	var waddling := species in ["penguin","chick"]
+	torso.position.x = (-0.083 if waddling else -0.04)*sway
+	torso.position.y = 0.58 + rise*(0.027 if cane else 0.051)
+	torso.rotation.z = sway*(0.084 if waddling else 0.033)
+	torso.rotation.y = cos(TAU*phase)*weight*0.047
+	torso.rotation.x = (0.044 if cane else 0.019)*weight
+	for j in feet.size():
+		var step := step_at(fposmod(phase+j*0.5,1),0.53)
+		var lift := step.y*(0.105 if cane else 0.166)
+		feet[j].position = rest[j]+Vector3(0,lift,step.x)*weight
+		if species != "raccoon":
+			feet[j].rotation.x = -step.y*step.x*weight*1.2
+	for j in arms.size():
+		var amount := 0.07 if j==1 and species in ["bear","penguin"] else 0.39
+		arms[j].rotation.x = cos(TAU*phase)*weight*amount*(1 if j==0 else -1)
+	if cane:
+		var step := step_at(phase,0.61)
+		var z := step.x*weight
+		var pitch := -z*0.86
+		var tip := Vector3(0.809,0.049,0.344)
+		cane.rotation.x = pitch
+		cane.position = tip + Vector3(0,0.145*step.y*weight,z) - cane.basis*tip
+		grip.transform = cane.transform
+33:	driver = shop.courier
+169:		walk.advance(old.distance_to(driver.position),get_process_delta_time())
+177:		walk.advance(0.0,get_process_delta_time())
+150:	_build_outside()
+153:func _build_outside() -> void:
+290:func _spawn_customer() -> void:
+394:			_spawn_customer()
+yard
+check.log
+check.py
+godot-yard.log
+guests.log
+guests.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'finish\\(|box\\(\\(0,0,|road|pav|path|stone' tools/build_yard.py; Get-Content main.gd -Encoding utf8 | Select-Object -Skip 288 -First 38; Get-Content tools/cap_street.gd; Get-ChildItem outputs/yard -Name; Get-Content shop3d/delivery.gd | Select-Object -Skip 150 -First 24" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 342ms:
+5:from pathlib import Path
+59:def finish(name,x,y,angle=0):
+82:box((0,0,-.22),(160,160,.42),'A6CB70',0)
+83:finish('Lawn',0,0)
+100:finish('SandwichBoard',-3.08,-11.92,.32)
+103:    box((0,0,z),(w,h,.032),c,.014)
+106:finish('Doormat',0,-11.72)
+118:finish('Platform',13.35,-7.15,pi/2)
+121:box((0,0,.115),(1.42,1.27,.23),'943731',.08)
+123:box((0,0,1.71),(1.72,1.33,1.92),red,.09)
+132:finish('Mailbox',11.98,-11.83,.34)
+152:finish('Streetlamp',-11.93,-10.4,.45)
+189:finish('ParasolSet',15.15,-.15,.18)
+208:finish('Tree',-14.38,5)
+212:finish('Bush',-12.84,-8)
+229:finish('Flowerpot',-9.4,-11.83)
+234:b.ops.export_scene.gltf(filepath=str(root/'shop3d/models/yard.glb'),use_selection=True)
+258:    scene.render.filepath=str(out/name)
+267:b.context.preferences.filepaths.save_version=0
+268:b.ops.wm.save_as_mainfile(filepath=str(out/'yard.blend'))
+273:    b.ops.import_scene.gltf(filepath=str(root/('shop3d/'+name+'.glb')))
+## 인도 한쪽 끝에서 동물이 나타나 지나간다. 입구 앞에서 일부는 가게로 들어온다
+func _spawn_customer() -> void:
+	var a: String = ANIMALS[randi() % ANIMALS.size()]
+	var s := Sprite2D.new(); s.centered = false; s.offset = Vector2(-13, -29)
+	world.add_child(s)
+	var from_left := randf() < 0.5
+	var c0: float = STREET_C[0] if from_left else STREET_C[1]
+	var c1: float = STREET_C[1] if from_left else STREET_C[0]
+	var cu := {"animal": a, "node": s, "cell": Vector2i(int(c0), 8), "pos": Vector2(c0, WALK_R),
+		"path": [Vector2(DOOR.x, WALK_R)], "state": "pass", "end": c1, "wait": 0.0, "shelf": null, "item": null, "t": 0.0}
+	customers.append(cu)
+
+func _inside_count() -> int:
+	return customers.filter(func(cu): return not cu.state in ["pass", "away"]).size()
+
+func _go(cu: Dictionary, target: Vector2i) -> void:
+	var p := _path(cu.cell, target)
+	if p.size() > 0: p.remove_at(0)
+	cu.path = p
+	if p.is_empty() and cu.cell != target: cu.state = "exit"; cu.path = _path(cu.cell, DOOR)
+
+func _update_customer(cu: Dictionary, dt: float) -> bool:
+	cu.t += dt
+	var s: Sprite2D = cu.node
+	var moving := false
+	if cu.path.size() > 0:
+		var nxt: Vector2 = Vector2(cu.path[0])
+		var cur: Vector2 = cu.pos
+		var to: Vector2 = Vector2(nxt) - cur
+		var step := SPEED * dt
+		var dir: Vector2 = to.sign()
+		if to.length() <= step:
+			cu.pos = nxt; cu.cell = Vector2i(roundi(nxt.x), roundi(nxt.y)); cu.path.remove_at(0)
+		else:
+			cu.pos += to.normalized() * step
+		moving = true
+		# 방향: c+ 오른아래·r+ 왼아래 = 앞모습, c- 왼위·r- 오른위 = 뒷모습 (좌우는 뒤집기로)
+		if dir.x > 0: cu.face = ["front", false]
+extends SceneTree
+# 媛寃???嫄곕━ ?뺤씤?? 怨쇱옄瑜?以꾩씠怨?諛쒖＜???앸같 李④? ?ㅺ쾶 ???? ?뺥빐吏?珥덉뿉 ?붾㈃ ??? ?몄옄: ???寃쎈줈, 珥?func _initialize():
+	run.call_deferred()
+func run():
+	var a := OS.get_cmdline_user_args()
+	var g = load("res://main.tscn").instantiate()
+	root.add_child(g)
+	await create_timer(1.0).timeout
+	for f in g.furniture:
+		if f.kind != "shelf": continue
+		for i in f.slots.size():
+			if f.slots[i] == "snack" and i >= 4: f.slots[i] = ""
+	g.money = 9000
+	g._order("snack")
+	await create_timer(float(a[1]) - 1.0).timeout
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(a[0])
+	quit()
+.gdignore
+build.log
+props.png
+shop.png
+yard.blend
+	)
+	await animate(0.35,func(t): door.rotation.y = (1.0-smoothstep(0,1,t))*1.38)
+
+func face(point: Vector3) -> void:
+	var v := point-driver.position
+	var yaw := driver.rotation.y
+	await animate(0.24,func(t): driver.rotation.y = lerp_angle(yaw,atan2(v.x,v.z),smoothstep(0,1,t)))
+
+func go(dest: Vector3) -> void:
+	var start := driver.position
+	var d := dest-start
+	if d.length()<0.01: return
+	var yaw := driver.rotation.y
+	var duration := d.length()/4.15
+	await animate(duration,func(t):
+		var old := driver.position
+		driver.position = start.lerp(dest,t)
+		driver.rotation.y = lerp_angle(yaw,atan2(d.x,d.z),smoothstep(0,1,minf(1,t*duration/0.21)))
+		walk.advance(old.distance_to(driver.position),get_process_delta_time())
+		if not carrying:
+			shoulders[0].rotation.x = 1.01+0.28*cos(TAU*walk.phase)
+			shoulders[1].rotation.x = 1.01-0.28*cos(TAU*walk.phase)
+	)
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'WALK_R|STREET_C|DAY|SPEED' main.gd; Get-Content ../work/shop_large.py -TotalCount 44; Get-Content shop3d/delivery.gd -TotalCount 50; Get-Content outputs/godot-yard.log -TotalCount 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 325ms:
+13:const WALK_R := 7.6            # 지나가는 동물이 걷는 인도 줄
+15:const STREET_C := [-9, 15]     # 인도·차도의 양 끝 (화면 밖)
+16:const SPEED := 1.7        # 손님 걸음 (칸/초)
+295:	var c0: float = STREET_C[0] if from_left else STREET_C[1]
+296:	var c1: float = STREET_C[1] if from_left else STREET_C[0]
+297:	var cu := {"animal": a, "node": s, "cell": Vector2i(int(c0), 8), "pos": Vector2(c0, WALK_R),
+298:		"path": [Vector2(DOOR.x, WALK_R)], "state": "pass", "end": c1, "wait": 0.0, "shelf": null, "item": null, "t": 0.0}
+318:		var step := SPEED * dt
+344:				cu.state = "away"; cu.path = [Vector2(cu.end, WALK_R)]
+350:			cu.state = "away"; cu.path = [Vector2(DOOR.x, WALK_R), Vector2(cu.end, WALK_R)]
+489:	var dist: float = DOOR.x - STREET_C[0]
+490:	trucks.append({"node": sp, "c": float(STREET_C[0]), "speed": dist / DELIVERY_TIME, "wait": TRUCK_WAIT})
+491:	sp.position = cellf_pos(Vector2(STREET_C[0], TRUCK_R))
+501:		if t.c > STREET_C[1]:
+import bpy as b, os, math, random
+from mathutils import Vector
+s=b.context.scene
+b.context.preferences.filepaths.save_version=0
+for o in s.objects:
+ if o.type=='LIGHT' or o.name=='Ground':o.hide_render=True;o.hide_set(True)
+def group(name):
+ global coll
+ coll=b.data.collections.new(name);s.collection.children.link(coll)
+def mat(name,h,glow=0):
+ a=b.data.materials.new(name);a.use_nodes=True
+ a.diffuse_color=tuple(((int(h[i:i+2],16)/255+.055)/1.055)**2.4 for i in (0,2,4))+(1,)
+ p=next(n for n in a.node_tree.nodes if n.type=='BSDF_PRINCIPLED')
+ p.inputs[0].default_value=a.diffuse_color
+ if glow:
+  p.inputs['Emission Color'].default_value=a.diffuse_color;p.inputs['Emission Strength'].default_value=glow
+ return a
+def finish(o,n,a):
+ for c in list(o.users_collection):c.objects.unlink(o)
+ coll.objects.link(o);o.name=n;o.data.materials.append(a);o.data.shade_smooth()
+ return o
+def box(n,a,x,y,z,w,d,h,r=.018):
+ b.ops.mesh.primitive_cube_add(size=1,location=(x,y,z))
+ o=finish(b.context.object,n,a);o.dimensions=w,d,h
+ b.ops.object.transform_apply(location=False,rotation=False,scale=True)
+ mod=o.modifiers.new('Roundover','BEVEL');mod.width=r;mod.segments=4;mod.harden_normals=True
+ o.modifiers.new('Normals','WEIGHTED_NORMAL')
+ return o
+wood=mat('Cherry','A05D3C');edge=mat('Maple','CA8450');dark=mat('Walnut','76442E')
+cream=mat('Vanilla','FFE8BC')
+planks=[mat('Oak '+str(i),c) for i,c in enumerate(['E5AA6A','DFA264','EAB67B','E6A66A','E4AC72'])]
+group('07 | Oak floor')
+box('Foundation',dark,-.11,.11,-.23,21.9,21.9,.32,.09)
+box('Inlay',edge,-.11,.11,-.185,21.92,21.92,.055,.025)
+box('Floor bed',wood,0,0,-.081,21.6,21.6,.04)
+random.seed(4)
+for j in range(48):
+ x=-10.8
+ while x<10.79:
+  w=min(10.8-x,2.4 if x>-10.8 else [.8,2.4,1.6][j%3])
+  box('Board',random.choice(planks),x+w/2,-10.575+.45*j,-.041,w-.009,.442,.082,.011)
+  x+=w
+for side in [0,1]:
+ group(['08 | Left wall','09 | Back wall'][side])
+extends Node3D
+
+const PARK := Vector3(-1.75,0.18,19.1)
+const SEAT := Vector3(1.72,0.59,0)
+const STEP := Vector3(0,0,21.69)
+const LOAD := Vector3(-3,0,21.69)
+const CORNER := Vector3(2.55,0,21.69)
+const CURB := Vector3(2.55,0,17.4)
+var shop
+var sim
+var driver: Node3D
+var parcel: Node3D
+var walk
+var van := Node3D.new()
+var door := Node3D.new()
+var shutter := Node3D.new()
+var wheels: Array[Node3D] = []
+var blinkers: Array[Node3D] = []
+var shoulders: Array[Node3D] = []
+var waiting := {}
+var batch := {}
+var busy := false
+var inside := false
+var driving := false
+var stage := ""
+var carrying := false
+var badge: Label
+var clock := 0.0
+
+func setup(game) -> void:
+	shop = game
+	sim = shop.sim
+	driver = shop.courier
+	driver.hide()
+	walk = driver.get_node("Walk")
+	parcel = walk.torso.get_node("Parcel")
+	for side in [-1,1]:
+		var pivot := Node3D.new()
+		walk.torso.add_child(pivot)
+		pivot.position = Vector3(side*0.49,0.44,0.065)
+		walk.torso.get_node("CarryL" if side<0 else "CarryR").reparent(pivot,true)
+		shoulders.append(pivot)
+	add_child(van)
+	van.hide()
+	build_van()
+	badge = Label.new()
+	badge.theme = sim.mode_btn.theme
+	badge.position = Vector2(0,105)
+	badge.size = Vector2(360,28)
+	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+SandwichBoard (-3.08, 0.0, 11.92)
+Doormat (0.0, 0.0, 11.72)
+Platform (13.35, 0.0, 7.15)
+Mailbox (11.98, 0.0, 11.83)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -in 'street|road|pave|sidewalk|ground|curb|asphalt|grass' ../work/export_shop.py ../work/shop_large.py shop3d/*.gd; Get-Content outputs/godot-yard.log -Tail 22; Get-Content main.gd -Encoding utf8 | Select-Object -Skip 774 -First 20; Get-Content tools/build_yard.py | Select-Object -Skip 189 -First 26" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 353ms:
+rg: shop3d/*.gd: 파일 이름, 디렉터리 이름 또는 볼륨 레이블 구문이 잘못되었습니다. (os error 123)
+../work/shop_large.py:6: if o.type=='LIGHT' or o.name=='Ground':o.hide_render=True;o.hide_set(True)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+SandwichBoard (-3.08, 0.0, 11.92)
+Doormat (0.0, 0.0, 11.72)
+Platform (13.35, 0.0, 7.15)
+Mailbox (11.98, 0.0, 11.83)
+Streetlamp (-11.93, 0.0, 10.4)
+ParasolSet (15.15, 0.0, 0.15)
+Tree (-14.38, 0.0, -5.0)
+Bush (-12.84, 0.0, 8.0)
+Flowerpot (-9.4, 0.0, 11.83)
+Lawn (0.0, 0.0, 0.0)
+RightPot (10.05, 0.0, 11.83)
+FREEZER OK
+YARD OK
+	month_t += dt
+	if month_t < MONTH_SEC: return
+	month_t -= MONTH_SEC
+	month += 1
+	if month > 12: month = 1; year += 1
+	_pick_weather(); _refresh_hud()
+
+func _toggle_drop() -> void:
+	drop_open = not drop_open
+	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(drop, "size:y", DROP_H if drop_open else 0.0, 0.3 if drop_open else 0.15)
+
+func _menu_pick(what: String) -> void:
+	if drop_open: _toggle_drop()
+	if what == "꾸미기": _set_mode("edit"); return
+	_hint("%s: 준비 중이에요" % what)
+
+func _bottom_pick(what: String) -> void:
+	if drop_open: _toggle_drop()
+	if what == "발주": _toggle_order(); return
+
+def leaves(s,z):
+    for i in range(8):
+        a=i*tau/8
+        oval((1.56*s*cos(a),1.56*s*sin(a),z+rng.uniform(-.3,.3)*s),
+             (1.63*s,1.61*s,1.7*s),['559653','468950','659F47'][i%3])
+    for i in range(5):
+        a=i*tau/5+.3
+        oval((1.1*s*cos(a),1.1*s*sin(a),z+1.34*s),(1.58*s,1.55*s,1.51*s),
+             ['7DB748','70AB42','8FBE4E'][i%3])
+    oval((0,0,z+2.43*s),(1.72*s,1.63*s,1.25*s),'9AC950')
+
+post(0,5,.64,'915331',.37,n=10)
+for i in range(5):
+    a=i*tau/5
+    rod((1.13*cos(a),1.13*sin(a),.09),(0,0,1.28),.14,dark,.44,n=8)
+    rod((0,0,2.04),(1.73*cos(a),1.73*sin(a),4.53),.34,wood,.17,n=8)
+leaves(1,5.39)
+finish('Tree',-14.38,5)
+copy('Tree',14.48,8.67,1.09,2)
+copy('Tree',-14,-5,.84,1)
+leaves(.48,.78)
+finish('Bush',-12.84,-8)
+for x,y,s in [(-14.61,-9,.77),(-13,1,1.1),(12.74,5,.84),(15,5.36,.72),(17.23,-6.6,.9),(17.73,-4.66,.64),(-13,9,1)]:
+    copy('Bush',x,y,s,y)
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content ../work/export_shop.py -TotalCount 48; rg -n 'MONTH_SEC' main.gd; Get-Content outputs/check.py -TotalCount 22; Get-ChildItem ../outputs -Filter '*.png' -Name | Select-Object -Last 18" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 329ms:
+import bpy as b, os
+ctx=b.context
+out=os.path.abspath('gumeong-iso/shop3d')
+os.makedirs(out,exist_ok=True)
+def select(objs):
+ b.ops.object.select_all(action='DESELECT')
+ for o in objs:o.select_set(True)
+ ctx.view_layer.objects.active=objs[0]
+def export(name,groups):
+ parts=[]
+ for label,ids in groups:
+  objs=[o for c in b.data.collections if c.name[:2] in ids for o in c.objects if o.type in ('MESH','CURVE') and (o.name=='Head')==(label=='Head')]
+  if ids==['03']:
+   def section(o):
+    if o.name in ('CarryL','CarryR'):return o.name
+    if o.name.startswith(('Boot','Leg')):return 'Left' if o.location.x<0 else 'Right'
+    if o.name.startswith(('Sleeve','Forearm','Paw','Thumb')):return 'CarryL' if o.location.x<0 else 'CarryR'
+    return 'Uniform'
+   objs=[o for o in objs if section(o)==label]
+  select(objs)
+  b.ops.object.convert(target='MESH')
+  objs=list(ctx.selected_objects)
+  for o in objs:
+   if name=='courier' and label!='Tail' and len(o.data.polygons)>400:
+    mod=o.modifiers.new('Game','DECIMATE')
+    mod.ratio=.055 if o.name=='Head' else .105
+    mod.use_collapse_triangulate=True
+  b.ops.object.convert(target='MESH')
+  objs=list(ctx.selected_objects)
+  b.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
+  b.ops.object.transform_apply(location=True,rotation=True,scale=True)
+  for o in objs:
+   if o.name=='Head':
+    a=o.active_material
+    a.use_nodes=False
+    a.diffuse_color=(1,1,1,1)
+    for n in list(a.node_tree.nodes):
+     if n.type=='VERTEX_COLOR':a.node_tree.nodes.remove(n)
+    next(n for n in a.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs[0].default_value=(1,1,1,1)
+  if len(objs)>1:b.ops.object.join()
+  p=ctx.object;p.name=label
+  parts.append(p)
+ select(parts)
+ b.ops.export_scene.gltf(filepath=out+'/'+name+'.glb',use_selection=True,export_format='GLB',export_vertex_color='ACTIVE',export_normals=True,export_texcoords=False,export_animations=False)
+if '--courier-only' not in __import__('sys').argv:
+ export('store',[('Floor',['07']),('LeftWall',['08']),('BackWall',['09'])])
+export('courier',[('Face',['01']),('Head',['01']),('Cap',['02']),('CarryL',['03']),('CarryR',['03']),('Uniform',['03']),('Left',['03']),('Right',['03']),('Tail',['04']),('Parcel',['06'])])
+658:const MONTH_SEC := 60.0
+776:	if month_t < MONTH_SEC: return
+777:	month_t -= MONTH_SEC
+import bpy as b
+from mathutils import Vector
+b.ops.wm.read_factory_settings(use_empty=True)
+for name in ['store','courier','models/delivery_van','models/cat']:
+ b.ops.import_scene.gltf(filepath='shop3d/'+name+'.glb')
+ objs=[o for o in b.context.selected_objects if o.type=='MESH']
+ def bounds(obs):
+  pts=[o.matrix_world@Vector(v) for o in obs for v in o.bound_box]
+  return [[round(f(a),2) for a in zip(*pts)] for f in [min,max]]
+ print(name,len(objs),bounds(objs))
+ if name=='store':
+  for o in sorted(objs,key=lambda o:-o.dimensions.length)[:20]: print(o.name,bounds([o]))
+shop_animals.png
+shop_cast.png
+shop_delivery.png
+shop_full.png
+shop_play.png
+trip0.png
+trip1.png
+trip10.png
+trip11.png
+trip2.png
+trip3.png
+trip4.png
+trip5.png
+trip6.png
+trip7.png
+trip8.png
+trip9.png
+van_detail.png
+
+codex
+실행 장면은 Godot 3D 상점이고, 손님과 배달원이 같은 보행 코드를 씁니다. 발이 땅에 닿는 순간을 이 코드에서 받아 발자국과 파장을 만들겠습니다. 눈은 잔디부터 나무와 야외 소품 윗면까지 쌓이게 하고, 매장 안은 날씨 효과에서 제외하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'Left|Right|foot|feet' tools/build_guests.py; Get-Content shop3d/delivery.gd | Select-Object -Skip 175 -First 44; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*exe | Select-Object FullName" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 343ms:
+314:        group='Left' if s<0 else 'Right'
+336:origins={'Body':(0,0,0),'ArmL':(-.611,-.099,.692),'Left':(-.269,-.057,.173),
+337:         'ArmR':(.611,-.099,.692),'Right':(.269,-.057,.173)}
+	await animate(0.16,func(_t):
+		walk.advance(0.0,get_process_delta_time())
+		pose(0.0 if carrying else 1.01)
+	)
+
+func path_to(from: Vector2i,to: Vector2i) -> void:
+	var cells: Array = sim._path(from,to)
+	for cell in cells.slice(1): await go(shop.cell_position(cell))
+	await settle()
+
+func pickup() -> void:
+	stage = "?곸옄 爰쇰궡??以?
+	await face(PARK+Vector3(-1.33,0,0))
+	await animate(0.42,func(t): roll_up(smoothstep(0,1,t)))
+	var origin := PARK + Vector3(-1.33,1.08,1.57)
+	parcel.show()
+	parcel.global_position = origin - parcel.global_basis*Vector3(0,0.794,0.964)
+	var initial := parcel.position
+	await animate(0.47,func(t):
+		pose(1.01*(1-t))
+		parcel.position = initial.lerp(Vector3.ZERO,smoothstep(0,1,t))
+	)
+	carrying = true
+	await animate(0.42,func(t): roll_up(1-smoothstep(0,1,t)))
+
+func roll_up(amount: float) -> void:
+	shutter.scale.y = 1.0-0.96*amount
+	shutter.position.y = 2.13+1.23*(1-shutter.scale.y)
+
+func stock(f,entries: Array) -> void:
+	stage = "吏꾩뿴 以?
+	if f.kind=="fridge": shop.restocking=true
+	await face(f.model.position)
+	if f.kind=="fridge": await get_tree().create_timer(0.28).timeout
+	for pair in entries:
+		var id: String = pair[0]
+		var j: int = pair[1]
+		var product: Node3D = shop.model(id)
+		var start := driver.position+driver.basis.z*1.04+Vector3.UP*1.11
+		var dest: Vector3 = f.goods[j].global_position
+		await animate(0.34,func(t):
+			product.global_position = start.lerp(dest,t)+Vector3.UP*sin(PI*t)*0.72
+			product.rotation.y = f.model.rotation.y
+			pose(-0.24*sin(PI*t))
+
+FullName                                              
+--------                                              
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\shop.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\walk.gd
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd
+index 0b097b71a577b6f9f7bb4889ca631a8cbefcc26a..c56c6bc0b287c408de07ace92ca61ecae32b1b83
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd
+@@ -6,6 +6,7 @@
+ @onready var courier: Node3D = $Courier
+ @onready var camera: Camera3D = $Camera
+ var sim := preload("res://shop3d/simulation.gd").new()
++var weather_fx := preload("res://shop3d/weather.gd").new()
+ var delivery := preload("res://shop3d/delivery.gd").new()
+ var layout := preload("res://shop3d/layout.gd").new()
+ var clerk: Node3D
+@@ -72,6 +73,9 @@
+ 	layout.setup(self)
+ 	add_child(delivery)
+ 	delivery.setup(self)
++	add_child(weather_fx)
++	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
++	courier.get_node("Walk").landed.connect(weather_fx.footfall)
+ 	get_viewport().size_changed.connect(frame_shop)
+ 	frame_shop()
+ 
+@@ -262,6 +266,7 @@
+ 			actors[id] = model(cu.animal)
+ 			actors[id].position = pos
+ 			preload("res://shop3d/walk.gd").new().bind(actors[id],cu.animal)
++			actors[id].get_node("Walk").landed.connect(weather_fx.footfall)
+ 			actors[id].scale = Vector3.ONE * (0.67 if cu.animal in ["chick","hamster"] else 0.83)
+ 		var actor: Node3D = actors[id]
+ 		var heading := pos - actor.position
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd
+index e7fc753db8373760a9176d7ffb37b623b8880a93..a0927c4dde024059949ef873ccb4f557587e8116
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd
+@@ -1,5 +1,7 @@
+ extends Node
+ 
++signal landed(point: Vector3, yaw: float, size: float)
++
+ var stride := 1.46
+ var phase := 0.0
+ var weight := 0.0
+@@ -43,7 +45,21 @@
+ 	return Vector2(lerpf(-half,half,smoothstep(0,1,u)),sin(PI*u)**2)
+ 
+ func advance(distance: float, dt: float) -> void:
++	var previous := phase
+ 	if distance > 0.00001:
++		# Each half stride starts a new stance. Interpolate across long frames.
++		var actor: Node3D = get_parent()
++		var end := previous + distance / stride
++		if actor.is_visible_in_tree() and distance < 5.0:
++			for k in range(floori(previous*2)+1, floori(end*2)+1):
++				var j := k % 2
++				if j >= feet.size(): continue
++				var offset := rest[j]
++				# The courier mesh has its boots baked relative to the body origin.
++				if is_zero_approx(offset.x):
++					offset.x = -0.29 if feet[j].name == &"Left" else 0.29
++				offset.z += stride * (0.265 - (end - k*0.5))
++				landed.emit(actor.to_global(offset), actor.rotation.y, actor.scale.x)
+ 		phase = fposmod(phase+distance/stride,1.0)
+ 		weight = move_toward(weight,1.0,dt*10)
+ 	else:
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never;
+uniform bool flakes;
+uniform float density;
+varying float strength;
+varying float sparkle;
+
+void vertex() {
+	vec4 seed = INSTANCE_CUSTOM;
+	float speed = flakes ? mix(1.4,3.3,seed.w) : mix(21.0,29.0,seed.w);
+	float height = fract(seed.z - TIME*speed/21.0)*21.0;
+	vec2 pos = (seed.xy-0.5)*104.0;
+	float wave = TIME*1.25 + seed.x*123.0;
+	float gust = sin(TIME*0.67);
+	pos.x += flakes ? sin(wave)*0.74 + 1.8*gust - height*0.28 : -height*0.18;
+	pos.y += flakes ? cos(wave*0.73)*0.8 : 0.0;
+	vec3 center = vec3(pos.x,height,pos.y);
+	float size = mix(0.085,0.295,seed.w*seed.w);
+	vec3 right = INV_VIEW_MATRIX[0].xyz;
+	vec3 up = INV_VIEW_MATRIX[1].xyz;
+	vec3 shift = flakes ? size*(right*VERTEX.x+up*VERTEX.y)
+		: right*VERTEX.x*0.058 + vec3(-0.18,1.0,0.0)*VERTEX.y*mix(0.7,1.6,seed.w);
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(center+shift,1.0);
+	strength = density*smoothstep(10.8,11.2,max(abs(pos.x),abs(pos.y)))
+		*(1.0-smoothstep(12.0,21.0,height))*smoothstep(0.0,0.45,height);
+	sparkle = 0.5+0.5*sin(wave*2.4);
+}
+void fragment() {
+	vec2 p = UV*2.0-1.0;
+	if(flakes) {
+		float d = length(p);
+		ALBEDO = mix(vec3(0.79,0.91,1.0),vec3(1.0),1.0-d);
+		ALPHA = strength*(1.0-smoothstep(0.44,1.0,d))*(0.77+0.23*sparkle);
+	} else {
+		ALBEDO = vec3(0.77,0.91,1.0);
+		ALPHA = strength*(1.0-abs(p.x))*UV.y*0.78;
+	}
+}
+'@ | Set-Content -Encoding ASCII -LiteralPath shop3d/precipitation.gdshader" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 256ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+shader_type spatial;
+render_mode depth_draw_never;
+uniform float snow;
+uniform float wet;
+uniform bool lawn;
+varying vec3 world;
+varying float slope;
+float hash(vec2 p) {
+	vec3 p3 = fract(p.xyx*0.1031);
+	p3 += dot(p3,p3.yzx+33.33);
+	return fract((p3.x+p3.y)*p3.z);
+}
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = smoothstep(vec2(0.0),vec2(1.0),fract(p));
+	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+		mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+}
+void vertex(){
+	world = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+	slope = (MODEL_NORMAL_MATRIX*NORMAL).y;
+}
+void fragment(){
+	vec2 p = world.xz + world.y*0.37;
+	float drift = noise(p*0.48)*0.57 + noise(p*1.8)*0.31 + noise(p*6.0)*0.12;
+	float cover = smoothstep(0.0,0.2,snow*1.23-drift-(1.0-slope)*0.94);
+	float glint = pow(noise(p*3.8),12.0)*(0.5+0.5*sin(TIME*3.3+p.x*11.0));
+	vec3 ice = mix(vec3(0.68,0.82,0.96),vec3(1.0,0.99,1.0),drift);
+	float damp = lawn ? wet*0.43 : 0.0;
+	ALBEDO = mix(vec3(0.16,0.36,0.42),ice,cover);
+	EMISSION = vec3(glint*0.44+0.055)*cover;
+	ROUGHNESS = mix(0.34,0.89,cover);
+	ALPHA = max(cover,damp)*smoothstep(0.12,0.49,slope);
+}
+'@ | Set-Content -Encoding ASCII -LiteralPath shop3d/blanket.gdshader" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 243ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+shader_type spatial;
+render_mode unshaded, depth_draw_never;
+uniform vec2 axes;
+uniform float seed;
+uniform vec3 rings[16]; // local hit position and age, negative for paw splashes
+varying vec2 local;
+void vertex(){
+	local = VERTEX.xz;
+}
+void fragment(){
+	vec2 q = local/axes;
+	float a = atan(q.y,q.x);
+	float edge = 0.8 + 0.10*sin(3.0*a+seed) + 0.065*cos(5.0*a-seed) + 0.03*sin(8.0*a);
+	float shore = (edge-length(q))*min(axes.x,axes.y);
+	if(shore<0.0) discard;
+	float sky = 0.48+0.26*q.y+0.13*sin(8.0*q.y+q.x*2.0+TIME*0.8+seed);
+	vec3 water = mix(vec3(0.22,0.48,0.55),vec3(0.69,0.89,0.97),sky);
+	float shine = 0.0;
+	for(int i=0;i<16;i++){
+		float age = abs(rings[i].z);
+		if(age>=1.0) continue;
+		bool paw = rings[i].z<0.0;
+		float d = length(local-rings[i].xy);
+		float r = (paw ? 1.37 : 0.68)*age*(1.6-0.6*age);
+		float ripple = 1.0-smoothstep(0.012,0.065,abs(d-r));
+		ripple += 0.58*(1.0-smoothstep(0.0,0.043,abs(d-r*0.63)));
+		shine += ripple*(1.0-age)*(paw ? 1.7 : 1.0);
+	}
+	float rim = 1.0-smoothstep(0.01,0.085,shore);
+	water = mix(water,vec3(0.12,0.31,0.38),rim*0.63);
+	shine += (1.0-smoothstep(0.0,0.055,abs(shore-0.105)))*smoothstep(0.15,0.6,q.y);
+	ALBEDO = mix(water,vec3(0.93,0.99,1.0),min(1.0,shine));
+	ALPHA = smoothstep(0.0,0.03,shore)*0.92;
+}
+'@ | Set-Content -Encoding ASCII -LiteralPath shop3d/puddle.gdshader" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 262ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+shader_type spatial;
+render_mode unshaded, depth_draw_never;
+uniform float fade;
+float pad(vec2 p) {
+	float d = length((p-vec2(0,-0.14))*vec2(0.87,1.1))-0.215;
+	p.x = abs(p.x);
+	d = min(d,length(p-vec2(0.119,0.205))-0.10);
+	return min(d,length(p-vec2(0.31,0.065))-0.091);
+}
+void fragment(){
+	vec2 p = UV-0.5;
+	float d = pad(p);
+	float ridge = pad(p-vec2(0.0,0.055));
+	ALBEDO = mix(vec3(0.28,0.44,0.64),vec3(1.0),smoothstep(-0.02,0.045,d));
+	ALPHA = fade*(1.0-smoothstep(-0.02,0.03,min(d,ridge)));
+}
+'@ | Set-Content -Encoding ASCII -LiteralPath shop3d/paw.gdshader" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 284ms:
+codex
+상점 바깥은 하나의 잔디 메시이고, 동물들은 입구 앞을 가로질러 걷습니다. 이 동선에 크기와 모양이 다른 웅덩이를 배치하고, 발을 디딜 때는 빗방울보다 크고 오래가는 파장이 퍼지도록 만들고 있습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends Node3D
+
+const FALL := preload(\"res://shop3d/precipitation.gdshader\")
+const COVER := preload(\"res://shop3d/blanket.gdshader\")
+const WATER := preload(\"res://shop3d/puddle.gdshader\")
+const PAW := preload(\"res://shop3d/paw.gdshader\")
+
+var sim
+var sky: Environment
+var sun: DirectionalLight3D
+var daylight: Color
+var ambient: Color
+var background: Color
+var grass := material(COVER, 1)
+var caps := material(COVER, 1)
+var flakes: MultiMeshInstance3D
+var drops: MultiMeshInstance3D
+var snow := 0.0
+var wet := 0.0
+var rain := 0.0
+var flurry := 0.0
+var pools: Array[Pool] = []
+var prints: Array[MeshInstance3D] = []
+var rng := RandomNumberGenerator.new()
+var stamp := PlaneMesh.new()
+
+class Pool:
+	var surface := MeshInstance3D.new()
+	var axes: Vector2
+	var seed: float
+	var rings := PackedVector3Array()
+	var cursor := 0
+	var interval := 0.0
+
+	func hit(p: Vector2, foot: bool) -> void:
+		rings[cursor] = Vector3(p.x,p.y,-0.001 if foot else 0.001)
+		cursor = (cursor+1)%rings.size()
+
+	# Same shoreline as puddle.gdshader, including during evaporation.
+	func contains(p: Vector2) -> bool:
+		var q := p/axes
+		var a := q.angle()
+		return q.length() < 0.8+0.10*sin(3*a+seed)+0.065*cos(5*a-seed)+0.03*sin(8*a)
+
+static func material(shader: Shader, priority: int) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.render_priority = priority
+	return mat
+
+func setup(game, yard: Node3D, env: Environment, light: DirectionalLight3D) -> void:
+	sim = game
+	sky = env
+	sun = light
+	daylight = sun.light_color
+	ambient = sky.ambient_light_color
+	background = sky.background_color
+	rng.seed = 3217
+	grass.set_shader_parameter(\"lawn\",true)
+	for part in yard.find_children(\"*\",\"MeshInstance3D\",true,false):
+		part.material_overlay = grass if part.name == &\"Lawn\" else caps
+	stamp.size = Vector2(0.76,0.89)
+	flakes = precipitation(true)
+	drops = precipitation(false)
+	for point in [Vector2(-15,14),Vector2(-8,14.6),Vector2(-2,15.2),
+			Vector2(4.8,14.1),Vector2(11,15),Vector2(17,13.6),Vector2(1.5,19),
+			Vector2(-13.6,3.8),Vector2(14,-4.4),Vector2(18,6.7)]:
+		add_pool(point)
+	for x in range(-45,46,8):
+		for z in range(-45,46,7):
+			if abs(x)<21 and z>-13 and z<23: continue
+			add_pool(Vector2(x+rng.randf_range(-1,1),z+rng.randf_range(-1,1)))
+
+func precipitation(is_snow: bool) -> MultiMeshInstance3D:
+	var field := MultiMeshInstance3D.new()
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_custom_data = true
+	batch.mesh = QuadMesh.new()
+	batch.instance_count = 5000 if is_snow else 8400
+	for i in batch.instance_count:
+		batch.set_instance_transform(i,Transform3D.IDENTITY)
+		batch.set_instance_custom_data(i,Color(rng.randf(),rng.randf(),rng.randf(),rng.randf()))
+	field.multimesh = batch
+	field.custom_aabb = AABB(Vector3(-64,-1,-64),Vector3(128,24,128))
+	field.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	field.material_override = material(FALL,4)
+	field.material_override.set_shader_parameter(\"flakes\",is_snow)
+	add_child(field)
+	return field
+
+func add_pool(center: Vector2) -> void:
+	var pool := Pool.new()
+	pool.seed = rng.randf()*TAU
+	pool.axes = Vector2(rng.randf_range(2.1,3.25),rng.randf_range(1.26,1.87))
+	pool.rings.resize(16)
+	pool.rings.fill(Vector3(0,0,2))
+	var plane := PlaneMesh.new()
+	plane.size = pool.axes*2
+	var surface := pool.surface
+	surface.mesh = plane
+	surface.material_override = material(WATER,2)
+	surface.material_override.set_shader_parameter(\"seed\",pool.seed)
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	surface.position = Vector3(center.x,0.003,center.y)
+	surface.visible = false
+	add_child(surface)
+	pools.append(pool)
+
+func update_pool(pool: Pool, dt: float) -> void:
+	var surface := pool.surface
+	var amount := smoothstep(pool.seed*0.033,1.0,wet)
+	surface.visible = amount>0.004
+	if not surface.visible: return
+	var axes := pool.axes*sqrt(amount)
+	pool.axes = axes
+	pool.interval -= dt*rain*amount
+	if pool.interval <= 0.0 and sim.weather == \"rain\":
+		pool.interval = rng.randf_range(0.08,0.24)
+		pool.hit(Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*0.6*axes,false)
+	for i in pool.rings.size():
+		var age := pool.rings[i].z
+		pool.rings[i].z += dt*(-1.1 if age<0 else 1.85)
+	surface.material_override.set_shader_parameter(\"axes\",axes)
+	surface.material_override.set_shader_parameter(\"rings\",pool.rings)
+	pool.axes = surface.mesh.size*0.5
+
+func footfall(point: Vector3, yaw: float, size: float) -> void:
+	var p := Vector2(point.x,point.z)
+	if maxf(absf(p.x),absf(p.y)) < 11.04: return
+	if absf(p.x)<1.55 and absf(p.y-11.72)<0.85: return
+	if wet>0:
+		for pool in pools:
+			if not pool.surface.visible: continue
+			var center := pool.surface.position
+			var offset := p-Vector2(center.x,center.z)
+			var axes: Vector2 = pool.surface.material_override.get_shader_parameter(\"axes\")
+			if pool.contains(offset*pool.axes/axes):
+				pool.hit(offset,true)
+				return
+	if snow < 0.34: return
+	var mark := MeshInstance3D.new()
+	mark.mesh = stamp
+	mark.position = Vector3(p.x,0.008,p.y)
+	mark.rotation.y = yaw
+	mark.scale = Vector3.ONE*size
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mark.material_override = material(PAW,3)
+	mark.set_meta(\"life\",8.0)
+	add_child(mark)
+	prints.append(mark)
+
+func _process(dt: float) -> void:
+	var raining: bool = sim.weather == \"rain\"
+	var snowing: bool = sim.weather == \"snow\"
+	rain = move_toward(rain,float(raining),dt*1.4)
+	flurry = move_toward(flurry,float(snowing),dt)
+	wet = move_toward(wet,float(raining),dt/(5.0 if raining else (4.0 if snowing else 13.0)))
+	snow = move_toward(snow,float(snowing),dt/(10.0 if snowing else (5.0 if raining else 24.0)))
+	drops.visible = rain>0
+	flakes.visible = flurry>0
+	drops.material_override.set_shader_parameter(\"density\",rain)
+	flakes.material_override.set_shader_parameter(\"density\",flurry)
+	grass.set_shader_parameter(\"snow\",snow)
+	grass.set_shader_parameter(\"wet\",wet)
+	caps.set_shader_parameter(\"snow\",snow)
+	sun.light_color = daylight.lerp(Color(\"bdd4ed\"),rain).lerp(Color(\"e9f3ff\"),flurry)
+	sky.ambient_light_color = ambient.lerp(Color(\"b3cee6\"),rain).lerp(Color(\"d6eaff\"),flurry)
+	sky.background_color = background.lerp(Color(\"849fb4\"),rain).lerp(Color(\"dcedf9\"),flurry)
+	for pool in pools: update_pool(pool,dt)
+	for i in range(prints.size()-1,-1,-1):
+		var mark := prints[i]
+		var life: float = mark.get_meta(\"life\")-dt
+		if life<=0 or snow<=0.3:
+			prints.remove_at(i)
+			mark.queue_free()
+		else:
+			mark.set_meta(\"life\",life)
+			mark.material_override.set_shader_parameter(\"fade\",smoothstep(0.0,6.0,life)*smoothstep(0.3,0.78,snow))
+
+'@ | Set-Content -Encoding ASCII -LiteralPath shop3d/weather.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 277ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Users\\jjh45\\Downloads\\Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file outputs/weather.log --quit-after 5 2>&1 | Out-String; Get-Content outputs/weather.log -Tail 40" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 398ms:
+& : 'C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이
+름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다음 다시 시도하십시오.
+위치 줄:2 문자:3
++ & 'C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe' --headless ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\jjh45\...table_win64.exe:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+Get-Content : 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\weather.log' 경로는 존재하지 않으므로 찾을 
+수 없습니다.
+위치 줄:2 문자:145
++ ... t-after 5 2>&1 | Out-String; Get-Content outputs/weather.log -Tail 40
++                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\jjh45\...uts\weather.log:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*exe -Recurse -File | Select-Object -ExpandProperty FullName" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 401ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem 'C:\\Users\\jjh45\\Downloads\\Godot_v4.7.2-stable_win64.exe' -Force; Get-ChildItem C:\\Users\\jjh45 -Filter 'Godot*exe' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 8 -ExpandProperty FullName" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 341ms:
+
+
+    디렉터리: C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-02   오후 6:59         198152 Godot_v4.7.2-stable_win64_console.exe                                
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem C:\\Users\\jjh45 -Directory -Force | Where-Object Name -Match 'godot|dev|game'; Get-ChildItem 'C:\\Users\\jjh45\\Downloads\\Godot*zip' | Select-Object Length; Get-ChildItem 'C:\\' -Directory -Name; Get-ChildItem ../.claude -Name; Get-ChildItem 'C:\\Users\\jjh45\\OneDrive\\바탕 화면' -Filter '*godot*'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 448ms:
+Get-ChildItem : 'C:\Users\jjh45' 경로에 대한 액세스가 거부되었습니다.
+위치 줄:2 문자:1
++ Get-ChildItem C:\Users\jjh45 -Directory -Force | Where-Object Name -M ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (C:\Users\jjh45:String) [Get-ChildItem], UnauthorizedAccessException
+    + FullyQualifiedErrorId : DirUnauthorizedAccessError,Microsoft.PowerShell.Commands.GetChildItemCommand
+ 
+
+   Length
+   ------
+ 86013866
+AMD
+boot
+farm_timer
+iMyfone
+inetpub
+Kakaogames
+LDPlayer
+lotto_app
+Nexon
+out
+PerfLogs
+Program Files
+Program Files (x86)
+Riot Games
+Temp
+UnityProjects
+Users
+Windows
+Windows.old
+XboxGames
+launch.json
+180858888
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content ../.claude/launch.json -TotalCount 30; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*zip | Expand-Archive -DestinationPath .godot\\weather-engine; Get-ChildItem .godot\\weather-engine -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2876ms:
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "?밸퉴??, "runtimeExecutable": "node", "runtimeArgs": ["gumeong-iso/tools/serve_web.js", "8771"], "port": 8771 }
+  ]
+}
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64_console.exe
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& '.\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --log-file outputs/weather.log --quit-after 5" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1965ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+
+codex
+날씨와 보행 연동을 마쳤고, Godot에서 장면이 로드되는 것까지 확인했습니다. 이제 실제 화면을 캡처해 눈과 비의 밀도, 발자국 가독성, 웅덩이 경계를 확인하겠습니다. 날씨가 갠 뒤 효과가 사라지는 과정도 테스트하겠습니다.
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\weather.gd
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd
+index 0b097b71a577b6f9f7bb4889ca631a8cbefcc26a..c56c6bc0b287c408de07ace92ca61ecae32b1b83
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd
+@@ -6,6 +6,7 @@
+ @onready var courier: Node3D = $Courier
+ @onready var camera: Camera3D = $Camera
+ var sim := preload("res://shop3d/simulation.gd").new()
++var weather_fx := preload("res://shop3d/weather.gd").new()
+ var delivery := preload("res://shop3d/delivery.gd").new()
+ var layout := preload("res://shop3d/layout.gd").new()
+ var clerk: Node3D
+@@ -72,6 +73,9 @@
+ 	layout.setup(self)
+ 	add_child(delivery)
+ 	delivery.setup(self)
++	add_child(weather_fx)
++	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
++	courier.get_node("Walk").landed.connect(weather_fx.footfall)
+ 	get_viewport().size_changed.connect(frame_shop)
+ 	frame_shop()
+ 
+@@ -262,6 +266,7 @@
+ 			actors[id] = model(cu.animal)
+ 			actors[id].position = pos
+ 			preload("res://shop3d/walk.gd").new().bind(actors[id],cu.animal)
++			actors[id].get_node("Walk").landed.connect(weather_fx.footfall)
+ 			actors[id].scale = Vector3.ONE * (0.67 if cu.animal in ["chick","hamster"] else 0.83)
+ 		var actor: Node3D = actors[id]
+ 		var heading := pos - actor.position
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd
+index e7fc753db8373760a9176d7ffb37b623b8880a93..a0927c4dde024059949ef873ccb4f557587e8116
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd
+@@ -1,5 +1,7 @@
+ extends Node
+ 
++signal landed(point: Vector3, yaw: float, size: float)
++
+ var stride := 1.46
+ var phase := 0.0
+ var weight := 0.0
+@@ -43,7 +45,21 @@
+ 	return Vector2(lerpf(-half,half,smoothstep(0,1,u)),sin(PI*u)**2)
+ 
+ func advance(distance: float, dt: float) -> void:
++	var previous := phase
+ 	if distance > 0.00001:
++		# Each half stride starts a new stance. Interpolate across long frames.
++		var actor: Node3D = get_parent()
++		var end := previous + distance / stride
++		if actor.is_visible_in_tree() and distance < 5.0:
++			for k in range(floori(previous*2)+1, floori(end*2)+1):
++				var j := k % 2
++				if j >= feet.size(): continue
++				var offset := rest[j]
++				# The courier mesh has its boots baked relative to the body origin.
++				if is_zero_approx(offset.x):
++					offset.x = -0.29 if feet[j].name == &"Left" else 0.29
++				offset.z += stride * (0.265 - (end - k*0.5))
++				landed.emit(actor.to_global(offset), actor.rotation.y, actor.scale.x)
+ 		phase = fposmod(phase+distance/stride,1.0)
+ 		weight = move_toward(weight,1.0,dt*10)
+ 	else:
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
+index 7102f7da785c0cecf41c2627b1bbfaa05048eb4b..72ae2fbe527cfa6d6e44bb630bfc28c6e41683ac
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
+@@ -26,6 +26,7 @@
+ 
+ class Pool:
+ 	var surface := MeshInstance3D.new()
++	var full_size: Vector2
+ 	var axes: Vector2
+ 	var seed: float
+ 	var rings := PackedVector3Array()
+@@ -92,11 +93,11 @@
+ func add_pool(center: Vector2) -> void:
+ 	var pool := Pool.new()
+ 	pool.seed = rng.randf()*TAU
+-	pool.axes = Vector2(rng.randf_range(2.1,3.25),rng.randf_range(1.26,1.87))
++	pool.full_size = Vector2(rng.randf_range(2.1,3.25),rng.randf_range(1.26,1.87))
+ 	pool.rings.resize(16)
+ 	pool.rings.fill(Vector3(0,0,2))
+ 	var plane := PlaneMesh.new()
+-	plane.size = pool.axes*2
++	plane.size = pool.full_size*2
+ 	var surface := pool.surface
+ 	surface.mesh = plane
+ 	surface.material_override = material(WATER,2)
+@@ -112,18 +113,16 @@
+ 	var amount := smoothstep(pool.seed*0.033,1.0,wet)
+ 	surface.visible = amount>0.004
+ 	if not surface.visible: return
+-	var axes := pool.axes*sqrt(amount)
+-	pool.axes = axes
++	pool.axes = pool.full_size*sqrt(amount)
+ 	pool.interval -= dt*rain*amount
+ 	if pool.interval <= 0.0 and sim.weather == "rain":
+ 		pool.interval = rng.randf_range(0.08,0.24)
+-		pool.hit(Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*0.6*axes,false)
++		pool.hit(Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*0.6*pool.axes,false)
+ 	for i in pool.rings.size():
+ 		var age := pool.rings[i].z
+ 		pool.rings[i].z += dt*(-1.1 if age<0 else 1.85)
+-	surface.material_override.set_shader_parameter("axes",axes)
++	surface.material_override.set_shader_parameter("axes",pool.axes)
+ 	surface.material_override.set_shader_parameter("rings",pool.rings)
+-	pool.axes = surface.mesh.size*0.5
+ 
+ func footfall(point: Vector3, yaw: float, size: float) -> void:
+ 	var p := Vector2(point.x,point.z)
+@@ -134,8 +133,7 @@
+ 			if not pool.surface.visible: continue
+ 			var center := pool.surface.position
+ 			var offset := p-Vector2(center.x,center.z)
+-			var axes: Vector2 = pool.surface.material_override.get_shader_parameter("axes")
+-			if pool.contains(offset*pool.axes/axes):
++			if pool.contains(offset):
+ 				pool.hit(offset,true)
+ 				return
+ 	if snow < 0.34: return
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func capture(label: String):
+	if DisplayServer.get_name() == \"headless\": return
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(\"res://outputs/weather_\"+label+\".png\")
+
+func run():
+	var shop = load(\"res://shop3d/shop.tscn\").instantiate()
+	root.add_child(shop)
+	await process_frame
+	var fx = shop.weather_fx
+	shop.sim.weather = \"snow\"
+	fx._process(11.0)
+	fx.footfall(Vector3.ZERO,0,1)
+	assert(fx.prints.is_empty())
+	shop.sim._spawn_customer()
+	var guest = shop.sim.customers.back()
+	guest.pos = Vector2(0,shop.sim.WALK_R)
+	guest.end = 15
+	await create_timer(1.35).timeout
+	assert(fx.prints.size() >= 5)
+	await capture(\"snow\")
+	shop.close = true
+	shop.pan = Vector3(-5,0,14)
+	shop.orbit_distance = 14
+	shop.frame_shop()
+	await create_timer(0.85).timeout
+	await capture(\"tracks\")
+	shop.sim.weather = \"rain\"
+	fx._process(10.0)
+	assert(fx.prints.is_empty() and fx.snow == 0)
+	var pool = fx.pools[1]
+	assert(pool.surface.visible)
+	var before = pool.cursor
+	fx.footfall(pool.surface.position,0,1)
+	assert(pool.rings[before].z < 0)
+	await create_timer(0.23).timeout
+	await capture(\"pool\")
+	shop.close = false
+	shop.orbit_distance = 37
+	shop.frame_shop()
+	await create_timer(1.0).timeout
+	await capture(\"rain\")
+	shop.sim.weather = \"sun\"
+	fx._process(5.0)
+	assert(pool.surface.visible and fx.wet < 1)
+	fx._process(10.0)
+	assert(not pool.surface.visible and fx.wet == 0)
+	print(\"WEATHER OK\")
+	quit()
+'@ | Set-Content -Encoding ASCII -LiteralPath tools/test_weather.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 280ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& '.\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --log-file outputs/weather.log --script res://tools/test_weather.gd --quit-after 500" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 4353ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+WEATHER OK
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& '.\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe' --position 30,30 --fixed-fps 30 --path . --log-file outputs/weather.log --script res://tools/test_weather.gd --quit-after 500" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-13T16:58:46.019349Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-13T16:58:46.024347Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command ".\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe --help | Select-String 'headless|offscreen|display-driver|rendering-driver|windowless'; Get-ChildItem shop3d -Name; Get-Content tools/test_layout_nav.gd -TotalCount 15" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 655ms:
+
+  [92m--display-driver [95m<driver>[0m         [1;92mR[0m  Display driver (and rendering driver) ["windows" ("vulk
+an", "d3d12", "opengl3", "opengl3_angle", "dummy"), "headless" ("dummy")].
+  [92m--rendering-driver [95m<driver>[0m       [1;92mR[0m  Rendering driver (depends on display driver).
+  [92m--headless                        [1;92mR[0m  Enable headless mode (--display-driver headless --audio-driver D
+ummy). Useful for servers and with --script.
+models
+blanket.gdshader
+courier.glb
+courier.glb.import
+delivery.gd
+delivery.gd.uid
+layout.gd
+layout.gd.uid
+paw.gdshader
+precipitation.gdshader
+puddle.gdshader
+shop.gd
+shop.gd.uid
+shop.tscn
+simulation.gd
+simulation.gd.uid
+store.glb
+store.glb.import
+tail_motion.gd
+tail_motion.gd.uid
+walk.gd
+walk.gd.uid
+weather.gd
+extends SceneTree
+
+func _initialize() -> void:
+	var sim = preload("res://shop3d/simulation.gd").new()
+	sim.furniture = [
+		{"kind":"shelf", "cell":Vector2i(2, 1), "turn":1, "slots":[]},
+		{"kind":"counter", "cell":Vector2i(1, 4), "turn":0},
+	]
+	sim._rebuild_nav()
+	var original = sim.snapshot()
+	var old_clerk = sim._owner_cell()
+	# Move the counter and put the shelf facing the former clerk spot.
+	sim.apply_layout([[Vector2i(0, 3), 1], [Vector2i(1, 6), 1]])
+	var issue = sim.validate()
+	print("validate=", issue, " blocked=", sim.blocked_cell, " path=", sim._path(sim.DOOR, old_clerk))
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/simulation.gd -Encoding utf8 | Select-Object -Skip 50 -First 33; Get-Content main.gd -Encoding utf8 | Select-Object -Skip 333 -First 22; Get-Content shop3d/weather.gd | Select-Object -Last 76' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 337ms:
+	if cu.get("taking",0.0)>0:
+		cu.taking-=dt
+		return true
+	var cold: bool = cu.state=="pick" and is_same(cu.shelf,fridge)
+	var before: Array = _stocked_slots(fridge) if cold else []
+	if not cu.path.is_empty():
+		dt *= 0.30 if cu.animal == "turtle" else (0.46 if cu.animal in ["chick","hamster","penguin"] else 0.57)
+	var alive := super(cu,dt)
+	if cold and cu.state=="topay":
+		for j in before:
+			if fridge.slots[j]=="":
+				cu.taking=0.54
+				get_parent().take_drink(cu,j)
+				break
+	return alive
+
+func _float_text(t: String, at: Vector2, col: Color) -> void:
+	get_parent().popup(t, pos_cell(at + Vector2(0, 36 if not t.ends_with("도착!") else 80)), col)
+
+func _send_truck() -> void:
+	get_parent().delivery.enqueue()
+
+func _order(id: String) -> void:
+	super(id)
+	var message := hint_label.text
+	await get_tree().create_timer(2.2).timeout
+	if hint_label.text == message: _hint("")
+
+func _tick_orders(_dt: float) -> void:
+	# The driver commits each slot on arrival.
+	pass
+
+func _refresh_ui() -> void:
+	s.position = cellf_pos(cu.pos)
+	if moving: return true
+	# 도착했을 때 할 일
+	match cu.state:
+		"pass":   # 입구 앞에 왔다: 들어갈까 그냥 지나갈까
+			var shelves := _stocked_shelves()
+			if mode == "" and not shelves.is_empty() and _inside_count() < 4 and randf() < 0.55:
+				cu.shelf = shelves[randi() % shelves.size()]
+				cu.state = "enter"; cu.path = [Vector2(DOOR)]
+			else:
+				cu.state = "away"; cu.path = [Vector2(cu.end, WALK_R)]
+		"enter":
+			cu.state = "in"; _go(cu, _stand_cell(cu.shelf))
+		"away":
+			s.queue_free(); return false
+		"exit":   # 입구 밖으로 나와서 인도를 따라 떠남
+			cu.state = "away"; cu.path = [Vector2(DOOR.x, WALK_R), Vector2(cu.end, WALK_R)]
+		"in":
+			cu.state = "pick"; cu.wait = 1.0
+		"pick":
+			cu.wait -= dt
+			if cu.wait <= 0:
+	surface.material_override = material(WATER,2)
+	surface.material_override.set_shader_parameter("seed",pool.seed)
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	surface.position = Vector3(center.x,0.003,center.y)
+	surface.visible = false
+	add_child(surface)
+	pools.append(pool)
+
+func update_pool(pool: Pool, dt: float) -> void:
+	var surface := pool.surface
+	var amount := smoothstep(pool.seed*0.033,1.0,wet)
+	surface.visible = amount>0.004
+	if not surface.visible: return
+	pool.axes = pool.full_size*sqrt(amount)
+	pool.interval -= dt*rain*amount
+	if pool.interval <= 0.0 and sim.weather == "rain":
+		pool.interval = rng.randf_range(0.08,0.24)
+		pool.hit(Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*0.6*pool.axes,false)
+	for i in pool.rings.size():
+		var age := pool.rings[i].z
+		pool.rings[i].z += dt*(-1.1 if age<0 else 1.85)
+	surface.material_override.set_shader_parameter("axes",pool.axes)
+	surface.material_override.set_shader_parameter("rings",pool.rings)
+
+func footfall(point: Vector3, yaw: float, size: float) -> void:
+	var p := Vector2(point.x,point.z)
+	if maxf(absf(p.x),absf(p.y)) < 11.04: return
+	if absf(p.x)<1.55 and absf(p.y-11.72)<0.85: return
+	if wet>0:
+		for pool in pools:
+			if not pool.surface.visible: continue
+			var center := pool.surface.position
+			var offset := p-Vector2(center.x,center.z)
+			if pool.contains(offset):
+				pool.hit(offset,true)
+				return
+	if snow < 0.34: return
+	var mark := MeshInstance3D.new()
+	mark.mesh = stamp
+	mark.position = Vector3(p.x,0.008,p.y)
+	mark.rotation.y = yaw
+	mark.scale = Vector3.ONE*size
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mark.material_override = material(PAW,3)
+	mark.set_meta("life",8.0)
+	add_child(mark)
+	prints.append(mark)
+
+func _process(dt: float) -> void:
+	var raining: bool = sim.weather == "rain"
+	var snowing: bool = sim.weather == "snow"
+	rain = move_toward(rain,float(raining),dt*1.4)
+	flurry = move_toward(flurry,float(snowing),dt)
+	wet = move_toward(wet,float(raining),dt/(5.0 if raining else (4.0 if snowing else 13.0)))
+	snow = move_toward(snow,float(snowing),dt/(10.0 if snowing else (5.0 if raining else 24.0)))
+	drops.visible = rain>0
+	flakes.visible = flurry>0
+	drops.material_override.set_shader_parameter("density",rain)
+	flakes.material_override.set_shader_parameter("density",flurry)
+	grass.set_shader_parameter("snow",snow)
+	grass.set_shader_parameter("wet",wet)
+	caps.set_shader_parameter("snow",snow)
+	sun.light_color = daylight.lerp(Color("bdd4ed"),rain).lerp(Color("e9f3ff"),flurry)
+	sky.ambient_light_color = ambient.lerp(Color("b3cee6"),rain).lerp(Color("d6eaff"),flurry)
+	sky.background_color = background.lerp(Color("849fb4"),rain).lerp(Color("dcedf9"),flurry)
+	for pool in pools: update_pool(pool,dt)
+	for i in range(prints.size()-1,-1,-1):
+		var mark := prints[i]
+		var life: float = mark.get_meta("life")-dt
+		if life<=0 or snow<=0.3:
+			prints.remove_at(i)
+			mark.queue_free()
+		else:
+			mark.set_meta("life",life)
+			mark.material_override.set_shader_parameter("fade",smoothstep(0.0,6.0,life)*smoothstep(0.3,0.78,snow))
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$path="shop3d/blanket.gdshader"
+$s=Get-Content -Raw $path
+$noise=$s.Substring($s.IndexOf("float hash"),$s.IndexOf("void vertex")-$s.IndexOf("float hash"))
+($noise + "float snow_drift(vec2 p) { return noise(p*0.48)*0.57 + noise(p*1.8)*0.31 + noise(p*6.0)*0.12; }") | Set-Content -Encoding ASCII shop3d/snow.gdshaderinc
+$s.Replace($noise,'"'#include \"res://shop3d/snow.gdshaderinc\"' + \""'`n").Replace("float drift = noise(p*0.48)*0.57 + noise(p*1.8)*0.31 + noise(p*6.0)*0.12;","float drift = snow_drift(p);").Replace("world = (MODEL_MATRIX", "VERTEX += NORMAL*(lawn ? 0.002 : 0.045*snow);`n world = (MODEL_MATRIX") | Set-Content -Encoding ASCII $path' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 274ms:
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\paw.gdshader
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\weather.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\test_weather.gd
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/paw.gdshader b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/paw.gdshader
+index a0dce90b07efc6192ac3c9641094a44749422f78..69986af9a1d2f6c08a57c71f6b8955e14ff7d0b0
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/paw.gdshader
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/paw.gdshader
+@@ -1,6 +1,12 @@
+ shader_type spatial;
+ render_mode unshaded, depth_draw_never;
+ uniform float fade;
++uniform float snow;
++#include "res://shop3d/snow.gdshaderinc"
++varying vec2 ground;
++void vertex(){
++	ground = (MODEL_MATRIX*vec4(VERTEX,1.0)).xz;
++}
+ float pad(vec2 p) {
+ 	float d = length((p-vec2(0,-0.14))*vec2(0.87,1.1))-0.215;
+ 	p.x = abs(p.x);
+@@ -12,5 +18,6 @@
+ 	float d = pad(p);
+ 	float ridge = pad(p-vec2(0.0,0.055));
+ 	ALBEDO = mix(vec3(0.28,0.44,0.64),vec3(1.0),smoothstep(-0.02,0.045,d));
+-	ALPHA = fade*(1.0-smoothstep(-0.02,0.03,min(d,ridge)));
++	float cover = smoothstep(0.0,0.2,snow*1.23-snow_drift(ground));
++	ALPHA = fade*cover*(1.0-smoothstep(-0.02,0.03,min(d,ridge)));
+ }
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd
+index 0b097b71a577b6f9f7bb4889ca631a8cbefcc26a..c56c6bc0b287c408de07ace92ca61ecae32b1b83
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd
+@@ -6,6 +6,7 @@
+ @onready var courier: Node3D = $Courier
+ @onready var camera: Camera3D = $Camera
+ var sim := preload("res://shop3d/simulation.gd").new()
++var weather_fx := preload("res://shop3d/weather.gd").new()
+ var delivery := preload("res://shop3d/delivery.gd").new()
+ var layout := preload("res://shop3d/layout.gd").new()
+ var clerk: Node3D
+@@ -72,6 +73,9 @@
+ 	layout.setup(self)
+ 	add_child(delivery)
+ 	delivery.setup(self)
++	add_child(weather_fx)
++	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
++	courier.get_node("Walk").landed.connect(weather_fx.footfall)
+ 	get_viewport().size_changed.connect(frame_shop)
+ 	frame_shop()
+ 
+@@ -262,6 +266,7 @@
+ 			actors[id] = model(cu.animal)
+ 			actors[id].position = pos
+ 			preload("res://shop3d/walk.gd").new().bind(actors[id],cu.animal)
++			actors[id].get_node("Walk").landed.connect(weather_fx.footfall)
+ 			actors[id].scale = Vector3.ONE * (0.67 if cu.animal in ["chick","hamster"] else 0.83)
+ 		var actor: Node3D = actors[id]
+ 		var heading := pos - actor.position
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd
+index e7fc753db8373760a9176d7ffb37b623b8880a93..a0927c4dde024059949ef873ccb4f557587e8116
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd
+@@ -1,5 +1,7 @@
+ extends Node
+ 
++signal landed(point: Vector3, yaw: float, size: float)
++
+ var stride := 1.46
+ var phase := 0.0
+ var weight := 0.0
+@@ -43,7 +45,21 @@
+ 	return Vector2(lerpf(-half,half,smoothstep(0,1,u)),sin(PI*u)**2)
+ 
+ func advance(distance: float, dt: float) -> void:
++	var previous := phase
+ 	if distance > 0.00001:
++		# Each half stride starts a new stance. Interpolate across long frames.
++		var actor: Node3D = get_parent()
++		var end := previous + distance / stride
++		if actor.is_visible_in_tree() and distance < 5.0:
++			for k in range(floori(previous*2)+1, floori(end*2)+1):
++				var j := k % 2
++				if j >= feet.size(): continue
++				var offset := rest[j]
++				# The courier mesh has its boots baked relative to the body origin.
++				if is_zero_approx(offset.x):
++					offset.x = -0.29 if feet[j].name == &"Left" else 0.29
++				offset.z += stride * (0.265 - (end - k*0.5))
++				landed.emit(actor.to_global(offset), actor.rotation.y, actor.scale.x)
+ 		phase = fposmod(phase+distance/stride,1.0)
+ 		weight = move_toward(weight,1.0,dt*10)
+ 	else:
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
+index 7102f7da785c0cecf41c2627b1bbfaa05048eb4b..c8c089429531ab3cfaa6fd2e3e32602d490459ee
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
+@@ -26,6 +26,7 @@
+ 
+ class Pool:
+ 	var surface := MeshInstance3D.new()
++	var full_size: Vector2
+ 	var axes: Vector2
+ 	var seed: float
+ 	var rings := PackedVector3Array()
+@@ -92,11 +93,11 @@
+ func add_pool(center: Vector2) -> void:
+ 	var pool := Pool.new()
+ 	pool.seed = rng.randf()*TAU
+-	pool.axes = Vector2(rng.randf_range(2.1,3.25),rng.randf_range(1.26,1.87))
++	pool.full_size = Vector2(rng.randf_range(2.1,3.25),rng.randf_range(1.26,1.87))
+ 	pool.rings.resize(16)
+ 	pool.rings.fill(Vector3(0,0,2))
+ 	var plane := PlaneMesh.new()
+-	plane.size = pool.axes*2
++	plane.size = pool.full_size*2
+ 	var surface := pool.surface
+ 	surface.mesh = plane
+ 	surface.material_override = material(WATER,2)
+@@ -112,18 +113,16 @@
+ 	var amount := smoothstep(pool.seed*0.033,1.0,wet)
+ 	surface.visible = amount>0.004
+ 	if not surface.visible: return
+-	var axes := pool.axes*sqrt(amount)
+-	pool.axes = axes
++	pool.axes = pool.full_size*sqrt(amount)
+ 	pool.interval -= dt*rain*amount
+ 	if pool.interval <= 0.0 and sim.weather == "rain":
+ 		pool.interval = rng.randf_range(0.08,0.24)
+-		pool.hit(Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*0.6*axes,false)
++		pool.hit(Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*0.6*pool.axes,false)
+ 	for i in pool.rings.size():
+ 		var age := pool.rings[i].z
+ 		pool.rings[i].z += dt*(-1.1 if age<0 else 1.85)
+-	surface.material_override.set_shader_parameter("axes",axes)
++	surface.material_override.set_shader_parameter("axes",pool.axes)
+ 	surface.material_override.set_shader_parameter("rings",pool.rings)
+-	pool.axes = surface.mesh.size*0.5
+ 
+ func footfall(point: Vector3, yaw: float, size: float) -> void:
+ 	var p := Vector2(point.x,point.z)
+@@ -134,8 +133,7 @@
+ 			if not pool.surface.visible: continue
+ 			var center := pool.surface.position
+ 			var offset := p-Vector2(center.x,center.z)
+-			var axes: Vector2 = pool.surface.material_override.get_shader_parameter("axes")
+-			if pool.contains(offset*pool.axes/axes):
++			if pool.contains(offset):
+ 				pool.hit(offset,true)
+ 				return
+ 	if snow < 0.34: return
+@@ -176,5 +174,6 @@
+ 			mark.queue_free()
+ 		else:
+ 			mark.set_meta("life",life)
++			mark.material_override.set_shader_parameter("snow",snow)
+ 			mark.material_override.set_shader_parameter("fade",smoothstep(0.0,6.0,life)*smoothstep(0.3,0.78,snow))
+ 
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/tools/test_weather.gd b/2026-12-13/gumeong-iso/gumeong-iso/tools/test_weather.gd
+index cd0361026042700b1002874b6594655718335892..980018e139e77663f130e5085667573845da4798
+--- a/2026-12-13/gumeong-iso/gumeong-iso/tools/test_weather.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/tools/test_weather.gd
+@@ -13,6 +13,8 @@
+ 	root.add_child(shop)
+ 	await process_frame
+ 	var fx = shop.weather_fx
++	for shader in [fx.FALL,fx.COVER,fx.WATER,fx.PAW]:
++		print(shader.resource_path," uniforms: ",shader.get_shader_uniform_list().size())
+ 	shop.sim.weather = "snow"
+ 	fx._process(11.0)
+ 	fx.footfall(Vector3.ZERO,0,1)
+@@ -20,6 +22,7 @@
+ 	shop.sim._spawn_customer()
+ 	var guest = shop.sim.customers.back()
+ 	guest.pos = Vector2(0,shop.sim.WALK_R)
++	guest.animal = "rabbit"
+ 	guest.end = 15
+ 	await create_timer(1.35).timeout
+ 	assert(fx.prints.size() >= 5)
+@@ -30,11 +33,14 @@
+ 	shop.frame_shop()
+ 	await create_timer(0.85).timeout
+ 	await capture("tracks")
++	fx._process(8.1)
++	assert(fx.prints.is_empty() and fx.snow == 1.0)
+ 	shop.sim.weather = "rain"
+ 	fx._process(10.0)
+ 	assert(fx.prints.is_empty() and fx.snow == 0)
+ 	var pool = fx.pools[1]
+ 	assert(pool.surface.visible)
++	assert(pool.rings[0].z > 0)
+ 	var before = pool.cursor
+ 	fx.footfall(pool.surface.position,0,1)
+ 	assert(pool.rings[before].z < 0)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& '.\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe' --headless --fixed-fps 30 --path . --log-file outputs/weather.log --script res://tools/test_weather.gd --quit-after 500" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 976ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+res://shop3d/precipitation.gdshader uniforms: 2
+res://shop3d/blanket.gdshader uniforms: 3
+res://shop3d/puddle.gdshader uniforms: 3
+res://shop3d/paw.gdshader uniforms: 2
+WEATHER OK
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& '.\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe' --position 30,30 --fixed-fps 30 --path . --log-file outputs/weather.log --script res://tools/test_weather.gd --quit-after 500" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-13T16:59:38.259611Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-13T16:59:38.266388Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+codex
+화면 없이 실행한 테스트에서 실제 손님의 발자국 생성과 소멸, 눈 녹기, 웅덩이 건조를 확인했습니다. 그래픽 창 실행은 승인 요청이 실패해 캡처하지 못했습니다. 빗방울과 발걸음이 각각 파장을 만드는지 자동 테스트로 더 확인하겠습니다.
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\weather.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\test_weather.gd
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/paw.gdshader b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/paw.gdshader
+index a0dce90b07efc6192ac3c9641094a44749422f78..69986af9a1d2f6c08a57c71f6b8955e14ff7d0b0
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/paw.gdshader
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/paw.gdshader
+@@ -1,6 +1,12 @@
+ shader_type spatial;
+ render_mode unshaded, depth_draw_never;
+ uniform float fade;
++uniform float snow;
++#include "res://shop3d/snow.gdshaderinc"
++varying vec2 ground;
++void vertex(){
++	ground = (MODEL_MATRIX*vec4(VERTEX,1.0)).xz;
++}
+ float pad(vec2 p) {
+ 	float d = length((p-vec2(0,-0.14))*vec2(0.87,1.1))-0.215;
+ 	p.x = abs(p.x);
+@@ -12,5 +18,6 @@
+ 	float d = pad(p);
+ 	float ridge = pad(p-vec2(0.0,0.055));
+ 	ALBEDO = mix(vec3(0.28,0.44,0.64),vec3(1.0),smoothstep(-0.02,0.045,d));
+-	ALPHA = fade*(1.0-smoothstep(-0.02,0.03,min(d,ridge)));
++	float cover = smoothstep(0.0,0.2,snow*1.23-snow_drift(ground));
++	ALPHA = fade*cover*(1.0-smoothstep(-0.02,0.03,min(d,ridge)));
+ }
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd
+index 0b097b71a577b6f9f7bb4889ca631a8cbefcc26a..c56c6bc0b287c408de07ace92ca61ecae32b1b83
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/shop.gd
+@@ -6,6 +6,7 @@
+ @onready var courier: Node3D = $Courier
+ @onready var camera: Camera3D = $Camera
+ var sim := preload("res://shop3d/simulation.gd").new()
++var weather_fx := preload("res://shop3d/weather.gd").new()
+ var delivery := preload("res://shop3d/delivery.gd").new()
+ var layout := preload("res://shop3d/layout.gd").new()
+ var clerk: Node3D
+@@ -72,6 +73,9 @@
+ 	layout.setup(self)
+ 	add_child(delivery)
+ 	delivery.setup(self)
++	add_child(weather_fx)
++	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
++	courier.get_node("Walk").landed.connect(weather_fx.footfall)
+ 	get_viewport().size_changed.connect(frame_shop)
+ 	frame_shop()
+ 
+@@ -262,6 +266,7 @@
+ 			actors[id] = model(cu.animal)
+ 			actors[id].position = pos
+ 			preload("res://shop3d/walk.gd").new().bind(actors[id],cu.animal)
++			actors[id].get_node("Walk").landed.connect(weather_fx.footfall)
+ 			actors[id].scale = Vector3.ONE * (0.67 if cu.animal in ["chick","hamster"] else 0.83)
+ 		var actor: Node3D = actors[id]
+ 		var heading := pos - actor.position
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd
+index e7fc753db8373760a9176d7ffb37b623b8880a93..a0927c4dde024059949ef873ccb4f557587e8116
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/walk.gd
+@@ -1,5 +1,7 @@
+ extends Node
+ 
++signal landed(point: Vector3, yaw: float, size: float)
++
+ var stride := 1.46
+ var phase := 0.0
+ var weight := 0.0
+@@ -43,7 +45,21 @@
+ 	return Vector2(lerpf(-half,half,smoothstep(0,1,u)),sin(PI*u)**2)
+ 
+ func advance(distance: float, dt: float) -> void:
++	var previous := phase
+ 	if distance > 0.00001:
++		# Each half stride starts a new stance. Interpolate across long frames.
++		var actor: Node3D = get_parent()
++		var end := previous + distance / stride
++		if actor.is_visible_in_tree() and distance < 5.0:
++			for k in range(floori(previous*2)+1, floori(end*2)+1):
++				var j := k % 2
++				if j >= feet.size(): continue
++				var offset := rest[j]
++				# The courier mesh has its boots baked relative to the body origin.
++				if is_zero_approx(offset.x):
++					offset.x = -0.29 if feet[j].name == &"Left" else 0.29
++				offset.z += stride * (0.265 - (end - k*0.5))
++				landed.emit(actor.to_global(offset), actor.rotation.y, actor.scale.x)
+ 		phase = fposmod(phase+distance/stride,1.0)
+ 		weight = move_toward(weight,1.0,dt*10)
+ 	else:
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
+index 7102f7da785c0cecf41c2627b1bbfaa05048eb4b..eaf6a15763c7c8faa88b6543a69bf86657ccc05d
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
+@@ -26,6 +26,7 @@
+ 
+ class Pool:
+ 	var surface := MeshInstance3D.new()
++	var full_size: Vector2
+ 	var axes: Vector2
+ 	var seed: float
+ 	var rings := PackedVector3Array()
+@@ -92,11 +93,11 @@
+ func add_pool(center: Vector2) -> void:
+ 	var pool := Pool.new()
+ 	pool.seed = rng.randf()*TAU
+-	pool.axes = Vector2(rng.randf_range(2.1,3.25),rng.randf_range(1.26,1.87))
++	pool.full_size = Vector2(rng.randf_range(2.1,3.25),rng.randf_range(1.26,1.87))
+ 	pool.rings.resize(16)
+ 	pool.rings.fill(Vector3(0,0,2))
+ 	var plane := PlaneMesh.new()
+-	plane.size = pool.axes*2
++	plane.size = pool.full_size*2
+ 	var surface := pool.surface
+ 	surface.mesh = plane
+ 	surface.material_override = material(WATER,2)
+@@ -110,20 +111,22 @@
+ func update_pool(pool: Pool, dt: float) -> void:
+ 	var surface := pool.surface
+ 	var amount := smoothstep(pool.seed*0.033,1.0,wet)
++	if surface.visible and amount<=0.004:
++		pool.rings.fill(Vector3(0,0,2))
++		pool.interval = 0.0
+ 	surface.visible = amount>0.004
+ 	if not surface.visible: return
+-	var axes := pool.axes*sqrt(amount)
+-	pool.axes = axes
++	pool.axes = pool.full_size*sqrt(amount)
++	for i in pool.rings.size():
++		var age := pool.rings[i].z
++		if absf(age)<1.0:
++			pool.rings[i].z += dt*(-1.1 if age<0 else 1.85)
+ 	pool.interval -= dt*rain*amount
+ 	if pool.interval <= 0.0 and sim.weather == "rain":
+ 		pool.interval = rng.randf_range(0.08,0.24)
+-		pool.hit(Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*0.6*axes,false)
+-	for i in pool.rings.size():
+-		var age := pool.rings[i].z
+-		pool.rings[i].z += dt*(-1.1 if age<0 else 1.85)
+-	surface.material_override.set_shader_parameter("axes",axes)
++		pool.hit(Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*0.6*pool.axes,false)
++	surface.material_override.set_shader_parameter("axes",pool.axes)
+ 	surface.material_override.set_shader_parameter("rings",pool.rings)
+-	pool.axes = surface.mesh.size*0.5
+ 
+ func footfall(point: Vector3, yaw: float, size: float) -> void:
+ 	var p := Vector2(point.x,point.z)
+@@ -134,8 +137,7 @@
+ 			if not pool.surface.visible: continue
+ 			var center := pool.surface.position
+ 			var offset := p-Vector2(center.x,center.z)
+-			var axes: Vector2 = pool.surface.material_override.get_shader_parameter("axes")
+-			if pool.contains(offset*pool.axes/axes):
++			if pool.contains(offset):
+ 				pool.hit(offset,true)
+ 				return
+ 	if snow < 0.34: return
+@@ -176,5 +178,6 @@
+ 			mark.queue_free()
+ 		else:
+ 			mark.set_meta("life",life)
++			mark.material_override.set_shader_parameter("snow",snow)
+ 			mark.material_override.set_shader_parameter("fade",smoothstep(0.0,6.0,life)*smoothstep(0.3,0.78,snow))
+ 
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/tools/test_weather.gd b/2026-12-13/gumeong-iso/gumeong-iso/tools/test_weather.gd
+index cd0361026042700b1002874b6594655718335892..45f097eb5c6bab504cea3a336f37e18e3e898926
+--- a/2026-12-13/gumeong-iso/gumeong-iso/tools/test_weather.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/tools/test_weather.gd
+@@ -13,6 +13,8 @@
+ 	root.add_child(shop)
+ 	await process_frame
+ 	var fx = shop.weather_fx
++	for shader in [fx.FALL,fx.COVER,fx.WATER,fx.PAW]:
++		print(shader.resource_path," uniforms: ",shader.get_shader_uniform_list().size())
+ 	shop.sim.weather = "snow"
+ 	fx._process(11.0)
+ 	fx.footfall(Vector3.ZERO,0,1)
+@@ -20,6 +22,7 @@
+ 	shop.sim._spawn_customer()
+ 	var guest = shop.sim.customers.back()
+ 	guest.pos = Vector2(0,shop.sim.WALK_R)
++	guest.animal = "rabbit"
+ 	guest.end = 15
+ 	await create_timer(1.35).timeout
+ 	assert(fx.prints.size() >= 5)
+@@ -30,13 +33,20 @@
+ 	shop.frame_shop()
+ 	await create_timer(0.85).timeout
+ 	await capture("tracks")
++	fx._process(8.1)
++	assert(fx.prints.is_empty() and fx.snow == 1.0)
+ 	shop.sim.weather = "rain"
+ 	fx._process(10.0)
+ 	assert(fx.prints.is_empty() and fx.snow == 0)
+ 	var pool = fx.pools[1]
+ 	assert(pool.surface.visible)
++	assert(pool.rings[0].z > 0 and pool.rings[0].z < 1)
+ 	var before = pool.cursor
+-	fx.footfall(pool.surface.position,0,1)
++	fx.footfall(pool.surface.position + Vector3.RIGHT*pool.axes.x,0,1)
++	assert(pool.cursor == before)
++	var actor = shop.actors[guest.node.get_instance_id()]
++	actor.position = pool.surface.position
++	actor.get_node("Walk").advance(0.74,0.2)
+ 	assert(pool.rings[before].z < 0)
+ 	await create_timer(0.23).timeout
+ 	await capture("pool")
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& '.\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe' --headless --fixed-fps 30 --path . --log-file outputs/weather.log --script res://tools/test_weather.gd --quit-after 500" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 955ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+res://shop3d/precipitation.gdshader uniforms: 2
+res://shop3d/blanket.gdshader uniforms: 3
+res://shop3d/puddle.gdshader uniforms: 3
+res://shop3d/paw.gdshader uniforms: 2
+WEATHER OK
+
+codex
+3D 상점에 `sim.weather`와 연동되는 날씨 연출을 구현했습니다.
+
+- **눈** — 크기와 낙하 속도가 다른 눈송이가 바람에 흩날리고, 잔디와 나무, 야외 소품 위에 눈이 점차 쌓입니다.
+- **발자국** — 동물과 배달원이 실제로 발을 디딜 때마다 눈 위에 발자국이 남고, 약 8초에 걸쳐 사라집니다.
+- **비** — 빗줄기가 내리고 불규칙한 모양의 물웅덩이가 생깁니다. 비가 그치면 약 13초에 걸쳐 마릅니다.
+- **물결** — 빗방울에는 작은 파장이, 동물의 발걸음에는 더 크고 오래가는 파장이 퍼집니다.
+
+날씨에 따라 조명과 배경색도 자연스럽게 변하도록 적용했습니다.
+
+**검증 결과** — Godot 4.7.2에서 날씨 전환, 적설, 발자국 생성·소멸, 웅덩이 건조, 빗방울·발걸음 파장 테스트를 모두 통과했습니다. 다만 그래픽 창 실행 승인 요청이 실패해 실제 화면의 미적 완성도와 모바일 성능은 아직 확인하지 못했습니다.
+tokens used
+35,080
+3D 상점에 `sim.weather`와 연동되는 날씨 연출을 구현했습니다.
+
+- **눈** — 크기와 낙하 속도가 다른 눈송이가 바람에 흩날리고, 잔디와 나무, 야외 소품 위에 눈이 점차 쌓입니다.
+- **발자국** — 동물과 배달원이 실제로 발을 디딜 때마다 눈 위에 발자국이 남고, 약 8초에 걸쳐 사라집니다.
+- **비** — 빗줄기가 내리고 불규칙한 모양의 물웅덩이가 생깁니다. 비가 그치면 약 13초에 걸쳐 마릅니다.
+- **물결** — 빗방울에는 작은 파장이, 동물의 발걸음에는 더 크고 오래가는 파장이 퍼집니다.
+
+날씨에 따라 조명과 배경색도 자연스럽게 변하도록 적용했습니다.
+
+**검증 결과** — Godot 4.7.2에서 날씨 전환, 적설, 발자국 생성·소멸, 웅덩이 건조, 빗방울·발걸음 파장 테스트를 모두 통과했습니다. 다만 그래픽 창 실행 승인 요청이 실패해 실제 화면의 미적 완성도와 모바일 성능은 아직 확인하지 못했습니다.

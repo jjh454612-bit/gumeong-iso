@@ -1,0 +1,34 @@
+shader_type spatial;
+render_mode depth_draw_never;
+uniform float snow;
+uniform float wet;
+uniform bool lawn;
+uniform vec4 horizon : source_color;
+varying vec3 world;
+varying float slope;
+#include "res://shop3d/snow.gdshaderinc"
+void vertex(){
+	VERTEX += NORMAL*(lawn ? 0.002 : 0.045*snow);
+ world = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+	slope = (MODEL_NORMAL_MATRIX*NORMAL).y;
+}
+void fragment(){
+	vec2 p = world.xz + world.y*0.37;
+	float drift = snow_drift(p);
+	float cover = smoothstep(0.0,0.2,snow*1.23-drift-(1.0-slope)*0.94);
+	float glint = pow(noise(p*3.8),12.0)*(0.5+0.5*sin(TIME*3.3+p.x*11.0));
+	vec3 ice = mix(vec3(0.68,0.82,0.96),vec3(1.0,0.99,1.0),drift);
+	float damp = lawn ? wet*0.43 : 0.0;
+	ALBEDO = mix(vec3(0.16,0.36,0.42),ice,cover);
+	EMISSION = vec3(glint*0.44+0.055)*cover;
+	ROUGHNESS = mix(0.34,0.89,cover);
+	ALPHA = max(cover,damp)*smoothstep(0.12,0.49,slope);
+	if (lawn) {
+		float haze = smoothstep(20.0,52.0,length(vec2(world.x,min(world.z,0.0))))*0.86;
+		float blend = haze/max(0.001, mix(ALPHA,1.0,haze));
+		ALBEDO *= 1.0-blend;
+		EMISSION = mix(EMISSION,horizon.rgb,blend);
+		ALPHA = mix(ALPHA,1.0,haze);
+	}
+}
+

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 사무실</title>
+<style>
+  :root {
+    --bg: #1d1b26; --panel: #272434; --line: #3a3650; --text: #ece8f6; --dim: #9a94b3;
+    --claude: #e08a5a; --codex: #5fb4a8; --gemini: #7b8ff0; --ceo: #e8c45a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: "Pretendard", "Malgun Gothic", sans-serif; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 17px; margin: 0; letter-spacing: -0.3px; }
+  header .clock { color: var(--dim); font-size: 13px; }
+
+  /* 사무실 바닥 (그림은 제미나이가 그려 오면 office_bg.png 로 교체) */
+  .office { position: relative; margin: 12px; border-radius: 14px; border: 1px solid var(--line); overflow: hidden;
+    background: repeating-linear-gradient(90deg, #2c2939 0 39px, #2f2b3e 39px 40px), #2c2939; background-size: cover; }
+  .office.has-bg { background: url(img/office_bg.png) center/cover no-repeat; image-rendering: pixelated; }
+  .iso-wrap { position: relative; padding: 8px 8px 0; }
+  #officeCanvas { display: block; width: 100%; max-width: 960px; margin: 0 auto; image-rendering: pixelated; }
+  .ibub { position: absolute; transform: translate(-50%, -100%); max-width: 170px; background: #fff8ec; color: #1d1b26; font-size: 11px; line-height: 1.3;
+    padding: 4px 7px; border-radius: 6px; border: 2px solid #1d1b26; pointer-events: none; display: none; word-break: keep-all; white-space: normal; z-index: 2; }
+  .ibub::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -4px; border: 4px solid transparent; border-top-color: #1d1b26; }
+  .desks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 16px 12px 14px; }
+  .desk { position: relative; background: rgba(39,36,52,.92); border: 1px solid var(--line); border-radius: 12px; padding: 12px 8px 10px; text-align: center; transition: transform .25s, border-color .25s; }
+  .desk.active { border-color: var(--c); transform: translateY(-3px); box-shadow: 0 0 0 1px var(--c), 0 6px 18px rgba(0,0,0,.35); }
+  .avatar { width: 52px; height: 52px; margin: 0 auto 6px; border-radius: 50%; background: var(--c); display: grid; place-items: center; font-weight: 800; font-size: 20px; color: #1d1b26; overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; background: var(--panel); }
+  .desk.active .avatar { animation: bob .9s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-4px); } }
+  .name { font-weight: 700; font-size: 14px; }
+  .role { color: var(--dim); font-size: 11px; margin-top: 2px; }
+  .state { display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; font-size: 11px; color: var(--dim); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: #5a5670; }
+  .desk.active .dot { background: var(--c); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  .limit { margin: 7px 4px 0; font-size: 10.5px; color: var(--dim); text-align: left; }
+  .limit .bar { height: 5px; border-radius: 3px; background: #3a3650; margin-top: 3px; overflow: hidden; }
+  .limit .bar i { display: block; height: 100%; background: var(--c); border-radius: 3px; }
+  .limit.low .bar i { background: #e0453a; }
+  .bubble { margin-top: 8px; min-height: 34px; font-size: 11.5px; line-height: 1.35; color: var(--text); background: var(--panel); border-radius: 8px; padding: 6px 7px; text-align: left;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; }
+  .bubble:empty::before { content: "…"; color: var(--dim); }
+
+  /* 회의록 */
+  .feed-wrap { margin: 0 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  .feed-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--dim); }
+  .feed { max-height: 62vh; overflow-y: auto; padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { display: flex; gap: 9px; align-items: flex-start; }
+  .msg .mini { flex: 0 0 30px; height: 30px; border-radius: 50%; background: var(--c); color: #1d1b26; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+  .msg .body { flex: 1; min-width: 0; }
+  .msg .meta { font-size: 12px; color: var(--dim); margin-bottom: 3px; }
+  .msg .meta b { color: var(--c); margin-right: 6px; }
+  .msg .text { white-space: pre-wrap; font-size: 13.5px; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; background: #2f2b3e; border-radius: 4px 10px 10px 10px; padding: 8px 10px; }
+  .msg.work .text, .msg.done .text { background: transparent; padding: 2px 0; color: var(--dim); font-size: 12.5px; }
+  .msg.done .text::before { content: "✓ "; color: var(--c); }
+  .msg .text.long { max-height: 220px; overflow: hidden; position: relative; cursor: pointer; }
+  .msg .text.long::after { content: "눌러서 펼치기"; position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 10px 6px; font-size: 11px; color: var(--dim); background: linear-gradient(transparent, #2f2b3e 60%); }
+  .msg img.shot { display: block; max-width: 100%; max-height: 260px; margin-top: 6px; border-radius: 8px; image-rendering: pixelated; background: #fff; cursor: zoom-in; }
+  .chat { display: flex; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--line); position: sticky; bottom: 0; background: var(--panel); border-radius: 0 0 14px 14px; }
+  .chat textarea { flex: 1; resize: none; background: #2f2b3e; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 15px; max-height: 120px; }
+  .chat textarea:focus { outline: none; border-color: var(--ceo); }
+  .chat button { flex: 0 0 auto; background: var(--ceo); color: #1d1b26; border: 0; border-radius: 10px; padding: 0 16px; font-weight: 700; font-size: 14px; }
+  .chat button:disabled { opacity: .5; }
+  .empty { color: var(--dim); text-align: center; padding: 24px; font-size: 13px; }
+  @media (max-width: 520px) { .desks { grid-template-columns: repeat(2, 1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏢 AI 사무실 · 구멍가게 키우기 팀</h1>
+  <span class="clock" id="clock"></span>
+</header>
+
+<section class="office" id="office">
+  <div class="iso-wrap" id="isoWrap">
+    <canvas id="officeCanvas"></canvas>
+    <div class="ibub" id="bub-ceo"></div><div class="ibub" id="bub-claude"></div>
+    <div class="ibub" id="bub-codex"></div><div class="ibub" id="bub-gemini"></div>
+  </div>
+  <div class="desks" id="desks"></div>
+</section>
+
+<section class="feed-wrap">
+  <div class="feed-head"><span>회의록</span><span id="count"></span></div>
+  <div class="feed" id="feed"><div class="empty">아직 기록이 없어요</div></div>
+  <form class="chat" id="chat">
+    <textarea id="chatText" rows="1" placeholder="대표님 지시를 적어 주세요" enterkeyhint="send"></textarea>
+    <button type="submit">보내기</button>
+  </form>
+</section>
+
+<script>
+const PEOPLE = {
+  ceo:    { name: "대표님",  role: "대표",            mark: "대", color: "var(--ceo)" },
+  claude: { name: "클로드",  role: "개발 · 기획",     mark: "C",  color: "var(--claude)" },
+  codex:  { name: "코덱스",  role: "디자인 · 개발 · 기획", mark: "X", color: "var(--codex)" },
+  gemini: { name: "제미나이", role: "디자인",          mark: "G",  color: "var(--gemini)" },
+};
+const ORDER = ["ceo", "claude", "codex", "gemini"];
+const ACTIVE_MS = 45000;          // 마지막 기록 뒤 이 시간 동안은 '일하는 중'
+const last = {};                  // 누가 마지막으로 남긴 기록
+window.officeState = { last, standupAt: 0 };   // office.js 가 이걸 보고 캐릭터를 움직인다
+let lastId = -1, rows = 0;
+
+// 제미나이가 그려 준 사무실·캐릭터 그림이 있으면 그걸 쓴다 (img/office_bg.png, img/avatar_이름.png)
+const bgTest = new Image();
+bgTest.onload = () => document.getElementById("office").classList.add("has-bg");
+bgTest.src = "img/office_bg.png";
+
+function buildDesks() {
+  const wrap = document.getElementById("desks");
+  for (const k of ORDER) {
+    const p = PEOPLE[k];
+    const d = document.createElement("div");
+    d.className = "desk"; d.id = "desk-" + k; d.style.setProperty("--c", p.color);
+    d.innerHTML = `<div class="avatar"><span>${p.mark}</span></div>
+      <div class="name">${p.name}</div><div class="role">${p.role}</div>
+      <div class="state"><span class="dot"></span><span class="st">쉬는 중</span></div>
+      <div class="limit"></div>
+      <div class="bubble"></div>`;
+    const img = new Image();
+    img.onload = () => { const a = d.querySelector(".avatar"); a.innerHTML = ""; a.appendChild(img); };
+    img.src = `img/avatar_${k}.png`;
+    wrap.appendChild(d);
+  }
+}
+
+function fmtTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
+}
+
+function addMsg(r) {
+  const p = PEOPLE[r.who] || { name: r.who, mark: "?", color: "var(--dim)" };
+  const feed = document.getElementById("feed");
+  if (rows === 0) feed.innerHTML = "";
+  const nearBottom = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 80;
+  const m = document.createElement("div");
+  m.className = "msg " + r.type; m.style.setProperty("--c", p.color);
+  const label = { say: "", work: "작업 중", done: "완료", image: "그림" }[r.type] || "";
+  m.innerHTML = `<div class="mini">${p.mark}</div><div class="body">
+    <div class="meta"><b>${p.name}</b>${label ? label + " · " : ""}${fmtTime(r.t)}</div>
+    <div class="text"></div></div>`;
+  const t = m.querySelector(".text");
+  t.textContent = r.text;
+  if (r.text.length > 600) { t.classList.add("long"); t.onclick = () => t.classList.remove("long"); }
+  if (r.img) {
+    const im = document.createElement("img");
+    im.className = "shot"; im.src = r.img; im.onclick = () => window.open(r.img, "_blank");
+    m.querySelector(".body").appendChild(im);
+  }
+  feed.appendChild(m);
+  rows++;
+  document.getElementById("count").textContent = rows + "개";
+  if (nearBottom || rows < 3) feed.scrollTop = feed.scrollHeight;
+}
+
+// 지금 누가 뭘 하는지: 훅이 적는 실시간 상태(status)와 회의록 마지막 기록 중 더 새것
+window.officeNow = function (k) {
+  const now = Date.now(), s = (window.officeState.status || {})[k], r = last[k];
+  const sT = s ? new Date(s.t).getTime() : 0, rT = r ? new Date(r.t).getTime() : 0;
+  if (s && sT >= rT) return { active: s.active && now - sT < 15 * 60000, text: s.text, kind: "work", t: sT };
+  if (r) return { active: now - rT < ACTIVE_MS && r.type !== "done", text: r.text, kind: r.type === "work" ? "work" : "say", t: rT };
+  return { active: false, text: "", kind: "", t: 0 };
+};
+function refreshDesks() {
+  for (const k of ORDER) {
+    const d = document.getElementById("desk-" + k);
+    const n = officeNow(k);
+    d.classList.toggle("active", !!n.active);
+    d.querySelector(".st").textContent = n.active ? (n.kind === "work" ? "일하는 중" : "이야기하는 중") : "쉬는 중";
+    d.querySelector(".bubble").textContent = n.text.replace(/\s+/g, " ").slice(0, 120);
+  }
+  document.getElementById("clock").textContent = new Date().toLocaleTimeString("ko-KR");
+}
+
+async function poll() {
+  try {
+    const res = await fetch("/log?since=" + lastId, { cache: "no-store" });
+    const list = await res.json();
+    for (const r of list) {
+      lastId = r.id;
+      if (r.type === "standup") { window.officeState.standupAt = new Date(r.t).getTime(); }
+      addMsg(r); last[r.who] = r;
+    }
+    window.officeState.status = await (await fetch("/status", { cache: "no-store" })).json();
+  } catch (e) { /* 서버가 잠깐 꺼져 있으면 다음 차례에 다시 */ }
+  refreshDesks();
+}
+
+// 채팅창: 보내면 서버가 기록에 남기고, 클로드가 그걸 보고 답한다
+const chat = document.getElementById("chat"), chatText = document.getElementById("chatText");
+chatText.addEventListener("input", () => { chatText.style.height = "auto"; chatText.style.height = chatText.scrollHeight + "px"; });
+chatText.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing && window.matchMedia("(pointer:fine)").matches) { e.preventDefault(); chat.requestSubmit(); }
+});
+chat.addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = chatText.value.trim();
+  if (!text) return;
+  const btn = chat.querySelector("button"); btn.disabled = true;
+  try {
+    const r = await fetch("/say", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+    if (r.ok) { chatText.value = ""; chatText.style.height = "auto"; poll(); const f = document.getElementById("feed"); setTimeout(() => f.scrollTop = f.scrollHeight, 300); }
+    else alert("보내지 못했어요");
+  } catch { alert("사무실 서버에 연결이 안 돼요"); }
+  btn.disabled = false;
+});
+
+// 5시간 한도 남은 정도 (대표님은 표시 안 함)
+function untilText(iso) {
+  const m = Math.max(0, Math.round((new Date(iso) - Date.now()) / 60000));
+  return m >= 60 ? Math.floor(m / 60) + "시간 " + (m % 60) + "분" : m + "분";
+}
+async function pollLimits() {
+  let L = {};
+  try { L = await (await fetch("/limits", { cache: "no-store" })).json(); } catch { return; }
+  for (const k of ["claude", "codex", "gemini"]) {
+    const el = document.querySelector("#desk-" + k + " .limit");
+    const info = L[k];
+    el.className = "limit";
+    if (!info) { el.textContent = ""; continue; }
+    const w = (info.windows || []).find(x => x.label === "5시간");
+    if (w) {
+      const reset = new Date(w.resetsAt) <= Date.now();
+      const left = reset ? 100 : Math.max(0, 100 - w.used);
+      if (left <= 20) el.classList.add("low");
+      el.innerHTML = `5시간 한도 <b>${left}%</b> 남음${reset ? "" : " · " + untilText(w.resetsAt) + " 뒤 초기화"}<div class="bar"><i style="width:${left}%"></i></div>`;
+    } else if (info.note) {
+      const over = info.resetsAt && new Date(info.resetsAt) <= Date.now();
+      el.textContent = over ? info.after : info.note + " · " + untilText(info.resetsAt) + " 뒤 풀림";
+      if (!over) el.classList.add("low");
+    }
+  }
+}
+
+buildDesks();
+poll();
+pollLimits();
+setInterval(pollLimits, 30000);
+setInterval(poll, 1000);
+</script>
+<script src="office.js"></script>
+</body>
+</html>

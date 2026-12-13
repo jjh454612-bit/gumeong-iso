@@ -1,0 +1,214 @@
+﻿extends Node3D
+
+const FALL := preload("res://shop3d/precipitation.gdshader")
+const COVER := preload("res://shop3d/blanket.gdshader")
+const WATER := preload("res://shop3d/puddle.gdshader")
+const PAW := preload("res://shop3d/paw.gdshader")
+
+var sim
+var sky: Environment
+var sun: DirectionalLight3D
+var daylight: Color
+var ambient: Color
+var background: Color
+var lighting := preload("res://shop3d/lighting.gd").new()
+var clouds := 0.0
+var reflection := Color.WHITE
+var sun_power: float
+var ambient_power: float
+var grass := material(COVER, 1)
+var caps := material(COVER, 1)
+var flakes: MultiMeshInstance3D
+var drops: MultiMeshInstance3D
+var snow := 0.0
+var wet := 0.0
+var rain := 0.0
+var flurry := 0.0
+var pools: Array[Pool] = []
+var prints: Array[MeshInstance3D] = []
+var rng := RandomNumberGenerator.new()
+var stamp := PlaneMesh.new()
+
+class Pool:
+	var surface := MeshInstance3D.new()
+	var full_size: Vector2
+	var axes: Vector2
+	var seed: float
+	var rings := PackedVector3Array()
+	var cursor := 0
+	var interval := 0.0
+
+	func hit(p: Vector2, foot: bool) -> void:
+		rings[cursor] = Vector3(p.x,p.y,-0.001 if foot else 0.001)
+		cursor = (cursor+1)%rings.size()
+
+	# Same shoreline as puddle.gdshader, including during evaporation.
+	func contains(p: Vector2) -> bool:
+		var q := p/axes
+		var a := q.angle()
+		return q.length() < 0.8+0.10*sin(3*a+seed)+0.065*cos(5*a-seed)+0.03*sin(8*a)
+
+static func material(shader: Shader, priority: int) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.render_priority = priority
+	return mat
+
+func setup(game, yard: Node3D, env: Environment, light: DirectionalLight3D) -> void:
+	sim = game
+	sky = env
+	sun = light
+	daylight = sun.light_color
+	ambient = sky.ambient_light_color
+	background = sky.background_color
+	sun_power = sun.light_energy
+	ambient_power = sky.ambient_light_energy
+	lighting.setup(yard.get_node("../Store"),yard)
+	rng.seed = 3217
+	grass.set_shader_parameter("lawn",true)
+	for part in yard.find_children("*","MeshInstance3D",true,false):
+		part.material_overlay = grass if part.name == &"Lawn" else caps
+	stamp.size = Vector2(0.76,0.89)
+	flakes = precipitation(true)
+	drops = precipitation(false)
+	update_light()
+	for point in [Vector2(-15,14),Vector2(-8,14.6),Vector2(-2,15.2),
+			Vector2(4.8,14.1),Vector2(11,15),Vector2(17,13.6),Vector2(1.5,19),
+			Vector2(-13.6,3.8),Vector2(14,-4.4),Vector2(18,6.7)]:
+		add_pool(point)
+	for x in range(-45,46,8):
+		for z in range(-45,46,7):
+			if abs(x)<21 and z>-13 and z<23: continue
+			add_pool(Vector2(x+rng.randf_range(-1,1),z+rng.randf_range(-1,1)))
+
+func precipitation(is_snow: bool) -> MultiMeshInstance3D:
+	var field := MultiMeshInstance3D.new()
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_custom_data = true
+	batch.mesh = QuadMesh.new()
+	batch.instance_count = 5000 if is_snow else 8400
+	for i in batch.instance_count:
+		batch.set_instance_transform(i,Transform3D.IDENTITY)
+		batch.set_instance_custom_data(i,Color(rng.randf(),rng.randf(),rng.randf(),rng.randf()))
+	field.multimesh = batch
+	field.custom_aabb = AABB(Vector3(-64,-1,-64),Vector3(128,24,128))
+	field.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	field.material_override = material(FALL,4)
+	field.material_override.set_shader_parameter("flakes",is_snow)
+	add_child(field)
+	return field
+
+func add_pool(center: Vector2) -> void:
+	var pool := Pool.new()
+	pool.seed = rng.randf()*TAU
+	pool.full_size = Vector2(rng.randf_range(2.1,3.25),rng.randf_range(1.26,1.87))
+	pool.rings.resize(16)
+	pool.rings.fill(Vector3(0,0,2))
+	var plane := PlaneMesh.new()
+	plane.size = pool.full_size*2
+	var surface := pool.surface
+	surface.mesh = plane
+	surface.material_override = material(WATER,2)
+	surface.material_override.set_shader_parameter("seed",pool.seed)
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	surface.position = Vector3(center.x,0.003,center.y)
+	surface.visible = false
+	add_child(surface)
+	pools.append(pool)
+
+func update_pool(pool: Pool, dt: float) -> void:
+	var surface := pool.surface
+	var amount := smoothstep(pool.seed*0.033,1.0,wet)
+	if surface.visible and amount<=0.004:
+		pool.rings.fill(Vector3(0,0,2))
+		pool.interval = 0.0
+	surface.visible = amount>0.004
+	if not surface.visible: return
+	pool.axes = pool.full_size*sqrt(amount)
+	for i in pool.rings.size():
+		var age := pool.rings[i].z
+		if absf(age)<1.0:
+			pool.rings[i].z += dt*(-1.1 if age<0 else 1.85)
+	pool.interval -= dt*rain*amount
+	if pool.interval <= 0.0 and sim.weather == "rain":
+		pool.interval = rng.randf_range(0.08,0.24)
+		pool.hit(Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*0.6*pool.axes,false)
+	surface.material_override.set_shader_parameter("axes",pool.axes)
+	surface.material_override.set_shader_parameter("tint",reflection)
+	surface.material_override.set_shader_parameter("rings",pool.rings)
+
+func footfall(point: Vector3, yaw: float, size: float) -> void:
+	var p := Vector2(point.x,point.z)
+	if maxf(absf(p.x),absf(p.y)) < 11.04: return
+	if absf(p.x)<1.55 and absf(p.y-11.72)<0.85: return
+	if wet>0:
+		for pool in pools:
+			if not pool.surface.visible: continue
+			var center := pool.surface.position
+			var offset := p-Vector2(center.x,center.z)
+			if pool.contains(offset):
+				pool.hit(offset,true)
+				return
+	if snow < 0.34: return
+	var mark := MeshInstance3D.new()
+	mark.mesh = stamp
+	mark.position = Vector3(p.x,0.008,p.y)
+	mark.rotation.y = yaw
+	mark.scale = Vector3.ONE*size
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mark.material_override = material(PAW,3)
+	mark.set_meta("life",8.0)
+	add_child(mark)
+	prints.append(mark)
+
+func update_light() -> void:
+	var h: float = sim.hour()
+	var morning := 1.0-smoothstep(9.0,12.0,h)
+	var dusk := smoothstep(16.0,18.0,h)
+	var night := smoothstep(18.0,20.0,h)
+	var overcast := clampf(clouds*0.6+rain+flurry*0.7,0.0,1.0)
+	var warm := 1.0-overcast*0.58
+	var key := daylight.lerp(Color("bdd4ed"),overcast).lerp(Color("e9f3ff"),flurry)
+	var fill := ambient.lerp(Color("b3cee6"),overcast).lerp(Color("d6eaff"),flurry)
+	var horizon := background.lerp(Color("849fb4"),overcast).lerp(Color("dcedf9"),flurry)
+	sun.light_color = key.lerp(Color("ffe0ae"),morning*warm).lerp(Color("ff8048"),dusk*warm).lerp(Color("99baff"),night)
+	sky.ambient_light_color = fill.lerp(Color("fff5ea"),morning*warm).lerp(Color("ffb3a1"),dusk*warm).lerp(Color("7185eb"),night)
+	sky.background_color = horizon.lerp(Color("ffdfac"),morning*warm).lerp(Color("ff7856"),dusk*warm).lerp(Color("192652"),night)
+	sun.rotation_degrees = Vector3(-54+morning*24+dusk*28-night*18,34+(h-13)*10,0)
+	sun.light_energy = sun_power*(1.0-overcast*0.42)*lerpf(1.0+dusk*0.55,0.33,night)
+	sky.ambient_light_energy = ambient_power*lerpf(1.0-dusk*0.19,0.38,night)
+	lighting.update(sky.background_color,dusk,night)
+	grass.set_shader_parameter("horizon",sky.background_color)
+	reflection = Color.WHITE.lerp(Color("ffac8a"),dusk).lerp(Color("5869aa"),night)
+	for field in [drops,flakes]:
+		field.material_override.set_shader_parameter("tint",Color.WHITE.lerp(reflection,0.52))
+
+func _process(dt: float) -> void:
+	var raining: bool = sim.weather == "rain"
+	var snowing: bool = sim.weather == "snow"
+	rain = move_toward(rain,float(raining),dt*1.4)
+	flurry = move_toward(flurry,float(snowing),dt)
+	wet = move_toward(wet,float(raining),dt/(5.0 if raining else (4.0 if snowing else 13.0)))
+	snow = move_toward(snow,float(snowing),dt/(10.0 if snowing else (5.0 if raining else 24.0)))
+	drops.visible = rain>0
+	flakes.visible = flurry>0
+	drops.material_override.set_shader_parameter("density",rain)
+	flakes.material_override.set_shader_parameter("density",flurry)
+	grass.set_shader_parameter("snow",snow)
+	grass.set_shader_parameter("wet",wet)
+	caps.set_shader_parameter("snow",snow)
+	clouds = move_toward(clouds,float(sim.weather=="cloud"),dt)
+	update_light()
+	for pool in pools: update_pool(pool,dt)
+	for i in range(prints.size()-1,-1,-1):
+		var mark := prints[i]
+		var life: float = mark.get_meta("life")-dt
+		if life<=0 or snow<=0.3:
+			prints.remove_at(i)
+			mark.queue_free()
+		else:
+			mark.set_meta("life",life)
+			mark.material_override.set_shader_parameter("snow",snow)
+			mark.material_override.set_shader_parameter("fade",smoothstep(0.0,6.0,life)*smoothstep(0.3,0.78,snow))
+

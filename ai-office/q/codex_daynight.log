@@ -1,0 +1,2929 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27089-24b4-7530-aad9-0c475742b4f4
+--------
+user
+대표님 지시: 처음 구멍가게 키우기(앞모습 게임, ../gumeong/main.gd)의 시간 방식을 3D에 그대로 적용해 주세요.
+- 하루 = 한 달. 하루 길이 150초(DAY_LEN), 09:00 → 21:00 동안 가게 영업. (지금 3D는 MONTH_SEC 60초에 낮만 있음)
+- 날짜 칸에 하루가 줄어드는 막대(예전 빨간 막대처럼).
+- 하루 동안 아침·낮·저녁·밤으로 조명과 하늘색이 바뀌고, 저녁엔 붉게, 밤엔 어둡게. 밤엔 가게 안 불·창문·가로등이 켜짐.
+- 날씨는 하루(=한 달)가 바뀔 때마다 새로 정함. 지금 날씨 연출(눈·비·웅덩이 등)과 자연스럽게 같이.
+참고: ../gumeong/main.gd 의 DAY_LEN, day_t, win_night, night_tubes, lamps 부분. 대표님: 성능 걱정 말고 예쁘게.
+끝나면 outputs/ 에 아침·저녁·밤 렌더.
+
+codex
+원작의 시간 계산과 조명 전환을 먼저 확인하고, 3D에 적용한 뒤 아침·저녁·밤을 같은 구도에서 렌더해 비교하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-ChildItem -Name; git status --short; rg -n 'DAY_LEN|day_t|win_night|night_tubes|lamps' ../gumeong/main.gd; rg -n 'MONTH_SEC' -g '*.gd'; Get-Command godot*" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1992ms:
+.godot
+art
+docs
+fonts
+outputs
+shop3d
+tools
+web
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+fatal: not a git repository (or any of the parent directories): .git
+14:const DAY_LEN := 150.0          # 09:00~21:00 = 150초
+418:var day_t := 0.0
+499:var win_night: Sprite2D
+502:var lamps: Array = []
+503:var night_tubes: Array = []
+754:	return OPEN_H + (CLOSE_H - OPEN_H) * clampf(day_t / DAY_LEN, 0.0, 1.0)
+1156:	day_t = 0
+1185:		day_t += delta
+1187:		if day_t >= DAY_LEN and not is_instance_valid(popup_dim):
+1195:		day_t += delta
+1196:		if day_t >= DAY_LEN:
+1197:			day_t = DAY_LEN
+2878:		night_tubes.append(housing)
+2879:	win_night = _spr("window_night", np(Vector2(68, 6)))
+2880:	win_night.modulate.a = 0.0
+2881:	add_child(win_night)
+3045:		lamps.append(l)
+3430:	win_night.visible = not promoted
+3557:	win_night.modulate = Color(1, 0.75 + 0.25 * night, 0.6 + 0.4 * night, maxf(night, dusk * 0.35))
+3558:	for tube in night_tubes:
+3560:	for l in lamps:
+3714:		var bw := roundf(CAL_BAR_W * clampf(1.0 - day_t / DAY_LEN, 0.0, 1.0))
+5112:		if day_t > 1.0:      # 하루 중간에 불러왔으면 웅덩이·눈을 그만큼 채워 둔다
+5113:			outdoor.warm_up(day_t)
+5115:	if day_t < 1.0:
+5169:	day_t = 0.0
+5212:	var data := {"money": money, "stock": st, "unlocked": unlocked, "upg": upg, "day": day, "day_t": day_t,
+5245:	day_t = float(data.get("day_t", 0.0))
+5294:	if day_t >= DAY_LEN:
+5295:		day_t = DAY_LEN - 1.0
+5458:			day_t = DAY_LEN * 0.86
+5555:		print("AT 완료: %d일차 %.0f초에 전부 열림 (실제 시간 약 %.0f분)" % [day, day_t, bot_t / 60.0])
+5567:		bot_log.append("AT   %d일차 %3.0f초: %s 열기 (%s원)" % [day, day_t, best_id, fmt(best_cost)])
+5606:			if at_t >= 0.6 + DAY_LEN * at_step - 1.0:
+5692:			day_t = DAY_LEN * 0.62
+5694:			day_t = DAY_LEN * 0.84
+5696:			day_t = DAY_LEN - 0.5
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-ChildItem shop3d,tools,docs,outputs -Name | Select-Object -First 100; rg -n 'month|weather|Environment|Light3D|날씨|달력' main.gd; Get-Content ../gumeong/main.gd -Encoding utf8 | Select-Object -Skip 3536 -First 32; Get-ChildItem .. -Name; Get-ChildItem ~/Downloads -Filter '*Godot*' -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 303ms:
+models
+blanket.gdshader
+blanket.gdshader.uid
+courier.glb
+courier.glb.import
+decor.gd
+decor.gd.uid
+delivery.gd
+delivery.gd.uid
+layout.gd
+layout.gd.uid
+opening.gd
+opening.gd.uid
+opening.tscn
+paw.gdshader
+paw.gdshader.uid
+precipitation.gdshader
+precipitation.gdshader.uid
+puddle.gdshader
+puddle.gdshader.uid
+shop.gd
+shop.gd.uid
+shop.tscn
+simulation.gd
+simulation.gd.uid
+snow.gdshaderinc
+snow.gdshaderinc.uid
+store.glb
+store.glb.import
+tail_motion.gd
+tail_motion.gd.uid
+walk.gd
+walk.gd.uid
+weather.gd
+weather.gd.uid
+bottom_bar_fix.png
+bottom_bar_fix.png.import
+build_guests.py
+build_yard.py
+cap.gd
+cap.gd.uid
+cap_menu.gd
+cap_menu.gd.uid
+cap_order.gd
+cap_order.gd.uid
+cap_stock.gd
+cap_stock.gd.uid
+cap_street.gd
+cap_street.gd.uid
+cap_yard.gd
+cap_yard.gd.uid
+cut.gd
+cut.gd.uid
+cut_hud.py
+cut_out.py
+cut_road.py
+order_title_fix.png
+order_title_fix.png.import
+preview.png
+preview.png.import
+preview_hud.png
+preview_hud.png.import
+preview_out.png
+preview_out.png.import
+preview_road.png
+preview_road.png.import
+preview_small.png
+preview_small.png.import
+preview_stock.png
+preview_stock.png.import
+preview_stock2.png
+preview_stock2.png.import
+preview_ui.png
+preview_ui.png.import
+render_products.gd
+render_products.gd.uid
+run.log
+serve_web.js
+street_view.png
+street_view.png.import
+sz_menu.gd
+sz_menu.gd.uid
+test_decor.gd
+test_decor.gd.uid
+test_editcam.gd
+test_editcam.gd.uid
+test_layout_nav.gd
+test_layout_nav.gd.uid
+test_weather.gd
+test_weather.gd.uid
+top_menu_fix.png
+top_menu_fix.png.import
+order_mockup.jpg
+order_mockup.jpg.import
+screen_mockup.jpg
+screen_mockup.jpg.import
+yard
+01_start.png
+01_start.png.import
+02_decor.png
+99:	_pick_weather()
+722:## 달력: 60초마다 한 달. 계절은 달로, 날씨는 달마다 계절에 맞게 뽑는다
+725:var month := 3
+726:var month_t := 0.0
+727:var weather := "sun":
+729:		weather = value
+730:		if weather_icon: _refresh_hud()
+731:var weather_icon: TextureRect
+776:	if month >= 3 and month <= 5: return "봄"
+777:	if month >= 6 and month <= 8: return "여름"
+778:	if month >= 9 and month <= 11: return "가을"
+781:func _pick_weather() -> void:
+784:	weather = pool[randi() % pool.size()]
+820:	weather_icon = _icon(bar,"w_sun",44,6,25)
+842:	weather_icon.texture = _hud("w_" + weather)
+844:	date_label.text = "%d년 %d월" % [year, month]
+847:	month_t += dt
+848:	if month_t < MONTH_SEC: return
+849:	month_t -= MONTH_SEC
+850:	month += 1
+851:	if month > 12: month = 1; year += 1
+852:	_pick_weather(); _refresh_hud()
+		if pl.visible:
+			pl.text = "D%d" % research_cost(it)
+			pl.add_theme_color_override("font_color", Color("#76faff") if gems >= research_cost(it) else Color("#e8d8ee"))
+		var l: Label = fx_labels[id]
+		l.visible = false
+		var pend := int(pending.get(id, 0))
+		l.text = str(n) + ("+" if pend > 0 else "")
+		l.add_theme_color_override("font_color", Color("#ff6b6b") if n == 0 else (Color("#ffd447") if n <= 3 else Color.WHITE))
+
+
+func _update_ambient() -> void:
+	var h := hour()
+	var dusk := clampf((h - 16.0) / 2.0, 0.0, 1.0)
+	var night := clampf((h - 18.0) / 2.0, 0.0, 1.0)
+	if phase == "summary":
+		night = 1.0
+		dusk = 1.0
+	var col := Color.WHITE.lerp(Color(1.0, 0.86, 0.72), dusk)
+	col = col.lerp(Color(0.72, 0.76, 0.88), night)
+	world_mod.color = col
+	win_night.modulate = Color(1, 0.75 + 0.25 * night, 0.6 + 0.4 * night, maxf(night, dusk * 0.35))
+	for tube in night_tubes:
+		(tube as CanvasItem).modulate.a = night
+	for l in lamps:
+		(l as PointLight2D).energy = night * 0.55
+	# 돈이 모인 잠긴 매대는 자물쇠가 통통 튄다
+	for it in ITEMS:
+		var lid: String = it["id"]
+		if unlocked[lid]:
+			continue
+		var lk: Sprite2D = fx_locks[lid]
+		var base := _fx_center(lid) - Vector2(16, 22)
+.claude
+.codex-attachments
+ai-office
+gumeong
+gumeong-iso
+outputs
+templates
+work
+참고_고양이_앞옆뒤.png
+참고_물품.png
+캐릭터_앞모습.png
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64.exe.zip
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; rg -n 'month|MONTH|weather|Environment|Light3D|lamp|window|_process|save' shop3d/*.gd -g '*.gd' 2>"'$null; rg -n '"'month|MONTH|weather|Environment|Light3D|lamp|window|_process|save' shop3d -g '*.gd'; Get-Content tools/test_weather.gd -Encoding utf8; Get-ChildItem ~/Downloads/Godot*exe* -Recurse -Filter '*.exe' | Select-Object FullName" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 404ms:
+shop3d\decor.gd:6:	["Streetlamp","가로등","두 곳에 설치",15],
+shop3d\decor.gd:11:var save_path: String
+shop3d\decor.gd:34:	if cfg.load(save_path) == OK:
+shop3d\decor.gd:117:		if not save():
+shop3d\decor.gd:149:func save() -> bool:
+shop3d\decor.gd:165:	return cfg.save(save_path)==OK
+shop3d\decor.gd:180:	if not save():
+shop3d\decor.gd:195:	if not save(): sim._hint("다이아 저장 실패")
+shop3d\delivery.gd:97:	if driving: return Vector3(clampf(van.position.x,-10,10),0,19.1)
+shop3d\delivery.gd:112:func _process(dt: float) -> void:
+shop3d\delivery.gd:164:		walk.advance(old.distance_to(driver.position),get_process_delta_time())
+shop3d\delivery.gd:172:		walk.advance(0.0,get_process_delta_time())
+shop3d\layout.gd:26:var saved_cam: Transform3D
+shop3d\layout.gd:152:	saved_cam=cam.transform
+shop3d\layout.gd:165:	edit_pan.x=clampf(edit_pan.x,-14,14)
+shop3d\layout.gd:166:	edit_pan.z=clampf(edit_pan.z,-14,14)
+shop3d\layout.gd:171:	cam.size=clampf(cam.size+d,16.0,48.0)
+shop3d\layout.gd:180:	cam.transform=saved_cam
+shop3d\layout.gd:199:	if sim.save_layout(): sim._set_mode("")
+shop3d\shop.gd:9:var weather_fx := preload("res://shop3d/weather.gd").new()
+shop3d\shop.gd:52:	$Yard/Streetlamp_001.position = Vector3(18.1,0,11.85)
+shop3d\shop.gd:68:	add_child(weather_fx)
+shop3d\shop.gd:69:	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
+shop3d\shop.gd:70:	courier.get_node("Walk").landed.connect(weather_fx.footfall)
+shop3d\shop.gd:190:			orbit_distance = clampf(orbit_distance-2.2,18.0,62.0)
+shop3d\shop.gd:195:			orbit_distance = clampf(orbit_distance+2.2,18.0,62.0)
+shop3d\shop.gd:226:				orbit_distance=clampf(orbit_distance-(d-pinch_distance)*0.055,18.0,62.0)
+shop3d\shop.gd:279:func _process(delta: float) -> void:
+shop3d\shop.gd:312:			actors[id].get_node("Walk").landed.connect(weather_fx.footfall)
+shop3d\shop.gd:344:	var pitch:=deg_to_rad(clampf(orbit_pitch,16 if previous_view.z>0 else 28,62))
+shop3d\shop.gd:352:	orbit_pitch=clampf(orbit_pitch+delta.y*0.24,16 if previous_view.z>0 else 28,62)
+shop3d\weather.gd:9:var sky: Environment
+shop3d\weather.gd:10:var sun: DirectionalLight3D
+shop3d\weather.gd:52:func setup(game, yard: Node3D, env: Environment, light: DirectionalLight3D) -> void:
+shop3d\weather.gd:125:	if pool.interval <= 0.0 and sim.weather == "rain":
+shop3d\weather.gd:155:func _process(dt: float) -> void:
+shop3d\weather.gd:156:	var raining: bool = sim.weather == "rain"
+shop3d\weather.gd:157:	var snowing: bool = sim.weather == "snow"
+shop3d\tail_motion.gd:46:func _process(delta: float) -> void:
+shop3d\simulation.gd:19:	decor.save_path = decor_path
+shop3d\simulation.gd:79:		_save_stock()
+shop3d\simulation.gd:91:func _save_stock() -> void:
+shop3d\simulation.gd:92:	if not decor.save(): _hint("재고를 저장하지 못했어요")
+shop3d\simulation.gd:96:	_save_stock()
+shop3d\simulation.gd:102:		_save_stock()
+shop3d\simulation.gd:245:func save_layout() -> bool:
+shop3d\simulation.gd:249:	return cfg.save(layout_path)==OK
+shop3d\simulation.gd:259:		set_process(false)
+shop3d\simulation.gd:279:		set_process(true)
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func capture(label: String):
+	if DisplayServer.get_name() == "headless": return
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("res://outputs/weather_"+label+".png")
+
+func run():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	root.add_child(shop)
+	await process_frame
+	var fx = shop.weather_fx
+	for shader in [fx.FALL,fx.COVER,fx.WATER,fx.PAW]:
+		print(shader.resource_path," uniforms: ",shader.get_shader_uniform_list().size())
+	shop.sim.month = 12
+	shop.sim.weather = "snow"
+	fx._process(11.0)
+	fx.footfall(Vector3.ZERO,0,1)
+	assert(fx.prints.is_empty())
+	shop.sim._spawn_customer()
+	var guest = shop.sim.customers.back()
+	guest.pos = Vector2(0,shop.sim.WALK_R)
+	guest.animal = "rabbit"
+	guest.end = 15
+	await create_timer(1.35).timeout
+	assert(fx.prints.size() >= 5)
+	await capture("snow")
+	shop.close = true
+	shop.pan = Vector3(-5,0,14)
+	shop.orbit_distance = 14
+	shop.frame_shop()
+	await create_timer(0.85).timeout
+	await capture("tracks")
+	fx._process(8.1)
+	assert(fx.prints.is_empty() and fx.snow == 1.0)
+	shop.sim.month = 7
+	shop.sim.weather = "rain"
+	fx._process(10.0)
+	assert(fx.prints.is_empty() and fx.snow == 0)
+	var pool = fx.pools[1]
+	assert(pool.surface.visible)
+	assert(pool.rings[0].z > 0 and pool.rings[0].z < 1)
+	var before = pool.cursor
+	fx.footfall(pool.surface.position + Vector3.RIGHT*pool.axes.x,0,1)
+	assert(pool.cursor == before)
+	var actor = shop.actors[guest.node.get_instance_id()]
+	actor.position = pool.surface.position
+	actor.get_node("Walk").advance(0.74,0.2)
+	assert(pool.rings[before].z < 0)
+	await create_timer(0.23).timeout
+	await capture("pool")
+	shop.close = false
+	shop.orbit_distance = 37
+	shop.frame_shop()
+	await create_timer(1.0).timeout
+	await capture("rain")
+	shop.sim.weather = "sun"
+	fx._process(5.0)
+	assert(pool.surface.visible and fx.wet < 1)
+	fx._process(10.0)
+	assert(not pool.surface.visible and fx.wet == 0)
+	print("WEATHER OK")
+	quit()
+
+FullName                                                                                    
+--------                                                                                    
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe                                      
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content shop3d/weather.gd -Encoding utf8 | Select-Object -Last 53; Get-Content shop3d/shop.tscn; Get-Content main.gd -Encoding utf8 | Select-Object -Skip 785 -First 69; rg -n 'MONTH_SEC|_calendar|month_t|_process' main.gd; Get-Content shop3d/shop.gd -Encoding utf8 -TotalCount 91; Get-Content shop3d/decor.gd -Encoding utf8 -TotalCount 70; Get-ChildItem outputs -Name | Select-Object -Last 20" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 315ms:
+func footfall(point: Vector3, yaw: float, size: float) -> void:
+	var p := Vector2(point.x,point.z)
+	if maxf(absf(p.x),absf(p.y)) < 11.04: return
+	if absf(p.x)<1.55 and absf(p.y-11.72)<0.85: return
+	if wet>0:
+		for pool in pools:
+			if not pool.surface.visible: continue
+			var center := pool.surface.position
+			var offset := p-Vector2(center.x,center.z)
+			if pool.contains(offset):
+				pool.hit(offset,true)
+				return
+	if snow < 0.34: return
+	var mark := MeshInstance3D.new()
+	mark.mesh = stamp
+	mark.position = Vector3(p.x,0.008,p.y)
+	mark.rotation.y = yaw
+	mark.scale = Vector3.ONE*size
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mark.material_override = material(PAW,3)
+	mark.set_meta("life",8.0)
+	add_child(mark)
+	prints.append(mark)
+
+func _process(dt: float) -> void:
+	var raining: bool = sim.weather == "rain"
+	var snowing: bool = sim.weather == "snow"
+	rain = move_toward(rain,float(raining),dt*1.4)
+	flurry = move_toward(flurry,float(snowing),dt)
+	wet = move_toward(wet,float(raining),dt/(5.0 if raining else (4.0 if snowing else 13.0)))
+	snow = move_toward(snow,float(snowing),dt/(10.0 if snowing else (5.0 if raining else 24.0)))
+	drops.visible = rain>0
+	flakes.visible = flurry>0
+	drops.material_override.set_shader_parameter("density",rain)
+	flakes.material_override.set_shader_parameter("density",flurry)
+	grass.set_shader_parameter("snow",snow)
+	grass.set_shader_parameter("wet",wet)
+	caps.set_shader_parameter("snow",snow)
+	sun.light_color = daylight.lerp(Color("bdd4ed"),rain).lerp(Color("e9f3ff"),flurry)
+	sky.ambient_light_color = ambient.lerp(Color("b3cee6"),rain).lerp(Color("d6eaff"),flurry)
+	sky.background_color = background.lerp(Color("849fb4"),rain).lerp(Color("dcedf9"),flurry)
+	for pool in pools: update_pool(pool,dt)
+	for i in range(prints.size()-1,-1,-1):
+		var mark := prints[i]
+		var life: float = mark.get_meta("life")-dt
+		if life<=0 or snow<=0.3:
+			prints.remove_at(i)
+			mark.queue_free()
+		else:
+			mark.set_meta("life",life)
+			mark.material_override.set_shader_parameter("snow",snow)
+			mark.material_override.set_shader_parameter("fade",smoothstep(0.0,6.0,life)*smoothstep(0.3,0.78,snow))
+
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shop3d/shop.gd" id="1"]
+[ext_resource type="PackedScene" path="res://shop3d/store.glb" id="2"]
+[ext_resource type="PackedScene" path="res://shop3d/courier.glb" id="3"]
+
+[ext_resource type="PackedScene" path="res://shop3d/models/yard.glb" id="4"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.52, 0.69, 0.67, 1)
+ambient_light_source = 3
+ambient_light_color = Color(1, 0.96, 0.91, 1)
+ambient_light_energy = 0.42
+
+[node name="Shop3D" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Store" parent="." instance=ExtResource("2")]
+
+[node name="Yard" parent="." instance=ExtResource("4")]
+
+[node name="Courier" parent="." instance=ExtResource("3")]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-54, 34, 0)
+light_color = Color(1, 0.98, 0.97, 1)
+light_energy = 0.235
+shadow_bias = 0.15
+shadow_normal_bias = 2.0
+shadow_enabled = true
+directional_shadow_max_distance = 70.0
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(30, 26.85, 30)
+rotation_degrees = Vector3(-29.8, 45, 0)
+projection = 1
+keep_aspect = 1
+near = 0.05
+far = 500.0
+size = 33.5
+current = true
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Controls" type="HBoxContainer" parent="HUD"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -124.0
+offset_right = 124.0
+offset_top = -68.0
+offset_bottom = -24.0
+theme_override_constants/separation = 12
+
+[node name="Hint" type="Label" parent="HUD"]
+anchor_right = 1.0
+offset_top = 48.0
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.12, 0.22, 0.2, 1)
+visible = false
+func _money_short(v: int) -> String:
+	if v >= 100000000: return "%.1f억" % (v / 100000000.0)
+	if v >= 1000000: return "%s만" % _comma(v / 10000)
+	return _comma(v)
+
+func _build_hud(ui: CanvasLayer, theme: Theme) -> void:
+	var root := Control.new(); root.theme = theme; root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.size = Vector2(360, SH); ui.add_child(root)
+	root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	var st := SAFE
+	drop = Control.new()
+	drop.clip_contents = true
+	drop.position = Vector2(7,st+43)
+	drop.size = Vector2(DROP_W,0)
+	root.add_child(drop)
+	var menu := _plate(drop,Rect2(0,0,DROP_W,DROP_H))
+	var y := 6
+	for entry in [["gem","상점"],["m_guest","손님"],["m_record","기록"],["m_setting","설정"],["m_staff","직원 고용"],["b_upgrade","꾸미기"]]:
+		var b := Button.new()
+		_gold_btn(b)
+		b.position = Vector2(6,y)
+		b.size = Vector2(DROP_W-12,30)
+		menu.add_child(b)
+		_icon(b,entry[0],7,2,24)
+		_caption(b,entry[1],Rect2(32,0,82,27),13)
+		b.pressed.connect(_menu_pick.bind(entry[1]))
+		y += 34
+	var bar := _plate(root,Rect2(6,st,348,40))
+	var mb := Button.new()
+	mb.flat = true
+	mb.size = Vector2(39,38)
+	bar.add_child(mb)
+	_icon(mb,"menu_btn",3,2,33)
+	mb.pressed.connect(_toggle_drop)
+	weather_icon = _icon(bar,"w_sun",44,6,25)
+	season_label = _caption(bar,"봄",Rect2(70,0,30,37),13)
+	date_label = _caption(bar,"",Rect2(101,0,83,37),13)
+	money_label = _caption(bar,"",Rect2(184,0,95,37),13)
+	var gems := _plate(bar,Rect2(281,4,62,30),"d8f6ff","9dcee0")
+	_icon(gems,"gem",4,4,21)
+	gem_label = _caption(gems,"0",Rect2(24,0,35,27),13)
+	var x := 10
+	for entry in [["b_order","발주"],["b_upgrade","건설"],["b_rating","평점"]]:
+		var b := Button.new()
+		_gold_btn(b)
+		b.add_theme_stylebox_override("normal",_soft("fff6df","e3ab69",19))
+		b.position = Vector2(x,SH-BOT_H+10)
+		b.size = Vector2(108,70)
+		root.add_child(b)
+		_icon(b,entry[0],35,4,38)
+		_caption(b,entry[1],Rect2(0,42,108,20))
+		b.pressed.connect(_bottom_pick.bind(entry[1]))
+		x += 116
+	_refresh_hud()
+
+func _refresh_hud() -> void:
+	weather_icon.texture = _hud("w_" + weather)
+	season_label.text = _season()
+	date_label.text = "%d년 %d월" % [year, month]
+
+func _tick_calendar(dt: float) -> void:
+	month_t += dt
+	if month_t < MONTH_SEC: return
+	month_t -= MONTH_SEC
+	month += 1
+	if month > 12: month = 1; year += 1
+	_pick_weather(); _refresh_hud()
+
+func _toggle_drop() -> void:
+402:func _process(dt: float) -> void:
+413:	_tick_calendar(dt)
+723:const MONTH_SEC := 60.0
+726:var month_t := 0.0
+846:func _tick_calendar(dt: float) -> void:
+847:	month_t += dt
+848:	if month_t < MONTH_SEC: return
+849:	month_t -= MONTH_SEC
+extends Node3D
+
+const GRID := 7
+const CELL := 21.6 / GRID
+const CENTER := Vector2i(3, 3)
+@onready var courier: Node3D = $Courier
+@onready var camera: Camera3D = $Camera
+var sim := preload("res://shop3d/simulation.gd").new()
+var weather_fx := preload("res://shop3d/weather.gd").new()
+var delivery := preload("res://shop3d/delivery.gd").new()
+var layout := preload("res://shop3d/layout.gd").new()
+var clerk: Node3D
+var doors: Array[Node3D] = []
+var restocking := false
+var openness := 0.0
+var actors := {}
+var cache := {}
+var pan := Vector3.ZERO
+var press := Vector2.ZERO
+var moved := false
+var elapsed := 0.0
+var close := false
+var orbit_yaw := 45.0
+var orbit_pitch := 38.0
+var orbit_distance := 59.0
+var touch_points := {}
+var pinch_distance := 0.0
+var orbiting := false
+var previous_view := Vector3.ZERO
+var orbit_start := Vector2.ZERO
+
+func _ready() -> void:
+	preload("res://shop3d/tail_motion.gd").new().attach(courier, "raccoon")
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+	for part in $Store.find_children("*", "MeshInstance3D"):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for part in courier.find_children("*", "MeshInstance3D"):
+		if part.name == "Head":
+			var fur := ShaderMaterial.new()
+			fur.shader = Shader.new()
+			fur.shader.code = """
+shader_type spatial;
+void fragment() {
+	ALBEDO = OUTPUT_IS_SRGB ? pow(COLOR.rgb, vec3(0.454545)) : COLOR.rgb;
+	ROUGHNESS = 0.9;
+}
+"""
+			part.material_override = fur
+	preload("res://shop3d/walk.gd").new().bind(courier,"raccoon")
+	# Keep the way to the chairs and the view of the platform clear.
+	$Yard/Flowerpot_001.position = Vector3(13.85,0,11.75)
+	$Yard/Streetlamp_001.position = Vector3(18.1,0,11.85)
+	add_child(sim)
+	$HUD.layer = 0
+	$HUD/Hint.hide()
+	$HUD/Controls.offset_top = -151
+	$HUD/Controls.offset_bottom = -107
+	for button in $HUD/Controls.get_children():
+		button.theme = sim.mode_btn.theme
+		sim._gold_btn(button)
+	for f in sim.furniture:
+		build_fixture(f)
+	clerk = model("cat")
+	add_child(layout)
+	layout.setup(self)
+	add_child(delivery)
+	delivery.setup(self)
+	add_child(weather_fx)
+	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
+	courier.get_node("Walk").landed.connect(weather_fx.footfall)
+	get_viewport().size_changed.connect(frame_shop)
+	frame_shop()
+
+func build_fixture(f: Dictionary) -> void:
+	f.model = model(f.kind)
+	if f.kind=="fridge":
+		sim.fridge=f
+		build_fridge(f)
+	if f.kind == "shelf":
+		f.model.scale=Vector3((CELL-0.015)/2.894,1,1.38)
+		f.goods = []
+		for j in f.slots.size():
+			var item := model(f.want[j], f.model)
+			var count := 7 if f.slots.size()==20 else 4
+			var row := floori(float(j)/count)
+			var n := mini(count,f.slots.size()-row*count)
+			item.position = Vector3((j%count-(n-1)*0.5)*2.48/n,0.26+row*0.871,0.35)
+			f.goods.append(item)
+	if f.kind=="freezer":
+		f.goods=[]
+		for j in f.slots.size():
+extends Node
+
+const ITEMS := [
+	["ParasolSet","파라솔 세트","의자 두 자리",30],
+	["SandwichBoard","입간판","가게 앞 안내판",10],
+	["Streetlamp","가로등","두 곳에 설치",15],
+	["Flowerpot","꽃화분","세 곳에 설치",8],
+	["Mailbox","우편함","빨간 우편함",7],
+	["Doormat","발매트","출입구 장식",5],
+]
+var save_path: String
+const START_GEMS := 10
+const PRICES := {"fridge":20,"freezer":25,"pen":5,"eraser":5,"note":5,"snack":5,"ramen":5,"drink":5,"icecream":5}
+var gems := START_GEMS
+var owned := {}
+var built := {}
+var shopping := false
+var card: Panel
+const FIXTURES := [
+	["shelf","진열대","과자 · 문구 진열"],
+	["fridge","냉장고","음료 보관"],
+	["freezer","냉동고","아이스크림 보관"]
+]
+var sim
+var yard: Node3D
+var modal: ColorRect
+var buttons := {}
+var note: Label
+
+func setup(game, outside: Node3D) -> void:
+	sim = game
+	yard = outside
+	var cfg := ConfigFile.new()
+	if cfg.load(save_path) == OK:
+		sim.money = maxi(0, cfg.get_value("wallet", "money", sim.money))
+		gems = maxi(0,cfg.get_value("wallet","gems",START_GEMS))
+		for id in PRICES.keys()+ITEMS.map(func(item): return item[0]):
+			if cfg.get_value("owned",id,false) == true: owned[id] = true
+		for it in sim.ITEMS:
+			if not unlocked(it.id): continue
+			sim.warehouse[it.id] = maxi(0, cfg.get_value("stock", it.id, 0))
+			var remaining: int = cfg.get_value("delivery", it.id, 0)
+			if remaining > 0:
+				sim.pending[it.id] = {"amount":remaining, "remaining":remaining,
+					"time":sim.DELIVERY_TIME, "free":cfg.get_value("free", it.id, false)}
+		# 이전 버전에서는 야외 장식을 사면 바로 설치됐다.
+		for item in ITEMS:
+			var id: String = item[0]
+			if owned.has(id) and cfg.get_value("built",id,true): built[id] = true
+	yard.get_node("Platform").show()
+	modal = ColorRect.new()
+	modal.theme = sim.mode_btn.theme
+	modal.color = Color("31203580")
+	modal.size = Vector2(360,sim.SH)
+	modal.hide()
+	sim.mode_btn.get_parent().add_child(modal)
+	refresh()
+
+func action_button(parent: Control, area: Rect2, title: String) -> Button:
+	var b := Button.new()
+	sim._gold_btn(b)
+	b.add_theme_font_size_override("font_size",14)
+	b.position = area.position
+	b.size = area.size
+	b.text = title
+	parent.add_child(b)
+	return b
+
+func open(store: bool) -> void:
+	shopping = store
+order.png
+render-build.log
+weather-decor.log
+weather.log
+weather_pool.png
+weather_pool.png.import
+weather_rain.png
+weather_rain.png.import
+weather_snow.png
+weather_snow.png.import
+weather_tracks.png
+weather_tracks.png.import
+yard-build.log
+yard-import.log
+yard-render.log
+yard-run.log
+yard.png
+yard.png.import
+yard_street.png
+yard_street.png.import
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content shop3d/weather.gd -TotalCount 78; rg -n -i 'streetlamp|lamp|bulb' tools/build_yard.py; Get-Content project.godot -TotalCount 50; Get-Content main.gd -Encoding utf8 | Select-Object -Skip 401 -First 22; Get-Content shop3d/simulation.gd -Encoding utf8 -TotalCount 34; Get-Command node; Get-ChildItem ~/Downloads/Godot*exe/*.exe -Name; Get-Content outputs/weather.log -TotalCount 6" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 301ms:
+extends Node3D
+
+const FALL := preload("res://shop3d/precipitation.gdshader")
+const COVER := preload("res://shop3d/blanket.gdshader")
+const WATER := preload("res://shop3d/puddle.gdshader")
+const PAW := preload("res://shop3d/paw.gdshader")
+
+var sim
+var sky: Environment
+var sun: DirectionalLight3D
+var daylight: Color
+var ambient: Color
+var background: Color
+var grass := material(COVER, 1)
+var caps := material(COVER, 1)
+var flakes: MultiMeshInstance3D
+var drops: MultiMeshInstance3D
+var snow := 0.0
+var wet := 0.0
+var rain := 0.0
+var flurry := 0.0
+var pools: Array[Pool] = []
+var prints: Array[MeshInstance3D] = []
+var rng := RandomNumberGenerator.new()
+var stamp := PlaneMesh.new()
+
+class Pool:
+	var surface := MeshInstance3D.new()
+	var full_size: Vector2
+	var axes: Vector2
+	var seed: float
+	var rings := PackedVector3Array()
+	var cursor := 0
+	var interval := 0.0
+
+	func hit(p: Vector2, foot: bool) -> void:
+		rings[cursor] = Vector3(p.x,p.y,-0.001 if foot else 0.001)
+		cursor = (cursor+1)%rings.size()
+
+	# Same shoreline as puddle.gdshader, including during evaporation.
+	func contains(p: Vector2) -> bool:
+		var q := p/axes
+		var a := q.angle()
+		return q.length() < 0.8+0.10*sin(3*a+seed)+0.065*cos(5*a-seed)+0.03*sin(8*a)
+
+static func material(shader: Shader, priority: int) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.render_priority = priority
+	return mat
+
+func setup(game, yard: Node3D, env: Environment, light: DirectionalLight3D) -> void:
+	sim = game
+	sky = env
+	sun = light
+	daylight = sun.light_color
+	ambient = sky.ambient_light_color
+	background = sky.background_color
+	rng.seed = 3217
+	grass.set_shader_parameter("lawn",true)
+	for part in yard.find_children("*","MeshInstance3D",true,false):
+		part.material_overlay = grass if part.name == &"Lawn" else caps
+	stamp.size = Vector2(0.76,0.89)
+	flakes = precipitation(true)
+	drops = precipitation(false)
+	for point in [Vector2(-15,14),Vector2(-8,14.6),Vector2(-2,15.2),
+			Vector2(4.8,14.1),Vector2(11,15),Vector2(17,13.6),Vector2(1.5,19),
+			Vector2(-13.6,3.8),Vector2(14,-4.4),Vector2(18,6.7)]:
+		add_pool(point)
+	for x in range(-45,46,8):
+		for z in range(-45,46,7):
+			if abs(x)<21 and z>-13 and z<23: continue
+			add_pool(Vector2(x+rng.randf_range(-1,1),z+rng.randf_range(-1,1)))
+
+func precipitation(is_snow: bool) -> MultiMeshInstance3D:
+	var field := MultiMeshInstance3D.new()
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+169:finish('Streetlamp',-11.93,-10.4,.45)
+170:copy('Streetlamp',16.8,-9.65,1,2.6)
+298:for name,x,y in [('Lawn',0,0),('Tree',-7,3),('Bush',-4,2),('Streetlamp',-.2,3),
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="援щ찉媛寃??ㅼ슦湲?(?꾩씠?뚮찓?몃┃)"
+run/main_scene="res://shop3d/opening.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=360
+window/size/viewport_height=640
+window/size/window_width_override=360
+window/size/window_height_override=640
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep_width"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
+2d/snap/snap_2d_transforms_to_pixel=true
+func _process(dt: float) -> void:
+	if mode == "":
+		spawn_t -= dt
+		if spawn_t <= 0 and customers.size() < 9:
+			spawn_t = randf_range(1.5, 3.5)
+			_spawn_customer()
+	var alive: Array = []
+	for cu in customers:
+		if _update_customer(cu, dt): alive.append(cu)
+	customers = alive
+	_tick_orders(dt)
+	_tick_calendar(dt)
+	if order_panel and order_panel.visible and not pending.is_empty(): _refresh_ui()
+	if autotest: _autotest_step(dt)
+
+# ---------- 꾸미기 (매대 옮기기) ----------
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch:
+		if e.pressed:
+			dragging = true; drag_from = e.position; drag_moved = 0.0
+		else:
+			dragging = false
+extends "res://main.gd"
+
+const GUESTS := ["rabbit", "bear", "penguin", "turtle", "chick", "dog", "gcat", "hamster", "wdog", "wcat"]
+const Decor = preload("res://shop3d/decor.gd")
+var decor: Decor
+var decor_path := "user://shop_decor_v1.cfg"
+var next_guest := 0
+var fridge: Dictionary
+
+func _build_room() -> void:
+	pass
+
+func _unhandled_input(_event: InputEvent) -> void:
+	pass
+
+func _ready() -> void:
+	super()
+	decor = Decor.new()
+	decor.save_path = decor_path
+	add_child(decor)
+	decor.setup(self,get_parent().get_node("Yard"))
+	hide()
+	cam.enabled = false
+	restore_layout()
+	_refill()
+	_refresh_ui()
+	if not pending.is_empty(): _send_truck.call_deferred()
+	hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if furniture.size()==1: _hint("건설에서 진열대를 놓아 주세요")
+
+func _initial_furniture() -> void:
+	_add_furniture("counter",counter_cell).turn = 0
+
+const EQUIPMENT := ["shelf","fridge","freezer"]
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     node.exe                                           24.19.0.0  C:\Program Files\nodejs\node.exe         
+Godot_v4.7.2-stable_win64_console.exe
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+res://shop3d/precipitation.gdshader uniforms: 2
+res://shop3d/blanket.gdshader uniforms: 3
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; node -e \"for(let path of ['store','models/yard']){let b=require('fs').readFileSync('shop3d/'+path+'.glb'),g=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));console.log(g.nodes.map(n=>n.name).join(' ').slice(0,600)); console.log(g.materials.map((m,i)=>i+' '+m.name).join(', ').slice(0,700));for(let n of g.nodes.filter(n=>/lamp|window|glass|tube|light/i.test(n.name)).slice(0,8))console.log(n.name,n.translation,g.meshes[n.mesh]?.primitives.map(p=>p.material))}\"; Get-Content tools/build_yard.py | Select-Object -Skip 154 -First 16; Get-Content shop3d/puddle.gdshader | Select-Object -Last 20; Get-Content main.gd -Encoding utf8 | Select-Object -Skip 775 -First 9; Get-Content shop3d/blanket.gdshader | Select-Object -Last 20" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 313ms:
+Floor LeftWall BackWall
+0 Walnut, 1 Maple, 2 Cherry, 3 Oak 1, 4 Oak 2, 5 Oak 0, 6 Oak 3, 7 Oak 4, 8 Vanilla
+Lawn SandwichBoard Doormat Platform Mailbox Streetlamp Streetlamp.001 ParasolSet Tree Tree.001 Tree.002 Bush Bush.001 Bush.002 Bush.003 Bush.004 Bush.005 Bush.006 Bush.007 Flowerpot RightPot Flowerpot.001
+0 A6CB70, 1 B5A998, 2 E6D7BE, 3 EADCC5, 4 E5D6C0, 5 F8EBD4, 6 596373, 7 FAF1DD, 8 FFCF62, 9 C77A42, 10 283D42, 11 ED7050, 12 FFF0D8, 13 FFC254, 14 85452D, 15 F6C374, 16 B95632, 17 D67743, 18 DE9654, 19 E9A660, 20 E29C57, 21 943731, 22 DF4835, 23 A6342C, 24 F35A40, 25 662E2C, 26 FF8054, 27 284D50, 28 FFE39A, 29 FFFAE8, 30 458BD6, 31 305898, 32 915331, 33 559653, 34 468950, 35 659F47, 36 7DB748, 37 70AB42, 38 8FBE4E, 39 9AC950, 40 C5663E, 41 EB8651, 42 6B402B, 43 488645, 44 80AF38, 45 458143, 46 FFB42D, 47 FFEB79, 48 FF6882, 49 F0433D
+Streetlamp [ -11.930000305175781, 0, 10.399999618530273 ] [ 27, 10, 13, 28 ]
+Streetlamp.001 [ 16.799999237060547, 0, 9.649999618530273 ] [ 27, 10, 13, 28 ]
+    post(z,h,r,c)
+oval((0,0,7.85),(.21,.21,.26),metal)
+last=(0,0,6.85)
+for i in range(13):
+    p=(-.94+.94*cos(i*pi/12),0,6.85+.94*sin(i*pi/12))
+    if i: rod(last,p,.089,metal)
+    last=p
+for z,h,r,t,c in [(5.23,.17,.11,.38,metal),(5.4,1.02,.36,.59,'FFE39A'),
+                   (6.42,.1,.73,.73,ink),(6.52,.43,.73,.12,metal)]:
+    post(z,h,r,c,t,-1.88,n=6)
+for i in range(6):
+    a=i*pi/3
+    rod((-1.88+.36*sin(a),.36*cos(a),5.4),(-1.88+.59*sin(a),.59*cos(a),6.44),.046,ink)
+oval((-1.88,0,5.18),(.13,.13,.17),gold)
+finish('Streetlamp',-11.93,-10.4,.45)
+copy('Streetlamp',16.8,-9.65,1,2.6)
+	if(shore<0.0) discard;
+	float sky = 0.48+0.26*q.y+0.13*sin(8.0*q.y+q.x*2.0+TIME*0.8+seed);
+	vec3 water = mix(vec3(0.22,0.48,0.55),vec3(0.69,0.89,0.97),sky);
+	float shine = 0.0;
+	for(int i=0;i<16;i++){
+		float age = abs(rings[i].z);
+		if(age>=1.0) continue;
+		bool paw = rings[i].z<0.0;
+		float d = length(local-rings[i].xy);
+		float r = (paw ? 1.37 : 0.68)*age*(1.6-0.6*age);
+		float ripple = 1.0-smoothstep(0.012,0.065,abs(d-r));
+		ripple += 0.58*(1.0-smoothstep(0.0,0.043,abs(d-r*0.63)));
+		shine += ripple*(1.0-age)*(paw ? 1.7 : 1.0);
+	}
+	float rim = 1.0-smoothstep(0.01,0.085,shore);
+	water = mix(water,vec3(0.12,0.31,0.38),rim*0.63);
+	shine += (1.0-smoothstep(0.0,0.055,abs(shore-0.105)))*smoothstep(0.15,0.6,q.y);
+	ALBEDO = mix(water,vec3(0.93,0.99,1.0),min(1.0,shine));
+	ALPHA = smoothstep(0.0,0.03,shore)*0.92;
+}
+	if month >= 3 and month <= 5: return "봄"
+	if month >= 6 and month <= 8: return "여름"
+	if month >= 9 and month <= 11: return "가을"
+	return "겨울"
+
+func _pick_weather() -> void:
+	var pool: Array = {"봄": ["sun", "sun", "cloud", "rain"], "여름": ["sun", "sun", "rain", "rain", "cloud"],
+		"가을": ["sun", "cloud", "cloud", "rain"], "겨울": ["snow", "snow", "cloud", "sun"]}[_season()]
+	weather = pool[randi() % pool.size()]
+varying float slope;
+#include "res://shop3d/snow.gdshaderinc"
+void vertex(){
+	VERTEX += NORMAL*(lawn ? 0.002 : 0.045*snow);
+ world = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+	slope = (MODEL_NORMAL_MATRIX*NORMAL).y;
+}
+void fragment(){
+	vec2 p = world.xz + world.y*0.37;
+	float drift = snow_drift(p);
+	float cover = smoothstep(0.0,0.2,snow*1.23-drift-(1.0-slope)*0.94);
+	float glint = pow(noise(p*3.8),12.0)*(0.5+0.5*sin(TIME*3.3+p.x*11.0));
+	vec3 ice = mix(vec3(0.68,0.82,0.96),vec3(1.0,0.99,1.0),drift);
+	float damp = lawn ? wet*0.43 : 0.0;
+	ALBEDO = mix(vec3(0.16,0.36,0.42),ice,cover);
+	EMISSION = vec3(glint*0.44+0.055)*cover;
+	ROUGHNESS = mix(0.34,0.89,cover);
+	ALPHA = max(cover,damp)*smoothstep(0.12,0.49,slope);
+}
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; node -e \"let b=require('fs').readFileSync('shop3d/store.glb'),g=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));for(let n of g.nodes){console.log(n);for(let p of g.meshes[n.mesh].primitives){let a=g.accessors[p.attributes.POSITION];console.log(p.material,a.min.map(x=>x.toFixed(2)),a.max.map(x=>x.toFixed(2)))}}\"; Get-Content shop3d/puddle.gdshader -TotalCount 4; Get-Content shop3d/shop.gd | Select-Object -Skip 322 -First 28; rg 'func _caption|func _soft' main.gd; Get-Content shop3d/decor.gd | Select-String 'func refresh' -Context 0,10" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 325ms:
+{ mesh: 0, name: 'Floor' }
+0 [ '-11.06', '-0.39', '-11.06' ] [ '10.84', '-0.07', '10.84' ]
+1 [ '-11.07', '-0.21', '-11.07' ] [ '10.85', '-0.16', '10.85' ]
+2 [ '-10.80', '-0.10', '-10.80' ] [ '10.80', '-0.06', '10.80' ]
+3 [ '-10.80', '-0.08', '-10.80' ] [ '10.80', '0.00', '10.80' ]
+4 [ '-10.80', '-0.08', '-10.80' ] [ '10.80', '0.00', '10.80' ]
+5 [ '-10.80', '-0.08', '-10.80' ] [ '10.80', '0.00', '10.80' ]
+6 [ '-10.80', '-0.08', '-10.80' ] [ '10.80', '0.00', '10.80' ]
+7 [ '-10.80', '-0.08', '-10.80' ] [ '10.80', '0.00', '10.35' ]
+{ mesh: 1, name: 'LeftWall' }
+8 [ '-11.03', '0.00', '-10.80' ] [ '-10.80', '6.00', '10.80' ]
+1 [ '-11.08', '0.31', '-10.84' ] [ '-10.67', '6.10', '10.84' ]
+2 [ '-11.06', '-0.03', '-10.80' ] [ '-10.71', '6.03', '10.83' ]
+{ mesh: 2, name: 'BackWall' }
+8 [ '-10.80', '0.00', '-11.03' ] [ '10.80', '6.00', '-10.80' ]
+1 [ '-10.84', '0.31', '-11.08' ] [ '10.84', '6.10', '-10.67' ]
+2 [ '-11.03', '-0.03', '-11.06' ] [ '10.80', '6.11', '-10.60' ]
+shader_type spatial;
+render_mode unshaded, depth_draw_never;
+uniform vec2 axes;
+uniform float seed;
+			pos.y += sin(PI*sit)*0.41
+			heading = cu.facing
+			travel = 0
+		var walking := travel > 0.00001
+		if not walking:
+			if cu.state == "pick": heading = cell_position(cu.shelf.cell) - pos
+			if cu.state == "pay": heading = cell_position(sim.counter_cell) - pos
+		if heading.length_squared() > 0.000001:
+			actor.rotation.y = lerp_angle(actor.rotation.y,atan2(heading.x,heading.z),1.0-exp(-17*delta))
+		actor.position = pos
+		actor.visible = not sim.edit_mode and absf(pos.x)<37.0
+		actor.get_node("Walk").advance(travel/actor.scale.x,delta,sit,cu.get("rest_time",0.0))
+	for id in actors.keys():
+		if not active.has(id):
+			actors[id].queue_free()
+			actors.erase(id)
+	if sim.edit_mode: return
+	var focus := Vector3(0,0.55,0)
+	if close:
+		focus = (delivery.focus() if pan.is_zero_approx() and not sim.edit_mode else pan) + Vector3.UP*1.5
+	var yaw:=deg_to_rad(orbit_yaw)
+	var pitch:=deg_to_rad(clampf(orbit_pitch,16 if previous_view.z>0 else 28,62))
+	var target:=focus+Vector3.UP*1.2
+	var desired:=target+Vector3(cos(pitch)*sin(yaw),sin(pitch),cos(pitch)*cos(yaw))*orbit_distance
+	camera.position=camera.position.lerp(desired,1.0-exp(-7*delta))
+	camera.look_at(target)
+
+func orbit_camera(delta: Vector2) -> void:
+func _soft(bg: String, depth: String, radius := 13) -> StyleBoxFlat:
+func _caption(parent: Control, title: String, area: Rect2, px := 14) -> Label:
+
+> func refresh() -> void:
+  	sim.gem_label.text = str(gems) if gems<1000 else "%d泥? % (gems/1000)
+  	for item in ITEMS:
+  		var id: String = item[0]
+  		for node in yard.get_children():
+  			if str(node.name).begins_with(id) or (id=="Flowerpot" and node.name==&"RightPot"):
+  				node.visible = built.has(id)
+  	if not card: return
+  	note.text = "蹂댁쑀 %d ?ㅼ씠??  쨌   ?먮떂???됱쑝硫?+1" % gems if shopping else "留ㅼ옣 ?ㅻ퉬??諛곗튂 ?꾨즺瑜??뚮윭 ??ν븯?몄슂"
+  	for id in buttons:
+  		var b: Button = buttons[id]
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; rg -n 'Wall|Store|visible|projection' shop3d/shop.gd; Get-Content main.gd -Encoding utf8 | Select-Object -Skip 737 -First 38; Get-Content shop3d/precipitation.gdshader | Select-Object -Last 16; Get-Content tools/test_decor.gd -TotalCount 35; Get-Content shop3d/weather.gd | Select-Object -Skip 98 -First 28; Get-Content shop3d/simulation.gd | Select-Object -Skip 249 -First 34" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 340ms:
+35:	for part in $Store.find_children("*", "MeshInstance3D"):
+181:	if sim.order_panel.visible or sim.decor.modal.visible: return
+246:		if not prop.visible: continue
+248:		if camera.unproject_position(center).distance_to(point)<get_viewport().get_visible_rect().size.y*3.2/camera.size:
+281:	$HUD/Controls.visible = false
+292:			$Yard/Flowerpot.visible = sim.decor.built.has("Flowerpot") and (p.z < 10 or absf(p.x + 9.4) > 2.8)
+293:			$Yard/RightPot.visible = sim.decor.built.has("Flowerpot") and (p.z < 10 or absf(p.x - 10.05) > 2.8)
+295:			for j in f.goods.size(): f.goods[j].visible = f.slots[j] != ""
+333:		actor.visible = not sim.edit_mode and absf(pos.x)<37.0
+	return load("res://art/soft/%s.svg" % name)
+
+func _icon(parent: Control, id: String, x: float, y: float, side: float) -> TextureRect:
+	var icon := TextureRect.new()
+	icon.texture = _hud(id)
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.position = Vector2(x,y)
+	icon.size = Vector2.ONE*side
+	parent.add_child(icon)
+	return icon
+
+func _plate(parent: Control, area: Rect2, bg := "fff6dc", edge := "e4b880") -> Panel:
+	var panel := Panel.new()
+	panel.position = area.position
+	panel.size = area.size
+	panel.add_theme_stylebox_override("panel",_soft(bg,edge,16))
+	parent.add_child(panel)
+	return panel
+
+func _caption(parent: Control, title: String, area: Rect2, px := 14) -> Label:
+	var label := _hud_label(title,px)
+	label.position = area.position
+	label.size = area.size
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
+
+var gem_label: Label
+
+func _hud_label(t: String, size := 15) -> Label:
+	var l := Label.new(); l.text = t; l.add_theme_constant_override("outline_size",1); l.add_theme_color_override("font_outline_color",Color(C_TEXT)); l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color(C_TEXT))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+func _season() -> String:
+	POSITION = PROJECTION_MATRIX * VIEW_MATRIX * vec4(center+shift,1.0);
+	strength = density*smoothstep(10.8,11.2,max(abs(pos.x),abs(pos.y)))
+		*(1.0-smoothstep(12.0,21.0,height))*smoothstep(0.0,0.45,height);
+	sparkle = 0.5+0.5*sin(wave*2.4);
+}
+void fragment() {
+	vec2 p = UV*2.0-1.0;
+	if(flakes) {
+		float d = length(p);
+		ALBEDO = mix(vec3(0.79,0.91,1.0),vec3(1.0),1.0-d);
+		ALPHA = strength*(1.0-smoothstep(0.44,1.0,d))*(0.77+0.23*sparkle);
+	} else {
+		ALBEDO = vec3(0.77,0.91,1.0);
+		ALPHA = strength*(1.0-abs(p.x))*UV.y*0.78;
+	}
+}
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func capture(label: String):
+	if DisplayServer.get_name()=="headless": return
+	for i in 5: await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("res://outputs/"+label+".png")
+
+func run():
+	var opening = load("res://shop3d/opening.tscn").instantiate()
+	root.add_child(opening)
+	await capture("opening")
+	current_scene = opening
+	opening.start.pressed.emit()
+	await scene_changed
+	assert(current_scene.scene_file_path=="res://shop3d/shop.tscn")
+	unload_current_scene()
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var sim = shop.sim
+	sim.layout_path = "res://.godot/test_layout_%d.cfg" % int(Time.get_unix_time_from_system()*1000)
+	sim.decor_path = "res://.godot/test_decor_%d.cfg" % int(Time.get_unix_time_from_system()*1000)
+	root.add_child(shop)
+	var decor = sim.decor
+	sim.set_process(false)
+	sim.weather="sun"
+	sim._refresh_hud()
+	await create_timer(0.7).timeout
+	assert(shop.get_node("Yard/Platform").visible and not shop.get_node("Yard/ParasolSet").visible)
+	assert(sim.furniture.size()==1 and sim.furniture[0].kind=="counter" and decor.gems==10)
+	await capture("01_start")
+	if "start-only" in OS.get_cmdline_user_args():
+		quit()
+	var plane := PlaneMesh.new()
+	plane.size = pool.full_size*2
+	var surface := pool.surface
+	surface.mesh = plane
+	surface.material_override = material(WATER,2)
+	surface.material_override.set_shader_parameter("seed",pool.seed)
+	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	surface.position = Vector3(center.x,0.003,center.y)
+	surface.visible = false
+	add_child(surface)
+	pools.append(pool)
+
+func update_pool(pool: Pool, dt: float) -> void:
+	var surface := pool.surface
+	var amount := smoothstep(pool.seed*0.033,1.0,wet)
+	if surface.visible and amount<=0.004:
+		pool.rings.fill(Vector3(0,0,2))
+		pool.interval = 0.0
+	surface.visible = amount>0.004
+	if not surface.visible: return
+	pool.axes = pool.full_size*sqrt(amount)
+	for i in pool.rings.size():
+		var age := pool.rings[i].z
+		if absf(age)<1.0:
+			pool.rings[i].z += dt*(-1.1 if age<0 else 1.85)
+	pool.interval -= dt*rain*amount
+	if pool.interval <= 0.0 and sim.weather == "rain":
+		pool.interval = rng.randf_range(0.08,0.24)
+
+func _set_mode(m: String) -> void:
+	if m=="edit":
+		if get_parent().delivery.busy:
+			_hint("諛곗넚???앸굹硫?諛곗튂?????덉뼱??)
+			return
+		if edit_mode: return
+		edit_mode = true
+		mode = "edit"
+		set_process(false)
+		get_parent().layout.begin()
+	else:
+		if not edit_mode: return
+		_refill()
+		get_parent().layout.finish()
+		mode = ""
+		edit_mode = false
+		for cu in customers:
+			if cu.state in ["pass","away","enter","to_seat","rest","return_walk"]: continue
+			if cu.state=="exit":
+				cu.state="away"
+				cu.pos=Vector2(DOOR)
+				cu.path=[Vector2(DOOR.x,WALK_R),Vector2(cu.end,WALK_R)]
+				continue
+			if not in_room(cu.cell) or astar.is_point_solid(cu.cell) or _path(DOOR,cu.cell).is_empty():
+				cu.cell=DOOR
+			cu.pos=Vector2(cu.cell)
+			cu.state="topay" if cu.item!=null else "in"
+			_go(cu,_stand_cell(_counter() if cu.item!=null else cu.shelf))
+		set_process(true)
+
+func _bottom_pick(what: String) -> void:
+	if edit_mode: return
+	if what=="嫄댁꽕":
+
+codex
+원작은 16시부터 노을이 짙어지고 18~20시에 밤으로 넘어갑니다. 3D 가게 모델에는 창문이 없어 양쪽 벽에 새로 만들고, 가로등은 기존 꾸미기 설정에 따라 설치된 경우에만 켜지도록 하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content tools/test_decor.gd | Select-Object -Skip 36 -First 65; Get-Content shop3d/shop.gd | Select-String 'func frame_shop' -Context 0,13; Get-Content shop3d/precipitation.gdshader -TotalCount 4; Get-Content main.gd -Encoding utf8 | Select-Object -Skip 720 -First 10" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 283ms:
+	sim._set_mode("edit")
+	var layout = shop.layout
+	layout.add_fixture("fridge")
+	assert(sim.furniture.size()==1)
+	layout.add_fixture("shelf")
+	layout.add_fixture("shelf")
+	assert(sim.furniture.size()==2)
+	layout.cancel()
+	assert(sim.furniture.size()==1)
+	sim._set_mode("edit")
+	layout.add_fixture("shelf")
+	layout.confirm()
+	sim.set_process(false)
+	assert(sim._max_count("candy")==10 and sim._max_count("pen")==0)
+	sim._toggle_order()
+	sim.order_rows.pen.btn.pressed.emit()
+	assert(decor.gems==5 and sim.pending.pen.free and sim.money==3000)
+	Engine.time_scale=12.0
+	while shop.delivery.busy: await process_frame
+	Engine.time_scale=1.0
+	assert(sim._stock_count("pen")==2 and sim.warehouse.pen==8)
+	sim._toggle_order()
+	sim._bottom_pick("嫄댁꽕")
+	assert(decor.buttons.keys()==["shelf"])
+	assert(decor.buttons.shelf.text=="?щ같移?)
+	decor.modal.hide()
+	sim._menu_pick("?곸젏")
+
+	decor.purchase("ParasolSet")
+	assert(decor.gems==5 and not decor.unlocked("ParasolSet"))
+	decor.gems=130
+	decor.refresh()
+	await capture("diamond_shop")
+	decor.open(false)
+	await capture("construction_before")
+	decor.open(true)
+	for id in ["fridge","freezer","ParasolSet"]: decor.buttons[id].pressed.emit()
+	assert(decor.gems==55 and not shop.get_node("Yard/ParasolSet").visible)
+	decor.purchase("ParasolSet")
+	assert(decor.gems==55)
+	decor.open(false)
+	assert(decor.buttons.keys()==["shelf","fridge","freezer","ParasolSet"])
+	await capture("construction")
+	decor.buttons.ParasolSet.pressed.emit()
+	assert(shop.get_node("Yard/ParasolSet").visible)
+	for item in decor.ITEMS: decor.purchase(item[0])
+	assert(decor.gems==10)
+	decor.open(false)
+	for item in decor.ITEMS: decor.build(item[0])
+	decor.buttons.fridge.pressed.emit()
+	assert(sim.installed("fridge"))
+	layout.cancel()
+	assert(not sim.installed("fridge") and decor.unlocked("fridge"))
+	sim._bottom_pick("嫄댁꽕")
+	decor.buttons.fridge.pressed.emit()
+	layout.add_fixture("freezer")
+	assert(sim.installed("freezer"))
+	layout.confirm()
+	sim.set_process(false)
+	assert(sim._max_count("drink")==0 and sim._max_count("icecream")==0)
+	for id in ["drink","icecream"]: sim._order(id)
+	assert(decor.gems==0 and sim._max_count("drink")==10 and sim._max_count("icecream")==10)
+	sim._order("note")
+	assert(not decor.unlocked("note") and sim.pending.size()==2)
+	Engine.time_scale=12.0
+
+> func frame_shop() -> void:
+  	camera.size = orbit_distance
+  
+  func toggle_zoom() -> void:
+  	close = not close
+  	pan = Vector3.ZERO
+  	orbit_distance = 22.0 if close else 59.0
+  	frame_shop()
+  
+  func cell_position(cell: Vector2i) -> Vector3:
+  	return world_point(Vector2(cell))
+  
+  func world_point(p: Vector2) -> Vector3:
+  	return Vector3(p.x - CENTER.x, 0, p.y - CENTER.y) * CELL
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never;
+uniform bool flakes;
+uniform float density;
+# ---------- 상단·하단 화면 ----------
+## 달력: 60초마다 한 달. 계절은 달로, 날씨는 달마다 계절에 맞게 뽑는다
+const MONTH_SEC := 60.0
+var year := 1
+var month := 3
+var month_t := 0.0
+var weather := "sun":
+	set(value):
+		weather = value
+		if weather_icon: _refresh_hud()
+
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\main.gd
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/main.gd b/2026-12-13/gumeong-iso/gumeong-iso/main.gd
+index 98c0307096755f3a5eb1df6b9f173cd2d97e96c0..2578e0969c9017d406334b9e804a97ff6564d0c8
+--- a/2026-12-13/gumeong-iso/gumeong-iso/main.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/main.gd
+@@ -719,11 +719,15 @@
+ 			"hit":hit, "choices":choices, "buttons":buttons}
+ 
+ # ---------- 상단·하단 화면 ----------
+-## 달력: 60초마다 한 달. 계절은 달로, 날씨는 달마다 계절에 맞게 뽑는다
+-const MONTH_SEC := 60.0
++## 영업일 하나가 달력의 한 달이다.
++const DAY_LEN := 150.0
++const OPEN_H := 9.0
++const CLOSE_H := 21.0
+ var year := 1
+ var month := 3
+-var month_t := 0.0
++var day_t := 0.0
++var day_bar: ProgressBar
++var clock_label: Label
+ var weather := "sun":
+ 	set(value):
+ 		weather = value
+@@ -819,7 +823,22 @@
+ 	mb.pressed.connect(_toggle_drop)
+ 	weather_icon = _icon(bar,"w_sun",44,6,25)
+ 	season_label = _caption(bar,"봄",Rect2(70,0,30,37),13)
+-	date_label = _caption(bar,"",Rect2(101,0,83,37),13)
++	date_label = _caption(bar,"",Rect2(101,1,83,19),12)
++	clock_label = _caption(bar,"",Rect2(143,18,39,16),10)
++	day_bar = ProgressBar.new()
++	day_bar.position = Vector2(102,23)
++	day_bar.size = Vector2(41,6)
++	day_bar.show_percentage = false
++	day_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	day_bar.max_value = DAY_LEN
++	day_bar.step = 0.0
++	for key in ["background","fill"]:
++		var style := StyleBoxFlat.new()
++		style.bg_color = Color("e9cfac" if key=="background" else "ed5146")
++		style.set_corner_radius_all(3)
++		day_bar.add_theme_stylebox_override(key,style)
++	bar.add_child(day_bar)
++	_refresh_clock()
+ 	money_label = _caption(bar,"",Rect2(184,0,95,37),13)
+ 	var gems := _plate(bar,Rect2(281,4,62,30),"d8f6ff","9dcee0")
+ 	_icon(gems,"gem",4,4,21)
+@@ -843,13 +862,22 @@
+ 	season_label.text = _season()
+ 	date_label.text = "%d년 %d월" % [year, month]
+ 
++func hour() -> float:
++	return lerpf(OPEN_H,CLOSE_H,clampf(day_t / DAY_LEN,0.0,1.0))
++
++func _refresh_clock() -> void:
++	day_bar.value = DAY_LEN - day_t
++	var minutes := floori(hour()*60.0)
++	clock_label.text = "%02d:%02d" % [minutes / 60,minutes % 60]
++
+ func _tick_calendar(dt: float) -> void:
+-	month_t += dt
+-	if month_t < MONTH_SEC: return
+-	month_t -= MONTH_SEC
+-	month += 1
+-	if month > 12: month = 1; year += 1
+-	_pick_weather(); _refresh_hud()
++	day_t += dt
++	while day_t >= DAY_LEN:
++		day_t -= DAY_LEN
++		month += 1
++		if month > 12: month = 1; year += 1
++		_pick_weather()
++	_refresh_clock()
+ 
+ func _toggle_drop() -> void:
+ 	drop_open = not drop_open
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content shop3d/weather.gd | Select-Object -Skip 125 -First 6; Get-Content shop3d/simulation.gd -Encoding utf8 | Select-String 'func .*fixture|func .*layout|func .*stock' ; Get-Content shop3d/shop.gd -Encoding utf8 | Select-Object -Skip 279 -First 23; Get-Content tools/test_decor.gd | Select-Object -Skip 102 -First 25" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 283ms:
+		pool.interval = rng.randf_range(0.08,0.24)
+		pool.hit(Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*0.6*pool.axes,false)
+	surface.material_override.set_shader_parameter("axes",pool.axes)
+	surface.material_override.set_shader_parameter("rings",pool.rings)
+
+func footfall(point: Vector3, yaw: float, size: float) -> void:
+
+func make_fixture(kind: String) -> Dictionary:
+func _save_stock() -> void:
+func apply_layout(data: Array) -> void:
+func restore_layout() -> bool:
+func save_layout() -> bool:
+	elapsed += delta
+	$HUD/Controls.visible = false
+	clerk.position = cell_position(sim._owner_cell())
+	clerk.rotation.y = sim._counter().turn*PI/2 + 0.22
+	for f in sim.furniture:
+		f.model.position = furniture_position(f.kind,f.cell,f.turn)
+		f.model.rotation.y = f.turn*PI/2
+		if f==layout.selected: layout.preview()
+		if f.kind == "freezer":
+			# Keep the outdoor row usable when the freezer is moved.
+			var p: Vector3 = f.model.position
+			$Yard/SandwichBoard.position.x = 3.08 if p.z > 10 and absf(p.x + 3.08) < 3 else -3.08
+			$Yard/Flowerpot.visible = sim.decor.built.has("Flowerpot") and (p.z < 10 or absf(p.x + 9.4) > 2.8)
+			$Yard/RightPot.visible = sim.decor.built.has("Flowerpot") and (p.z < 10 or absf(p.x - 10.05) > 2.8)
+		if f.has("goods"):
+			for j in f.goods.size(): f.goods[j].visible = f.slots[j] != ""
+	var opening:=restocking
+	for cu in sim.customers:
+		if is_same(cu.shelf,sim.fridge) and (cu.state=="pick" or cu.get("taking",0.0)>0): opening=true
+	openness=move_toward(openness,1.0 if opening and not sim.edit_mode else 0.0,delta*2.25)
+	if doors.size()==2:
+		doors[0].rotation.y=-1.44*smoothstep(0,1,openness)
+		doors[1].rotation.y=-doors[0].rotation.y
+	Engine.time_scale=1.0
+	assert(sim._stock_count("drink")==10 and sim._stock_count("icecream")==10)
+	decor.modal.hide()
+	sim._toggle_drop()
+	await create_timer(0.4).timeout
+	await capture("07_menu")
+	sim._toggle_drop()
+	var before = sim._inside_count()
+	var seats := []
+	for kind in ["rabbit","bear","dog","gcat","penguin"]:
+		sim._spawn_customer()
+		var c = sim.customers.back()
+		c.animal = kind
+		c.item = {"price":1}
+		c.state = "pay"
+		c.cell = sim.DOOR
+		c.path = []
+		var balance = decor.gems
+		sim._update_customer(c,0.01)
+		assert(c.state=="exit" and decor.gems==balance)
+		c.pos = Vector2(sim.DOOR)
+		c.path = []
+		sim._update_customer(c,0.01)
+		if seats.size()==4:
+			assert(c.state=="away")
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; @'
+extends RefCounted
+
+var bulbs: Array[OmniLight3D] = []
+var halos: Array[Sprite3D] = []
+var glass := StandardMaterial3D.new()
+var cream := StandardMaterial3D.new()
+var wood := StandardMaterial3D.new()
+var lantern := StandardMaterial3D.new()
+var glow := GradientTexture2D.new()
+
+func setup(store: Node3D, yard: Node3D) -> void:
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5,0.5)
+	glow.fill_to = Vector2(1.0,0.5)
+	glow.gradient = Gradient.new()
+	glow.gradient.offsets = PackedFloat32Array([0,0.25,0.6,1])
+	glow.gradient.colors = PackedColorArray([Color(\"fff5c7\"),Color(\"ffbf6099\"),Color(\"ff95332a\"),Color(\"ff832000\")])
+	wood.albedo_color = Color(\"934923\")
+	cream.albedo_color = Color(\"fff0bf\")
+	for mat in [glass,cream,lantern]:
+		mat.emission_enabled = true
+		mat.emission = Color(\"ffda84\")
+	lantern.albedo_color = Color(\"ffe39a\")
+	for lamp in yard.get_children():
+		if not lamp.name.begins_with(\"Streetlamp\"): continue
+		for i in lamp.mesh.get_surface_count():
+			if lamp.mesh.surface_get_material(i).resource_name == \"FFE39A\":
+				lamp.set_surface_override_material(i,lantern)
+		var center := Vector3(-1.88,5.9,0)
+		add_light(lamp,center,10.5,Color(\"ffba62\"))
+		halo(lamp,center,6.5)
+	for side in 2:
+		var wall := Node3D.new()
+		store.add_child(wall)
+		wall.rotation.y = side*PI/2
+		for x in [-5.4,5.4]:
+			for outer in [false,true]:
+				var frame := Node3D.new()
+				wall.add_child(frame)
+				frame.position = Vector3(x,3.32,-11.04 if outer else -10.79)
+				frame.rotation.y = PI if outer else 0.0
+				box(frame,Vector3.ZERO,Vector3(4.55,3.06,0.17),wood)
+				box(frame,Vector3(0,0,0.1),Vector3(4.18,2.7,0.08),glass)
+				box(frame,Vector3(0,0,0.16),Vector3(0.13,2.75,0.1),cream)
+				box(frame,Vector3(0,0.32,0.16),Vector3(4.2,0.13,0.1),cream)
+				box(frame,Vector3(0,-1.49,0.15),Vector3(4.92,0.22,0.48),wood)
+				if outer: continue
+				box(frame,Vector3(0,2.1,0.17),Vector3(3.95,0.26,0.34),wood)
+				box(frame,Vector3(0,2.03,0.32),Vector3(3.62,0.18,0.22),cream)
+				halo(frame,Vector3(0,1.35,0.44),6.0)
+				add_light(frame,Vector3(0,1.5,2.0),7.5,Color(\"ffc073\"))
+	for x in [-5.0,5.0]:
+		for z in [-5.0,5.0]:
+			add_light(store,Vector3(x,7,z),12.0,Color(\"ffdfad\"))
+
+func box(parent: Node3D, pos: Vector3, size: Vector3, mat: Material) -> void:
+	var part := MeshInstance3D.new()
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	part.mesh = mesh
+	part.material_override = mat
+	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(part)
+	part.position = pos
+
+func halo(parent: Node3D, pos: Vector3, diameter: float) -> void:
+	var sprite := Sprite3D.new()
+	sprite.texture = glow
+	sprite.pixel_size = diameter/glow.width
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(sprite)
+	sprite.position = pos
+	halos.append(sprite)
+
+func add_light(parent: Node3D, pos: Vector3, radius: float, tint: Color) -> void:
+	var light := OmniLight3D.new()
+	parent.add_child(light)
+	light.position = pos
+	light.omni_range = radius
+	light.omni_attenuation = 0.65
+	light.light_color = tint
+	bulbs.append(light)
+
+func update(sky_color: Color, dusk: float, night: float) -> void:
+	glass.albedo_color = sky_color.lerp(Color(\"fff1cc\"),0.22)
+	glass.emission_energy_multiplier = maxf(dusk*0.32,night*0.92)
+	cream.emission_energy_multiplier = night*1.15
+	lantern.emission_energy_multiplier = night*1.7
+	for light in bulbs:
+		light.visible = night>0
+		light.light_energy = night*0.85
+	for sprite in halos:
+		sprite.visible = night>0
+		sprite.modulate.a = night*0.64
+'@ | Set-Content shop3d/lighting.gd -Encoding utf8
+Get-Content shop3d/simulation.gd -Encoding utf8 | Select-String 'func apply_layout' -Context 0,21" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 288ms:
+
+> func apply_layout(data: Array) -> void:
+  	for i in furniture.size():
+  		furniture[i].cell = data[i][0]
+  		furniture[i].turn = data[i][1]
+  	counter_cell = _counter().cell
+  	_rebuild_nav()
+  
+  func trim_furniture(count: int) -> void:
+  	while furniture.size()>count:
+  		var f: Dictionary = furniture.pop_back()
+  		if f.has("model"): f.model.queue_free()
+  		if f.kind=="fridge":
+  			fridge={}
+  			get_parent().doors.clear()
+  
+  func restore_layout() -> bool:
+  	var cfg := ConfigFile.new()
+  	if cfg.load(layout_path)!=OK: return false
+  	var data = cfg.get_value("shop","cells",[])
+  	var kinds = cfg.get_value("shop","kinds",[])
+  	if not data is Array or not kinds is Array or data.size()!=kinds.size() or kinds.is_empty() or kinds[0]!="counter": 
+return false
+  	var seen := {}
+
+
+
+codex
+150초 달력과 날짜 칸의 빨간 막대, 시각 표시를 넣었습니다. 이제 비와 눈이 올 때도 시간대가 드러나도록 하늘과 조명을 함께 조절하고, 조명 영향을 받지 않는 웅덩이와 빗방울에도 시간대별 색을 반영하겠습니다.
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\precipitation.gdshader
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\puddle.gdshader
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\weather.gd
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/main.gd b/2026-12-13/gumeong-iso/gumeong-iso/main.gd
+index 98c0307096755f3a5eb1df6b9f173cd2d97e96c0..2578e0969c9017d406334b9e804a97ff6564d0c8
+--- a/2026-12-13/gumeong-iso/gumeong-iso/main.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/main.gd
+@@ -719,11 +719,15 @@
+ 			"hit":hit, "choices":choices, "buttons":buttons}
+ 
+ # ---------- 상단·하단 화면 ----------
+-## 달력: 60초마다 한 달. 계절은 달로, 날씨는 달마다 계절에 맞게 뽑는다
+-const MONTH_SEC := 60.0
++## 영업일 하나가 달력의 한 달이다.
++const DAY_LEN := 150.0
++const OPEN_H := 9.0
++const CLOSE_H := 21.0
+ var year := 1
+ var month := 3
+-var month_t := 0.0
++var day_t := 0.0
++var day_bar: ProgressBar
++var clock_label: Label
+ var weather := "sun":
+ 	set(value):
+ 		weather = value
+@@ -819,7 +823,22 @@
+ 	mb.pressed.connect(_toggle_drop)
+ 	weather_icon = _icon(bar,"w_sun",44,6,25)
+ 	season_label = _caption(bar,"봄",Rect2(70,0,30,37),13)
+-	date_label = _caption(bar,"",Rect2(101,0,83,37),13)
++	date_label = _caption(bar,"",Rect2(101,1,83,19),12)
++	clock_label = _caption(bar,"",Rect2(143,18,39,16),10)
++	day_bar = ProgressBar.new()
++	day_bar.position = Vector2(102,23)
++	day_bar.size = Vector2(41,6)
++	day_bar.show_percentage = false
++	day_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	day_bar.max_value = DAY_LEN
++	day_bar.step = 0.0
++	for key in ["background","fill"]:
++		var style := StyleBoxFlat.new()
++		style.bg_color = Color("e9cfac" if key=="background" else "ed5146")
++		style.set_corner_radius_all(3)
++		day_bar.add_theme_stylebox_override(key,style)
++	bar.add_child(day_bar)
++	_refresh_clock()
+ 	money_label = _caption(bar,"",Rect2(184,0,95,37),13)
+ 	var gems := _plate(bar,Rect2(281,4,62,30),"d8f6ff","9dcee0")
+ 	_icon(gems,"gem",4,4,21)
+@@ -843,13 +862,22 @@
+ 	season_label.text = _season()
+ 	date_label.text = "%d년 %d월" % [year, month]
+ 
++func hour() -> float:
++	return lerpf(OPEN_H,CLOSE_H,clampf(day_t / DAY_LEN,0.0,1.0))
++
++func _refresh_clock() -> void:
++	day_bar.value = DAY_LEN - day_t
++	var minutes := floori(hour()*60.0)
++	clock_label.text = "%02d:%02d" % [minutes / 60,minutes % 60]
++
+ func _tick_calendar(dt: float) -> void:
+-	month_t += dt
+-	if month_t < MONTH_SEC: return
+-	month_t -= MONTH_SEC
+-	month += 1
+-	if month > 12: month = 1; year += 1
+-	_pick_weather(); _refresh_hud()
++	day_t += dt
++	while day_t >= DAY_LEN:
++		day_t -= DAY_LEN
++		month += 1
++		if month > 12: month = 1; year += 1
++		_pick_weather()
++	_refresh_clock()
+ 
+ func _toggle_drop() -> void:
+ 	drop_open = not drop_open
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/precipitation.gdshader b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/precipitation.gdshader
+index fc75560660f4a52332dd1e3e4250b088739659ce..6a7b4efe07a67a4ce66bfa83b1c8e7181ecff932
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/precipitation.gdshader
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/precipitation.gdshader
+@@ -1,6 +1,7 @@
+ shader_type spatial;
+ render_mode unshaded, cull_disabled, depth_draw_never;
+ uniform bool flakes;
++uniform vec4 tint : source_color = vec4(1.0);
+ uniform float density;
+ varying float strength;
+ varying float sparkle;
+@@ -35,4 +36,5 @@
+ 		ALBEDO = vec3(0.77,0.91,1.0);
+ 		ALPHA = strength*(1.0-abs(p.x))*UV.y*0.78;
+ 	}
++	ALBEDO *= tint.rgb;
+ }
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/puddle.gdshader b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/puddle.gdshader
+index 9b54be5f76b7135eedd2678e63f6c458bb412f8e..e8284f8efc92d01dc8de6ce60ddb489c41d0662d
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/puddle.gdshader
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/puddle.gdshader
+@@ -1,6 +1,7 @@
+ shader_type spatial;
+ render_mode unshaded, depth_draw_never;
+ uniform vec2 axes;
++uniform vec4 tint : source_color = vec4(1.0);
+ uniform float seed;
+ uniform vec3 rings[16]; // local hit position and age, negative for paw splashes
+ varying vec2 local;
+@@ -29,6 +30,6 @@
+ 	float rim = 1.0-smoothstep(0.01,0.085,shore);
+ 	water = mix(water,vec3(0.12,0.31,0.38),rim*0.63);
+ 	shine += (1.0-smoothstep(0.0,0.055,abs(shore-0.105)))*smoothstep(0.15,0.6,q.y);
+-	ALBEDO = mix(water,vec3(0.93,0.99,1.0),min(1.0,shine));
++	ALBEDO = mix(water,vec3(0.93,0.99,1.0),min(1.0,shine))*tint.rgb;
+ 	ALPHA = smoothstep(0.0,0.03,shore)*0.92;
+ }
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
+index eaf6a15763c7c8faa88b6543a69bf86657ccc05d..3a3bafa8190fcb4fea5ce76aae176aabf112e793
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
+@@ -11,6 +11,11 @@
+ var daylight: Color
+ var ambient: Color
+ var background: Color
++var lighting := preload("res://shop3d/lighting.gd").new()
++var clouds := 0.0
++var reflection := Color.WHITE
++var sun_power: float
++var ambient_power: float
+ var grass := material(COVER, 1)
+ var caps := material(COVER, 1)
+ var flakes: MultiMeshInstance3D
+@@ -56,12 +61,16 @@
+ 	daylight = sun.light_color
+ 	ambient = sky.ambient_light_color
+ 	background = sky.background_color
++	sun_power = sun.light_energy
++	ambient_power = sky.ambient_light_energy
++	lighting.setup(yard.get_node("../Store"),yard)
+ 	rng.seed = 3217
+ 	grass.set_shader_parameter("lawn",true)
+ 	for part in yard.find_children("*","MeshInstance3D",true,false):
+ 		part.material_overlay = grass if part.name == &"Lawn" else caps
+ 	stamp.size = Vector2(0.76,0.89)
+ 	flakes = precipitation(true)
++	update_light()
+ 	drops = precipitation(false)
+ 	for point in [Vector2(-15,14),Vector2(-8,14.6),Vector2(-2,15.2),
+ 			Vector2(4.8,14.1),Vector2(11,15),Vector2(17,13.6),Vector2(1.5,19),
+@@ -126,6 +135,7 @@
+ 		pool.interval = rng.randf_range(0.08,0.24)
+ 		pool.hit(Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*0.6*pool.axes,false)
+ 	surface.material_override.set_shader_parameter("axes",pool.axes)
++	surface.material_override.set_shader_parameter("tint",reflection)
+ 	surface.material_override.set_shader_parameter("rings",pool.rings)
+ 
+ func footfall(point: Vector3, yaw: float, size: float) -> void:
+@@ -152,6 +162,27 @@
+ 	add_child(mark)
+ 	prints.append(mark)
+ 
++func update_light() -> void:
++	var h: float = sim.hour()
++	var morning := 1.0-smoothstep(9.0,12.0,h)
++	var dusk := smoothstep(16.0,18.0,h)
++	var night := smoothstep(18.0,20.0,h)
++	var overcast := clampf(clouds*0.6+rain+flurry*0.7,0.0,1.0)
++	var warm := 1.0-overcast*0.58
++	var key := daylight.lerp(Color("bdd4ed"),overcast).lerp(Color("e9f3ff"),flurry)
++	var fill := ambient.lerp(Color("b3cee6"),overcast).lerp(Color("d6eaff"),flurry)
++	var horizon := background.lerp(Color("849fb4"),overcast).lerp(Color("dcedf9"),flurry)
++	sun.light_color = key.lerp(Color("ffcf90"),morning*warm).lerp(Color("ff692f"),dusk*warm).lerp(Color("99baff"),night)
++	sky.ambient_light_color = fill.lerp(Color("ffe7ca"),morning*warm).lerp(Color("ff977b"),dusk*warm).lerp(Color("8397e2"),night)
++	sky.background_color = horizon.lerp(Color("ffdfac"),morning*warm).lerp(Color("ff7856"),dusk*warm).lerp(Color("192652"),night)
++	sun.rotation_degrees = Vector3(-54+morning*24+dusk*28-night*18,34+(h-13)*10,0)
++	sun.light_energy = sun_power*(1.0-overcast*0.42)*lerpf(1.0+dusk*0.55,0.33,night)
++	sky.ambient_light_energy = ambient_power*lerpf(1.0-dusk*0.19,0.38,night)
++	lighting.update(sky.background_color,dusk,night)
++	reflection = Color.WHITE.lerp(Color("ffac8a"),dusk).lerp(Color("5869aa"),night)
++	for field in [drops,flakes]:
++		field.material_override.set_shader_parameter("tint",Color.WHITE.lerp(reflection,0.52))
++
+ func _process(dt: float) -> void:
+ 	var raining: bool = sim.weather == "rain"
+ 	var snowing: bool = sim.weather == "snow"
+@@ -166,9 +197,8 @@
+ 	grass.set_shader_parameter("snow",snow)
+ 	grass.set_shader_parameter("wet",wet)
+ 	caps.set_shader_parameter("snow",snow)
+-	sun.light_color = daylight.lerp(Color("bdd4ed"),rain).lerp(Color("e9f3ff"),flurry)
+-	sky.ambient_light_color = ambient.lerp(Color("b3cee6"),rain).lerp(Color("d6eaff"),flurry)
+-	sky.background_color = background.lerp(Color("849fb4"),rain).lerp(Color("dcedf9"),flurry)
++	clouds = move_toward(clouds,float(sim.weather=="cloud"),dt)
++	update_light()
+ 	for pool in pools: update_pool(pool,dt)
+ 	for i in range(prints.size()-1,-1,-1):
+ 		var mark := prints[i]
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & 'C:\\Users\\jjh45\\Downloads\\Godot_v4.7.2-stable_win64.exe\\Godot_v4.7.2-stable_win64_console.exe' --path . --log-file outputs/day.log --headless --quit-after 3 res://shop3d/shop.tscn; Get-Content shop3d/simulation.gd -Encoding utf8 | Select-String 'func make_fixture' -Context 0,17" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 329ms:
+Main executable C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe not found.
+
+> func make_fixture(kind: String) -> Dictionary:
+  	var f := {"kind":kind,"cell":Vector2i.ZERO,"turn":0,"flip":false,"want":[],"slots":[]}
+  	if kind=="shelf":
+  		for id in ["candy","pen","eraser","note","snack","ramen"]:
+  			for j in (10 if id=="candy" else 2): f.want.append(id)
+  	else:
+  		for j in 10: f.want.append("drink" if kind=="fridge" else "icecream")
+  	f.slots.resize(f.want.size())
+  	f.slots.fill("")
+  	return f
+  
+  func _refresh_shelf(_f) -> void:
+  	# The 3D view updates individual products each frame.
+  	pass
+  
+  func _max_count(id: String) -> int:
+  	return super(id) if decor and decor.unlocked(id) else 0
+  
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-ChildItem ~/Downloads/Godot*exe* | Select-Object FullName,Length; Get-ChildItem -Path C:\\Users\\jjh45 -Filter '*godot*.exe' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 15 FullName,Length | Format-List" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 278ms:
+
+FullName                                                   Length  
+--------                                                   ------  
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe             
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe.zip 86013866
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-ChildItem -LiteralPath 'C:\\Users\\jjh45\\Downloads\\Godot_v4.7.2-stable_win64.exe' -Force; Get-ChildItem ..\\work -Name | Select-Object -First 40; tar -tf ~/Downloads/Godot_v4.7.2-stable_win64.exe.zip" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 396ms:
+
+
+    디렉터리: C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-02   오후 6:59         198152 Godot_v4.7.2-stable_win64_console.exe                                
+gait
+trip_film
+check_business.gd
+check_shop.gd
+delivery.py
+export_shop.py
+front_check.gd
+gallery.gd
+input_shop.gd
+layout-39668.cfg
+layout-41020.cfg
+layout-44448.cfg
+outfits.gd
+raccoon.py
+run_delivery.gd
+shop.py
+shop_assets.py
+shop_large.py
+test_controls.gd
+test_layout.gd
+test_zoom.gd
+van.py
+van_view.gd
+verify_cold.gd
+walk_preview.gd
+/usr/bin/tar: This does not look like a tar archive
+/usr/bin/tar: Skipping to next header
+/usr/bin/tar: Exiting with failure status due to previous errors
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-ChildItem C:\\ -Name; Get-ChildItem ../.. -Filter '*godot*.exe' -Recurse -File -ErrorAction SilentlyContinue | Select-Object -First 10 FullName; Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::OpenRead(\""'$HOME'"\\Downloads\\Godot_v4.7.2-stable_win64.exe.zip\").Entries | Select-Object FullName,Length" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 330ms:
+AMD
+boot
+farm_timer
+iMyfone
+inetpub
+Kakaogames
+LDPlayer
+lotto_app
+Nexon
+out
+PerfLogs
+Program Files
+Program Files (x86)
+Riot Games
+Temp
+UnityProjects
+Users
+Windows
+Windows.old
+XboxGames
+appverifUI.dll
+audio.log
+Reflect_Install.log
+vfcompat.dll
+
+FullName                                                                                                               
+--------                                                                                                               
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2-stable_win64.exe             
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2-stable_win64_console.exe     
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\localengine\Godot_v4.7.2-stable_win64.exe     
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\localengine\Godot_v4.7.2-stable_win64_conso...
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\weather-engine\Godot_v4.7.2-stable_win64.exe  
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\weather-engine\Godot_v4.7.2-stable_win64_co...
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\yard-test\Godot_v4.7.2-stable_win64.exe       
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\yard-test\Godot_v4.7.2-stable_win64_console...
+Godot_v4.7.2-stable_win64.exe                                                                                          
+Godot_v4.7.2-stable_win64_console.exe                                                                                  
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & .\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe --path . --log-file outputs/day.log --headless --quit-after 3 res://shop3d/shop.tscn" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 831ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+SCRIPT ERROR: Invalid access to property or key 'material_override' on a base object of type 'Nil'.
+   at: update_light (res://shop3d/weather.gd:184)
+   GDScript backtrace (most recent call first):
+       [0] update_light (res://shop3d/weather.gd:184)
+       [1] setup (res://shop3d/weather.gd:73)
+       [2] _ready (res://shop3d/shop.gd:69)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content shop3d/weather.gd | Select-Object -Skip 68 -First 10; Get-Content shop3d/simulation.gd | Select-Object -Skip 224 -First 18; Get-ChildItem .godot/weather-engine -Name' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 273ms:
+	for part in yard.find_children("*","MeshInstance3D",true,false):
+		part.material_overlay = grass if part.name == &"Lawn" else caps
+	stamp.size = Vector2(0.76,0.89)
+	flakes = precipitation(true)
+	update_light()
+	drops = precipitation(false)
+	for point in [Vector2(-15,14),Vector2(-8,14.6),Vector2(-2,15.2),
+			Vector2(4.8,14.1),Vector2(11,15),Vector2(17,13.6),Vector2(1.5,19),
+			Vector2(-13.6,3.8),Vector2(14,-4.4),Vector2(18,6.7)]:
+		add_pool(point)
+	if not data is Array or not kinds is Array or data.size()!=kinds.size() or kinds.is_empty() or kinds[0]!="counter": return false
+	var seen := {}
+	for i in data.size():
+		var v = data[i]
+		if not v is Array or v.size()!=2 or not v[0] is Vector2i or not v[1] is int or v[1]<0 or v[1]>3: return false
+		var kind = kinds[i]
+		if seen.has(kind) or (i>0 and kind not in EQUIPMENT) or not decor.unlocked(kind): return false
+		seen[kind]=true
+	var original := snapshot()
+	for kind in kinds.slice(1): furniture.append(make_fixture(kind))
+	for i in data.size():
+		furniture[i].cell = data[i][0]
+		furniture[i].turn = data[i][1]
+	if validate()!="":
+		trim_furniture(1)
+		apply_layout(original)
+		return false
+	apply_layout(data)
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64_console.exe
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding=[Text.Encoding]::UTF8; $file='"'shop3d/weather.gd'; "'$s=Get-Content $file -Raw -Encoding utf8; $s.Replace("`tupdate_light()`n`tdrops = precipitation(false)","`tdrops = precipitation(false)`n`tupdate_light()") | Set-Content $file -Encoding utf8 -NoNewline
+@'"'
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func run():
+	var shop = load(\"res://shop3d/shop.tscn\").instantiate()
+	var sim = shop.sim
+	sim.layout_path = \"res://.godot/day_layout.cfg\"
+	sim.decor_path = \"res://.godot/day_decor.cfg\"
+	root.add_child(shop)
+	sim.set_process(false)
+	sim.month = 12
+	sim._tick_calendar(149.5)
+	assert(sim.month==12 and sim.day_bar.value==0.5)
+	sim._tick_calendar(0.5)
+	assert(sim.year==2 and sim.month==1 and sim.hour()==9 and sim.day_bar.value==150)
+	sim.year=1
+	sim.month=3
+	sim.weather=\"sun\"
+	for item in sim.decor.ITEMS: sim.decor.built[item[0]]=true
+	sim.decor.refresh()
+	for kind in [\"shelf\",\"fridge\",\"freezer\"]:
+		var f = sim.make_fixture(kind)
+		f.cell = {\"shelf\":Vector2i(1,2),\"fridge\":Vector2i(5,0),\"freezer\":Vector2i(5,5)}[kind]
+		f.slots = f.want.duplicate()
+		sim.furniture.append(f)
+		shop.build_fixture(f)
+	for pos in [Vector2(3,4),Vector2(0,8),Vector2(5,2)]:
+		sim._spawn_customer()
+		sim.customers.back().pos = pos
+	sim.hint_label.hide()
+	var fx = shop.weather_fx
+	fx.set_process(false)
+	shop._process(2)
+	for label in [\"morning\",\"evening\",\"night\"]:
+		sim.day_t = {\"morning\":6.25,\"evening\":112.5,\"night\":137.5}[label]
+		sim._tick_calendar(0)
+		fx._process(0.1)
+		assert(fx.lighting.bulbs[0].visible == (label==\"night\"))
+		print(label,\" \",sim.clock_label.text,\" \",sim.day_bar.value)
+		if DisplayServer.get_name()==\"headless\": continue
+		for i in 4: await process_frame
+		await RenderingServer.frame_post_draw
+		assert(root.get_texture().get_image().save_png(\"res://outputs/\"+label+\".png\")==OK)
+	print(\"DAY OK\")
+	quit()
+'@ | Set-Content tools/test_day.gd -Encoding utf8
+& .\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe --path . --log-file outputs/day.log --headless --quit-after 20 -s tools/test_day.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 970ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+morning 09:30 143.75
+evening 18:00 37.5
+night 20:00 12.5
+DAY OK
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& .\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe --path . --log-file outputs/day.log --resolution 900x1600 --position 0,0 --quit-after 40 -s tools/test_day.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-13T17:56:13.307671Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-13T17:56:13.312991Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content outputs/yard-render.log -TotalCount 10; Get-ChildItem .godot -Name | Select-Object -Last 50; Get-Content outputs/weather-decor.log -TotalCount 10; & .\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe --path . --log-file outputs/day.log --headless --quit-after 900 -s tools/test_weather.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 4287ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:648)
+ERROR: Condition "f.is_null()" is true.
+   at: _save_to_cache (drivers/gles3/shader_gles3.cpp:648)
+weather-engine
+yard-test
+.gdignore
+b_order.png
+b_rating.png
+b_upgrade.png
+change.py
+check.png
+contact.jpg
+export_start.gd
+gem.png
+global_script_class_cache.cfg
+menu_btn.png
+offline.log
+order-check.log
+order_1797184248353_decor.cfg
+order_1797184248353_layout.cfg
+order_1797184289037_decor.cfg
+order_1797184289037_layout.cfg
+order_1797184337238_decor.cfg
+order_1797184337238_layout.cfg
+progression.log
+render.py
+shop.png
+start.glb
+test_decor_1028350.cfg
+test_decor_1797183064873.cfg
+test_decor_1797183264530.cfg
+test_decor_1797183431920.cfg
+test_decor_1797183446795.cfg
+test_decor_1797183484000.cfg
+test_decor_1797183500962.cfg
+test_decor_1797184226754.cfg
+test_decor_1797184335563.cfg
+test_decor_24192.cfg
+test_decor_30504.cfg
+test_decor_34452.cfg
+test_decor_45048.cfg
+test_decor_45992.cfg
+test_decor_48900.cfg
+test_layout_1797183064873.cfg
+test_layout_1797183264530.cfg
+test_layout_1797183431920.cfg
+test_layout_1797183446795.cfg
+test_layout_1797183484000.cfg
+test_layout_1797183500962.cfg
+test_layout_1797184226754.cfg
+test_layout_1797184335563.cfg
+uid_cache.bin
+w_sun.png
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+res://shop3d/precipitation.gdshader uniforms: 2
+res://shop3d/blanket.gdshader uniforms: 3
+res://shop3d/puddle.gdshader uniforms: 3
+res://shop3d/paw.gdshader uniforms: 2
+ERROR: Condition "f.is_null()" is true.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+res://shop3d/precipitation.gdshader uniforms: 3
+res://shop3d/blanket.gdshader uniforms: 3
+res://shop3d/puddle.gdshader uniforms: 4
+res://shop3d/paw.gdshader uniforms: 2
+WEATHER OK
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command ".\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe --path . --log-file outputs/day-render.log --resolution 720x1280 --quit-after 40 --script tools/test_day.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-13T17:56:28.608458Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-13T17:56:28.614103Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & .\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe --path . --log-file outputs/day.log --help | Select-String 'headless|display-driver|offscreen|window|movie|hidden'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 534ms:
+
+  [92m--display-driver [95m<driver>[0m         [1;92mR[0m  Display driver (and rendering driver) ["windows" ("vulk
+an", "d3d12", "opengl3", "opengl3_angle", "dummy"), "headless" ("dummy")].
+  [92m--headless                        [1;92mR[0m  Enable headless mode (--display-driver headless --audio-driver D
+ummy). Useful for servers and with --script.
+  [92m--write-movie [95m<file>[0m              [1;92mR[0m  Write a video to the specified path (usually with .avi or .png extension).
+  [92m                                   [0m  [90m--fixed-fps is forced when enabled, but it can be used to change movie FPS.
+  [92m                                   [0m  [90m--disable-vsync can speed up movie writing but makes interaction more difficult.
+  [92m-m, --maximized                   [1;92mR[0m  Request a maximized window.
+  [92m-w, --windowed                    [1;92mR[0m  Request windowed mode.
+  [92m-t, --always-on-top               [1;92mR[0m  Request an always-on-top window.
+  [92m--resolution [95m<W>[0mx[95m<H>[0m              [1;92mR[0m  Request window resolution.
+  [92m--position [95m<X>[0m,[95m<Y>[0m                [1;92mR[0m  Request window position.
+  [92m--screen [95m<N>[0m                      [1;92mR[0m  Request window screen.
+  [92m--single-window                   [1;92mR[0m  Use a single window (no separate subwindows).
+  [92m--wid [95m<window_id>[0m                 [1;92mR[0m  Request parented to window.
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content .godot/render.py -TotalCount 40; Get-ChildItem 'C:/Program Files/Blender Foundation' -Name; Get-Content .godot/export_start.gd -TotalCount 40; Get-Content shop3d/shop.gd | Select-String 'func model' -Context 0,10" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 319ms:
+import bpy as b,os
+b.ops.wm.read_factory_settings(use_empty=True)
+b.ops.import_scene.gltf(filepath=os.path.abspath('.godot/start.glb'))
+s=b.context.scene
+s.render.engine='CYCLES'
+s.cycles.samples=16
+s.view_settings.exposure=1.25
+s.cycles.use_denoising=True
+s.world=b.data.worlds.new('World')
+s.world.color=(.65,.62,.59)
+s.view_settings.view_transform='Standard'
+for ob in list(s.objects):
+ if ob.type=='CAMERA':
+  s.camera=ob
+  ob.data.type='ORTHO'
+  ob.data.ortho_scale=59
+  ob.data.sensor_fit='AUTO'
+ if ob.type=='LIGHT':
+  ob.data.energy=1.6
+  ob.data.angle=.12
+print('CAMERA',s.camera, 'LIGHTS',list(b.data.lights))
+s.render.resolution_x=720
+s.render.resolution_y=1280
+s.render.resolution_percentage=100
+s.render.filepath=os.path.abspath('.godot/shop.png')
+b.ops.render.render(write_still=True)
+Blender 5.0
+extends SceneTree
+func _initialize():
+	run.call_deferred()
+func run():
+	var shop=load("res://shop3d/shop.tscn").instantiate()
+	var sim=shop.sim
+	sim.layout_path="res://.godot/no_layout"
+	sim.decor_path="res://.godot/no_decor"
+	root.add_child(shop)
+	sim.set_process(false)
+	sim.weather="sun"
+	sim._refresh_hud()
+	await create_timer(0.7).timeout
+	print(sim.SH,sim.gem_label.text,sim.hint_label.text,sim.date_label.text,sim.money_label.text)
+	for id in ["menu_btn","w_sun","gem","b_order","b_upgrade","b_rating"]:
+		var img=Image.new()
+		img.load_svg_from_string(FileAccess.get_file_as_string("res://art/soft/"+id+".svg"),2.0)
+		img.save_png("res://.godot/"+id+".png")
+	var stage=Node3D.new()
+	for part in shop.find_children("*","MeshInstance3D",true,false):
+		if not part.is_visible_in_tree() or not part.mesh is ArrayMesh: continue
+		var obj=MeshInstance3D.new()
+		stage.add_child(obj)
+		obj.mesh=part.mesh
+		obj.transform=part.global_transform
+		obj.name=part.name
+	var camera=Camera3D.new()
+	stage.add_child(camera)
+	camera.transform=shop.camera.global_transform
+	var sun=DirectionalLight3D.new()
+	stage.add_child(sun)
+	sun.transform=shop.get_node("Sun").global_transform
+	var doc=GLTFDocument.new()
+	var state=GLTFState.new()
+	print(doc.append_from_scene(stage,state),doc.write_to_filesystem(state,"res://.godot/start.glb"))
+	stage.free()
+	quit()
+
+> func model(id: String, parent: Node = self) -> Node3D:
+  	if not cache.has(id):
+  		cache[id] = load("res://shop3d/models/" + id + ".glb")
+  	var instance: Node3D = cache[id].instantiate()
+  	parent.add_child(instance)
+  	if instance.has_node("Tail"):
+  		preload("res://shop3d/tail_motion.gd").new().attach(instance, id)
+  	return instance
+  
+  func block(parent: Node, pos: Vector3, size: Vector3, color: String) -> void:
+  	var part := MeshInstance3D.new()
+
+
+
+codex
+150초가 지나면 12월에서 다음 해 1월로 넘어가고 시계와 막대가 초기화되는 걸 확인했습니다. 눈·비·웅덩이 테스트도 통과했습니다. Godot 그래픽 창 실행은 권한 승인 요청이 두 번 실패해, 게임에서 각 시간대의 장면과 조명을 내보내 Blender로 렌더하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content shop3d/shop.gd | Select-String 'func block' -Context 0,14; Get-Content shop3d/weather.gd -TotalCount 76 | Select-Object -Last 14; Get-ChildItem 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 282ms:
+
+> func block(parent: Node, pos: Vector3, size: Vector3, color: String) -> void:
+  	var part := MeshInstance3D.new()
+  	var cube := BoxMesh.new()
+  	cube.size = size
+  	var mat := StandardMaterial3D.new()
+  	mat.albedo_color = Color(color)
+  	cube.material = mat
+  	part.mesh = cube
+  	part.position = pos
+  	parent.add_child(part)
+  
+  func build_fridge(f) -> void:
+  	f.goods=[]
+  	for j in 10:
+  		var bundle := Node3D.new()
+	background = sky.background_color
+	sun_power = sun.light_energy
+	ambient_power = sky.ambient_light_energy
+	lighting.setup(yard.get_node("../Store"),yard)
+	rng.seed = 3217
+	grass.set_shader_parameter("lawn",true)
+	for part in yard.find_children("*","MeshInstance3D",true,false):
+		part.material_overlay = grass if part.name == &"Lawn" else caps
+	stamp.size = Vector2(0.76,0.89)
+	flakes = precipitation(true)
+	drops = precipitation(false)
+	update_light()
+	for point in [Vector2(-15,14),Vector2(-8,14.6),Vector2(-2,15.2),
+			Vector2(4.8,14.1),Vector2(11,15),Vector2(17,13.6),Vector2(1.5,19),
+
+LastWriteTime : 2025-12-16 오전 2:35:34
+Length        : 93353104
+Name          : blender.exe
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; @'
+func export_stage(shop,label):
+	var stage = Node3D.new()
+	for part in shop.find_children(\"*\",\"MeshInstance3D\",true,false):
+		if not part.is_visible_in_tree() or not part.mesh or part.get_parent()==shop.weather_fx: continue
+		var obj = MeshInstance3D.new()
+		stage.add_child(obj)
+		obj.mesh = part.mesh
+		obj.transform = part.global_transform
+		obj.name = part.name
+		for i in part.mesh.get_surface_count():
+			var mat = part.get_active_material(i)
+			if mat is StandardMaterial3D: obj.set_surface_override_material(i,mat)
+	var camera = Camera3D.new()
+	stage.add_child(camera)
+	camera.transform = shop.camera.global_transform
+	var fx = shop.weather_fx
+	for light in [fx.sun]+fx.lighting.bulbs:
+		if not light.is_visible_in_tree(): continue
+		var copy = light.duplicate()
+		stage.add_child(copy)
+		copy.transform = light.global_transform
+	var doc = GLTFDocument.new()
+	var state = GLTFState.new()
+	assert(doc.append_from_scene(stage,state)==OK)
+	assert(doc.write_to_filesystem(state,\"res://.godot/\"+label+\".glb\")==OK)
+	var c = fx.sky.ambient_light_color.srgb_to_linear()*fx.sky.ambient_light_energy
+	FileAccess.open(\"res://.godot/\"+label+\".json\",FileAccess.WRITE).store_string(JSON.stringify([c.r,c.g,c.b]))
+	stage.free()
+'@ | Add-Content tools/test_day.gd -Encoding utf8
+"'$s=Get-Content tools/test_day.gd -Raw -Encoding utf8
+$s.Replace('"'if DisplayServer.get_name()==\"headless\": continue','if DisplayServer.get_name()==\"headless\":
+			if \"export\" in OS.get_cmdline_user_args(): export_stage(shop,label)
+			continue') | Set-Content tools/test_day.gd -Encoding utf8
+& .\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe --path . --log-file outputs/day.log --headless --quit-after 20 -s tools/test_day.gd -- export
+node -e \"let b=require('fs').readFileSync('.godot/night.glb'),g=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));console.log(g.extensions?.KHR_lights_punctual?.lights.slice(0,2),g.materials.filter(m=>m.emissiveFactor).map(m=>m.emissiveFactor).slice(-6))\"" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 3571ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+morning 09:30 143.75
+evening 18:00 37.5
+night 20:00 12.5
+DAY OK
+[
+  {
+    color: [ 0.3185468316078186, 0.49102088809013367, 1 ],
+    intensity: 0.0775500014424324,
+    type: 'directional'
+  },
+  {
+    color: [ 1, 0.49102088809013367, 0.12213877588510513 ],
+    intensity: 0.8500000238418579,
+    range: 10.5,
+    type: 'point'
+  }
+] [
+  [ 1, 0.933289647102356, 0.7468624114990234 ],
+  [ 1, 0.933289647102356, 0.7468624114990234 ],
+  [ 1, 0.933289647102356, 0.7468624114990234 ]
+]
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; @'
+import bpy as b,os,json,struct
+for label in ['night','morning','evening']:
+ b.ops.wm.read_factory_settings(use_empty=True)
+ path=os.path.abspath('.godot/'+label)
+ data=open(path+'.glb','rb').read()
+ g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+ b.ops.import_scene.gltf(filepath=path+'.glb')
+ s=b.context.scene
+ s.render.engine='CYCLES'
+ s.cycles.samples=12
+ s.cycles.max_bounces=3
+ s.cycles.use_denoising=True
+ s.world=b.data.worlds.new('World')
+ s.world.color=json.load(open(path+'.json'))
+ s.view_settings.view_transform='Khronos PBR Neutral'
+ s.view_settings.exposure=0.65
+ for ob in list(s.objects):
+  if ob.type=='CAMERA':
+   s.camera=ob
+   ob.data.type='ORTHO'
+   ob.data.ortho_scale=59
+   ob.data.sensor_fit='AUTO'
+  if ob.type=='LIGHT':
+   if ob.data.type=='SUN':
+    ob.data.energy=g['extensions']['KHR_lights_punctual']['lights'][0]['intensity']*7.5
+    ob.data.angle=.12
+   else:
+    ob.data.energy=540
+    ob.data.shadow_soft_size=1.15
+ s.render.resolution_x=720
+ s.render.resolution_y=1280
+ s.render.resolution_percentage=100
+ s.render.filepath=os.path.abspath('outputs/'+label+'.png')
+ b.ops.render.render(write_still=True)
+'@ | Set-Content .godot/render_day.py -Encoding ascii
+& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 10 -P .godot/render_day.py *> .godot/day-blender.log; Get-Content .godot/day-blender.log -Tail 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 15547ms:
+02:57:35 | INFO: Blender create Mesh node penguin_구체_172
+02:57:35 | INFO: Blender create Mesh node penguin_구체_180
+02:57:35 | INFO: Blender create Mesh node penguin_구체_186
+02:57:35 | INFO: glTF import finished in 0.34s
+00:14.781  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\evening.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content .godot/day-blender.log -Tail 6; node -e \"let b=require('fs').readFileSync('.godot/night.glb'),g=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));console.log(g.materials.filter(m=>m.emissiveFactor).map(m=>[m.name,m.extensions]));console.log(g.nodes.filter(n=>n.name.includes('Streetlamp')))\"" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 266ms:
+02:57:35 | INFO: Blender create Mesh node penguin_구체_186
+02:57:35 | INFO: glTF import finished in 0.34s
+00:14.781  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\evening.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+[
+  [ undefined, { KHR_materials_emissive_strength: [Object] } ],
+  [ undefined, { KHR_materials_emissive_strength: [Object] } ],
+  [ undefined, { KHR_materials_emissive_strength: [Object] } ]
+]
+[eval]:1
+let b=require('fs').readFileSync('.godot/night.glb'),g=JSON.parse(b.toString('utf8',20,20+b.readUInt32LE(12)));console.log(g.materials.filter(m=>m.emissiveFactor).map(m=>[m.name,m.extensions]));console.log(g.nodes.filter(n=>n.name.includes('Streetlamp')))
+                                                                                                                                                                                                                                       ^
+
+TypeError: Cannot read properties of undefined (reading 'includes')
+    at [eval]:1:232
+    at Array.filter (<anonymous>)
+    at [eval]:1:215
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3
+
+Node.js v24.19.0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Add-Type -AssemblyName System.Drawing; $b=New-Object System.Drawing.Bitmap 1080,640; $g=[System.Drawing.Graphics]::FromImage($b); $x=0; foreach($name in '"'morning','evening','night'){"'$i=[Drawing.Image]::FromFile("$PWD/outputs/$name.png");$g.DrawImage($i,$x,0,360,640); $i.Dispose();$x+=360};$b.Save("$PWD/.godot/checkday.png");$g.Dispose();$b.Dispose()' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 314ms:
+codex
+첫 렌더를 보니 기본 카메라에서는 잔디가 화면 끝까지 차서 하늘색 변화가 잘 보이지 않았습니다. 먼 잔디에 하늘빛이 은은하게 섞이도록 하고, 저녁의 붉은빛은 상품 색이 구분될 정도로 낮추겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content shop3d/blanket.gdshader; Get-Content shop3d/shop.gd -Encoding utf8 | Select-Object -Skip 238 -First 15; Get-Content main.gd -Encoding utf8 | Select-String 'func _soft' -Context 0,13; Get-Content shop3d/weather.gd | Select-Object -Skip 158 -First 30" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 304ms:
+shader_type spatial;
+render_mode depth_draw_never;
+uniform float snow;
+uniform float wet;
+uniform bool lawn;
+varying vec3 world;
+varying float slope;
+#include "res://shop3d/snow.gdshaderinc"
+void vertex(){
+	VERTEX += NORMAL*(lawn ? 0.002 : 0.045*snow);
+ world = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+	slope = (MODEL_NORMAL_MATRIX*NORMAL).y;
+}
+void fragment(){
+	vec2 p = world.xz + world.y*0.37;
+	float drift = snow_drift(p);
+	float cover = smoothstep(0.0,0.2,snow*1.23-drift-(1.0-slope)*0.94);
+	float glint = pow(noise(p*3.8),12.0)*(0.5+0.5*sin(TIME*3.3+p.x*11.0));
+	vec3 ice = mix(vec3(0.68,0.82,0.96),vec3(1.0,0.99,1.0),drift);
+	float damp = lawn ? wet*0.43 : 0.0;
+	ALBEDO = mix(vec3(0.16,0.36,0.42),ice,cover);
+	EMISSION = vec3(glint*0.44+0.055)*cover;
+	ROUGHNESS = mix(0.34,0.89,cover);
+	ALPHA = max(cover,damp)*smoothstep(0.12,0.49,slope);
+}
+
+		previous_view = Vector3.ZERO
+		close = orbit_distance<31
+		pan = Vector3.ZERO
+		frame_shop()
+		return
+	for id in ["Platform","ParasolSet"]:
+		var prop: Node3D = $Yard.get_node(id)
+		if not prop.visible: continue
+		var center := prop.position+Vector3.UP*(3.0 if id=="ParasolSet" else 1.4)
+		if camera.unproject_position(center).distance_to(point)<get_viewport().get_visible_rect().size.y*3.2/camera.size:
+			close = true
+			previous_view = Vector3(orbit_yaw,orbit_pitch,orbit_distance)
+			var chair: bool = id=="ParasolSet"
+			pan = prop.position + (Vector3(0,-0.55,0) if chair else Vector3(0.85,-0.8,0))
+			orbit_distance = 13.6 if chair else 10.4
+
+> func _soft(bg: String, depth: String, radius := 13) -> StyleBoxFlat:
+  	var box := _sbox(bg,depth,0,radius)
+  	box.set_content_margin_all(0)
+  	box.border_width_bottom = 3
+  	box.shadow_color = Color("56250f30")
+  	box.shadow_size = 3
+  	box.shadow_offset = Vector2(0,2)
+  	return box
+  
+  func _gold_btn(btn: Button) -> void:
+  	btn.add_theme_stylebox_override("normal",_soft("ffda78","d68b3e"))
+  	btn.add_theme_stylebox_override("hover",_soft("ffe495","da9340"))
+  	btn.add_theme_stylebox_override("pressed",_soft("f6bd5e","c37d38"))
+  	btn.add_theme_stylebox_override("disabled",_soft("e6dbc7","c7b59e"))
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mark.material_override = material(PAW,3)
+	mark.set_meta("life",8.0)
+	add_child(mark)
+	prints.append(mark)
+
+func update_light() -> void:
+	var h: float = sim.hour()
+	var morning := 1.0-smoothstep(9.0,12.0,h)
+	var dusk := smoothstep(16.0,18.0,h)
+	var night := smoothstep(18.0,20.0,h)
+	var overcast := clampf(clouds*0.6+rain+flurry*0.7,0.0,1.0)
+	var warm := 1.0-overcast*0.58
+	var key := daylight.lerp(Color("bdd4ed"),overcast).lerp(Color("e9f3ff"),flurry)
+	var fill := ambient.lerp(Color("b3cee6"),overcast).lerp(Color("d6eaff"),flurry)
+	var horizon := background.lerp(Color("849fb4"),overcast).lerp(Color("dcedf9"),flurry)
+	sun.light_color = key.lerp(Color("ffcf90"),morning*warm).lerp(Color("ff692f"),dusk*warm).lerp(Color("99baff"),night)
+	sky.ambient_light_color = fill.lerp(Color("ffe7ca"),morning*warm).lerp(Color("ff977b"),dusk*warm).lerp(Color("8397e2"),night)
+	sky.background_color = horizon.lerp(Color("ffdfac"),morning*warm).lerp(Color("ff7856"),dusk*warm).lerp(Color("192652"),night)
+	sun.rotation_degrees = Vector3(-54+morning*24+dusk*28-night*18,34+(h-13)*10,0)
+	sun.light_energy = sun_power*(1.0-overcast*0.42)*lerpf(1.0+dusk*0.55,0.33,night)
+	sky.ambient_light_energy = ambient_power*lerpf(1.0-dusk*0.19,0.38,night)
+	lighting.update(sky.background_color,dusk,night)
+	reflection = Color.WHITE.lerp(Color("ffac8a"),dusk).lerp(Color("5869aa"),night)
+	for field in [drops,flakes]:
+		field.material_override.set_shader_parameter("tint",Color.WHITE.lerp(reflection,0.52))
+
+func _process(dt: float) -> void:
+	var raining: bool = sim.weather == "rain"
+	var snowing: bool = sim.weather == "snow"
+
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\blanket.gdshader
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\weather.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\test_day.gd
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/main.gd b/2026-12-13/gumeong-iso/gumeong-iso/main.gd
+index 98c0307096755f3a5eb1df6b9f173cd2d97e96c0..2578e0969c9017d406334b9e804a97ff6564d0c8
+--- a/2026-12-13/gumeong-iso/gumeong-iso/main.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/main.gd
+@@ -719,11 +719,15 @@
+ 			"hit":hit, "choices":choices, "buttons":buttons}
+ 
+ # ---------- 상단·하단 화면 ----------
+-## 달력: 60초마다 한 달. 계절은 달로, 날씨는 달마다 계절에 맞게 뽑는다
+-const MONTH_SEC := 60.0
++## 영업일 하나가 달력의 한 달이다.
++const DAY_LEN := 150.0
++const OPEN_H := 9.0
++const CLOSE_H := 21.0
+ var year := 1
+ var month := 3
+-var month_t := 0.0
++var day_t := 0.0
++var day_bar: ProgressBar
++var clock_label: Label
+ var weather := "sun":
+ 	set(value):
+ 		weather = value
+@@ -819,7 +823,22 @@
+ 	mb.pressed.connect(_toggle_drop)
+ 	weather_icon = _icon(bar,"w_sun",44,6,25)
+ 	season_label = _caption(bar,"봄",Rect2(70,0,30,37),13)
+-	date_label = _caption(bar,"",Rect2(101,0,83,37),13)
++	date_label = _caption(bar,"",Rect2(101,1,83,19),12)
++	clock_label = _caption(bar,"",Rect2(143,18,39,16),10)
++	day_bar = ProgressBar.new()
++	day_bar.position = Vector2(102,23)
++	day_bar.size = Vector2(41,6)
++	day_bar.show_percentage = false
++	day_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	day_bar.max_value = DAY_LEN
++	day_bar.step = 0.0
++	for key in ["background","fill"]:
++		var style := StyleBoxFlat.new()
++		style.bg_color = Color("e9cfac" if key=="background" else "ed5146")
++		style.set_corner_radius_all(3)
++		day_bar.add_theme_stylebox_override(key,style)
++	bar.add_child(day_bar)
++	_refresh_clock()
+ 	money_label = _caption(bar,"",Rect2(184,0,95,37),13)
+ 	var gems := _plate(bar,Rect2(281,4,62,30),"d8f6ff","9dcee0")
+ 	_icon(gems,"gem",4,4,21)
+@@ -843,13 +862,22 @@
+ 	season_label.text = _season()
+ 	date_label.text = "%d년 %d월" % [year, month]
+ 
++func hour() -> float:
++	return lerpf(OPEN_H,CLOSE_H,clampf(day_t / DAY_LEN,0.0,1.0))
++
++func _refresh_clock() -> void:
++	day_bar.value = DAY_LEN - day_t
++	var minutes := floori(hour()*60.0)
++	clock_label.text = "%02d:%02d" % [minutes / 60,minutes % 60]
++
+ func _tick_calendar(dt: float) -> void:
+-	month_t += dt
+-	if month_t < MONTH_SEC: return
+-	month_t -= MONTH_SEC
+-	month += 1
+-	if month > 12: month = 1; year += 1
+-	_pick_weather(); _refresh_hud()
++	day_t += dt
++	while day_t >= DAY_LEN:
++		day_t -= DAY_LEN
++		month += 1
++		if month > 12: month = 1; year += 1
++		_pick_weather()
++	_refresh_clock()
+ 
+ func _toggle_drop() -> void:
+ 	drop_open = not drop_open
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/blanket.gdshader b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/blanket.gdshader
+index 5186d3ccba3129d31bea313f72ccd1e3be40bfe4..bead40f976d3c871e941b6fe7d788cecce5ec397
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/blanket.gdshader
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/blanket.gdshader
+@@ -3,6 +3,7 @@
+ uniform float snow;
+ uniform float wet;
+ uniform bool lawn;
++uniform vec4 horizon : source_color;
+ varying vec3 world;
+ varying float slope;
+ #include "res://shop3d/snow.gdshaderinc"
+@@ -22,5 +23,12 @@
+ 	EMISSION = vec3(glint*0.44+0.055)*cover;
+ 	ROUGHNESS = mix(0.34,0.89,cover);
+ 	ALPHA = max(cover,damp)*smoothstep(0.12,0.49,slope);
++	if (lawn) {
++		float haze = smoothstep(20.0,52.0,length(world.xz))*0.86;
++		float blend = haze/max(0.001, mix(ALPHA,1.0,haze));
++		ALBEDO *= 1.0-blend;
++		EMISSION = mix(EMISSION,horizon.rgb,blend);
++		ALPHA = mix(ALPHA,1.0,haze);
++	}
+ }
+ 
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/precipitation.gdshader b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/precipitation.gdshader
+index fc75560660f4a52332dd1e3e4250b088739659ce..6a7b4efe07a67a4ce66bfa83b1c8e7181ecff932
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/precipitation.gdshader
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/precipitation.gdshader
+@@ -1,6 +1,7 @@
+ shader_type spatial;
+ render_mode unshaded, cull_disabled, depth_draw_never;
+ uniform bool flakes;
++uniform vec4 tint : source_color = vec4(1.0);
+ uniform float density;
+ varying float strength;
+ varying float sparkle;
+@@ -35,4 +36,5 @@
+ 		ALBEDO = vec3(0.77,0.91,1.0);
+ 		ALPHA = strength*(1.0-abs(p.x))*UV.y*0.78;
+ 	}
++	ALBEDO *= tint.rgb;
+ }
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/puddle.gdshader b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/puddle.gdshader
+index 9b54be5f76b7135eedd2678e63f6c458bb412f8e..e8284f8efc92d01dc8de6ce60ddb489c41d0662d
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/puddle.gdshader
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/puddle.gdshader
+@@ -1,6 +1,7 @@
+ shader_type spatial;
+ render_mode unshaded, depth_draw_never;
+ uniform vec2 axes;
++uniform vec4 tint : source_color = vec4(1.0);
+ uniform float seed;
+ uniform vec3 rings[16]; // local hit position and age, negative for paw splashes
+ varying vec2 local;
+@@ -29,6 +30,6 @@
+ 	float rim = 1.0-smoothstep(0.01,0.085,shore);
+ 	water = mix(water,vec3(0.12,0.31,0.38),rim*0.63);
+ 	shine += (1.0-smoothstep(0.0,0.055,abs(shore-0.105)))*smoothstep(0.15,0.6,q.y);
+-	ALBEDO = mix(water,vec3(0.93,0.99,1.0),min(1.0,shine));
++	ALBEDO = mix(water,vec3(0.93,0.99,1.0),min(1.0,shine))*tint.rgb;
+ 	ALPHA = smoothstep(0.0,0.03,shore)*0.92;
+ }
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
+index eaf6a15763c7c8faa88b6543a69bf86657ccc05d..69e3ef39e5e004eff07d4e8be11edb04841ffe92
+--- a/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/shop3d/weather.gd
+@@ -1,4 +1,4 @@
+-extends Node3D
++﻿extends Node3D
+ 
+ const FALL := preload("res://shop3d/precipitation.gdshader")
+ const COVER := preload("res://shop3d/blanket.gdshader")
+@@ -11,6 +11,11 @@
+ var daylight: Color
+ var ambient: Color
+ var background: Color
++var lighting := preload("res://shop3d/lighting.gd").new()
++var clouds := 0.0
++var reflection := Color.WHITE
++var sun_power: float
++var ambient_power: float
+ var grass := material(COVER, 1)
+ var caps := material(COVER, 1)
+ var flakes: MultiMeshInstance3D
+@@ -56,6 +61,9 @@
+ 	daylight = sun.light_color
+ 	ambient = sky.ambient_light_color
+ 	background = sky.background_color
++	sun_power = sun.light_energy
++	ambient_power = sky.ambient_light_energy
++	lighting.setup(yard.get_node("../Store"),yard)
+ 	rng.seed = 3217
+ 	grass.set_shader_parameter("lawn",true)
+ 	for part in yard.find_children("*","MeshInstance3D",true,false):
+@@ -63,6 +71,7 @@
+ 	stamp.size = Vector2(0.76,0.89)
+ 	flakes = precipitation(true)
+ 	drops = precipitation(false)
++	update_light()
+ 	for point in [Vector2(-15,14),Vector2(-8,14.6),Vector2(-2,15.2),
+ 			Vector2(4.8,14.1),Vector2(11,15),Vector2(17,13.6),Vector2(1.5,19),
+ 			Vector2(-13.6,3.8),Vector2(14,-4.4),Vector2(18,6.7)]:
+@@ -126,6 +135,7 @@
+ 		pool.interval = rng.randf_range(0.08,0.24)
+ 		pool.hit(Vector2.from_angle(rng.randf()*TAU)*sqrt(rng.randf())*0.6*pool.axes,false)
+ 	surface.material_override.set_shader_parameter("axes",pool.axes)
++	surface.material_override.set_shader_parameter("tint",reflection)
+ 	surface.material_override.set_shader_parameter("rings",pool.rings)
+ 
+ func footfall(point: Vector3, yaw: float, size: float) -> void:
+@@ -152,6 +162,28 @@
+ 	add_child(mark)
+ 	prints.append(mark)
+ 
++func update_light() -> void:
++	var h: float = sim.hour()
++	var morning := 1.0-smoothstep(9.0,12.0,h)
++	var dusk := smoothstep(16.0,18.0,h)
++	var night := smoothstep(18.0,20.0,h)
++	var overcast := clampf(clouds*0.6+rain+flurry*0.7,0.0,1.0)
++	var warm := 1.0-overcast*0.58
++	var key := daylight.lerp(Color("bdd4ed"),overcast).lerp(Color("e9f3ff"),flurry)
++	var fill := ambient.lerp(Color("b3cee6"),overcast).lerp(Color("d6eaff"),flurry)
++	var horizon := background.lerp(Color("849fb4"),overcast).lerp(Color("dcedf9"),flurry)
++	sun.light_color = key.lerp(Color("ffe0ae"),morning*warm).lerp(Color("ff8048"),dusk*warm).lerp(Color("99baff"),night)
++	sky.ambient_light_color = fill.lerp(Color("fff5ea"),morning*warm).lerp(Color("ffb3a1"),dusk*warm).lerp(Color("7185eb"),night)
++	sky.background_color = horizon.lerp(Color("ffdfac"),morning*warm).lerp(Color("ff7856"),dusk*warm).lerp(Color("192652"),night)
++	sun.rotation_degrees = Vector3(-54+morning*24+dusk*28-night*18,34+(h-13)*10,0)
++	sun.light_energy = sun_power*(1.0-overcast*0.42)*lerpf(1.0+dusk*0.55,0.33,night)
++	sky.ambient_light_energy = ambient_power*lerpf(1.0-dusk*0.19,0.38,night)
++	lighting.update(sky.background_color,dusk,night)
++	grass.set_shader_parameter("horizon",sky.background_color)
++	reflection = Color.WHITE.lerp(Color("ffac8a"),dusk).lerp(Color("5869aa"),night)
++	for field in [drops,flakes]:
++		field.material_override.set_shader_parameter("tint",Color.WHITE.lerp(reflection,0.52))
++
+ func _process(dt: float) -> void:
+ 	var raining: bool = sim.weather == "rain"
+ 	var snowing: bool = sim.weather == "snow"
+@@ -166,9 +198,8 @@
+ 	grass.set_shader_parameter("snow",snow)
+ 	grass.set_shader_parameter("wet",wet)
+ 	caps.set_shader_parameter("snow",snow)
+-	sun.light_color = daylight.lerp(Color("bdd4ed"),rain).lerp(Color("e9f3ff"),flurry)
+-	sky.ambient_light_color = ambient.lerp(Color("b3cee6"),rain).lerp(Color("d6eaff"),flurry)
+-	sky.background_color = background.lerp(Color("849fb4"),rain).lerp(Color("dcedf9"),flurry)
++	clouds = move_toward(clouds,float(sim.weather=="cloud"),dt)
++	update_light()
+ 	for pool in pools: update_pool(pool,dt)
+ 	for i in range(prints.size()-1,-1,-1):
+ 		var mark := prints[i]
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/tools/test_day.gd b/2026-12-13/gumeong-iso/gumeong-iso/tools/test_day.gd
+index 4a819aadcfb2232006d2fa4656736feae8e0ad7b..9f32c616090cfc055a1ea93febab25bdf4c993db
+--- a/2026-12-13/gumeong-iso/gumeong-iso/tools/test_day.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/tools/test_day.gd
+@@ -33,6 +33,7 @@
+ 	var fx = shop.weather_fx
+ 	fx.set_process(false)
+ 	shop._process(2)
++	shop.camera.size = 65
+ 	for label in ["morning","evening","night"]:
+ 		sim.day_t = {"morning":6.25,"evening":112.5,"night":137.5}[label]
+ 		sim._tick_calendar(0)
+@@ -73,6 +74,7 @@
+ 	assert(doc.append_from_scene(stage,state)==OK)
+ 	assert(doc.write_to_filesystem(state,"res://.godot/"+label+".glb")==OK)
+ 	var c = fx.sky.ambient_light_color.srgb_to_linear()*fx.sky.ambient_light_energy
+-	FileAccess.open("res://.godot/"+label+".json",FileAccess.WRITE).store_string(JSON.stringify([c.r,c.g,c.b]))
++	var sky = fx.sky.background_color.srgb_to_linear()
++	FileAccess.open("res://.godot/"+label+".json",FileAccess.WRITE).store_string(JSON.stringify([[c.r,c.g,c.b],[sky.r,sky.g,sky.b,1]]))
+ 	stage.free()
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding=[Text.Encoding]::UTF8; $p='"'.godot/render_day.py'
+"'$h=@'"'
+ ambient,horizon=json.load(open(path+'.json'))
+ s.world.color=ambient
+ mat=b.data.materials.get('A6CB70')
+ if mat:
+  tree=mat.node_tree
+  n=tree.nodes.new
+  link=tree.links.new
+  pos=n('ShaderNodeNewGeometry')
+  d=n('ShaderNodeVectorMath')
+  d.operation='LENGTH'
+  link(pos.outputs['Position'],d.inputs[0])
+  f=n('ShaderNodeMapRange')
+  f.interpolation_type='SMOOTHSTEP'
+  f.inputs[1].default_value=20
+  f.inputs[2].default_value=52
+  f.inputs[4].default_value=.86
+  link(d.outputs['Value'],f.inputs[0])
+  mix=n('ShaderNodeMixShader')
+  link(f.outputs[0],mix.inputs[0])
+  emission=n('ShaderNodeEmission')
+  emission.inputs[0].default_value=horizon
+  emission.inputs[1].default_value=.68
+  link(emission.outputs[0],mix.inputs[2])
+  out=next(a for a in tree.nodes if a.type=='OUTPUT_MATERIAL')
+  link(out.inputs[0].links[0].from_socket,mix.inputs[1])
+  link(mix.outputs[0],out.inputs[0])
+'@
+(Get-Content "'$p -Raw).Replace(" s.world.color=json.load(open(path+'"'.json'))\","'$h).Replace('"'energy=540','energy=410').Replace('exposure=0.65',\"exposure=0.95 if label=='morning' else 0.65\") | Set-Content "'$p -Encoding ascii
+& .'"\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe --path . --log-file outputs/day.log --headless --quit-after 20 -s tools/test_day.gd -- export
+& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 10 -P .godot/render_day.py *> .godot/day-blender.log; Get-Content .godot/day-blender.log -Tail 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 16463ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+morning 09:30 143.75
+evening 18:00 37.5
+night 20:00 12.5
+DAY OK
+02:58:41 | INFO: Blender create Mesh node penguin_구체_172
+02:58:41 | INFO: Blender create Mesh node penguin_구체_180
+02:58:41 | INFO: Blender create Mesh node penguin_구체_186
+02:58:41 | INFO: glTF import finished in 0.36s
+00:13.563  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\evening.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Add-Type -AssemblyName System.Drawing; $b=New-Object System.Drawing.Bitmap 1080,640; $g=[System.Drawing.Graphics]::FromImage($b); $x=0; foreach($name in '"'morning','evening','night'){"'$i=[Drawing.Image]::FromFile("$PWD/outputs/$name.png");$g.DrawImage($i,$x,0,360,640); $i.Dispose();$x+=360};$b.Save("$PWD/.godot/checkday.png");$g.Dispose();$b.Dispose()' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 317ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding=[Text.Encoding]::UTF8; $p='"'shop3d/blanket.gdshader';(Get-Content "'$p -Raw).Replace('"'length(world.xz)','length(vec2(world.x,min(world.z,0.0)))') | Set-Content "'$p -Encoding ascii -NoNewline
+$p='"'.godot/render_day.py'
+"'$h=@'"'
+  sep=n('ShaderNodeSeparateXYZ')
+  link(pos.outputs['Position'],sep.inputs[0])
+  sub=n('ShaderNodeMath')
+  sub.operation='MAXIMUM'
+  sub.inputs[1].default_value=0
+  link(sep.outputs[1],sub.inputs[0])
+  xyz=n('ShaderNodeCombineXYZ')
+  link(sep.outputs[0],xyz.inputs[0])
+  link(sub.outputs[0],xyz.inputs[1])
+  link(xyz.outputs[0],d.inputs[0])
+'@
+(Get-Content "'$p -Raw).Replace("  link(pos.outputs['"'Position'],d.inputs[0])\","'$h).Replace('"'ortho_scale=59','ortho_scale=65') | Set-Content "'$p -Encoding ascii
+& '"'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 10 -P .godot/render_day.py *> .godot/day-blender.log; Get-Content .godot/day-blender.log -Tail 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 13747ms:
+02:59:06 | INFO: Blender create Mesh node penguin_구체_172
+02:59:06 | INFO: Blender create Mesh node penguin_구체_180
+02:59:06 | INFO: Blender create Mesh node penguin_구체_186
+02:59:06 | INFO: glTF import finished in 0.35s
+00:13.266  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\evening.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Add-Type -AssemblyName System.Drawing; $b=New-Object System.Drawing.Bitmap 1080,640; $g=[System.Drawing.Graphics]::FromImage($b); $x=0; foreach($name in '"'morning','evening','night'){"'$i=[Drawing.Image]::FromFile("$PWD/outputs/$name.png");$g.DrawImage($i,$x,0,360,640); $i.Dispose();$x+=360};$b.Save("$PWD/.godot/checkday.png");$g.Dispose();$b.Dispose()' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 300ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; & .\\.godot\\weather-engine\\Godot_v4.7.2-stable_win64_console.exe --path . --log-file outputs/day.log --headless --quit-after 1200 -s tools/test_weather.gd; Get-Item outputs/morning.png,outputs/evening.png,outputs/night.png | Select-Object Name,Length" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 4347ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+res://shop3d/precipitation.gdshader uniforms: 3
+res://shop3d/blanket.gdshader uniforms: 4
+res://shop3d/puddle.gdshader uniforms: 4
+res://shop3d/paw.gdshader uniforms: 2
+WEATHER OK
+
+Name         Length
+----         ------
+morning.png 1243649
+evening.png 1192621
+night.png   1215625
+
+
+
+codex
+3D 구멍가게에 원작의 시간 방식을 적용했습니다.
+
+- 하루는 **150초**, 영업시간은 09:00~21:00이며 하루가 끝나면 다음 달로 넘어갑니다.
+- 날짜 칸에 현재 시각과 줄어드는 빨간 막대를 추가했습니다.
+- 아침 햇살부터 붉은 노을, 어두운 밤까지 조명과 하늘색이 바뀝니다. 밤에는 실내등과 창문, 설치된 가로등이 켜집니다.
+- 매달 날씨를 새로 정하고, 기존 눈·비·웅덩이 효과에도 시간대별 색감을 반영했습니다.
+
+**렌더 결과**
+
+[아침 09:30](outputs/morning.png) · [저녁 18:00](outputs/evening.png) · [밤 20:00](outputs/night.png)
+
+시간 전환과 날씨 테스트는 통과했습니다. 다만 Godot 그래픽 창 실행 승인이 실패해, 렌더는 게임의 3D 장면과 조명을 내보내 Blender에서 제작했습니다. 실제 게임의 HUD와 최종 색감은 화면에서 직접 검증하지 못했습니다.
+tokens used
+45,551
+3D 구멍가게에 원작의 시간 방식을 적용했습니다.
+
+- 하루는 **150초**, 영업시간은 09:00~21:00이며 하루가 끝나면 다음 달로 넘어갑니다.
+- 날짜 칸에 현재 시각과 줄어드는 빨간 막대를 추가했습니다.
+- 아침 햇살부터 붉은 노을, 어두운 밤까지 조명과 하늘색이 바뀝니다. 밤에는 실내등과 창문, 설치된 가로등이 켜집니다.
+- 매달 날씨를 새로 정하고, 기존 눈·비·웅덩이 효과에도 시간대별 색감을 반영했습니다.
+
+**렌더 결과**
+
+[아침 09:30](outputs/morning.png) · [저녁 18:00](outputs/evening.png) · [밤 20:00](outputs/night.png)
+
+시간 전환과 날씨 테스트는 통과했습니다. 다만 Godot 그래픽 창 실행 승인이 실패해, 렌더는 게임의 3D 장면과 조명을 내보내 Blender에서 제작했습니다. 실제 게임의 HUD와 최종 색감은 화면에서 직접 검증하지 못했습니다.

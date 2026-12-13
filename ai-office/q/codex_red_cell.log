@@ -1,0 +1,1090 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2704b-a8c9-74c1-8207-ca2078635e83
+--------
+user
+대표님이 아이패드에서 꾸미기 하다가 "배치 완료"를 누르니 "입구에서 빨간 칸까지 갈 수 없어요"가 떴습니다 (첨부 화면). 빨간 칸은 사방이 막혀 보이지 않는데 왜 못 가는지 원인을 찾아서 고쳐 주세요. (shop3d/simulation.gd validate·_rebuild_nav·_path, shop3d/layout.gd)
+참고: 클로드가 방금 layout.gd 에 꾸미기 중 화면 이동(빈 바닥 끌기·두 손가락 확대)을 넣었습니다. 그 부분은 유지해 주세요.
+고친 뒤 원인을 한두 줄로 알려 주세요.
+
+codex
+첨부 화면의 진열대 배치를 코드와 대조해 경로가 어디서 끊기는지 확인하겠습니다. 방금 추가된 화면 이동과 확대 동작은 그대로 유지하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; rg -n 'validate|_rebuild_nav|_path|nav|blocked|entrance' shop3d/simulation.gd; rg -n 'func |validate|red' shop3d/layout.gd; Get-Command godot*; Get-ChildItem -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2402ms:
+fatal: not a git repository (or any of the parent directories): .git
+89:var layout_path := "user://shop_layout_v1.cfg"
+107:var blocked_cell := Vector2i(-99,-99)
+109:func validate(final_check := true) -> String:
+110:	blocked_cell = Vector2i(-99,-99)
+121:		blocked_cell = clerk
+127:				blocked_cell=front
+130:			blocked_cell=front
+133:			blocked_cell=front
+136:	_rebuild_nav()
+139:			if not _path(DOOR,_stand_cell(f)).is_empty(): continue
+140:			blocked_cell=_stand_cell(f)
+154:	_rebuild_nav()
+158:	if cfg.load(layout_path)!=OK: return false
+167:	if validate()!="":
+176:	return cfg.save(layout_path)==OK
+200:			if not in_room(cu.cell) or astar.is_point_solid(cu.cell) or _path(DOOR,cu.cell).is_empty():
+35:func tile(size: float, color: Color) -> MeshInstance3D:
+49:func setup(game) -> void:
+99:func begin() -> void:
+111:func apply_edit_cam() -> void:
+117:func zoom_edit(d: float) -> void:
+120:func finish() -> void:
+130:func cancel() -> void:
+134:func confirm() -> void:
+139:	var issue: String=sim.validate()
+147:func reset_selection() -> void:
+158:func show_spaces(blocked:=Vector2i(-99,-99)) -> void:
+173:func pick(p: Vector2):
+183:		if hit!=null and eye.distance_squared_to(hit)<nearest:
+184:			nearest=eye.distance_squared_to(hit)
+188:func start(event: InputEventScreenTouch) -> void:
+206:func _input(event: InputEvent) -> void:
+258:func point(p: Vector2) -> void:
+263:func check(c: Vector2i) -> void:
+268:	error=sim.validate(false)
+281:func preview() -> void:
+285:func commit() -> void:
+292:func rotate_item() -> void:
+.godot
+art
+docs
+fonts
+outputs
+shop3d
+tools
+web
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/simulation.gd -Encoding UTF8 -TotalCount 210; rg -n 'func (_path|_rebuild_nav|_stand_cell)|astar\\.|const DOOR' -g '*.gd'; Get-Content shop3d/layout.gd -Encoding UTF8 | Select-Object -Skip 97; Get-ChildItem tools -Name; Get-ChildItem ~\\Downloads,~\\Desktop,C:\\ -Filter '*godot*' -ErrorAction SilentlyContinue | Select-Object FullName" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 396ms:
+extends "res://main.gd"
+
+const GUESTS := ["rabbit", "bear", "penguin", "turtle", "chick", "dog", "gcat", "hamster", "wdog", "wcat"]
+var next_guest := 0
+var fridge: Dictionary
+
+func _build_room() -> void:
+	pass
+
+func _unhandled_input(_event: InputEvent) -> void:
+	pass
+
+func _ready() -> void:
+	super()
+	hide()
+	cam.enabled = false
+	for f in furniture:
+		f.turn = 0 if f.kind == "counter" else 1
+		if f.kind=="fridge": fridge=f
+		if f.kind=="shelf" and "drink" in f.want:
+			f.slots=f.slots.filter(func(id): return id!="drink")
+			f.want=f.slots.duplicate()
+	fridge.slots=[]
+	for i in 10: fridge.slots.append("drink")
+	fridge.want=fridge.slots.duplicate()
+	furniture.append({"kind":"freezer","cell":Vector2i(1,7),"turn":0,"flip":false})
+	var restored := restore_layout()
+	_spawn_customer()
+	var guest: Dictionary=customers.back()
+	guest.cell=DOOR
+	guest.pos=Vector2(DOOR)
+	guest.shelf=fridge
+	guest.state="in"
+	_go(guest,_stand_cell(fridge))
+	if restored: return
+	for i in range(3):
+		_spawn_customer()
+		var cu: Dictionary = customers.back()
+		cu.cell = [Vector2i(3, 1), Vector2i(6, 4), Vector2i(2, 5)][i]
+		cu.pos = Vector2(cu.cell)
+		cu.shelf = furniture[[0,3,1][i]]
+		cu.state = "in"
+		_go(cu, _stand_cell(cu.shelf))
+
+func _spawn_customer() -> void:
+	super()
+	customers.back().animal = GUESTS[next_guest]
+	next_guest = (next_guest + 1) % GUESTS.size()
+
+func _update_customer(cu: Dictionary, dt: float) -> bool:
+	if cu.get("taking",0.0)>0:
+		cu.taking-=dt
+		return true
+	var cold: bool = cu.state=="pick" and is_same(cu.shelf,fridge)
+	var before: Array = _stocked_slots(fridge) if cold else []
+	if not cu.path.is_empty():
+		dt *= 0.30 if cu.animal == "turtle" else (0.46 if cu.animal in ["chick","hamster","penguin"] else 0.57)
+	var alive := super(cu,dt)
+	if cold and cu.state=="topay":
+		for j in before:
+			if fridge.slots[j]=="":
+				cu.taking=0.54
+				get_parent().take_drink(cu,j)
+				break
+	return alive
+
+func _float_text(t: String, at: Vector2, col: Color) -> void:
+	get_parent().popup(t, pos_cell(at + Vector2(0, 36 if not t.ends_with("도착!") else 80)), col)
+
+func _send_truck() -> void:
+	get_parent().delivery.enqueue()
+
+func _order(id: String) -> void:
+	super(id)
+	var message := hint_label.text
+	await get_tree().create_timer(2.2).timeout
+	if hint_label.text == message: _hint("")
+
+func _tick_orders(_dt: float) -> void:
+	# The driver commits each slot on arrival.
+	pass
+
+func _refresh_ui() -> void:
+	super()
+	if order_panel and order_panel.visible:
+		for id in pending:
+			order_rows[id].tag.text = get_parent().delivery.status(id)
+
+var layout_path := "user://shop_layout_v1.cfg"
+const DIRS := [Vector2i.DOWN,Vector2i.RIGHT,Vector2i.UP,Vector2i.LEFT]
+
+func _fcells(f, _at=null, _flip=null) -> Array:
+	return [f.cell]
+
+func _ffront(f) -> Vector2i:
+	return DIRS[f.get("turn",0 if f.kind=="counter" else 1)]
+
+func _owner_cell() -> Vector2i:
+	var desk = _counter()
+	return desk.cell - _ffront(desk) if desk else counter_cell-Vector2i.DOWN
+
+func _stand_cell(f) -> Vector2i:
+	if f.kind=="freezer" and f.cell.y==ROWS: return DOOR
+	return f.cell + _ffront(f)
+
+const NAMES := {"shelf":"진열장","fridge":"냉장고","counter":"계산대","freezer":"냉동고"}
+var blocked_cell := Vector2i(-99,-99)
+
+func validate(final_check := true) -> String:
+	blocked_cell = Vector2i(-99,-99)
+	var used := {}
+	for f in furniture:
+		var c: Vector2i = f.cell
+		if not in_room(c) and not (f.kind=="freezer" and c.y==ROWS and c.x>=0 and c.x<COLS):
+			return "격자 안에 놓아 주세요"
+		if c==DOOR or c==DOOR-Vector2i.DOWN: return "입구는 비워 주세요"
+		if used.has(c): return "다른 가구가 있어요"
+		used[c] = true
+	var clerk := _owner_cell()
+	if not in_room(clerk) or used.has(clerk) or clerk==DOOR-Vector2i.DOWN:
+		blocked_cell = clerk
+		return "계산대 뒤에 점주 자리가 필요해요"
+	for f in furniture:
+		var front: Vector2i = f.cell + _ffront(f)
+		if f.kind=="freezer" and f.cell.y==ROWS:
+			if front.x<0 or front.x>=COLS or front.y>ROWS+1:
+				blocked_cell=front
+				return "냉동고 앞이 인도를 벗어나요 · 회전해 주세요"
+		elif not in_room(front):
+			blocked_cell=front
+			return "%s 앞이 매장 밖이에요 · 회전해 주세요" % NAMES[f.kind]
+		if used.has(front) or front==clerk or front==DOOR:
+			blocked_cell=front
+			return "%s 바로 앞 한 칸은 비워 주세요" % NAMES[f.kind]
+	if not final_check: return ""
+	_rebuild_nav()
+	for f in furniture:
+		if f.has("slots") or f.kind=="counter":
+			if not _path(DOOR,_stand_cell(f)).is_empty(): continue
+			blocked_cell=_stand_cell(f)
+			return "입구에서 빨간 칸까지 갈 수 없어요"
+	return ""
+
+func snapshot() -> Array:
+	var result := []
+	for f in furniture: result.append([f.cell,f.turn])
+	return result
+
+func apply_layout(data: Array) -> void:
+	for i in furniture.size():
+		furniture[i].cell = data[i][0]
+		furniture[i].turn = data[i][1]
+	counter_cell = _counter().cell
+	_rebuild_nav()
+
+func restore_layout() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(layout_path)!=OK: return false
+	var data = cfg.get_value("shop","cells",[])
+	if not data is Array or data.size()!=furniture.size(): return false
+	var original := snapshot()
+	for v in data:
+		if not v is Array or v.size()!=2 or not v[0] is Vector2i or not v[1] is int or v[1]<0 or v[1]>3: return false
+	for i in data.size():
+		furniture[i].cell = data[i][0]
+		furniture[i].turn = data[i][1]
+	if validate()!="":
+		apply_layout(original)
+		return false
+	apply_layout(data)
+	return true
+
+func save_layout() -> bool:
+	var cfg := ConfigFile.new()
+	cfg.set_value("shop","cells",snapshot())
+	return cfg.save(layout_path)==OK
+
+func _set_mode(m: String) -> void:
+	if m=="edit":
+		if get_parent().delivery.busy:
+			_hint("배송이 끝나면 배치할 수 있어요")
+			return
+		if edit_mode: return
+		edit_mode = true
+		mode = "edit"
+		set_process(false)
+		get_parent().layout.begin()
+	else:
+		if not edit_mode: return
+		get_parent().layout.finish()
+		mode = ""
+		edit_mode = false
+		for cu in customers:
+			if cu.state in ["pass","away","enter"]: continue
+			if cu.state=="exit":
+				cu.state="away"
+				cu.pos=Vector2(DOOR)
+				cu.path=[Vector2(DOOR.x,WALK_R),Vector2(cu.end,WALK_R)]
+				continue
+			if not in_room(cu.cell) or astar.is_point_solid(cu.cell) or _path(DOOR,cu.cell).is_empty():
+				cu.cell=DOOR
+			cu.pos=Vector2(cu.cell)
+			cu.state="topay" if cu.item!=null else "in"
+			_go(cu,_stand_cell(_counter() if cu.item!=null else cu.shelf))
+		set_process(true)
+
+func _bottom_pick(what: String) -> void:
+	if not edit_mode: super(what)
+
+func _menu_pick(what: String) -> void:
+
+func begin() -> void:
+	initial=sim.snapshot()
+	saved_cam=cam.transform
+	edit_pan=Vector3.ZERO
+	cam.size=34.7
+	apply_edit_cam()
+	shop.get_node("HUD/Controls").hide()
+	show()
+	legend.show()
+	panel.show()
+	reset_selection()
+
+func apply_edit_cam() -> void:
+	edit_pan.x=clampf(edit_pan.x,-14,14)
+	edit_pan.z=clampf(edit_pan.z,-14,14)
+	cam.position=EDIT_EYE+edit_pan
+	cam.look_at(EDIT_LOOK+edit_pan)
+
+func zoom_edit(d: float) -> void:
+	cam.size=clampf(cam.size+d,16.0,48.0)
+
+func finish() -> void:
+	hide()
+	legend.hide()
+	panel.hide()
+	selected=null
+	pointer=-1
+	cam.transform=saved_cam
+	shop.frame_shop()
+	sim._hint("")
+
+func cancel() -> void:
+	sim.apply_layout(initial)
+	sim._set_mode("")
+
+func confirm() -> void:
+	if selected!=null and error!="":
+		reset_selection()
+		sim._hint("놓을 수 없어 원래 자리로 돌렸어요")
+		return
+	var issue: String=sim.validate()
+	if issue!="":
+		show_spaces(sim.blocked_cell)
+		sim._hint(issue)
+		return
+	if sim.save_layout(): sim._set_mode("")
+	else: sim._hint("배치를 저장하지 못했어요")
+
+func reset_selection() -> void:
+	pointer=-1
+	selected=null
+	error=""
+	marker.hide()
+	arrow.hide()
+	rotate_button.disabled=true
+	for j in grid.size(): grid[j].visible=j<49
+	show_spaces()
+	sim._hint("가구를 끌거나 선택한 뒤 빈칸을 누르세요")
+
+func show_spaces(blocked:=Vector2i(-99,-99)) -> void:
+	var seen := {}
+	for i in spaces.size():
+		var clerk: bool = i==sim.furniture.size()
+		var f = null if clerk else sim.furniture[i]
+		var cell: Vector2i = sim._owner_cell() if clerk else f.cell+sim._ffront(f)
+		var tile_node: MeshInstance3D=spaces[i]
+		tile_node.visible=not seen.has(cell)
+		seen[cell]=true
+		tile_node.position=shop.cell_position(cell)+Vector3.UP*0.105
+		var tint := Color("ffce4c") if clerk else Color("449fee")
+		if blocked==cell: tint=Color("ff3939")
+		tint.a=0.84
+		tile_node.mesh.material.albedo_color=tint
+
+func pick(p: Vector2):
+	var eye := cam.project_ray_origin(p)
+	var ray := cam.project_ray_normal(p)
+	var nearest := INF
+	var result = null
+	for f in sim.furniture:
+		var size: Vector3 = SIZES[f.kind]
+		if f.kind=="shelf": size=Vector3(shop.CELL,2.94,1.94)
+		if f.turn%2: size=Vector3(size.z,size.y,size.x)
+		var hit = AABB(f.model.position-Vector3(size.x,0,size.z)*0.5,size).intersects_ray(eye,ray)
+		if hit!=null and eye.distance_squared_to(hit)<nearest:
+			nearest=eye.distance_squared_to(hit)
+			result=f
+	return result
+
+func start(event: InputEventScreenTouch) -> void:
+	if pointer!=-1: return
+	var f = pick(event.position)
+	floor_tap=f==null
+	if f!=null:
+		selected=f
+		turn=f.turn
+		rotate_button.disabled=false
+		for j in range(49,56): grid[j].visible=f.kind=="freezer"
+		check(f.cell)
+	pointer=event.index      # 빈 바닥을 짚어도 손가락을 잡아 둔다 (끌면 화면 이동)
+	origin=event.position
+	dragged=false
+	panning=false
+	pinched=false
+	if selected==null: return
+	offset=Vector3.ZERO if floor_tap else shop.cell_position(selected.cell)-shop.floor_hit(origin)
+
+func _input(event: InputEvent) -> void:
+	if not sim.edit_mode:
+		touches.clear(); return
+	# 두 손가락: 확대·축소 (배치는 하지 않음)
+	if event is InputEventScreenTouch:
+		if event.pressed: touches[event.index]=event.position
+		else: touches.erase(event.index)
+		if touches.size()<2: pinch_d=0.0
+	elif event is InputEventScreenDrag:
+		touches[event.index]=event.position
+		if touches.size()>=2:
+			var ps: Array=touches.values()
+			var d: float=ps[0].distance_to(ps[1])
+			if pinch_d>0: zoom_edit(-(d-pinch_d)*0.06)
+			pinch_d=d
+			pinched=true
+			get_viewport().set_input_as_handled()
+			return
+	if pointer==-1: return
+	if event is InputEventScreenDrag and event.index==pointer:
+		if origin.distance_to(event.position)>5: dragged=true
+		if not dragged: return
+		if floor_tap:   # 빈 바닥을 끌면 화면 이동
+			panning=true
+			var a: Vector3=shop.floor_hit(event.position-event.relative)
+			var b: Vector3=shop.floor_hit(event.position)
+			edit_pan+=Vector3(a.x-b.x,0,a.z-b.z)
+			apply_edit_cam()
+		else:
+			point(event.position)
+	elif event is InputEventScreenTouch and not event.pressed and event.index==pointer:
+		pointer=-1
+		if panning or pinched:   # 화면만 움직였으면 놓지 않음
+			panning=false
+			if pinched and not floor_tap and selected!=null: reset_selection()
+			pinched=false
+			get_viewport().set_input_as_handled()
+			return
+		if selected==null:
+			get_viewport().set_input_as_handled()
+			return
+		if event.canceled:
+			reset_selection()
+		elif dragged or floor_tap or origin.distance_to(event.position)>5:
+			point(event.position)
+			if error.is_empty(): commit()
+			else:
+				var reason := error
+				reset_selection()
+				sim._hint(reason)
+		get_viewport().set_input_as_handled()
+
+func point(p: Vector2) -> void:
+	var v: Vector3 = (shop.floor_hit(p)+offset)/shop.CELL
+	var c := Vector2i(roundi(v.x)+3,roundi(v.z)+3)
+	if c!=candidate: check(c)
+
+func check(c: Vector2i) -> void:
+	candidate=c
+	var before: Array = sim.snapshot()
+	selected.cell=c
+	selected.turn=turn
+	error=sim.validate(false)
+	show_spaces(sim.blocked_cell)
+	sim.apply_layout(before)
+	var ok := error.is_empty()
+	marker.visible=true
+	marker.position=shop.cell_position(c)+Vector3.UP*0.085
+	if selected.kind=="freezer" and c.y==7: marker.position.z-=0.48
+	marker.mesh.material.albedo_color=Color(0.12,0.82,0.46,0.88) if ok else Color(1,0.12,0.1,0.88)
+	arrow.show()
+	var front: Vector2i=sim.DIRS[turn]
+	arrow.position=marker.position+Vector3(front.x*1.55,0.04,front.y*1.55)
+	sim._hint(LABELS[selected.kind]+" · 배치 가능" if ok else error)
+
+func preview() -> void:
+	selected.model.position=shop.furniture_position(selected.kind,candidate,turn)+Vector3.UP*0.18
+	selected.model.rotation.y=turn*PI/2
+
+func commit() -> void:
+	selected.cell=candidate
+	selected.turn=turn
+	sim.counter_cell=sim._counter().cell
+	sim._rebuild_nav()
+	check(candidate)
+
+func rotate_item() -> void:
+	if selected==null: return
+	turn=(turn+1)%4
+	check(candidate)
+	if error.is_empty(): commit()
+bottom_bar_fix.png
+bottom_bar_fix.png.import
+build_yard.py
+cap.gd
+cap.gd.uid
+cap_menu.gd
+cap_menu.gd.uid
+cap_order.gd
+cap_order.gd.uid
+cap_stock.gd
+cap_stock.gd.uid
+cap_street.gd
+cap_street.gd.uid
+cut.gd
+cut.gd.uid
+cut_hud.py
+cut_out.py
+cut_road.py
+order_title_fix.png
+order_title_fix.png.import
+preview.png
+preview.png.import
+preview_hud.png
+preview_hud.png.import
+preview_out.png
+preview_out.png.import
+preview_road.png
+preview_road.png.import
+preview_small.png
+preview_small.png.import
+preview_stock.png
+preview_stock.png.import
+preview_stock2.png
+preview_stock2.png.import
+preview_ui.png
+preview_ui.png.import
+run.log
+serve_web.js
+street_view.png
+street_view.png.import
+sz_menu.gd
+sz_menu.gd.uid
+test_editcam.gd
+test_editcam.gd.uid
+top_menu_fix.png
+top_menu_fix.png.import
+
+FullName                                                  
+--------                                                  
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe    
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe.zip
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'func (_path|_rebuild_nav|_stand_cell|_go)|astar\\.|const DOOR|const ROWS|const COLS|_fcells' main.gd -C 5; Get-Content tools/test_editcam.gd; Get-ChildItem ~\\Downloads\\Godot*exe\\*; Get-ChildItem docs -Name; Get-Content shop3d/simulation.gd -Tail 35" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 331ms:
+3-## 내부는 (열 c, 행 r) 칸, 화면에서만 마름모로 바꾼다. 그림은 2배 밀도라 원래 크기 그대로 1배로 보여 준다.
+4-##   c 가 커지면 화면 오른아래, r 이 커지면 화면 왼아래. (0,0) 칸이 맨 위.
+5-##   뒤쪽 두 벽: 왼쪽 벽은 c=0 칸들의 왼위 모서리(/ 모양), 오른쪽 벽은 r=0 칸들의 오른위 모서리(\ 모양).
+6-##   입구는 앞쪽(안 보이는 벽, r=6 가장자리)에 있고, 그 앞으로 인도(r=7·8)와 차도(r=9~11)가 c 방향으로 지나간다.
+7-
+8:const COLS := 7
+9:const ROWS := 7
+10-const TW := 64.0          # 바닥 한 칸 가로 (화면 픽셀)
+11-const TH := 32.0          # 바닥 한 칸 세로
+12:const DOOR := Vector2i(3, 7)   # 가게 입구 바로 밖 인도 칸 (안쪽은 (3, 6))
+13-const WALK_R := 7.6            # 지나가는 동물이 걷는 인도 줄
+14-const TRUCK_R := 9.6           # 택배 차가 달리는 차선
+15-const STREET_C := [-9, 15]     # 인도·차도의 양 끝 (화면 밖)
+16-const SPEED := 1.7        # 손님 걸음 (칸/초)
+17-
+--
+189-
+190-func _ffront(f) -> Vector2i:
+191-	var d: Vector2i = FRONT[f.kind]
+192-	return Vector2i(d.y, d.x) if f.flip else d
+193-
+194:func _fcells(f, at = null, flip = null) -> Array:
+195-	var keep: bool = f.flip
+196-	if flip != null: f.flip = flip
+197-	var sz := _fsize(f)
+198-	f.flip = keep
+199-	var base: Vector2i = f.cell if at == null else at
+--
+235-	s.name = "Owner"
+236-	world.add_child(s)
+237-
+238-func _furn_at(c: Vector2i, skip = null):
+239-	for f in furniture:
+240:		if f != skip and c in _fcells(f): return f
+241-	return null
+242-
+243-## 손님이 서서 고르는 칸: 가구 앞(오른아래 또는 왼아래) 중 빈 칸
+244:func _stand_cell(f) -> Vector2i:
+245-	var fr := _ffront(f)
+246:	var cells := _fcells(f)
+247-	for c0 in cells:   # 앞쪽 칸 먼저
+248-		var c: Vector2i = c0 + fr
+249:		if in_room(c) and not astar.is_point_solid(c): return c
+250-	if f.kind == "counter": return Vector2i(-99, -99)
+251-	for c0 in cells:   # 매대는 앞이 막혔으면 옆에서라도
+252-		for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+253-			var c: Vector2i = c0 + d
+254:			if in_room(c) and not astar.is_point_solid(c): return c
+255-	return Vector2i(-99, -99)
+256-
+257-func _owner_cell() -> Vector2i:
+258-	return counter_cell - FRONT["counter"]    # 계산대 뒤쪽 칸
+259-
+260-# ---------- 길 찾기 ----------
+261:func _rebuild_nav() -> void:
+262:	astar.region = Rect2i(0, 0, COLS, ROWS + 1)    # r = 7 줄은 가게 밖 인도 (입구 앞 한 칸만 통함)
+263:	astar.cell_size = Vector2.ONE
+264-	# 가구 모서리를 대각선으로 비집고 지나가지 않도록, 양쪽 인접 칸이
+265-	# 모두 비어 있을 때만 대각선 길을 허용한다.
+266:	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+267:	astar.update()
+268-	for c in COLS:
+269:		if c != DOOR.x: astar.set_point_solid(Vector2i(c, ROWS), true)
+270-	for f in furniture:
+271:		for c in _fcells(f): astar.set_point_solid(c, true)
+272:	astar.set_point_solid(_owner_cell(), true)
+273-
+274:func _path(a: Vector2i, b: Vector2i) -> Array:
+275:	if astar.is_point_solid(b): return []
+276:	return Array(astar.get_id_path(a, b))
+277-
+278-## 문에서 계산대와 모든 매대까지 갈 수 있는지
+279-func _layout_ok() -> bool:
+280-	var door := DOOR
+281-	for f in furniture:
+--
+297-	customers.append(cu)
+298-
+299-func _inside_count() -> int:
+300-	return customers.filter(func(cu): return not cu.state in ["pass", "away"]).size()
+301-
+302:func _go(cu: Dictionary, target: Vector2i) -> void:
+303-	var p := _path(cu.cell, target)
+304-	if p.size() > 0: p.remove_at(0)
+305-	cu.path = p
+306-	if p.is_empty() and cu.cell != target: cu.state = "exit"; cu.path = _path(cu.cell, DOOR)
+307-
+--
+420-		if f and f.kind == "shelf":
+421-			picked = f; f.node.modulate = Color(1, 1, 1, 0.55)
+422-			_hint("놓을 바닥을 누르세요 (매대를 다시 누르면 회전)")
+423-		return
+424-	# 들어 올린 매대를 다시 누르면 제자리에서 회전
+425:	if c in _fcells(picked):
+426-		if _try_place(picked, picked.cell, not picked.flip): _hint("돌렸어요! 놓을 바닥을 누르거나 꾸미기 끝")
+427-		return
+428-	if _try_place(picked, c, picked.flip):
+429-		picked.node.modulate = Color.WHITE
+430-		picked = null
+431-		_hint("옮겼어요! 다른 매대를 누르세요")
+432-
+433-## 가구를 at 칸에(flip 방향으로) 놓아 본다. 안 되면 원래대로 두고 false
+434-func _try_place(f, at: Vector2i, flip: bool) -> bool:
+435:	for c in _fcells(f, at, flip):
+436-		if not in_room(c) or _furn_at(c, f) != null or c == _owner_cell():
+437-			_hint("거기는 놓을 수 없어요"); return false
+438-	var old_cell: Vector2i = f.cell; var old_flip: bool = f.flip
+439-	f.cell = at; f.flip = flip
+440-	_rebuild_nav()
+--
+575-	return sb
+576-
+577-func _ui_tex(name: String) -> Texture2D:
+578-	return load("res://art/ui/%s.png" % name)
+579-
+580:func _gold_btn(btn: Button) -> void:
+581-	var on := _tsb("btn", 9, 9, 9, 9, Vector4(6, 3, 6, 3)); var off := _tsb("btn_off", 9, 9, 9, 9, Vector4(6, 3, 6, 3))
+582-	btn.add_theme_stylebox_override("normal", on); btn.add_theme_stylebox_override("hover", on)
+583-	var pr := on.duplicate(); pr.modulate_color = Color(0.88, 0.85, 0.8)
+584-	btn.add_theme_stylebox_override("pressed", pr); btn.add_theme_stylebox_override("disabled", off)
+585-	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+--
+872-		picked = sh
+873-		_tap(cell_pos(Vector2i(3, 4)))
+874-		print("자동시험: 매대 옮김 → ", sh.cell, " 힌트=", hint_label.text, " 길 정상=", _layout_ok())
+875-		picked = sh
+876-		_tap(cell_pos(sh.cell))
+877:		print("자동시험: 매대 회전 → 뒤집힘=", sh.flip, " 칸=", _fcells(sh), " 힌트=", hint_label.text)
+878-		picked = null
+879-		_toggle_edit()
+880-		money += 5000
+881-		var before := _stock_count("snack")
+882-		_toggle_order(); _order("snack")
+extends SceneTree
+# 袁몃?湲?以??붾㈃ ?대룞 ?쒗뿕: 鍮?諛붾떏 ?뚭린 ??移대찓???대룞, ?????뺣?, ?뚭린留??섍퀬 ?볦븘??媛援ш? ????꺼吏?붿?
+func _initialize():
+	run.call_deferred()
+func ev_touch(p: Vector2, pressed: bool):
+	var e := InputEventScreenTouch.new(); e.index = 0; e.position = p; e.pressed = pressed
+	root.push_input(e)
+func ev_drag(p: Vector2, rel: Vector2):
+	var e := InputEventScreenDrag.new(); e.index = 0; e.position = p; e.relative = rel
+	root.push_input(e)
+func run():
+	var g = load("res://shop3d/shop.tscn").instantiate(); root.add_child(g)
+	await create_timer(1.0).timeout
+	g.sim._set_mode("edit")
+	await create_timer(0.3).timeout
+	var cam: Camera3D = g.camera
+	var before := cam.position
+	var cells_before = g.sim.furniture.map(func(f): return f.cell)
+	var p := Vector2(24, 470)   # ?붾㈃ ?쇱そ ?꾨옒(?섎떒 諛??? 鍮?怨?	ev_touch(p, true); await process_frame; print("?≫옒 pointer=", g.layout.pointer, " floor_tap=", g.layout.floor_tap, " sel=", g.layout.selected)
+	for i in 10:
+		p += Vector2(8, -4); ev_drag(p, Vector2(8, -4)); await process_frame
+	ev_touch(p, false)
+	await process_frame
+	print("移대찓???대룞: ", before, " ??", cam.position, " ?吏곸엫=", not before.is_equal_approx(cam.position))
+	var s0 := cam.size
+	var w := InputEventMouseButton.new(); w.button_index = MOUSE_BUTTON_WHEEL_UP; w.pressed = true; w.position = Vector2(180, 320)
+	root.push_input(w); await process_frame
+	print("?뺣?: ", s0, " ??", cam.size)
+	var cells_after = g.sim.furniture.map(func(f): return f.cell)
+	print("媛援?洹몃?濡? ", cells_before == cells_after)
+	quit()
+
+
+    디렉터리: C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-02   오후 6:59         198152 Godot_v4.7.2-stable_win64_console.exe                                
+order_mockup.jpg
+order_mockup.jpg.import
+screen_mockup.jpg
+screen_mockup.jpg.import
+		if get_parent().delivery.busy:
+			_hint("諛곗넚???앸굹硫?諛곗튂?????덉뼱??)
+			return
+		if edit_mode: return
+		edit_mode = true
+		mode = "edit"
+		set_process(false)
+		get_parent().layout.begin()
+	else:
+		if not edit_mode: return
+		get_parent().layout.finish()
+		mode = ""
+		edit_mode = false
+		for cu in customers:
+			if cu.state in ["pass","away","enter"]: continue
+			if cu.state=="exit":
+				cu.state="away"
+				cu.pos=Vector2(DOOR)
+				cu.path=[Vector2(DOOR.x,WALK_R),Vector2(cu.end,WALK_R)]
+				continue
+			if not in_room(cu.cell) or astar.is_point_solid(cu.cell) or _path(DOOR,cu.cell).is_empty():
+				cu.cell=DOOR
+			cu.pos=Vector2(cu.cell)
+			cu.state="topay" if cu.item!=null else "in"
+			_go(cu,_stand_cell(_counter() if cu.item!=null else cu.shelf))
+		set_process(true)
+
+func _bottom_pick(what: String) -> void:
+	if not edit_mode: super(what)
+
+func _menu_pick(what: String) -> void:
+	if edit_mode:
+		if drop_open: _toggle_drop()
+		return
+	super(what)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem ~\\Downloads\\Godot*exe -Force -Recurse | Select-Object FullName,Length; Get-ChildItem ~\\Downloads\\Godot*zip | Select-Object Length; rg -n 'astar :=|var astar|_add_furn|_add_shelf|_rebuild_nav' main.gd; Get-ChildItem .. -Name; Get-ChildItem ~ -Filter '*godot*' -Recurse -File -ErrorAction SilentlyContinue | Where-Object Length -gt 50000000 | Select-Object FullName,Length" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 361ms:
+
+52:var astar := AStarGrid2D.new()
+95:		var f := _add_furniture("shelf", sh[0])
+98:	_add_furniture("fridge", Vector2i(0, 0))   # 안쪽 구석, 왼쪽 벽에 붙임
+99:	_add_furniture("counter", counter_cell)
+101:	_rebuild_nav()
+176:func _add_furniture(kind: String, cell: Vector2i, flip := false) -> Dictionary:
+261:func _rebuild_nav() -> void:
+440:	_rebuild_nav()
+442:		f.cell = old_cell; f.flip = old_flip; _rebuild_nav()
+FullName                                                                                       Length
+--------                                                                                       ------
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe   198152
+                                                                                             86013866
+.claude
+.codex-attachments
+ai-office
+gumeong
+gumeong-iso
+outputs
+templates
+work
+참고_고양이_앞옆뒤.png
+참고_물품.png
+캐릭터_앞모습.png
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Add-Type -AssemblyName System.IO.Compression.FileSystem; $z=[IO.Compression.ZipFile]::OpenRead((Get-ChildItem ~'"\\Downloads\\Godot*zip).FullName); "'$z.Entries | Select-Object FullName,Length; $z.Dispose(); Get-Content main.gd -Encoding utf8 | Select-Object -Skip 74 -First 35; Get-ChildItem ..'"\\work -Name; Get-ChildItem ..\\templates -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 347ms:
+
+FullName                                 Length
+--------                                 ------
+Godot_v4.7.2-stable_win64.exe         180858888
+Godot_v4.7.2-stable_win64_console.exe    198152
+var picked = null            # 꾸미기에서 들어 올린 가구
+var dragging := false
+var drag_from := Vector2.ZERO
+var drag_moved := 0.0
+
+var autotest := false
+
+func _ready() -> void:
+	autotest = "autotest" in OS.get_cmdline_user_args()
+	randomize()
+	_load_textures()
+	RenderingServer.set_default_clear_color(Color("2b2635"))
+	floor_layer = Node2D.new(); floor_layer.z_index = -10; add_child(floor_layer)
+	world = Node2D.new(); world.y_sort_enabled = true; add_child(world)
+	cam = Camera2D.new(); add_child(cam)
+	cam.position = cellf_pos(Vector2(4.0, 5.5))   # 가게와 앞 인도·차도가 함께 보이게
+	_build_room()
+	# 매대 4개: 칸 좌표, 놓을 상품 두 가지 (처음엔 가득)
+	for sh in [[Vector2i(2, 1), "candy", "pen"], [Vector2i(2, 2), "eraser", "note"],
+			[Vector2i(5, 3), "snack", "drink"], [Vector2i(5, 4), "ramen", "icecream"]]:
+		var f := _add_furniture("shelf", sh[0])
+		for i in SHELF_CAP: f.slots[i] = sh[1] if i < SHELF_CAP / 2 else sh[2]
+		f.want = f.slots.duplicate()
+	_add_furniture("fridge", Vector2i(0, 0))   # 안쪽 구석, 왼쪽 벽에 붙임
+	_add_furniture("counter", counter_cell)
+	_add_owner()
+	_rebuild_nav()
+	_pick_weather()
+	_build_ui()
+
+func _load_textures() -> void:
+	for k in ["floor", "wall_left", "wall_right", "wall_door", "fridge"]:
+		tex[k] = load("res://art/%s.png" % k)
+	tex["shelf"] = load("res://art/shelf_full.png")      # 제미나이가 처음 그린 가득 찬 매대 (1칸)
+	tex["counter"] = load("res://art/counter_small.png")
+gait
+trip_film
+check_business.gd
+check_shop.gd
+delivery.py
+export_shop.py
+front_check.gd
+gallery.gd
+input_shop.gd
+layout-39668.cfg
+layout-41020.cfg
+layout-44448.cfg
+outfits.gd
+raccoon.py
+run_delivery.gd
+shop.py
+shop_assets.py
+shop_large.py
+test_controls.gd
+test_layout.gd
+test_zoom.gd
+van.py
+van_view.gd
+verify_cold.gd
+walk_preview.gd
+android_debug.apk
+android_release.apk
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content ..\\work\\test_layout.gd -Encoding UTF8 -TotalCount 60; rg 'var counter_cell|var furniture' main.gd; "'$dest=Join-Path $env:TEMP '"'gumeong-nav-godot472'; Expand-Archive -LiteralPath (Get-ChildItem ~\\Downloads\\Godot*zip).FullName -DestinationPath "'$dest; & "$dest'"\\Godot_v4.7.2-stable_win64_console.exe\" --version" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 3539ms:
+extends SceneTree
+var g
+func _initialize():
+	run.call_deferred()
+func touch(p,down):
+	var e=InputEventMouseButton.new()
+	e.position=p
+	e.button_index=MOUSE_BUTTON_LEFT
+	e.pressed=down
+	Input.parse_input_event(e)
+	await process_frame
+	await process_frame
+func tap(p):
+	await touch(p,true)
+	await touch(p,false)
+func drag(f,c):
+	var p=g.camera.unproject_position(f.model.position+Vector3.UP*1.25)
+	var q=p+g.camera.unproject_position(g.cell_position(c))-g.camera.unproject_position(g.cell_position(f.cell))
+	await touch(p,true)
+	var e=InputEventMouseMotion.new()
+	e.position=q
+	e.global_position=q
+	e.relative=q-p
+	e.button_mask=MOUSE_BUTTON_MASK_LEFT
+	Input.parse_input_event(e)
+	await process_frame
+	await process_frame
+	print("preview ",g.layout.candidate," expect ",c, " ",q)
+	if f.kind=="counter":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://../outputs/grid.png"))
+	await touch(q,false)
+	print(f.kind," -> ",f.cell, " hint ",g.sim.hint_label.text)
+func run():
+	g=load("res://shop3d/shop.tscn").instantiate()
+	g.sim.layout_path=ProjectSettings.globalize_path("res://../work/layout-%d.cfg"%OS.get_process_id())
+	root.add_child(g)
+	current_scene=g
+	await create_timer(.3).timeout
+	var s=g.sim
+	var before=s.snapshot()
+	await tap(Vector2(241,510))
+	print("edit ",s.edit_mode)
+	await drag(s.furniture[0],Vector2i(4,1))
+	await tap(Vector2(62,510))
+	await drag(s.furniture[4],Vector2i(0,2))
+	await drag(s.furniture[6],Vector2i(4,5))
+	await drag(s.furniture[5],Vector2i(2,4))
+	await tap(Vector2(62,510))
+	print("clerk ",s._owner_cell()," layout ",s.snapshot())
+	var edited=s.snapshot()
+	await drag(s.furniture[4],Vector2i(4,1))
+	await drag(s.furniture[6],Vector2i(3,6))
+	print("invalid rejected ",edited==s.snapshot())
+	await tap(Vector2(292,510))
+	print("done ",not s.edit_mode)
+	s.apply_layout(before)
+	print("saved ",s.restore_layout() and s.snapshot()==edited)
+	s._set_mode("edit")
+	s.apply_layout(before)
+var furniture: Array = []
+var counter_cell := Vector2i(1, 4)
+4.7.2.stable.official.ed1daf0bf
+
+codex
+기본 배치에서 점주가 서 있던 칸이 첨부 화면의 빨간 칸과 일치합니다. 계산대를 옮긴 뒤에도 그 칸이 장애물로 남는지 Godot에서 재현해 보겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg 'FRONT|func _counter' main.gd -A 5; Get-Content shop3d/layout.gd -Encoding utf8 -TotalCount 26" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 295ms:
+const FRONT := {"shelf": Vector2i(1, 0), "counter": Vector2i(0, 1), "fridge": Vector2i(1, 0)}
+var customers: Array = []
+var spawn_t := 1.0
+
+var edit_mode := false
+var picked = null            # 꾸미기에서 들어 올린 가구
+--
+	var d: Vector2i = FRONT[f.kind]
+	return Vector2i(d.y, d.x) if f.flip else d
+
+func _fcells(f, at = null, flip = null) -> Array:
+	var keep: bool = f.flip
+	if flip != null: f.flip = flip
+--
+	return counter_cell - FRONT["counter"]    # 계산대 뒤쪽 칸
+
+# ---------- 길 찾기 ----------
+func _rebuild_nav() -> void:
+	astar.region = Rect2i(0, 0, COLS, ROWS + 1)    # r = 7 줄은 가게 밖 인도 (입구 앞 한 칸만 통함)
+	astar.cell_size = Vector2.ONE
+--
+func _counter():
+	for f in furniture:
+		if f.kind == "counter": return f
+	return null
+
+func _process(dt: float) -> void:
+extends Node3D
+
+const LABELS := {"shelf":"진열장","fridge":"냉장고","counter":"계산대","freezer":"냉동고"}
+const SIZES := {"shelf":Vector3(2.88,2.94,1.38),"counter":Vector3(3,2.5,1.85),"freezer":Vector3(3.05,1.94,2),"fridge":Vector3(2.69,4.26,2.2)}
+var shop
+var sim
+var cam: Camera3D
+var selected = null
+var candidate: Vector2i
+var turn := 0
+var error := ""
+var initial: Array
+var pointer := -1
+var origin: Vector2
+var offset: Vector3
+var dragged := false
+var floor_tap := false
+var panel := HBoxContainer.new()
+var rotate_button: Button
+var marker: MeshInstance3D
+var arrow: MeshInstance3D
+var grid: Array = []
+var spaces: Array = []
+var legend := Label.new()
+var saved_cam: Transform3D
+# 꾸미기 중 화면 이동: 빈 바닥을 끌면 화면이 밀리고, 두 손가락(또는 마우스 휠)으로 확대·축소
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends SceneTree
+
+func _initialize() -> void:
+	var sim = preload(\"res://shop3d/simulation.gd\").new()
+	sim.furniture = [
+		{\"kind\":\"shelf\", \"cell\":Vector2i(2, 1), \"turn\":1, \"slots\":[]},
+		{\"kind\":\"counter\", \"cell\":Vector2i(1, 4), \"turn\":0},
+	]
+	sim._rebuild_nav()
+	var original = sim.snapshot()
+	var old_clerk = sim._owner_cell()
+	# Move the counter and put the shelf facing the former clerk spot.
+	sim.apply_layout([[Vector2i(0, 3), 1], [Vector2i(1, 6), 1]])
+	var issue = sim.validate()
+	print(\"validate=\", issue, \" blocked=\", sim.blocked_cell, \" path=\", sim._path(sim.DOOR, old_clerk))
+	var ok: bool = issue.is_empty() and not sim._path(sim.DOOR, old_clerk).is_empty()
+	ok = ok and sim.astar.is_point_solid(sim._owner_cell()) and not sim.astar.is_point_solid(Vector2i(2, 1))
+	sim.apply_layout(original)
+	ok = ok and sim.astar.is_point_solid(old_clerk) and not sim.astar.is_point_solid(Vector2i(1, 6))
+	# A real obstruction on both sides of a corner must still fail.
+	sim.apply_layout([[Vector2i(0, 1), 2], [Vector2i(1, 0), 1]])
+	# The clerk occupies the corner in this arrangement, so use a second shelf instead.
+	sim.apply_layout(original)
+	sim.furniture.append({\"kind\":\"shelf\", \"cell\":Vector2i(1, 0), \"turn\":1, \"slots\":[]})
+	sim.furniture[0].cell = Vector2i(0, 1)
+	sim.furniture[0].turn = 2
+	ok = ok and sim.validate(false).is_empty() and not sim.validate().is_empty() and sim.blocked_cell == Vector2i.ZERO
+	sim.free()
+	print(\"layout navigation: \", \"PASS\" if ok else \"FAIL\")
+	quit(0 if ok else 1)
+'@ | Where-Object { "'$_ } | Set-Content -Encoding utf8 tools/test_layout_nav.gd
+& "$env:TEMP'"\\gumeong-nav-godot472\\Godot_v4.7.2-stable_win64_console.exe\" --headless --log-file \""'$env:TEMP'"\\gumeong-nav-test.log\" --script res://tools/test_layout_nav.gd 2>&1 | Select-Object -First 20" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 857ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64_console.exe : ERROR: Failed to read the root certificate store.
+위치 줄:34 문자:1
++ & "$env:TEMP\gumeong-nav-godot472\Godot_v4.7.2-stable_win64_console.e ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+validate=입구에서 빨간 칸까지 갈 수 없어요 blocked=(1, 3) path=[]
+layout navigation: FAIL
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\main.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\test_layout_nav.gd
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/main.gd b/2026-12-13/gumeong-iso/gumeong-iso/main.gd
+index 9ba62e782231fa3ed82e3db0e697d06216ed80b0..f2d62caeadae136f9184eab28d60ad9299262c05
+--- a/2026-12-13/gumeong-iso/gumeong-iso/main.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/main.gd
+@@ -265,6 +265,8 @@
+ 	# 모두 비어 있을 때만 대각선 길을 허용한다.
+ 	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+ 	astar.update()
++	# 격자 크기가 같으면 update()가 이전 배치의 장애물을 지우지 않는다.
++	astar.fill_solid_region(astar.region, false)
+ 	for c in COLS:
+ 		if c != DOOR.x: astar.set_point_solid(Vector2i(c, ROWS), true)
+ 	for f in furniture:
+diff --git a/2026-12-13/gumeong-iso/gumeong-iso/tools/test_layout_nav.gd b/2026-12-13/gumeong-iso/gumeong-iso/tools/test_layout_nav.gd
+index b711312739edd2c87c0eb1109dc9d507ddc15070..ed9b24e61d17fe008909fc7243c7f681633cf889
+--- a/2026-12-13/gumeong-iso/gumeong-iso/tools/test_layout_nav.gd
++++ b/2026-12-13/gumeong-iso/gumeong-iso/tools/test_layout_nav.gd
+@@ -18,9 +18,6 @@
+ 	sim.apply_layout(original)
+ 	ok = ok and sim.astar.is_point_solid(old_clerk) and not sim.astar.is_point_solid(Vector2i(1, 6))
+ 	# A real obstruction on both sides of a corner must still fail.
+-	sim.apply_layout([[Vector2i(0, 1), 2], [Vector2i(1, 0), 1]])
+-	# The clerk occupies the corner in this arrangement, so use a second shelf instead.
+-	sim.apply_layout(original)
+ 	sim.furniture.append({"kind":"shelf", "cell":Vector2i(1, 0), "turn":1, "slots":[]})
+ 	sim.furniture[0].cell = Vector2i(0, 1)
+ 	sim.furniture[0].turn = 2
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '& "$env:TEMP'"\\gumeong-nav-godot472\\Godot_v4.7.2-stable_win64_console.exe\" --headless --log-file \""'$env:TEMP'"\\gumeong-nav-test.log\" --script res://tools/test_layout_nav.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 623ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+validate= blocked=(-99, -99) path=[(3, 7), (3, 6), (2, 5), (1, 4), (1, 3)]
+layout navigation: PASS
+
+codex
+계산대를 옮겨도 이전 점주 자리인 `(1, 3)`이 장애물로 남아 있던 버그였습니다. 경로를 다시 계산할 때 기존 장애물을 초기화하도록 수정했습니다.
+
+Godot에서 동일한 오류를 재현한 뒤 수정 후 정상 통과를 확인했습니다. 화면 이동과 두 손가락 확대 기능은 그대로 유지했습니다.
+tokens used
+24,128
+계산대를 옮겨도 이전 점주 자리인 `(1, 3)`이 장애물로 남아 있던 버그였습니다. 경로를 다시 계산할 때 기존 장애물을 초기화하도록 수정했습니다.
+
+Godot에서 동일한 오류를 재현한 뒤 수정 후 정상 통과를 확인했습니다. 화면 이동과 두 손가락 확대 기능은 그대로 유지했습니다.
