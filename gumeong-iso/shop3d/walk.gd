@@ -12,12 +12,14 @@ var rest: Array[Vector3] = []
 var arms: Array[Node3D] = []
 var cane: Node3D
 var grip: Node3D
+var breath := 0.0
 
 func bind(actor: Node3D, kind: String) -> void:
 	name = "Walk"
 	actor.add_child(self)
 	species = kind
-	stride = {"turtle":1.14, "penguin":1.23, "chick":1.26, "raccoon":1.62}.get(kind,1.46)
+	breath = float(actor.get_instance_id()%100)*0.0628
+	stride = {"turtle":1.14, "penguin":1.23, "chick":1.26, "duck":1.26, "hen":1.26, "raccoon":1.62}.get(kind,1.46)
 	torso.name = "Torso"
 	actor.add_child(torso)
 	torso.position.y = 0.58
@@ -66,11 +68,13 @@ func advance(distance: float, dt: float, sit := 0.0, seconds := 0.0) -> void:
 		weight = move_toward(weight,0.0,dt*7)
 	var sway := sin(TAU*phase)*weight
 	var rise := sway*sway
-	var waddling := species in ["penguin","chick"]
+	var waddling := species in ["penguin","chick","duck","hen"]
 	torso.position.x = (-0.083 if waddling else -0.04)*sway
-	torso.position.y = 0.58 + rise*(0.027 if cane else 0.051)
+	breath = fmod(breath+dt*2.65,TAU)
+	var idle := (1.0-weight)*(1.0-sit)
+	torso.position.y = 0.58 + rise*(0.027 if cane else 0.051) + idle*0.019*sin(breath)
 	torso.rotation.z = sway*(0.084 if waddling else 0.033)
-	torso.rotation.y = cos(TAU*phase)*weight*0.047
+	torso.rotation.y = cos(TAU*phase)*weight*0.047 + idle*0.045*sin(breath*0.5)
 	torso.rotation.x = (0.044 if cane else 0.019)*weight
 	for j in feet.size():
 		var step := step_at(fposmod(phase+j*0.5,1),0.53)

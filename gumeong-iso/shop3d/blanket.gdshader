@@ -16,6 +16,7 @@ void fragment(){
 	vec2 p = world.xz + world.y*0.37;
 	float drift = snow_drift(p);
 	float cover = smoothstep(0.0,0.2,snow*1.23-drift-(1.0-slope)*0.94);
+	if(world.y<0.09) cover *= 1.0-traffic(world.xz)*smoothstep(0.17,0.64,drift);
 	float glint = pow(noise(p*3.8),12.0)*(0.5+0.5*sin(TIME*3.3+p.x*11.0));
 	vec3 ice = mix(vec3(0.68,0.82,0.96),vec3(1.0,0.99,1.0),drift);
 	float damp = lawn ? wet*0.43 : 0.0;

@@ -32,7 +32,8 @@ func setup(store: Node3D, yard: Node3D) -> void:
 	# 창문은 대표님 지시로 뺌. 벽 위 형광등(나무 받침 + 크림색 등)과 불빛만 남김
 	for side in 2:
 		var wall := Node3D.new()
-		store.add_child(wall)
+		var parent := store.get_node("BackWall") if side==0 else store
+		parent.add_child(wall)
 		wall.rotation.y = side*PI/2
 		for x in [-5.4,5.4]:
 			var frame := Node3D.new()
@@ -75,7 +76,81 @@ func add_light(parent: Node3D, pos: Vector3, radius: float, tint: Color) -> void
 	light.light_color = tint
 	bulbs.append(light)
 
+# 자동차 헤드라이트 (대표님: 밤에 오면 헤드라이트, 디테일 보는 맛)
+var car_lights: Array = []
+
+func _aabb_of(root: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	var inv := root.global_transform.affine_inverse()
+	for mi in root.find_children("*","MeshInstance3D",true,false):
+		var b: AABB = (inv*(mi as MeshInstance3D).global_transform)*(mi as MeshInstance3D).get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+# 모델 안의 실제 램프 면(재질 이름)을 찾아서 그 자리를 밤에 빛나게 하고, 그 자리에서 앞으로 빛을 쏨
+func add_headlights(root: Node3D, head_mats: Array, tail_mats: Array) -> void:
+	var inv := root.global_transform.affine_inverse()
+	var center := _aabb_of(root).get_center()
+	var head := StandardMaterial3D.new()
+	var tail := StandardMaterial3D.new()
+	var heads := {}   # 옆(+1/-1) → 램프 점들
+	for mi in root.find_children("*","MeshInstance3D",true,false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		if mesh == null: continue
+		var to_root: Transform3D = inv*(mi as MeshInstance3D).global_transform
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i)
+			if mat == null: continue
+			var key := mat.resource_name.to_lower()
+			var is_head := head_mats.has(key)
+			if not is_head and not tail_mats.has(key): continue
+			var lit := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+			lit.emission_enabled = true
+			lit.emission = Color("fff1c4") if is_head else Color("ff2a1c")
+			(mi as MeshInstance3D).set_surface_override_material(i,lit)
+			if is_head:
+				head = lit
+				for v in mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+					var p: Vector3 = to_root*v
+					var side := 1 if p.z>center.z else -1
+					if not heads.has(side): heads[side] = []
+					heads[side].append(p)
+			else:
+				tail = lit
+	var spots: Array = []
+	for side in heads:
+		var sum := Vector3.ZERO
+		for p in heads[side]: sum += p
+		var at: Vector3 = sum/heads[side].size()
+		var ahead := signf(at.x-center.x)
+		var spot := SpotLight3D.new()
+		spot.position = at + Vector3(ahead*0.05,0,0)
+		spot.basis = Basis.looking_at(Vector3(ahead,-0.18,0))
+		spot.light_color = Color("ffe9b8")
+		spot.spot_range = 10.0
+		spot.spot_angle = 24.0
+		spot.spot_attenuation = 0.8
+		spot.shadow_enabled = false
+		spot.visible = false
+		root.add_child(spot)
+		spots.append(spot)
+	car_lights.append({"head":head,"tail":tail,"spots":spots})
+	_apply_car_lights()
+
+var _car_glow := 0.0
+func _apply_car_lights() -> void:
+	for set in car_lights:
+		set.head.emission_energy_multiplier = _car_glow*4.0
+		set.tail.emission_energy_multiplier = _car_glow*3.0
+		for spot in set.spots:
+			spot.visible = _car_glow>0.02
+			spot.light_energy = _car_glow*4.0
+
 func update(sky_color: Color, dusk: float, night: float) -> void:
+	_car_glow = maxf(night,dusk*0.6)
+	_apply_car_lights()
 	glass.albedo_color = sky_color.lerp(Color("fff1cc"),0.22)
 	glass.emission_energy_multiplier = maxf(dusk*0.32,night*0.92)
 	cream.emission_energy_multiplier = night*1.15

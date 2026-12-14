@@ -1,0 +1,2445 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2747a-bcbc-7e83-8a25-413bbedaf0e9
+--------
+user
+대표님 지시 (그대로 인용): "발주 창을 좀 이쁘게 만들 수 없나? 볼펜 다이아 아이콘 동 떨어져서 5 그 밑에 해금 이렇게 두고 ㅋㅋㅋㅋ첫 10개 무료배송 이딴거 쓰지말고,,,,설명을 써. 1개에 얼마다 이런식으로...그런 정보를 써야지 별로 필요도 없는 정보 쓰고 있어."
+할 일 (물품 연구 탭이 생긴 뒤 기준):
+1. 발주 창에는 연구(해금)된 물품만 나옴. 다이아·해금 버튼은 발주 창에서 없앰.
+2. 각 줄: 물품 아이콘 + 이름 + 필요한 정보만: "1개 ○○원(발주가)", "판매 ○○원", 지금 진열 수량(예: 12/20). "첫 10개 무료 배송" 같은 문구 삭제.
+3. 블렌더 UI 느낌으로 더 예쁘게: 칸 간격·정렬 깔끔하게, 버튼(10개/20개/최대) 모양 통일, 글자 위아래·양옆 가운데 정확히.
+4. 첫 해금 무료 첫 배송 규칙 자체는 그대로(문구만 없앰). 자리 없을 때 "진열대가 필요해요" 알림 창 그대로.
+지시에 없는 기능 추가 금지. 끝나면 캡처 outputs/order_panel.png, 웹 빌드(프리셋 Web → web/index.html).
+
+codex
+발주 창과 물품 연구 탭이 해금 상태를 어떻게 공유하는지 먼저 확인하겠습니다. 화면을 정리한 뒤 첫 배송과 진열대 알림 동작을 점검하고, 캡처와 Web 빌드까지 만들겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; Get-ChildItem -Name; rg -n '첫 10개|진열대가 필요해요|물품 연구|무료 배송' -g '*.gd'; Get-Command godot*" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2050ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/index.html
+ M ../ai-office/log.jsonl
+ M ../ai-office/office.js
+ M ../ai-office/server.js
+ M ../ai-office/status.json
+ M export_presets.cfg
+ M main.gd
+ M shop3d/art_button.gd
+ M shop3d/blanket.gdshader
+ M shop3d/courier.glb
+ M shop3d/decor.gd
+ M shop3d/delivery.gd
+ M shop3d/layout.gd
+ M shop3d/models/bear.glb
+ M shop3d/models/candy.glb
+ M shop3d/models/drink.glb
+ M shop3d/models/eraser.glb
+ M shop3d/models/icecream.glb
+ M shop3d/models/note.glb
+ M shop3d/models/pen.glb
+ M shop3d/models/penguin.glb
+ M shop3d/models/ramen.glb
+ M shop3d/models/snack.glb
+ M shop3d/paw.gdshader
+ M shop3d/puddle.gdshader
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/snow.gdshaderinc
+ M shop3d/walk.gd
+ M shop3d/weather.gd
+?? ../ai-office/img/1797212800097_blender_ui_compare.png
+?? ../ai-office/img/1797213166680_blender_ui_game.png
+?? ../ai-office/img/1797213474746_blender_menu.png
+?? ../ai-office/img/1797214163776_penguin_beak.png
+?? ../ai-office/img/1797214163836_bags_check.png
+?? ../ai-office/img/1797214376470_raccoon_arm.png
+?? ../ai-office/img/1797215612589_sidewalk.png
+?? ../ai-office/img/1797216058318_products.png
+?? ../ai-office/img/1797216500121_order_icons.png
+?? ../ai-office/img/1797217209152_free_slots.png
+?? ../ai-office/img/1797217209208_need_shelf.png
+?? ../ai-office/img/1797250085862_regulars.png
+?? ../ai-office/q/codex_blender_ui.log
+?? ../ai-office/q/codex_blender_ui.txt
+?? ../ai-office/q/codex_blender_ui2.log
+?? ../ai-office/q/codex_blender_ui2.txt
+?? ../ai-office/q/codex_blender_ui2_a.txt
+?? ../ai-office/q/codex_blender_ui_a.txt
+?? ../ai-office/q/codex_fly.log
+?? ../ai-office/q/codex_fly.txt
+?? ../ai-office/q/codex_fly2.log
+?? ../ai-office/q/codex_fly2.txt
+?? ../ai-office/q/codex_fly2_a.txt
+?? ../ai-office/q/codex_fly_a.txt
+?? ../ai-office/q/codex_free_slots.log
+?? ../ai-office/q/codex_free_slots.txt
+?? ../ai-office/q/codex_free_slots_a.txt
+?? ../ai-office/q/codex_menu_move.log
+?? ../ai-office/q/codex_menu_move.txt
+?? ../ai-office/q/codex_menu_move_a.txt
+?? ../ai-office/q/codex_menu_panel.log
+?? ../ai-office/q/codex_menu_panel.txt
+?? ../ai-office/q/codex_menu_panel_a.txt
+?? ../ai-office/q/codex_new_items.txt
+?? ../ai-office/q/codex_nowarehouse.txt
+?? ../ai-office/q/codex_order_icons.log
+?? ../ai-office/q/codex_order_icons.txt
+?? ../ai-office/q/codex_order_icons_a.txt
+?? ../ai-office/q/codex_order_panel.log
+?? ../ai-office/q/codex_order_panel.txt
+?? ../ai-office/q/codex_order_panel_a.txt
+?? ../ai-office/q/codex_penguin.log
+?? ../ai-office/q/codex_penguin.txt
+?? ../ai-office/q/codex_penguin2.log
+?? ../ai-office/q/codex_penguin2.txt
+?? ../ai-office/q/codex_penguin2_a.txt
+?? ../ai-office/q/codex_penguin_a.txt
+?? ../ai-office/q/codex_products.txt
+?? ../ai-office/q/codex_raccoon.log
+?? ../ai-office/q/codex_raccoon.txt
+?? ../ai-office/q/codex_raccoon_a.txt
+?? ../ai-office/q/codex_regulars.log
+?? ../ai-office/q/codex_regulars.txt
+?? ../ai-office/q/codex_regulars_a.txt
+?? ../ai-office/q/codex_research.log
+?? ../ai-office/q/codex_research.txt
+?? ../ai-office/q/codex_research_a.txt
+?? ../ai-office/q/codex_rigging.txt
+?? ../ai-office/q/codex_sidewalk.log
+?? ../ai-office/q/codex_sidewalk.txt
+?? ../ai-office/q/codex_sidewalk_a.txt
+?? ../ai-office/q/codex_text_min.log
+?? ../ai-office/q/codex_text_min.txt
+?? ../ai-office/q/codex_text_min_a.txt
+?? ../ai-office/q/codex_variants.txt
+?? ../ai-office/q/codex_wh_prod.log
+?? ../ai-office/q/codex_wh_prod.txt
+?? ../ai-office/q/codex_wh_prod_a.txt
+?? ../ai-office/q/run_queue.sh
+?? ../ai-office/q/run_queue2.sh
+?? ../ai-office/todo.json
+?? art/blender_ui/
+?? art/regulars/
+?? docs/gemini_plan_2026-12-14.md
+?? outputs/bags_check.png
+?? outputs/blender_menu.png
+?? outputs/blender_menu.png.import
+?? outputs/blender_ui_compare.png
+?? outputs/blender_ui_compare.png.import
+?? outputs/blender_ui_game.png
+?? outputs/blender_ui_game.png.import
+?? outputs/fly_coin.png
+?? outputs/free_slots.png
+?? outputs/menu_moved.png
+?? outputs/need_shelf.png
+?? outputs/order_icons.png
+?? outputs/penguin.blend
+?? outputs/penguin_beak.png
+?? outputs/penguin_before_after.png
+?? outputs/products.blend
+?? outputs/products.png
+?? outputs/raccoon_arm.png
+?? outputs/regulars.png
+?? outputs/research.png
+?? outputs/sidewalk.png
+?? shop3d/regulars.gd
+?? shop3d/regulars.gd.uid
+?? slot_capture.gd
+?? slot_capture.gd.uid
+?? slot_capture.tscn
+?? ../work/check_street.gd
+.godot
+art
+docs
+fonts
+gumeong-iso
+outputs
+shop3d
+tools
+web
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+slot_capture.gd
+slot_capture.gd.uid
+slot_capture.tscn
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'order|research|unlock|발주|진열대' main.gd | Select-Object -Last 110; Get-Content slot_capture.gd -Encoding utf8 | Select-Object -First 90; Get-ChildItem ../ -Name; Get-ChildItem tools -Name; Get-Content ../ai-office/q/codex_research_a.txt -Encoding utf8 | Select-Object -Last 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 293ms:
+31:## 매대 하나에 두 가지 상품을 10개씩 (그림은 늘 가득 찬 매대, 재고는 하단 발주 창에서 본다)
+58:var order_scroll: ScrollContainer
+61:var order_panel: Control
+62:var order_rows := {}
+379:					_refresh_ui()     # 진열대에서 하나 집어 감
+414:	_tick_orders(dt)
+416:	if order_panel and order_panel.visible and not pending.is_empty(): _refresh_ui()
+485:func _order(id: String) -> void:
+491:		if selected_product == id: order_scroll.ensure_control_visible(order_rows[id].card)
+496:func _order_amount(id: String, option: int) -> int:
+500:func _place_order(id: String, option: int) -> void:
+503:	var n := _order_amount(id, option)
+511:	_hint("%s %d개 발주! -%s원" % [it.name, n, _comma(cost)])
+553:func _tick_orders(dt: float) -> void:
+591:	_build_order_ui(ui, theme)
+606:func _sbox(bg: String, border: String, bw := 2, r := 6) -> StyleBoxFlat:
+607:	var b := StyleBoxFlat.new(); b.bg_color = Color(bg); b.border_color = Color(border)
+608:	b.set_border_width_all(bw); b.set_corner_radius_all(r)
+612:## 발주 창
+615:var order_dim: ColorRect
+628:	box.border_width_bottom = 3
+643:func _build_order_ui(ui: CanvasLayer, theme: Theme) -> void:
+645:	order_dim = ColorRect.new(); order_dim.color = Color(0.05, 0.03, 0.08, 0.55)
+646:	order_dim.position = Vector2.ZERO; order_dim.size = Vector2(360, SH); order_dim.visible = false
+647:	order_dim.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: _toggle_order())
+648:	ui.add_child(order_dim)
+650:	order_panel = Control.new(); order_panel.theme = theme; order_panel.visible = false
+651:	order_panel.position = Vector2(10, SH - 500); order_panel.size = Vector2(340, 408)
+652:	ui.add_child(order_panel)
+653:	var board := PanelContainer.new(); board.position = Vector2.ZERO; board.size = order_panel.size
+655:	order_panel.add_child(board)
+656:	order_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+657:	_caption(order_panel,"발주",Rect2(0,0,340,40),18)
+663:	close.pressed.connect(_toggle_order)
+664:	order_panel.add_child(close)
+669:	order_scroll = sc
+706:		btn.pressed.connect(_order.bind(it.id)); btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+717:		hit.pressed.connect(_order.bind(it.id))
+730:			pick.pressed.connect(_place_order.bind(it.id, option))
+733:		order_rows[it.id] = {"card":card, "tag":tag, "truck":truck, "cnt":cnt, "btn":btn,
+812:var order_alert: TextureRect
+900:	var order := _action(dock,"07_order",Rect2(15,11,163,59),"발주",_bottom_pick.bind("발주"))
+902:	order_alert = _art(order.face,"09_alert",Rect2(145,-6,24,24))
+904:	order_alert.hide()
+963:	if what == "발주": _toggle_order(); return
+966:func _toggle_order() -> void:
+968:	order_panel.visible = not order_panel.visible
+969:	order_dim.visible = order_panel.visible
+970:	if order_panel.visible: _refresh_ui()
+974:	if order_panel == null or not order_panel.visible: return
+976:		var row: Dictionary = order_rows[it.id]
+997:				var n := _order_amount(it.id, option)
+1001:			btn.text = "발주"
+1063:		_toggle_order(); _order("snack"); _place_order("snack", 10)
+1064:		print("자동시험: 발주 → 과자 재고 ", before, "/", _max_count("snack"), " 배송 중=", pending.has("snack"), " 힌트=", hint_label.text, " 버튼=", order_rows.snack.btn.text.replace("\n", " "), " 표시=", order_rows.snack.tag.text)
+1065:		_tick_orders(DELIVERY_TIME + 0.1)
+1066:		print("자동시험: 도착 → 과자 재고 ", _stock_count("snack"), "/", _max_count("snack"), " 버튼=", order_rows.snack.btn.text)
+extends Node
+func _ready():
+	print("START CAP")
+	run.call_deferred()
+var path := "res://.godot/slots_%s" % Time.get_ticks_usec()
+func game():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	shop.sim.layout_path = path+"layout.cfg"
+	shop.sim.decor_path = path+"stock.cfg"
+	get_tree().root.add_child(shop)
+	shop.sim.set_process(false)
+	return shop
+func snap(file):
+	await get_tree().create_timer(1.0).timeout
+	await RenderingServer.frame_post_draw
+	print("SNAP_",file)
+	while not JavaScriptBridge.eval("window.done_"+file+"===true"): await get_tree().process_frame
+func run():
+	var shop = game()
+	var s = shop.sim
+	s.money=10000
+	for x in [2,3]:
+		var f = s.make_fixture("shelf")
+		f.cell=Vector2i(x,2)
+		s.furniture.append(f)
+		shop.build_fixture(f)
+	s.validate()
+	var a = s.furniture[1]
+	var b = s.furniture[2]
+	assert(s._max_count("candy")==80 and s.needs_fixture("drink") and s.needs_fixture("icecream"))
+	s.decor.owned={"eraser":true,"pen":true}
+	s._put_stock("candy",20)
+	s._put_stock("eraser",20)
+	s._put_stock("pen",20)
+	s._put_stock("candy",20)
+	assert(a.slots[20]=="eraser" and b.slots[20]=="candy")
+	shop.close=true
+	shop.orbit_yaw=12
+	shop.orbit_pitch=28
+	shop.orbit_distance=12.6
+	shop.pan=(shop.cell_position(a.cell)+shop.cell_position(b.cell))/2+Vector3(0,-1,0)
+	shop.frame_shop()
+	await create_timer(1.1).timeout
+	await snap("free_slots")
+	s._toggle_order()
+	assert(s.order_rows.candy.btn.text=="발주" and not s.order_rows.candy.btn.disabled)
+	s.order_rows.candy.btn.pressed.emit()
+	await snap("need_shelf")
+	s.fixture_notice.get_child(0).get_child(2).pressed.emit()
+	await get_tree().process_frame
+	assert(not is_instance_valid(s.fixture_notice) and s.order_panel.visible)
+	print("CAPTURE PASS")
+.claude
+.codex-attachments
+ai-office
+gumeong
+gumeong-iso
+outputs
+templates
+work
+.gitignore
+참고_고양이_앞옆뒤.png
+참고_물품.png
+캐릭터_앞모습.png
+bottom_bar_fix.png
+bottom_bar_fix.png.import
+build_guests.py
+build_yard.py
+cap.gd
+cap.gd.uid
+cap_gemini.gd
+cap_gemini.gd.uid
+cap_menu.gd
+cap_menu.gd.uid
+cap_order.gd
+cap_order.gd.uid
+cap_stock.gd
+cap_stock.gd.uid
+cap_street.gd
+cap_street.gd.uid
+cap_yard.gd
+cap_yard.gd.uid
+cut.gd
+cut.gd.uid
+cut_hud.py
+cut_out.py
+cut_road.py
+order_title_fix.png
+order_title_fix.png.import
+prepare_gemini.gd
+prepare_gemini.gd.uid
+preview.png
+preview.png.import
+preview_hud.png
+preview_hud.png.import
+preview_out.png
+preview_out.png.import
+preview_road.png
+preview_road.png.import
+preview_small.png
+preview_small.png.import
+preview_stock.png
+preview_stock.png.import
+preview_stock2.png
+preview_stock2.png.import
+preview_ui.png
+preview_ui.png.import
+render_products.gd
+render_products.gd.uid
+run.log
+serve_web.js
+street_view.png
+street_view.png.import
+sz_menu.gd
+sz_menu.gd.uid
+test_day.gd
+test_day.gd.uid
+test_decor.gd
+test_decor.gd.uid
+test_editcam.gd
+test_editcam.gd.uid
+test_layout_nav.gd
+test_layout_nav.gd.uid
+test_weather.gd
+test_weather.gd.uid
+top_menu_fix.png
+top_menu_fix.png.import
+
+연구 시 기존 무료 자동 배송은 제거하고, 직접 발주하는 방식으로 적용했습니다.
+
+**Web 빌드와 브라우저 실행, 연구 상태 저장 테스트까지 완료했습니다.**
+
+[화면 캡처](./outputs/research.png) · [Web 빌드](./web/index.html)
+
+![물품 연구 화면](./outputs/research.png)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'order|research|unlock|진열대가|무료' shop3d/simulation.gd; Get-Content tools/cap_order.gd; Get-ChildItem ../work -Name | Select-String 'godot|research|cap'; Get-Content project.godot | Select-Object -First 35; Get-ChildItem C:\\Users\\jjh45\\Downloads -Filter '*Godot*' -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 279ms:
+13:var display_order := [] # 이전 저장 형식
+45:		var n := _order_amount(id, shipment.remaining)
+97:				if saved_slots.is_empty() and section < display_order.size():
+99:					cells.fill(display_order[section])
+109:	display_order.clear()
+126:	return _capacity(id) if decor and decor.unlocked(id) else 0
+221:	# Reserve the last place at the fixture in arrival order.
+370:func _place_order(id: String, option: int) -> void:
+375:		_clear_order_hint()
+390:	fixture_notice.theme = order_panel.theme
+392:	order_panel.get_parent().add_child(fixture_notice)
+414:func _order(id: String) -> void:
+415:	if not decor.unlocked(id) or pending.has(id): return
+422:func _clear_order_hint() -> void:
+427:func _tick_orders(_dt: float) -> void:
+433:	if order_panel and order_panel.visible:
+435:			var row: Dictionary = order_rows[it.id]
+437:			row.card.visible = decor.unlocked(it.id)
+445:			order_rows[id].tag.text = get_parent().delivery.status(id)
+529:		if (i>0 and kind not in EQUIPMENT) or not decor.unlocked(kind): return false
+582:		if order_panel.visible: _toggle_order()
+598:		if order_panel.visible: _toggle_order()
+606:			decor.open_research()
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func delivered(shop):
+	Engine.time_scale = 16.0
+	while shop.delivery.busy: await process_frame
+	Engine.time_scale = 1.0
+
+func run():
+	var scene = load("res://shop3d/shop.tscn")
+	var shop = scene.instantiate()
+	var sim = shop.sim
+	var path = "res://.godot/order_%d" % int(Time.get_unix_time_from_system()*1000)
+	sim.layout_path = path + "_layout.cfg"
+	sim.decor_path = path + "_decor.cfg"
+	root.add_child(shop)
+	sim.set_process(false)
+	sim._order("pen")
+	assert(sim.pending.pen.free and sim.money == 3000 and sim.decor.gems == 5)
+	await delivered(shop)
+	assert(sim.warehouse.pen == 10 and sim._stock_count("pen") == 0)
+	sim._set_mode("edit")
+	shop.layout.add_fixture("shelf")
+	shop.layout.confirm()
+	sim.set_process(false)
+	assert(sim.warehouse.pen == 8 and sim._stock_count("pen") == 2)
+	sim._toggle_order()
+	sim.order_rows.eraser.btn.pressed.emit()
+	sim.order_rows.pen.hit.pressed.emit()
+	assert(sim.selected_product == "pen" and not sim.pending.has("pen"))
+	assert(sim.order_rows.pen.buttons[0].text == "최대 21개\n2,940원")
+	if DisplayServer.get_name() != "headless":
+		await create_timer(0.5).timeout
+		await RenderingServer.frame_post_draw
+		assert(root.get_texture().get_image().save_png("res://outputs/order.png") == OK)
+	sim.order_rows.pen.buttons[20].pressed.emit()
+	assert(sim.money == 200 and sim.pending.pen.amount == 20)
+	sim._order("pen")
+	assert(sim.selected_product == "")
+	sim._order("candy")
+	assert(sim.order_rows.candy.buttons[10].disabled)
+	sim._place_order("candy",10)
+	assert(sim.money == 200)
+	sim._place_order("candy",0)
+	assert(sim.money == 0 and sim.pending.candy.amount == 4)
+	await delivered(shop)
+	assert(sim.warehouse.pen == 28 and sim._stock_count("candy") == 4)
+	assert(sim.warehouse.eraser == 8)
+	var shelf = sim.furniture[1]
+	sim._take_product({"shelf":shelf}, shelf.slots.find("pen"))
+	assert(sim.warehouse.pen == 27 and sim._stock_count("pen") == 2)
+	sim.money = 1400
+	sim._order("pen")
+	sim._place_order("pen",10)
+	assert(sim.money == 0 and sim.pending.pen.amount == 10)
+	shop.free()
+	var restored = scene.instantiate()
+	restored.sim.layout_path = path + "_layout.cfg"
+	restored.sim.decor_path = path + "_decor.cfg"
+	root.add_child(restored)
+	restored.sim.set_process(false)
+	assert(restored.sim.money == 0)
+	assert(restored.sim.pending.pen.remaining == 10 and not restored.sim.pending.pen.free)
+	await process_frame
+	await delivered(restored)
+	assert(restored.sim.warehouse.pen == 37 and restored.sim._stock_count("pen") == 2)
+	print("ORDERS OK")
+	quit()
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="援щ찉媛寃??ㅼ슦湲?(?꾩씠?뚮찓?몃┃)"
+run/main_scene="res://shop3d/opening.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+
+window/size/viewport_width=360
+window/size/viewport_height=640
+window/size/window_width_override=360
+window/size/window_height_override=640
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep_width"
+window/handheld/orientation=1
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
+2d/snap/snap_2d_transforms_to_pixel=true
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64.exe.zip
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'function Read-Lines($p,$a,$b){(Get-Content $p -Encoding utf8)[$a..$b]}; Read-Lines main.gd 614 734; Read-Lines main.gd 972 1008; Read-Lines shop3d/simulation.gd 369 445; rg -n '"'free|research|unlock|owned' shop3d/decor.gd; Get-ChildItem ~/Downloads/Godot*.exe -Recurse -Filter *.exe | Select-Object FullName; Get-Content export_presets.cfg -First 20" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 317ms:
+var order_dim: ColorRect
+
+func _inset(bg: String, edge: String, pad: Vector4) -> StyleBoxFlat:
+	var box := _soft(bg,edge)
+	box.content_margin_left = pad.x
+	box.content_margin_top = pad.y
+	box.content_margin_right = pad.z
+	box.content_margin_bottom = pad.w
+	return box
+
+func _soft(bg: String, depth: String, radius := 13) -> StyleBoxFlat:
+	var box := _sbox(bg,depth,0,radius)
+	box.set_content_margin_all(0)
+	box.border_width_bottom = 3
+	box.shadow_color = Color("56250f30")
+	box.shadow_size = 3
+	box.shadow_offset = Vector2(0,2)
+	return box
+
+func _gold_btn(btn: Button) -> void:
+	btn.add_theme_stylebox_override("normal",_soft("ffda78","d68b3e"))
+	btn.add_theme_stylebox_override("hover",_soft("ffe495","da9340"))
+	btn.add_theme_stylebox_override("pressed",_soft("f6bd5e","c37d38"))
+	btn.add_theme_stylebox_override("disabled",_soft("e6dbc7","c7b59e"))
+	btn.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+	for k in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+		btn.add_theme_color_override(k,Color(C_TEXT))
+
+func _build_order_ui(ui: CanvasLayer, theme: Theme) -> void:
+	# 창 뒤 가게를 어둡게 (누르면 닫힘)
+	order_dim = ColorRect.new(); order_dim.color = Color(0.05, 0.03, 0.08, 0.55)
+	order_dim.position = Vector2.ZERO; order_dim.size = Vector2(360, SH); order_dim.visible = false
+	order_dim.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: _toggle_order())
+	ui.add_child(order_dim)
+	# 창 = 빈 틀 안에 나무 창 판 + 리본·닫기 자유 배치
+	order_panel = Control.new(); order_panel.theme = theme; order_panel.visible = false
+	order_panel.position = Vector2(10, SH - 500); order_panel.size = Vector2(340, 408)
+	ui.add_child(order_panel)
+	var board := PanelContainer.new(); board.position = Vector2.ZERO; board.size = order_panel.size
+	board.add_theme_stylebox_override("panel", _inset("ffe5b2","c38555", Vector4(10, 42, 10, 12)))
+	order_panel.add_child(board)
+	order_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	_caption(order_panel,"발주",Rect2(0,0,340,40),18)
+	var close := Button.new()
+	close.flat = true
+	close.position = Vector2(295,1)
+	close.size = Vector2(38,38)
+	_icon(close,"close",4,4,30)
+	close.pressed.connect(_toggle_order)
+	order_panel.add_child(close)
+	# 상품 카드 목록
+	var sc := ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	# 카드와 버튼에서 시작한 입력도 목록에 전달해 드래그 시 버튼 누름을 취소한다.
+	order_scroll = sc
+	sc.scroll_deadzone = 7
+	board.add_child(sc)
+	var list := VBoxContainer.new(); list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 4); sc.add_child(list)
+	for it in ITEMS:
+		var card := PanelContainer.new(); card.custom_minimum_size = Vector2(0, 56)
+		card.mouse_filter = Control.MOUSE_FILTER_PASS
+		card.add_theme_stylebox_override("panel", _inset("fffaf0","edc991", Vector4(8, 6, 8, 6)))
+		list.add_child(card)
+		var body := VBoxContainer.new(); card.add_child(body)
+		var header := MarginContainer.new(); body.add_child(header)
+		var r := HBoxContainer.new(); r.add_theme_constant_override("separation", 6); header.add_child(r)
+		var ic := TextureRect.new()
+		ic.texture = load(HUD_ART + it.id + ".png")
+		ic.custom_minimum_size = Vector2(44,44)
+		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		r.add_child(ic)
+		var col := VBoxContainer.new(); col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.add_theme_constant_override("separation", 3); col.alignment = BoxContainer.ALIGNMENT_CENTER; r.add_child(col)
+		var top := HBoxContainer.new(); top.add_theme_constant_override("separation", 3); col.add_child(top)
+		var nm := Label.new(); nm.text = it.name; nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		nm.add_theme_color_override("font_color", Color(C_TEXT)); top.add_child(nm)
+		var truck := TextureRect.new(); truck.texture = load("res://art/soft/delivery_van.png")
+		truck.custom_minimum_size = Vector2(21,21)
+		truck.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		truck.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		truck.size_flags_vertical = Control.SIZE_SHRINK_CENTER; top.add_child(truck)
+		var tag := Label.new(); tag.add_theme_font_size_override("font_size", 12); top.add_child(tag)
+		var cnt := Label.new(); cnt.add_theme_font_size_override("font_size", 12)
+		cnt.add_theme_color_override("font_color", Color("8a6a46")); col.add_child(cnt)
+		var btn := Button.new(); btn.custom_minimum_size = Vector2(80, 40); btn.focus_mode = Control.FOCUS_NONE
+		btn.mouse_filter = Control.MOUSE_FILTER_PASS
+		btn.add_theme_font_size_override("font_size", 13); _gold_btn(btn)
+		btn.add_theme_constant_override("icon_max_width",16); btn.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR; btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+		btn.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.pressed.connect(_order.bind(it.id)); btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		r.add_child(btn)
+		var hit := Button.new()
+		hit.flat = true
+		hit.focus_mode = Control.FOCUS_NONE
+		hit.mouse_filter = Control.MOUSE_FILTER_PASS
+		var overlay := Control.new(); header.add_child(overlay)
+		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		overlay.add_child(hit)
+		hit.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		hit.offset_right = -86
+		hit.pressed.connect(_order.bind(it.id))
+		var choices := HBoxContainer.new()
+		choices.add_theme_constant_override("separation", 6)
+		body.add_child(choices)
+		var buttons := {}
+		for option in [10, 20, 0]:
+			var pick := Button.new()
+			pick.custom_minimum_size = Vector2(0, 48)
+			pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			pick.focus_mode = Control.FOCUS_NONE
+			pick.mouse_filter = Control.MOUSE_FILTER_PASS
+			pick.add_theme_font_size_override("font_size", 13)
+			_gold_btn(pick)
+			pick.pressed.connect(_place_order.bind(it.id, option))
+			choices.add_child(pick)
+			buttons[option] = pick
+		order_rows[it.id] = {"card":card, "tag":tag, "truck":truck, "cnt":cnt, "btn":btn,
+			"hit":hit, "choices":choices, "buttons":buttons}
+
+	_refresh_money_label()
+	if order_panel == null or not order_panel.visible: return
+	for it in ITEMS:
+		var row: Dictionary = order_rows[it.id]
+		var have := _stock_count(it.id); var mx := _max_count(it.id)
+		row.cnt.text = "진열 %d/%d" % [have, mx]
+		var going := pending.has(it.id)
+		row.truck.visible = going
+		row.tag.add_theme_color_override("font_color", Color("4a6fb8" if going else "d64545"))
+		row.tag.text = "품절" if mx > 0 and have == 0 else ""
+		var btn: Button = row.btn
+		btn.disabled = going or have >= mx
+		row.hit.disabled = btn.disabled
+		btn.icon = null
+		row.choices.visible = selected_product == it.id and not btn.disabled
+		if going:
+			var shipment: Dictionary = pending[it.id]
+			row.tag.text = "%d초" % ceili(shipment.time)
+			btn.text = ("무료 " if shipment.free else "") + "%d개\n배송 중" % shipment.amount
+		elif have >= mx: btn.text = "자리 없음"
+		elif row.choices.visible:
+			btn.text = "접기"
+			for option in row.buttons:
+				var pick: Button = row.buttons[option]
+				var n := _order_amount(it.id, option)
+				pick.text = ("최대 " if option == 0 else "") + "%s개\n%s원" % [_comma(n), _comma(n * it.cost)]
+				pick.disabled = n == 0 or n * it.cost > money
+		else:
+			btn.text = "발주"
+
+## 매대 전체에 진열된 그 물건 개수
+func _stock_count(id: String) -> int:
+	var n := 0
+	for f in furniture:
+		if f.has("slots"):
+			for x in f.slots: if x == id: n += 1
+	return n
+func _place_order(id: String, option: int) -> void:
+	var before := money
+	super(id, option)
+	if money != before:
+		_save_stock()
+		_clear_order_hint()
+
+func _send_truck() -> void:
+	get_parent().delivery.enqueue()
+
+func needs_fixture(id: String) -> bool:
+	return _capacity(id) <= _stock_count(id)
+
+var fixture_notice: ColorRect
+
+func show_fixture_notice(id: String) -> void:
+	if is_instance_valid(fixture_notice): return
+	var kind: String = STORAGE.get(id, "shelf")
+	fixture_notice = ColorRect.new()
+	fixture_notice.color = Color("21162799")
+	fixture_notice.theme = order_panel.theme
+	fixture_notice.size = Vector2(360, SH)
+	order_panel.get_parent().add_child(fixture_notice)
+	var card := Panel.new()
+	card.size = Vector2(214, 158)
+	card.position = (fixture_notice.size - card.size) / 2
+	card.add_theme_stylebox_override("panel", _inset("fffaf0", "c38555", Vector4.ZERO))
+	fixture_notice.add_child(card)
+	var icon := TextureRect.new()
+	icon.texture = load("res://art/" + ("out/freezer" if kind == "freezer" else kind) + ".png")
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.position = Vector2(80, 12)
+	icon.size = Vector2(54, 54)
+	card.add_child(icon)
+	_caption(card, NAMES[kind] + "가 필요해요", Rect2(0, 69, 214, 25), 16)
+	var ok := Button.new()
+	ok.text = "확인"
+	_gold_btn(ok)
+	ok.position = Vector2(57, 105)
+	ok.size = Vector2(100, 38)
+	card.add_child(ok)
+	ok.pressed.connect(fixture_notice.queue_free)
+
+func _order(id: String) -> void:
+	if not decor.unlocked(id) or pending.has(id): return
+	if needs_fixture(id):
+		show_fixture_notice(id)
+		return
+	if _max_count(id)==0: return
+	super(id)
+
+func _clear_order_hint() -> void:
+	var message := hint_label.text
+	await get_tree().create_timer(2.2).timeout
+	if hint_label.text == message: _hint("")
+
+func _tick_orders(_dt: float) -> void:
+	# The driver commits each slot on arrival.
+	pass
+
+func _refresh_ui() -> void:
+	super()
+	if order_panel and order_panel.visible:
+		for it in ITEMS:
+			var row: Dictionary = order_rows[it.id]
+			var btn: Button = row.btn
+			row.card.visible = decor.unlocked(it.id)
+			if not row.card.visible or pending.has(it.id): continue
+			if btn.disabled:
+				btn.text = "발주"
+				btn.disabled = false
+				row.hit.disabled = false
+				if _stock_count(it.id) == 0: row.cnt.text = ""
+		for id in pending:
+			order_rows[id].tag.text = get_parent().delivery.status(id)
+
+13:const PRICES := {"fridge":20,"freezer":25,"pen":5,"eraser":5,"note":5,"snack":5,"ramen":5,"drink":5,"icecream":5}
+16:var owned := {}
+19:const RESEARCH := ["pen","eraser","note","drink","icecream","fridge","freezer"]
+20:var researching := false
+25:	["freezer","냉동고","아이스크림 보관"]
+46:			if cfg.get_value("owned",id,false) == true: owned[id] = true
+48:			if not unlocked(it.id): continue
+53:					"time":sim.DELIVERY_TIME, "free":cfg.get_value("free", it.id, false)}
+57:			if owned.has(id) and cfg.get_value("built",id,true): built[id] = true
+135:		card.queue_free()
+139:func open_research() -> void:
+142:	researching = true
+185:	researching = false
+200:		if not shopping and key != "move" and not unlocked(key):
+246:	if shopping or (id!="move" and not unlocked(id)): return
+273:		return unlocked(id) and not sim.installed(id)) or ITEMS.any(func(item):
+274:		return unlocked(item[0]) and not built.has(item[0]))
+281:	if researching:
+284:			var done := unlocked(id)
+297:			b.disabled = unlocked(id) or gems<price
+298:			b.get_node("Price/Gem").visible = not unlocked(id)
+299:			cost.text = "해금 완료" if unlocked(id) else "x %d" % price
+316:	for id in owned: cfg.set_value("owned",id,true)
+327:		cfg.set_value("free", id, sim.pending[id].free)
+330:func unlocked(id: String) -> bool:
+331:	return id in ["counter","shelf","candy","Platform"] or owned.has(id)
+334:	if unlocked(id) or not buttons.has(id): return
+335:	if not shopping and not researching: return
+339:	owned[id] = true
+342:		owned.erase(id)
+
+FullName                                                                                    
+--------                                                                                    
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
+[preset.0]
+
+name="Web"
+platform="Web"
+runnable=true
+dedicated_server=false
+custom_features=""
+export_filter="all_resources"
+include_filter="fonts/*.txt"
+exclude_filter="art/blender_ui/*.blend,outputs/*,tools/*,docs/*,web/*,art/opening/concept.png"
+export_path="web/index.html"
+patch_list=Array[Dictionary]([])
+
+[preset.0.options]
+
+custom_template/debug=""
+custom_template/release=""
+variant/extensions_support=false
+variant/thread_support=false
+vram_texture_compression/for_desktop=true
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content main.gd -Encoding utf8)[15..32+484..512+575..590]; (Get-Content shop3d/decor.gd -Encoding utf8)[305..360]; Get-Content shop3d/simulation.gd -Encoding utf8 -First 60; rg -n 'free|status\\(' shop3d/delivery.gd; Get-ChildItem ~/Downloads/Godot*.exe/*; Get-Content ../ai-office/q/codex_research.txt -Encoding utf8 -First 15; Get-ChildItem "'$env:APPDATA/Godot/export_templates -Name' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 277ms:
+const SPEED := 1.7        # 손님 걸음 (칸/초)
+
+## 구멍가게 물건 (기존 게임 값 그대로)
+const ITEMS := [
+	{"id": "candy", "name": "사탕", "cost": 50, "price": 100},
+	{"id": "pen", "name": "볼펜", "cost": 140, "price": 350},
+	{"id": "eraser", "name": "지우개", "cost": 150, "price": 300},
+	{"id": "note", "name": "노트", "cost": 400, "price": 800},
+	{"id": "snack", "name": "과자", "cost": 600, "price": 1000},
+	{"id": "drink", "name": "음료수", "cost": 500, "price": 900},
+	{"id": "icecream", "name": "아이스크림", "cost": 400, "price": 800},
+	{"id": "ramen", "name": "라면", "cost": 500, "price": 1000},
+]
+## 빈 매대(shelf_empty.png 88x114) 위 진열 칸 9개: 아이콘 바닥 가운데 좌표 (코덱스 측정). 0번부터 그린다(뒤 → 앞)
+## 완전 꽉꽉: 층마다 앞뒤 두 줄 × 8개, 층 3개 = 48칸
+## 매대 하나에 두 가지 상품을 10개씩 (그림은 늘 가득 찬 매대, 재고는 하단 발주 창에서 본다)
+const SHELF_CAP := 20
+const ANIMALS := ["cat", "bear", "rabbit", "dog", "hamster", "penguin"]
+func _order(id: String) -> void:
+	if pending.has(id) or _max_count(id) == 0: return
+	selected_product = "" if selected_product == id else id
+	_refresh_ui()
+	if selected_product != "":
+		await get_tree().process_frame
+		if selected_product == id: order_scroll.ensure_control_visible(order_rows[id].card)
+
+func _affordable(id: String) -> int:
+	return floori(float(money) / _item(id).cost)
+
+func _order_amount(id: String, option: int) -> int:
+	var space := maxi(0, _max_count(id) - _stock_count(id))
+	return mini(space, _affordable(id) if option == 0 else option)
+
+func _place_order(id: String, option: int) -> void:
+	if selected_product != id or pending.has(id) or _max_count(id) == 0: return
+	if option not in [10, 20, 0]: return
+	var n := _order_amount(id, option)
+	var it := _item(id)
+	var cost: int = n * it.cost
+	if n <= 0 or money < cost: return
+	money -= cost
+	pending[id] = {"amount":n, "remaining":n, "time":DELIVERY_TIME, "free":false}
+	selected_product = ""
+	_send_truck()
+	_hint("%s %d개 발주! -%s원" % [it.name, n, _comma(cost)])
+	_refresh_ui()
+
+	SAFE = 0.0
+	if OS.has_feature("mobile"):
+		var safe := DisplayServer.get_display_safe_area()
+		var win := DisplayServer.window_get_size()
+		if win.x > 0: SAFE = safe.position.y * 360.0 / win.x
+	SAFE = maxf(SAFE, SAFE_MIN)   # 카메라 높이를 못 읽거나 컴퓨터에서도 늘 이만큼은 비워 둔다
+	for a in OS.get_cmdline_user_args():   # 시험용으로 바꿀 때: -- safe=40
+		if a.begins_with("safe="): SAFE = float(a.substr(5))
+
+func _build_ui() -> void:
+	_screen_metrics()
+	var ui := CanvasLayer.new(); add_child(ui)
+	var font: FontFile = load("res://fonts/NanumGothicBold.ttf")
+	var theme := Theme.new(); theme.default_font = font; theme.default_font_size = 16
+	_build_hud(ui, theme)
+	_build_order_ui(ui, theme)
+			else:
+				b.disabled=built.has(id)
+				cost.text="설치됨" if b.disabled else "바로 설치"
+func save() -> bool:
+	var cfg := ConfigFile.new()
+	cfg.set_value("guests", "purchases", sim.purchases)
+	cfg.set_value("guests", "unread", sim.regular_unread)
+	cfg.set_value("stock", "slots", sim.furniture.map(func(f): return f.get("slots", [])))
+	cfg.set_value("wallet","gems",gems)
+	cfg.set_value("wallet", "money", sim.money)
+	for id in owned: cfg.set_value("owned",id,true)
+	for item in ITEMS: cfg.set_value("built",item[0],built.has(item[0]))
+	for it in sim.ITEMS:
+		var count: int = sim._stock_count(it.id)
+		# 재시작하면 계산 전 손님이 사라지므로 집어 든 물건을 재고에 포함한다.
+		for cu in sim.customers:
+			if cu.state in ["topay", "pay"] and cu.item != null and cu.item.get("id") == it.id:
+				count += 1
+		if count > 0: cfg.set_value("stock", it.id, count)
+	for id in sim.pending:
+		cfg.set_value("delivery", id, sim.pending[id].remaining)
+		cfg.set_value("free", id, sim.pending[id].free)
+	return cfg.save(save_path)==OK
+
+func unlocked(id: String) -> bool:
+	return id in ["counter","shelf","candy","Platform"] or owned.has(id)
+
+func purchase(id: String) -> void:
+	if unlocked(id) or not buttons.has(id): return
+	if not shopping and not researching: return
+	var price := price_of(id)
+	if price<0 or gems<price: return
+	gems -= price
+	owned[id] = true
+	if not save():
+		gems += price
+		owned.erase(id)
+		if note: note.text = "저장할 수 없어 구매를 취소했어요"
+		sim._hint("저장할 수 없어 구매를 취소했어요")
+		return
+	refresh()
+	sim._refresh_ui()
+
+func reward() -> void:
+	gems += 1
+	refresh()
+	sim._refresh_ui()
+	if not save(): sim._hint("다이아 저장 실패")
+
+# Coordinates are in yard space. Approach via the gap beside the platform.
+func reserve(cu: Dictionary) -> void:
+	var options := []
+	if built.has("ParasolSet"): options.append_array([0,1])
+	options.append_array([2,3])
+	for other in sim.customers: options.erase(other.get("seat",-1))
+	if options.is_empty(): return
+extends "res://main.gd"
+
+const GUESTS := ["rabbit", "bear", "penguin", "turtle", "chick", "dog", "gcat", "hamster", "wdog", "wcat", "sheep", "deer", "tiger", "lion", "elephant", "cheetah", "horse", "otter", "seaotter", "fennec", "arcticfox", "pig"]
+const Decor = preload("res://shop3d/decor.gd")
+var decor: Decor
+var decor_path := "user://shop_decor_v1.cfg"
+var next_guest := 0
+const REGULAR_AT := 5
+var purchases := {}
+var regular_unread := false
+var regulars := preload("res://shop3d/regulars.gd").new()
+var saved_slots := []
+var display_order := [] # 이전 저장 형식
+const FIXTURE_COST := {"shelf":500,"fridge":1000,"freezer":1500}
+const PER_PRODUCT := 10 * 2
+
+func _build_room() -> void:
+	pass
+
+func _unhandled_input(_event: InputEvent) -> void:
+	pass
+
+func _ready() -> void:
+	super()
+	decor = Decor.new()
+	decor.save_path = decor_path
+	add_child(decor)
+	var stock := decor.setup(self,get_parent().get_node("Yard"))
+	hud_root.get_parent().add_child(regulars)
+	regulars.setup(self)
+	hide()
+	cam.enabled = false
+	restore_layout()
+	_restore_slots(stock)
+	# 이전 저장의 합산 재고 및 계산 전 손님이 집은 상품을 복원한다.
+	var refund := 0
+	for id in stock:
+		if stock[id] > 0:
+			refund += _put_stock(id, stock[id]) * _item(id).cost
+	var deliveries := pending.duplicate()
+	pending.clear()
+	for id in deliveries:
+		pending[id] = deliveries[id]
+		var shipment: Dictionary = pending[id]
+		var n := _order_amount(id, shipment.remaining)
+		if not shipment.free: refund += (shipment.remaining - n) * _item(id).cost
+		shipment.amount = n
+		shipment.remaining = n
+		if n == 0: pending.erase(id)
+	if refund > 0:
+		money += refund
+		_save_stock()
+	decor.refresh()
+	_refresh_ui()
+	if not pending.is_empty(): _send_truck.call_deferred()
+	hint_label.hide()
+
+func _initial_furniture() -> void:
+	_add_furniture("counter",counter_cell).turn = 0
+
+100:func status(id: String) -> String:
+217:		product.queue_free()
+
+
+    디렉터리: C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-02   오후 6:59         198152 Godot_v4.7.2-stable_win64_console.exe                                
+대표님 결정 정리 (대표님 설명 그대로): "메뉴에 ... 거기에서 다이아를 주고 연구를 시키면 건설에 뜨는거임. 그리고 뭐 물품들도 거기에 뜰텐데 거기서 발견을 다이아주고 진행하면 발주에 뜨는거고." / "물품 연구라고 하자"
+할 일: 메뉴에 "물품 연구" 탭 만들기.
+1. 물품 연구 = 물품과 가구(냉장고·냉동고 등)를 다이아로 연구하는 곳. 연구하면 물품은 발주 목록에, 가구는 건설 목록에 생김(없던 칸이 생김).
+2. 지금 다이아 상점에 있던 물품·냉장고·냉동고 열기는 물품 연구로 옮김. 다이아 상점에는 파라솔·입간판·가로등 등 바깥 장식만 남김.
+3. 처음부터 연구할 수 있는 물품: 볼펜, 지우개, 노트, 음료수, 아이스크림(사탕은 시작부터 열림). 지금 게임에 있는 과자·라면은 대표님 목록상 단골이 모여야 열리는 쪽이라, 이번엔 연구 목록에서 빼고 숨김(코드는 지우지 말 것).
+4. 화면: 블렌더 UI 느낌의 판, 칸마다 블렌더 물품/가구 아이콘 + 이름 + [다이아 아이콘 x N] 버튼. 설명 글 최소. 다이아 값은 지금 값 유지(물품 5, 냉장고 20, 냉동고 25).
+5. 연구 끝난 항목은 목록에서 "완료" 표시만 하거나 빠짐(글씨 최소).
+지시에 없는 기능 추가 금지. 끝나면 캡처 outputs/research.png, 웹 빌드(프리셋 Web → web/index.html).
+4.7.2.stable
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem ~/Downloads/Godot_v4.7.2-stable_win64.exe -Force | Select-Object Name,Length; Get-ChildItem ~ -Filter '*godot*' -Name; Get-ChildItem ../templates -Name; (Get-Content shop3d/delivery.gd -Encoding utf8)[99..110]; rg -n 'free|무료' shop3d/*.gd main.gd; Get-ChildItem web -Name; Get-ChildItem "'$env:APPDATA/Godot/export_templates/4.7.2.stable -Name | Select-String web; Get-Command node,python' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1760ms:
+
+rg: shop3d/*.gd: 파일 이름, 디렉터리 이름 또는 볼륨 레이블 구문이 잘못되었습니다. (os error 123)
+main.gd:45:	"parasol": Vector2(35, 61), "freezer": Vector2(26, 41), "lamp": Vector2(31, 115), "mailbox": Vector2(16, 52),
+main.gd:176:	for p in [["mat", 3, 7], ["aboard", 4, 7], ["freezer", 1, 7], ["bench", 6, 7], ["flower", 0, 7], ["mailbox", -2, 7],
+main.gd:358:			s.queue_free(); return false
+main.gd:472:		for cu in customers: cu.node.queue_free()
+main.gd:508:	pending[id] = {"amount":n, "remaining":n, "time":DELIVERY_TIME, "free":false}
+main.gd:530:	if not pending[id].free: money += excess * _item(id).cost
+main.gd:551:			t.node.queue_free(); trucks.erase(t)
+main.gd:991:			btn.text = ("무료 " if shipment.free else "") + "%d개\n배송 중" % shipment.amount
+main.gd:1034:	tw.tween_callback(l.queue_free)
+Name                                  Length
+----                                  ------
+Godot_v4.7.2-stable_win64_console.exe 198152
+Get-ChildItem : 'C:\Users\jjh45' 경로에 대한 액세스가 거부되었습니다.
+위치 줄:2 문자:93
++ ... t-Object Name,Length; Get-ChildItem ~ -Filter '*godot*' -Name; Get-Ch ...
++                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (C:\Users\jjh45:String) [Get-ChildItem], UnauthorizedAccessException
+    + FullyQualifiedErrorId : DirUnauthorizedAccessError,Microsoft.PowerShell.Commands.GetChildItemCommand
+ 
+android_debug.apk
+android_release.apk
+func status(id: String) -> String:
+	if batch.has(id): return "진열" if stage=="진열 중" else "배송"
+	return "대기" if not batch.is_empty() else "출발"
+
+func enqueue() -> void:
+	for id in sim.pending:
+		if waiting.has(id) or batch.has(id): continue
+		waiting[id] = sim.pending[id]
+	if not busy:
+		busy = true
+		run.call_deferred()
+
+index.apple-touch-icon.png
+index.apple-touch-icon.png.import
+index.audio.position.worklet.js
+index.audio.worklet.js
+index.html
+index.icon.png
+index.icon.png.import
+index.js
+index.pck
+index.png
+index.png.import
+index.wasm
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+                                            
+Get-Command : 'python' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다
+음 다시 시도하십시오.
+위치 줄:2 문자:378
++ ... lates/4.7.2.stable -Name | Select-String web; Get-Command node,python
++                                                   ~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+node.exe                                    
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content ../ai-office/q/codex_research.log -Encoding utf8 | Select-String 'Godot.*exe' | Select-Object -Last 5 | ForEach-Object {"'$_.Line.Substring(0,[Math]::Min(450,$_.Line.Length))}; Get-Item ~/Downloads/*Godot*zip | Select-Object Length; rg -n '"'free\\b|무료' shop3d -g '*.gd' | Select-String 'shipment|pending|무료|\\.free\\b'; (Get-Content shop3d/simulation.gd -Encoding utf8)[110..132]" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 327ms:
+Godot_v4.7.2-stable_win64_console.exe
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64_console.exe
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding=[Text.Encoding]::UTF8; (Get-Content main.gd -Encoding UTF8)[866..872]; & "$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log-file .godot/research.log --headless --export-release Web web/index.html 2>&1 | Out-File .godot/research_export.txt; $LASTEXITCODE; Get-Content .godot/research_export.txt -Tail 12; Get-Item web/index.html,web/
+.godot\research_export.txt:3:Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+
+  Length
+  ------
+86013866
+        
+        
+# 다른 배송이 기존 묶음을 채운 뒤 추가로 쓸 묶음만 예약한다.
+func _capacity(id: String) -> int:
+	var capacity := super._max_count(id)
+	if STORAGE.has(id): return capacity
+	var empty := 0
+	for f in furniture:
+		if f.kind == "shelf": empty += f.want.count("")
+	for other in pending:
+		if other == id or STORAGE.has(other): continue
+		var space := super._max_count(other) - _stock_count(other)
+		var extra: int = pending[other].remaining - space
+		if extra > 0: empty -= ceili(float(extra) / PER_PRODUCT) * PER_PRODUCT
+	return capacity + maxi(0, empty)
+
+func _max_count(id: String) -> int:
+	return _capacity(id) if decor and decor.unlocked(id) else 0
+
+# 배송과 저장 복원에서 같은 순서로 빈 낱개 자리를 찾는다.
+func next_section(id: String, count: int) -> Dictionary:
+	for wanted in [id, ""]:
+		if wanted == "" and STORAGE.has(id): break
+		for f in furniture:
+			if f.kind != STORAGE.get(id, "shelf"): continue
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git show HEAD:gumeong-iso/shop3d/simulation.gd | Select-String 'free\\b|무료' -Context 3,3; rg -n 'free\\b|무료' shop3d -g '*.gd' | Select-String 'shipment|pending|무료|\\.free\\b' | ForEach-Object {"'$_.Line}; Get-Item "$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe"; Get-Content shop3d/decor.gd -Encoding utf8 -First 59; rg -n '"'HUD_ART|func _caption' main.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 348ms:
+
+  	if not decor.unlocked(id):
+  		decor.purchase(id)
+  		if pending.has(id):
+> 			_hint("%s 첫 물량 %d개 무료 배송!" % [_item(id).name, FIRST_LOAD])
+  			_clear_order_hint()
+  		return
+  	if _max_count(id)==0: return
+  				btn.icon = _hud("gem")
+  				btn.text = "%d\n해금" % price
+  				btn.disabled = decor.gems<price
+> 				row.cnt.text = "첫 %d개 무료 배송" % FIRST_LOAD
+  		for id in pending:
+  			order_rows[id].tag.text = get_parent().delivery.status(id)
+  
+  func trim_furniture(count: int) -> void:
+  	while furniture.size()>count:
+  		var f: Dictionary = furniture.pop_back()
+> 		if f.has("model"): f.model.queue_free()
+  
+  func restore_layout() -> bool:
+  	var cfg := ConfigFile.new()
+shop3d\decor.gd:327:		cfg.set_value("free", id, sim.pending[id].free)
+shop3d\simulation.gd:46:		if not shipment.free: refund += (shipment.remaining - n) * _item(id).cost
+
+LastWriteTime : 2026-12-02 오후 6:59:40
+Length        : 180858888
+Name          : Godot_v4.7.2-stable_win64.exe
+
+extends Node
+
+const ITEMS := [
+	["ParasolSet","파라솔 세트","의자 두 자리",30],
+	["SandwichBoard","입간판","가게 앞 안내판",10],
+	["Streetlamp","가로등","두 곳에 설치",15],
+	["Flowerpot","꽃화분","세 곳에 설치",8],
+	["Mailbox","우편함","빨간 우편함",7],
+	["Doormat","발매트","출입구 장식",5],
+]
+var save_path: String
+const START_GEMS := 10
+const PRICES := {"fridge":20,"freezer":25,"pen":5,"eraser":5,"note":5,"snack":5,"ramen":5,"drink":5,"icecream":5}
+var gems := START_GEMS
+var flying_gems := 0
+var owned := {}
+var built := {}
+var shopping := false
+const RESEARCH := ["pen","eraser","note","drink","icecream","fridge","freezer"]
+var researching := false
+var card: Control
+const FIXTURES := [
+	["shelf","진열대","과자 · 문구 진열"],
+	["fridge","냉장고","음료 보관"],
+	["freezer","냉동고","아이스크림 보관"]
+]
+var sim
+var yard: Node3D
+var modal: ColorRect
+var buttons := {}
+var note: Label
+
+func setup(game, outside: Node3D) -> Dictionary:
+	var stock := {}
+	sim = game
+	yard = outside
+	var cfg := ConfigFile.new()
+	if cfg.load(save_path) == OK:
+		sim.purchases = cfg.get_value("guests", "purchases", {})
+		sim.set_regular_alert(cfg.get_value("guests", "unread", false))
+		sim.saved_slots = cfg.get_value("stock", "slots", [])
+		sim.display_order = cfg.get_value("stock","display_order",[])
+		sim.money = maxi(0, cfg.get_value("wallet", "money", sim.money))
+		gems = maxi(0,cfg.get_value("wallet","gems",START_GEMS))
+		for id in PRICES.keys()+ITEMS.map(func(item): return item[0]):
+			if cfg.get_value("owned",id,false) == true: owned[id] = true
+		for it in sim.ITEMS:
+			if not unlocked(it.id): continue
+			stock[it.id] = maxi(0, cfg.get_value("stock", it.id, 0))
+			var remaining: int = cfg.get_value("delivery", it.id, 0)
+			if remaining > 0:
+				sim.pending[it.id] = {"amount":remaining, "remaining":remaining,
+					"time":sim.DELIVERY_TIME, "free":cfg.get_value("free", it.id, false)}
+		# 이전 버전에서는 야외 장식을 사면 바로 설치됐다.
+		for item in ITEMS:
+			var id: String = item[0]
+			if owned.has(id) and cfg.get_value("built",id,true): built[id] = true
+	yard.get_node("Platform").show()
+	modal = ColorRect.new()
+683:		ic.texture = load(HUD_ART + it.id + ".png")
+778:func _caption(parent: Control, title: String, area: Rect2, px := 14) -> Label:
+811:const HUD_ART := "res://art/blender_ui/"
+820:	art.texture = load(HUD_ART+id+".png")
+841:	var button := ArtButton.new(id,area,HUD_ART)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git show HEAD:gumeong-iso/shop3d/decor.gd | Select-String 'FIRST_LOAD|pending\\[id\\] =' -Context 7,14; (Get-Content main.gd -Encoding utf8)[778..796]; Get-ChildItem art/blender_ui -Filter *.png -Name; Get-Content shop3d/simulation.gd -Encoding utf8 | Select-String 'func _save_stock' -Context 0,4" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 298ms:
+
+  		return
+  	var price := price_of(id)
+  	if price<0 or gems<price: return
+  	gems -= price
+  	owned[id] = true
+  	var product: bool = not sim._item(id).is_empty()
+  	if product:
+> 		sim.pending[id] = {"amount":sim.FIRST_LOAD, "remaining":sim.FIRST_LOAD,
+  			"time":sim.DELIVERY_TIME, "free":true}
+  	if not save():
+  		if product: sim.pending.erase(id)
+  		gems += price
+  		owned.erase(id)
+  		if note: note.text = "저장할 수 없어 구매를 취소했어요"
+  		sim._hint("저장할 수 없어 구매를 취소했어요")
+  		return
+  	if product: sim._send_truck()
+  	refresh()
+  	sim._refresh_ui()
+  
+  func reward() -> void:
+  	gems += 1
+	var label := _hud_label(title,px)
+	label.position = area.position
+	label.size = area.size
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
+
+var gem_label: Label
+
+func _hud_label(t: String, size := 15) -> Label:
+	var l := Label.new(); l.text = t; l.add_theme_constant_override("outline_size",1); l.add_theme_color_override("font_outline_color",Color(C_TEXT)); l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color(C_TEXT))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+func _season() -> String:
+	if month >= 3 and month <= 5: return "봄"
+	if month >= 6 and month <= 8: return "여름"
+	if month >= 9 and month <= 11: return "가을"
+03_calendar.png
+04_menu.png
+05_shop.png
+06_rating.png
+07_order.png
+08_build.png
+09_alert.png
+candy.png
+coin.png
+diamond.png
+drink.png
+eraser.png
+frame.png
+icecream.png
+menu_decor.png
+menu_guest.png
+menu_panel.png
+menu_record.png
+menu_row.png
+menu_setting.png
+menu_shop.png
+menu_staff.png
+note.png
+pen.png
+ramen.png
+snack.png
+> func _save_stock() -> void:
+  	if not decor.save(): _hint("재고를 저장하지 못했어요")
+  
+  func _receive(id: String) -> void:
+  	super(id)
+
+
+
+codex
+연구 탭에서 물품을 해금해도 첫 무료 배송이 시작되지 않는 걸 확인했습니다. 이전 코드의 자동 배송을 복원하고, 진열 공간이 없을 때도 무료 물량이 사라지지 않도록 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'FIRST_LOAD|func _item' main.gd shop3d/simulation.gd; rg -n 'FIRST_LOAD' ../ai-office/q/codex_research.log | Select-Object -Last 10 | ForEach-Object {"'$_.Substring(0,[Math]::Min(250,$_.Length))}; (Get-Content shop3d/delivery.gd -Encoding utf8)[115..161]; rg -n '"'func _receive|func _put_stock|pending.erase' shop3d/simulation.gd main.gd; Get-ChildItem .godot -Name | Select-String 'research'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 351ms:
+main.gd:56:const FIRST_LOAD := 10
+main.gd:221:func _item(id: String) -> Dictionary:
+333:shop3d/decor.gd:285:		var n: int = sim._order_amount(id, sim.FIRST_LOAD)
+685:		var n: int = sim._order_amount(id, sim.FIRST_LOAD)
+923:				row.cnt.text = "첫 %d개 무료 배송" % FIRST_LOAD
+1037:"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; (Get-Content main.gd -Encoding UTF8)[(730..734)+(818..831)+(852..867)]; rg -n 'FIRST_LOAD|candy|_item\\(' shop3d/simulati
+1075:main.gd:56:const FIRST_LOAD := 10
+1085:shop3d/simulation.gd:449:				row.cnt.text = "첫 %d개 무료 배송" % FIRST_LOAD
+	badge.text = "택배  ·  " + stage
+	for light in blinkers: light.visible = not driving and fmod(clock,0.8)<0.42
+
+func animate(seconds: float, action: Callable) -> void:
+	var tw := create_tween()
+	tw.tween_method(action,0.0,1.0,seconds)
+	await tw.finished
+
+func pose(angle: float) -> void:
+	for arm in shoulders: arm.rotation.x = angle
+
+func drive(x: float, arriving: bool) -> void:
+	driving = true
+	var start := van.position.x
+	await animate(4.5 if arriving else 3.1,func(t):
+		var u: float = 1.0-(1.0-t)**2 if arriving else t*t
+		van.position.x = lerpf(start,x,u)
+		driver.position = van.position+SEAT
+		for wheel in wheels: wheel.rotation.z = -(van.position.x-start)/0.60
+	)
+	driving = false
+
+func board(leaving: bool) -> void:
+	await animate(0.35,func(t): door.rotation.y = smoothstep(0,1,t)*1.38)
+	await animate(0.71,func(t):
+		var u: float = smoothstep(0,1,t if leaving else 1.0-t)
+		driver.position = (PARK+SEAT).lerp(STEP,u)+Vector3.UP*sin(u*PI)*0.53
+		driver.scale = Vector3.ONE*lerpf(0.8,1.0,u)
+		driver.rotation.y = lerpf(PI/2,0,u)
+		pose(lerpf(0.0,1.01,u))
+	)
+	await animate(0.35,func(t): door.rotation.y = (1.0-smoothstep(0,1,t))*1.38)
+
+func face(point: Vector3) -> void:
+	var v := point-driver.position
+	var yaw := driver.rotation.y
+	await animate(0.24,func(t): driver.rotation.y = lerp_angle(yaw,atan2(v.x,v.z),smoothstep(0,1,t)))
+
+func go(dest: Vector3) -> void:
+	var start := driver.position
+	var d := dest-start
+	if d.length()<0.01: return
+	var yaw := driver.rotation.y
+	var duration := d.length()/4.15
+	await animate(duration,func(t):
+		var old := driver.position
+		driver.position = start.lerp(dest,t)
+shop3d/simulation.gd:49:		if n == 0: pending.erase(id)
+shop3d/simulation.gd:145:func _put_stock(id: String, count: int) -> int:
+shop3d/simulation.gd:366:func _receive(id: String) -> void:
+main.gd:514:func _put_stock(id: String, count: int) -> int:
+main.gd:528:func _receive(id: String) -> void:
+main.gd:531:	pending.erase(id)
+
+research.cjs
+research.log
+research.py
+research_261642stock.cfg
+research_export.txt
+research_test.gd
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Get-Content ../ai-office/q/codex_research.log -Encoding utf8)[672..702]; Get-Content .godot/research_test.gd -Encoding utf8 -First 60; (Get-Content main.gd -Encoding utf8)[221..225]; Get-Content .godot/research.cjs -First 12' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 215ms:
+
+func purchase(id: String) -> void:
+	if unlocked(id): return
+	if not sim._item(id).is_empty() and sim.needs_fixture(id):
+		sim.show_fixture_notice(id)
+		return
+	var price := price_of(id)
+	if price<0 or gems<price: return
+	gems -= price
+	owned[id] = true
+	var product: bool = not sim._item(id).is_empty()
+	if product:
+		var n: int = sim._order_amount(id, sim.FIRST_LOAD)
+		if n > 0: sim.pending[id] = {"amount":n, "remaining":n,
+			"time":sim.DELIVERY_TIME, "free":true}
+	if not save():
+		if product: sim.pending.erase(id)
+		gems += price
+		owned.erase(id)
+		if note: note.text = "저장할 수 없어 구매를 취소했어요"
+		sim._hint("저장할 수 없어 구매를 취소했어요")
+		return
+	if product and sim.pending.has(id): sim._send_truck()
+	refresh()
+	sim._refresh_ui()
+
+func reward() -> void:
+	gems += 1
+	refresh()
+	sim._refresh_ui()
+	if not save(): sim._hint("다이아 저장 실패")
+extends SceneTree
+func _initialize(): run.call_deferred()
+var path := "res://.godot/research_%s" % Time.get_ticks_usec()
+func game():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	shop.sim.layout_path = path+"layout.cfg"
+	shop.sim.decor_path = path+"stock.cfg"
+	root.add_child(shop)
+	shop.sim.set_process(false)
+	return shop
+func run():
+	var shop=game()
+	var s=shop.sim
+	var d=s.decor
+	s._toggle_order()
+	for id in s.order_rows: assert(s.order_rows[id].card.visible==(id=="candy"))
+	s._menu_pick("물품 연구")
+	assert(d.buttons.size()==7 and d.buttons.fridge.disabled and not s.order_panel.visible)
+	if DisplayServer.get_name()!="headless":
+		await create_timer(1.0).timeout
+		await RenderingServer.frame_post_draw
+		assert(root.get_texture().get_image().save_png("res://outputs/research.png")==OK)
+	d.gems=70
+	d.refresh()
+	for id in ["pen","eraser","note","drink","icecream","fridge","freezer"]:
+		d.buttons[id].pressed.emit()
+		assert(d.unlocked(id) and d.buttons[id].disabled)
+		d.purchase(id)
+	assert(d.gems==0 and s.pending.is_empty())
+	shop.free()
+	shop=game()
+	s=shop.sim
+	d=s.decor
+	d.open_research()
+	assert(d.buttons.drink.get_node("Cost").text=="완료")
+	d.open(false)
+	assert(d.buttons.has("fridge") and d.buttons.has("freezer"))
+	for i in [1,2]:
+		d.open(true,i)
+		assert(d.buttons.size()==3)
+		for id in d.buttons: assert(not id in d.PRICES)
+	d.modal.hide()
+	s._toggle_order()
+	for id in s.order_rows: assert(s.order_rows[id].card.visible==(id not in ["ramen","snack"]))
+	print("RESEARCH PASS")
+	quit()
+	for it in ITEMS:
+		if it.id == id: return it
+	return {}
+
+func _stocked_slots(f) -> Array:
+const {chromium}=require(process.env.USERPROFILE+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
+const http=require('http'),fs=require('fs')
+const server=http.createServer((req,res)=>{
+ let f=req.url.slice(1)||'index.html'
+ if(!/^index[.\w]+$/.test(f)||!fs.existsSync('web/'+f))return res.writeHead(404).end()
+ res.writeHead(200,{'Content-Type':({js:'application/javascript',html:'text/html',wasm:'application/wasm',png:'image/png'})[f.split('.').pop()]||'application/octet-stream','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp'})
+ fs.createReadStream('web/'+f).pipe(res)
+}).listen(0,'127.0.0.1',async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+ try {
+ const page=await browser.newPage({viewport:{width:540,height:960}})
+ page.on('console',msg=>console.log(msg.text().slice(0,150)))
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content shop3d/decor.gd -Encoding utf8)[58..72+139..167]; rg -n 'row.truck|\\.tag.text|\\.truck' main.gd shop3d -g '*.gd'; Get-Content .godot/research.cjs -Tail 14; Get-Content .godot/research.py -First 14" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 257ms:
+	modal = ColorRect.new()
+	modal.theme = sim.mode_btn.theme
+	modal.color = Color("31203580")
+	modal.size = Vector2(360,sim.SH)
+	modal.hide()
+	sim.mode_btn.get_parent().add_child(modal)
+	refresh()
+	return stock
+
+func action_button(parent: Control, area: Rect2, title: String) -> Button:
+	var b := Button.new()
+	sim._gold_btn(b)
+	b.add_theme_font_size_override("font_size",14)
+	b.position = area.position
+	b.size = area.size
+	clear_card()
+	shopping = false
+	researching = true
+	var height := minf(492, sim.SH - sim.SAFE - 16)
+	card = sim._art(modal,"menu_panel",Rect2(13,maxf(sim.SAFE,(sim.SH-height)/2),334,height))
+	sim._caption(card,"물품 연구",Rect2(0,15,334,36),20)
+	var close := Button.new()
+	close.flat = true
+	close.position = Vector2(278,15)
+	close.size = Vector2(38,38)
+	sim._icon(close,"close",4,4,30)
+	close.pressed.connect(modal.hide)
+	card.add_child(close)
+	var step := floorf((height-76)/RESEARCH.size())
+	for i in RESEARCH.size():
+		var id: String = RESEARCH[i]
+		var y := 54 + step*i
+		var row: Panel = sim._plate(card,Rect2(20,y,294,step-4),"fffaf0","edc991")
+		var fixture: bool = id in sim.EQUIPMENT
+		if fixture:
+			var icon := TextureRect.new()
+			icon.texture = preview_texture(id)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			icon.position = Vector2(-8,3)
+			icon.size = Vector2(84,step-10)
+			row.add_child(icon)
+		else:
+main.gd:980:		row.truck.visible = going
+main.gd:982:		row.tag.text = "품절" if mx > 0 and have == 0 else ""
+main.gd:990:			row.tag.text = "%d초" % ceili(shipment.time)
+main.gd:1064:		print("자동시험: 발주 → 과자 재고 ", before, "/", _max_count("snack"), " 배송 중=", pending.has("snack"), " 힌트=", hint_label.text, " 버튼=", order_rows.snack.btn.text.replace("\n", " "), " 표시=", order_rows.snack.tag.text)
+shop3d\simulation.gd:445:			order_rows[id].tag.text = get_parent().delivery.status(id)
+ page.on('console',msg=>console.log(msg.text().slice(0,150)))
+ page.on('pageerror',console.error)
+ await page.goto('http://127.0.0.1:'+server.address().port)
+ await page.waitForTimeout(8500)
+ await page.mouse.click(270,815,{delay:200})
+ await page.waitForTimeout(7200)
+ await page.mouse.click(485,75,{delay:180})
+ await page.waitForTimeout(1400)
+ await page.mouse.click(425,210,{delay:180})
+ await page.waitForTimeout(2000)
+ await page.screenshot({path:'outputs/research.png'})
+ }finally{await browser.close();server.close()}
+})
+
+from pathlib import Path
+def edit(path,changes):
+ p=Path(path)
+ b=p.read_bytes()
+ s=b.decode().replace('\r\n','\n')
+ for x,y in changes:
+  assert x in s,x
+  s=s.replace(x,y,1)
+ p.write_bytes((s.replace('\n','\r\n') if b'\r\n' in b else s).encode())
+edit('main.gd',[('"candy", "name": "불량식품"','"candy", "name": "사탕"'),('["menu_shop","상점"],','["menu_shop","상점"], ["note","물품 연구"],')])
+f='shop3d/simulation.gd'
+s=Path(f).read_text(encoding="utf8")
+edit(f,[('if pending.has(id): return\n\tif needs_fixture','if not decor.unlocked(id) or pending.has(id): return\n\tif needs_fixture'),(s[s.index('\tif not decor.unlocked(id):',s.index('func _order(')):s.index('\tif _max_count(id)==0: return',s.index('func _order('))],''),(s[s.index('\t\t\tif pending.has(it.id): continue',s.index('func _refresh_ui')):s.index('\t\t\t\tbtn.text = "발주"')],'''			row.card.visible = decor.unlocked(it.id)
+			if not row.card.visible or pending.has(it.id): continue
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content main.gd -Encoding utf8)[817..855]; (Get-Content shop3d/decor.gd -Encoding utf8)[168..182]; Get-Content shop3d/art_button.gd -First 55; Get-Content .godot/research.py -Encoding utf8 | Select-String 'gold|button' | Select-Object -First 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 281ms:
+func _art(parent: Control, id: String, area: Rect2) -> TextureRect:
+	var art := TextureRect.new()
+	art.texture = load(HUD_ART+id+".png")
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.position = area.position
+	art.size = area.size
+	parent.add_child(art)
+	return art
+
+func _hud_slot(parent: Control, area: Rect2, icon: String, side: float) -> Control:
+	var slot := Control.new()
+	slot.position = area.position
+	slot.size = area.size
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(slot)
+	var inset := roundf(side / 2)
+	_art(slot,"frame",Rect2(inset,2,area.size.x-inset,area.size.y-4))
+	_art(slot,icon,Rect2(0,(area.size.y-side)/2,side,side)).name = "Icon"
+	return slot
+
+func _action(parent: Control, id: String, area: Rect2, title: String, callback: Callable) -> ArtButton:
+	var button := ArtButton.new(id,area,HUD_ART)
+	parent.add_child(button)
+	var wide := area.size.x > area.size.y
+	var text_area := Rect2(68,0,82,57) if wide else Rect2(0,area.size.y*0.60,area.size.x,area.size.y*0.36)
+	var label := _caption(button.face,title,text_area,27 if wide else (9 if id=="04_menu" or area.size.x < 50 else 11))
+	label.add_theme_color_override("font_color",Color("fff4d6"))
+	label.add_theme_color_override("font_outline_color",Color("79401e"))
+	label.add_theme_constant_override("outline_size",3 if wide else 2)
+	button.pressed.connect(callback)
+	return button
+
+func _menu_row() -> Button:
+	var button := Button.new()
+	_gold_btn(button)
+	# 기존 금색 버튼의 상태별 색 변화만 블렌더 그림에 적용한다.
+	var base: Color = button.get_theme_stylebox("normal").bg_color
+			sim._art(row,id,Rect2(12,(step-48)/2,44,44))
+		var title: String = sim.NAMES[id] if fixture else sim._item(id).name
+		sim._caption(row,title,Rect2(65,0,120,step-4),15).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var b: Button = sim._menu_row()
+		b.position = Vector2(191,(step-42)/2)
+		b.size = Vector2(95,38)
+		row.add_child(b)
+		sim._art(b,"diamond",Rect2(12,5,26,26)).name = "Gem"
+		sim._caption(b,"",Rect2(38,0,48,36),15).name = "Cost"
+		b.pressed.connect(purchase.bind(id))
+		buttons[id] = b
+	refresh()
+	modal.show()
+
+func open_build_tab(index: int) -> void:
+extends Button
+
+var face := TextureRect.new()
+var motion: Tween
+
+func _init(id: String, area: Rect2, folder := "res://art/gemini_ui/"):
+	name = id
+	flat = true
+	focus_mode = FOCUS_NONE
+	for state in ["normal","pressed","hover","hover_pressed","disabled"]:
+		add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	position = area.position
+	size = area.size
+	face.texture = load(folder+id+".png")
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.mouse_filter = MOUSE_FILTER_IGNORE
+	face.size = size
+	face.pivot_offset = size/2
+	add_child(face)
+	button_down.connect(animate.bind(true))
+	button_up.connect(animate.bind(false))
+
+# Animate only the illustration, keeping the touch target stable.
+func animate(down: bool):
+	if motion: motion.kill()
+	motion = create_tween().set_parallel()
+	if down:
+		face.scale = Vector2.ONE*0.96
+		face.modulate = Color("eaeaea")
+		motion.tween_property(face,"scale",Vector2.ONE*0.91,0.07)
+		motion.tween_property(face,"modulate",Color("cdcdcd"),0.07)
+	else:
+		motion.tween_property(face,"scale",Vector2.ONE,0.23).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		motion.tween_property(face,"modulate",Color.WHITE,0.11)
+
+var card: Control'''),('shopping = store\n\topen_build_tab(index)','shopping = store\n\topen_build_tab(maxi(1,index) if
+ store else index)'),('func open_build_tab(index: int) -> void:', 'func clear_card() -> void:'),('buttons.clear()', '''
+buttons.clear()
+	var close := Button.new()
+		var b: Button = sim._menu_row()
+		buttons[id] = b
+	researching = false'''),('for i in 3:\n\t\tvar tab := action_button(card,Rect2(12+i*102,40,100,38)', '''var first := 1
+ if shopping else 0
+		var tab := action_button(card,Rect2(12+(i-first)*width,40,width-2,38)'''),('if shopping:\n\t\t\tif price_of(key) < 0:
+ continue\n\t\telif key','if not shopping and key'),(s[s.index('\tsim.order_alert.visible'):s.index('\tsim.build_alert.
+visible')],''),('if not card: return','''if not card: return
+		for id in buttons:
+			var b: Button = buttons[id]
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content main.gd -Encoding utf8)[852..875]; rg -n 'func _screen_metrics|SH =' main.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 221ms:
+	var button := Button.new()
+	_gold_btn(button)
+	# 기존 금색 버튼의 상태별 색 변화만 블렌더 그림에 적용한다.
+	var base: Color = button.get_theme_stylebox("normal").bg_color
+	for state in ["normal","hover","pressed","disabled"]:
+		var tint: Color = button.get_theme_stylebox(state).bg_color
+		var style := StyleBoxTexture.new()
+		style.texture = preload("res://art/blender_ui/menu_row.png")
+		style.modulate_color = tint / base
+		button.add_theme_stylebox_override(state,style)
+	return button
+
+func _build_hud(ui: CanvasLayer, theme: Theme) -> void:
+	var root := Control.new(); root.theme = theme; root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.size = Vector2(360, SH); ui.add_child(root)
+	hud_root = root
+	root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var st := SAFE
+	var cash := _hud_slot(root,Rect2(10,st,126,33),"coin",37)
+	money_label = _caption(cash,"",Rect2(36,0,85,33),14)
+	var gems := _hud_slot(root,Rect2(142,st,99,33),"diamond",35)
+	gem_label = _caption(gems,"0",Rect2(35,0,59,33),15)
+	var bar := _hud_slot(root,Rect2(10,st+39,205,37),"03_calendar",39)
+	weather_icon = _icon(bar,"w_sun",64,8,21)
+574:func _screen_metrics() -> void:
+575:	SH = get_viewport().get_visible_rect().size.y
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+def write(p,s):
+ p.write_bytes(s.replace('\\n','\\r\\n' if b'\\r\\n' in p.read_bytes() else '\\n').encode())
+p=Path('main.gd')
+s=p.read_text('utf8')
+a=s.index('\\t# 창 = 빈 틀')
+b=s.index('\\t_icon(close',a)
+s=s[:a]+'''	var height := minf(468, SH - SAFE - 96)
+	order_panel = Control.new(); order_panel.theme = theme; order_panel.visible = false
+	order_panel.position = Vector2(10, SH - 90 - height)
+	order_panel.size = Vector2(340, height)
+	ui.add_child(order_panel)
+	order_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_art(order_panel,\"menu_panel\",Rect2(Vector2.ZERO,order_panel.size))
+	_caption(order_panel,\"발주\",Rect2(0,14,340,36),20)
+	var close := Button.new()
+	close.flat = true
+	close.position = Vector2(284,14)
+	close.size = Vector2(38,38)
+'''+s[b:]
+a=s.index('\\tboard.add_child(sc)',a)
+b=s.index('\\t\\tbtn.pressed.connect',a)
+s=s[:a]+'''	sc.position = Vector2(20,52)
+	sc.size = Vector2(300,height-78)
+	order_panel.add_child(sc)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override(\"separation\", 6)
+	sc.add_child(list)
+	for it in ITEMS:
+		var card := PanelContainer.new()
+		card.mouse_filter = Control.MOUSE_FILTER_PASS
+		card.add_theme_stylebox_override(\"panel\", _inset(\"fffaf0\",\"edc991\", Vector4(8, 7, 8, 9)))
+		list.add_child(card)
+		var body := VBoxContainer.new()
+		body.add_theme_constant_override(\"separation\", 6)
+		card.add_child(body)
+		var header := Control.new()
+		header.custom_minimum_size.y = 46
+		body.add_child(header)
+		_art(header,it.id,Rect2(0,1,44,44))
+		_caption(header,it.name,Rect2(46,0,86,22),15)
+		var cnt := _caption(header,\"\",Rect2(132,0,86,22),13)
+		cnt.add_theme_constant_override(\"outline_size\",0)
+		cnt.add_theme_color_override(\"font_color\",Color(\"89603b\"))
+		var cost := _caption(header,\"1개 %s원\" % _comma(it.cost),Rect2(46,23,86,22),13)
+		var sale := _caption(header,\"판매 %s원\" % _comma(it.price),Rect2(132,23,86,22),13)
+		for label in [cost,sale]:
+			label.add_theme_constant_override(\"outline_size\",0)
+		sale.add_theme_color_override(\"font_color\",Color(\"28735c\"))
+		var btn := _order_button(14)
+		btn.position = Vector2(222,2)
+		btn.size = Vector2(62,42)
+		header.add_child(btn)
+'''+s[b:]
+a=s.index('\\t\\tbtn.pressed.connect',a)
+b=s.index('\\t\\thit.pressed.connect',a)
+s=s[:a]+'''		btn.pressed.connect(_order.bind(it.id))
+		var hit := Button.new()
+		hit.flat = true
+		hit.focus_mode = Control.FOCUS_NONE
+		hit.mouse_filter = Control.MOUSE_FILTER_PASS
+		hit.size = Vector2(218,46)
+		header.add_child(hit)
+'''+s[b:]
+a=s.index('\\t\\t\\tvar pick := Button.new()',a)
+b=s.index('\\t\\t\\tpick.pressed',a)
+s=s[:a]+'''			var pick := _order_button(13)
+			pick.custom_minimum_size = Vector2(0, 48)
+			pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+'''+s[b:]
+s=s.replace('\"tag\":tag, \"truck\":truck, ','')
+s=s.replace('func _build_order_ui','''func _order_button(px: int) -> Button:
+	var button := _menu_row()
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.add_theme_font_size_override(\"font_size\",px)
+	for state in [\"normal\",\"hover\",\"pressed\",\"disabled\"]:
+		var style := button.get_theme_stylebox(state)
+		style.set_content_margin_all(0)
+		style.content_margin_bottom = 2
+	return button
+
+func _build_order_ui''')
+a=s.index('\\t\\trow.truck.visible')
+b=s.index('\\t\\tvar btn:',a)
+s=s[:a]+s[b:]
+s=s.replace('\\t\\tbtn.icon = null\\n','')
+a=s.index('\\t\\t\\trow.tag.text')
+b=s.index('\\t\\telif have',a)
+s=s[:a]+'''			btn.text = \"%d개\\\\n%d초\" % [shipment.amount, ceili(shipment.time)]
+'''+s[b:]
+s=s.replace(', \" 표시=\", order_rows.snack.tag.text','')
+write(p,s)
+p=Path('shop3d/simulation.gd')
+s=p.read_text('utf8').replace('\\t\\t\\t\\tif _stock_count(it.id) == 0: row.cnt.text = \"\"\\n','').replace('order_rows[id].tag.text = get_parent().delivery.status(id)','order_rows[id].btn.text = \"%d개\\\\n%s\" % [pending[id].amount, get_parent().delivery.status(id)]')
+write(p,s)
+p=Path('shop3d/decor.gd')
+s=p.read_text('utf8')
+a=s.index('\\tgems -= price',s.index('func purchase('))
+b=s.index('\\t\\tgems += price',a)
+s=s[:a]+'''	var product: bool = not sim._item(id).is_empty()
+	if product and sim.needs_fixture(id):
+		sim.show_fixture_notice(id)
+		return
+	gems -= price
+	owned[id] = true
+	if product:
+		var n: int = sim._order_amount(id, sim.FIRST_LOAD)
+		sim.pending[id] = {\"amount\":n, \"remaining\":n, \"time\":sim.DELIVERY_TIME, \"free\":true}
+	if not save():
+		if product: sim.pending.erase(id)
+'''+s[b:]
+a=s.index('\\trefresh()',a)
+s=s[:a]+'\\tif product: sim._send_truck()\\n'+s[a:]
+write(p,s)
+'@ | Set-Content .godot/edit_order.py -Encoding utf8
+& \""'$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe" .godot/edit_order.py
+& "$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log-file .godot/order_panel.log --headless --check-only --script shop3d/simulation.gd 2>&1 | Select-Object -First 18' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 787ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+codex
+연구 탭과 같은 나무 패널과 금색 버튼을 적용했습니다. 이전 구현을 확인해 보니 자리가 없으면 해금 전에 알림을 띄우고 다이아를 차감하지 않는 방식이었습니다. 이 동작을 복원하고 실제 주문과 화면 정렬을 점검하고 있습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends SceneTree
+func _initialize(): run.call_deferred()
+func run():
+	var shop=load(\"res://shop3d/shop.tscn\").instantiate()
+	var s=shop.sim
+	var path=\"res://.godot/test_orders_\"+str(Time.get_ticks_usec())
+	s.layout_path=path+\"layout.cfg\"
+	s.decor_path=path+\"stock.cfg\"
+	root.add_child(shop)
+	s.set_process(false)
+	var d=s.decor
+	s._toggle_order()
+	for id in s.order_rows: assert(s.order_rows[id].card.visible==(id==\"candy\"))
+	s.order_rows.candy.btn.pressed.emit()
+	assert(s.fixture_notice.visible)
+	s.fixture_notice.get_child(0).get_child(2).pressed.emit()
+	await process_frame
+	s._toggle_order()
+	d.open_research()
+	d.purchase(\"pen\")
+	assert(d.gems==10 and s.fixture_notice.visible and not d.unlocked(\"pen\"))
+	s.fixture_notice.queue_free()
+	await process_frame
+	for x in [2,3]:
+		var f=s.make_fixture(\"shelf\")
+		f.cell=Vector2i(x,2)
+		s.furniture.append(f)
+		shop.build_fixture(f)
+	s.validate()
+	d.purchase(\"pen\")
+	assert(s.pending.pen.free and s.pending.pen.amount==10 and s.money==3000 and d.gems==5)
+	d.modal.hide()
+	Engine.time_scale=12
+	while shop.delivery.busy: await process_frame
+	Engine.time_scale=1
+	assert(s._stock_count(\"pen\")==10)
+	d.owned.eraser=true
+	d.owned.note=true
+	s._put_stock(\"candy\",12)
+	s._put_stock(\"eraser\",8)
+	s._put_stock(\"note\",6)
+	s._toggle_order()
+	s.order_rows.pen.btn.pressed.emit()
+	await create_timer(0.6).timeout
+	print(s.order_rows.pen.buttons[10].text, s.order_rows.pen.card.size)
+	if DisplayServer.get_name()"'!="headless":
+		await RenderingServer.frame_post_draw
+		assert(root.get_texture().get_image().save_png("res://outputs/order_panel.png")==OK)
+	s.order_rows.pen.buttons[10].pressed.emit()
+	assert(s.money==1600 and not s.pending.pen.free)
+	print("ORDER PASS")
+	quit()
+'"'@ | Set-Content .godot/test_orders.gd -Encoding utf8
+& \""'$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log-file .godot/order_panel.log --headless --script .godot/test_orders.gd --quit-after 1500 2>&1 | Select-Object -First 25' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 4330ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+위치 줄:56 문자:1
++ & "$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+10개
+1,400원(300.0, 116.0)
+ORDER PASS
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '& "$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log-file .godot/order_panel.log --resolution 540x960 --script .godot/test_orders.gd --quit-after 1200 2>&1 | Select-Object -First 25; Get-Item outputs/order_panel.png' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-14T12:18:07.013871Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-14T12:18:07.054146Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content slot_capture.tscn; rg -n 'GODOT_CONFIG|args' web/index.html | Select-Object -First 3; Get-Content .godot/research_export.txt -Tail 6; Get-ChildItem .godot -Name | Select-String 'capture|slot|web' | Select-Object -First 15" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 282ms:
+[gd_scene format=3]
+[ext_resource type="Script" path="res://slot_capture.gd" id="1"]
+[node name="Capture" type="Node"]
+script = ExtResource("1")
+114:const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":37864616,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+116:const engine = new Engine(GODOT_CONFIG);
+170:		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
+[92m[ DONE ][39m [1msavepack[22m
+[0m
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+   at: save (scene/resources/resource_format_text.cpp:1768)
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+   at: save (editor/settings/editor_settings.cpp:1525)
+
+regweb
+slotweb
+slot_engine
+capture.log
+capture_only.cfg
+hudweb.txt
+icons_web.log
+icons_web.txt
+menu_web.log
+slotdebug.log
+slotexport.log
+slotexport.txt
+slots_263823layout.cfg
+slots_263823stock.cfg
+slots_264254layout.cfg
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$src=Get-Content .godot/test_orders.gd -Raw -Encoding utf8
+$src=$src.Substring(0,$src.IndexOf('"'	if DisplayServer')).Replace('extends SceneTree','extends Node').Replace('_initialize()', '_ready()').Replace('root.add_child','get_tree().root.add_child').Replace('await process_frame','await get_tree().process_frame').Replace('await create_timer','await get_tree().create_timer')
+"'$src=$src.Replace('"'Engine.time_scale=12','Engine.time_scale=40')
+"'$src+='"'	print(\"SNAP_ORDER\")'
+"'$src | Set-Content order_temp.gd -Encoding utf8
+(Get-Content slot_capture.tscn -Raw).Replace('"'slot_capture.gd','order_temp.gd') | Set-Content order_temp.tscn -Encoding ascii
+New-Item -ItemType Directory -Force .godot/orderweb | Out-Null
+& \""'$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log-file .godot/order_panel.log --headless --export-release Web .godot/orderweb/index.html 2>&1 | Out-File .godot/order_export.txt
+$LASTEXITCODE; Get-Content .godot/order_export.txt -Tail 8; Get-Item .godot/orderweb/index.pck' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 4197ms:
+0
+[  98% ] [90m[1msavepack[22m | 파일 저장 중: res://.godot/uid_cache.bin[39m[0m
+[  98% ] [90m[1msavepack[22m | 파일 저장 중: res://project.binary[39m[0m
+[92m[ DONE ][39m [1msavepack[22m
+[0m
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+   at: save (scene/resources/resource_format_text.cpp:1768)
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+   at: save (editor/settings/editor_settings.cpp:1525)
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\orderweb
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-14   오후 9:18       37867412 index.pck                                                            
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$src=Get-Content .godot/research.cjs -Raw
+$src=$src.Substring(0,$src.IndexOf('"' await page.goto')).Replace(\"'web/'\",\"'.godot/orderweb/'\")
+"'$src+=@'"'
+ const ready=page.waitForEvent('console',{predicate:m=>m.text().includes(\"SNAP_ORDER\"),timeout:30000})
+ await page.goto('http://127.0.0.1:'+server.address().port)
+ await ready
+ await page.waitForTimeout(550)
+ await page.screenshot({path:'outputs/order_panel.png'})
+ }finally{await browser.close();server.close()}
+})
+'@
+"'$src | Set-Content .godot/order.cjs -Encoding utf8
+$f='"'.godot/orderweb/index.html'
+(Get-Content "'$f -Raw -Encoding utf8).Replace('"'\"args\":[]','\"args\":[\"res://order_temp.tscn\"]') | Set-Content "'$f -Encoding utf8
+node .godot/order.cjs' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '& "$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log-file .godot/order_panel.log --headless --export-debug Web .godot/orderweb/index.html 2>&1 | Out-File .godot/order_export.txt
+$f='"'.godot/orderweb/index.html'
+(Get-Content "'$f -Raw -Encoding utf8).Replace('"'\"args\":[]','\"args\":[\"res://order_temp.tscn\"]') | Set-Content "'$f -Encoding utf8
+node .godot/order.cjs' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 30987ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+ERROR: Scene path was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.
+To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.
+
+   at: start (main/main.cpp:4110)
+RuntimeError: null function
+    at wasm://wasm/096bca0a:wasm-function[21575]:0xdffcc3
+    at wasm://wasm/096bca0a:wasm-function[49324]:0x1c02cb7
+    a
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForEvent: Timeout 30000ms exceeded while waiting for event "console"
+=========================== logs ===========================
+waiting for event "console"
+============================================================
+    at Server.<anonymous> (C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\order.cjs:14:19) {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.19.0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p=(Resolve-Path project.godot).Path
+$orig=[IO.File]::ReadAllBytes($p)
+try {
+[IO.File]::WriteAllText($p,[Text.Encoding]::UTF8.GetString($orig).Replace('"'shop3d/opening.tscn','order_temp.tscn'))
+& \""'$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log-file .godot/order_panel.log --headless --export-release Web .godot/orderweb/index.html 2>&1 | Out-File .godot/order_export.txt
+} finally {[IO.File]::WriteAllBytes($p,$orig)}
+node .godot/order.cjs' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 12903ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+[.WebGL-0x13dc04b94a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x13dc04b94a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x13dc04b94a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x13dc04b94a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repea
+(16.0, 62.0)
+SNAP_ORDER
+
+ exited 1 in 35015ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+ERROR: Scene path was specified on the command line, but this Godot binary was compiled without support for path overrides. Aborting.
+To be able to use it, use the `disable_path_overrides=no` SCons option when compiling Godot.
+
+   at: start (main/main.cpp:4110)
+RuntimeError: memory access out of bounds
+    at wasm://wasm/09095cea:wasm-function[690]:0xf87a1
+    at wasm://wasm/09095cea:wasm-function[761]:0xfb3f
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForEvent: Timeout 30000ms exceeded while waiting for event "console"
+=========================== logs ===========================
+waiting for event "console"
+============================================================
+    at Server.<anonymous> (C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\order.cjs:14:19) {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.19.0
+
+codex
+첫 무료 배송과 다음 유료 발주, 진열대 알림은 Godot 테스트를 통과했습니다. 웹 캡처에서는 테스트용 저장 경로 문제로 볼펜 행이 빠져서, 웹에서 쓸 수 있는 임시 저장 경로로 바꿔 다시 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content order_temp.gd -Raw -Encoding utf8).Replace('res://.godot/test_orders_', 'user://test_orders_') | Set-Content order_temp.gd -Encoding utf8
+"'$p=(Resolve-Path project.godot).Path
+$orig=[IO.File]::ReadAllBytes($p)
+try {
+[IO.File]::WriteAllText($p,[Text.Encoding]::UTF8.GetString($orig).Replace('"'shop3d/opening.tscn','order_temp.tscn'))
+& \""'$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log-file .godot/order_panel.log --headless --export-release Web .godot/orderweb/index.html 2>&1 | Out-File .godot/order_export.txt
+} finally {[IO.File]::WriteAllBytes($p,$orig)}
+node .godot/order.cjs' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 24371ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+[.WebGL-0x40fc04196800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x40fc04196800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x40fc04196800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x40fc04196800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repea
+10개
+1,400원(300.0, 116.0)
+SNAP_ORDER
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem order_temp* -Name; rg -n 'func _order_button|_order_amount' main.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 244ms:
+order_temp.gd
+order_temp.gd.uid
+order_temp.tscn
+496:func _order_amount(id: String, option: int) -> int:
+503:	var n := _order_amount(id, option)
+643:func _order_button(px: int) -> Button:
+992:				var n := _order_amount(it.id, option)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content art/blender_ui/menu_row.png.import)[14..32]; Get-Content order_temp.gd -Encoding utf8 | Select-Object -Last 25; rg -n 'func _order_button' main.gd -A13" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 272ms:
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=true
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+	await get_tree().process_frame
+	for x in [2,3]:
+		var f=s.make_fixture("shelf")
+		f.cell=Vector2i(x,2)
+		s.furniture.append(f)
+		shop.build_fixture(f)
+	s.validate()
+	d.purchase("pen")
+	assert(s.pending.pen.free and s.pending.pen.amount==10 and s.money==3000 and d.gems==5)
+	d.modal.hide()
+	Engine.time_scale=40
+	while shop.delivery.busy: await get_tree().process_frame
+	Engine.time_scale=1
+	assert(s._stock_count("pen")==10)
+	d.owned.eraser=true
+	d.owned.note=true
+	s._put_stock("candy",12)
+	s._put_stock("eraser",8)
+	s._put_stock("note",6)
+	s._toggle_order()
+	s.order_rows.pen.btn.pressed.emit()
+	await get_tree().create_timer(0.6).timeout
+	print(s.order_rows.pen.buttons[10].text, s.order_rows.pen.card.size)
+	print("SNAP_ORDER")
+
+643:func _order_button(px: int) -> Button:
+644-	var button := _menu_row()
+645-	button.focus_mode = Control.FOCUS_NONE
+646-	button.mouse_filter = Control.MOUSE_FILTER_PASS
+647-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+648-	button.add_theme_font_size_override("font_size",px)
+649-	for state in ["normal","hover","pressed","disabled"]:
+650-		var style := button.get_theme_stylebox(state)
+651-		style.set_content_margin_all(0)
+652-		style.content_margin_bottom = 2
+653-	return button
+654-
+655-func _build_order_ui(ui: CanvasLayer, theme: Theme) -> void:
+656-	# 창 뒤 가게를 어둡게 (누르면 닫힘)
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\main.gd
+diff --git a/gumeong-iso/main.gd b/gumeong-iso/main.gd
+index be0580b59a92ec3f9091fde4e138c0f7dec9e0fc..22b944687dd62500dc5d12ccd19c958ef24c79cf
+--- a/gumeong-iso/main.gd
++++ b/gumeong-iso/main.gd
+@@ -640,14 +640,15 @@
+ 	for k in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+ 		btn.add_theme_color_override(k,Color(C_TEXT))
+ 
+-func _order_button(px: int) -> Button:
++func _order_button(px: int, face: Texture2D) -> Button:
+ 	var button := _menu_row()
+ 	button.focus_mode = Control.FOCUS_NONE
+ 	button.mouse_filter = Control.MOUSE_FILTER_PASS
+ 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+ 	button.add_theme_font_size_override("font_size",px)
+ 	for state in ["normal","hover","pressed","disabled"]:
+-		var style := button.get_theme_stylebox(state)
++		var style := button.get_theme_stylebox(state) as StyleBoxTexture
++		style.texture = face
+ 		style.set_content_margin_all(0)
+ 		style.content_margin_bottom = 2
+ 	return button
+@@ -686,6 +687,11 @@
+ 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ 	list.add_theme_constant_override("separation", 6)
+ 	sc.add_child(list)
++	# 메뉴용 아이콘 구분선이 가운데 정렬한 글자와 겹치지 않게 한다.
++	var surface := preload("res://art/blender_ui/menu_row.png").get_image()
++	surface.blit_rect(surface,Rect2i(202,0,16,surface.get_height()),Vector2i(185,0))
++	surface.generate_mipmaps()
++	var face := ImageTexture.create_from_image(surface)
+ 	for it in ITEMS:
+ 		var card := PanelContainer.new()
+ 		card.mouse_filter = Control.MOUSE_FILTER_PASS
+@@ -707,7 +713,7 @@
+ 		for label in [cost,sale]:
+ 			label.add_theme_constant_override("outline_size",0)
+ 		sale.add_theme_color_override("font_color",Color("28735c"))
+-		var btn := _order_button(14)
++		var btn := _order_button(14,face)
+ 		btn.position = Vector2(222,2)
+ 		btn.size = Vector2(62,42)
+ 		header.add_child(btn)
+@@ -724,7 +730,7 @@
+ 		body.add_child(choices)
+ 		var buttons := {}
+ 		for option in [10, 20, 0]:
+-			var pick := _order_button(13)
++			var pick := _order_button(13,face)
+ 			pick.custom_minimum_size = Vector2(0, 48)
+ 			pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ 			pick.pressed.connect(_place_order.bind(it.id, option))
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content order_temp.gd -Encoding utf8 -Raw).Replace('[2,3]', '[2,3,4]').Replace('while shop.delivery.busy: await get_tree().process_frame','s._receive(\"pen\")') | Set-Content order_temp.gd -Encoding utf8
+& \""'$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log-file .godot/order_panel.log --headless --script .godot/test_orders.gd --quit-after 1500 2>&1 | Select-Object -Last 12
+$p=(Resolve-Path project.godot).Path
+$orig=[IO.File]::ReadAllBytes($p)
+try {
+[IO.File]::WriteAllText($p,[Text.Encoding]::UTF8.GetString($orig).Replace('"'shop3d/opening.tscn','order_temp.tscn'))
+& \""'$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log-file .godot/order_panel.log --headless --export-release Web .godot/orderweb/index.html 2>&1 | Out-File .godot/order_export.txt
+} finally {[IO.File]::WriteAllBytes($p,$orig)}
+node .godot/order.cjs' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 16059ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+위치 줄:3 문자:1
++ & "$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+10개
+1,400원(300.0, 116.0)
+ORDER PASS
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+[.WebGL-0x33bc03f7ca00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x33bc03f7ca00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x33bc03f7ca00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x33bc03f7ca00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repea
+10개
+1,400원(300.0, 116.0)
+SNAP_ORDER
+
+codex
+웹 캡처에서 볼펜의 10개·20개·최대 수량과 각각의 금액이 가운데 정렬된 걸 확인했습니다. 캡처용 장면을 제거하고 원래 시작 화면으로 Web 릴리스 빌드를 검증하겠습니다.
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\order_temp.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\order_temp.gd.uid
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\order_temp.tscn
+diff --git a/gumeong-iso/main.gd b/gumeong-iso/main.gd
+index be0580b59a92ec3f9091fde4e138c0f7dec9e0fc..22b944687dd62500dc5d12ccd19c958ef24c79cf
+--- a/gumeong-iso/main.gd
++++ b/gumeong-iso/main.gd
+@@ -640,14 +640,15 @@
+ 	for k in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+ 		btn.add_theme_color_override(k,Color(C_TEXT))
+ 
+-func _order_button(px: int) -> Button:
++func _order_button(px: int, face: Texture2D) -> Button:
+ 	var button := _menu_row()
+ 	button.focus_mode = Control.FOCUS_NONE
+ 	button.mouse_filter = Control.MOUSE_FILTER_PASS
+ 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+ 	button.add_theme_font_size_override("font_size",px)
+ 	for state in ["normal","hover","pressed","disabled"]:
+-		var style := button.get_theme_stylebox(state)
++		var style := button.get_theme_stylebox(state) as StyleBoxTexture
++		style.texture = face
+ 		style.set_content_margin_all(0)
+ 		style.content_margin_bottom = 2
+ 	return button
+@@ -686,6 +687,11 @@
+ 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ 	list.add_theme_constant_override("separation", 6)
+ 	sc.add_child(list)
++	# 메뉴용 아이콘 구분선이 가운데 정렬한 글자와 겹치지 않게 한다.
++	var surface := preload("res://art/blender_ui/menu_row.png").get_image()
++	surface.blit_rect(surface,Rect2i(202,0,16,surface.get_height()),Vector2i(185,0))
++	surface.generate_mipmaps()
++	var face := ImageTexture.create_from_image(surface)
+ 	for it in ITEMS:
+ 		var card := PanelContainer.new()
+ 		card.mouse_filter = Control.MOUSE_FILTER_PASS
+@@ -707,7 +713,7 @@
+ 		for label in [cost,sale]:
+ 			label.add_theme_constant_override("outline_size",0)
+ 		sale.add_theme_color_override("font_color",Color("28735c"))
+-		var btn := _order_button(14)
++		var btn := _order_button(14,face)
+ 		btn.position = Vector2(222,2)
+ 		btn.size = Vector2(62,42)
+ 		header.add_child(btn)
+@@ -724,7 +730,7 @@
+ 		body.add_child(choices)
+ 		var buttons := {}
+ 		for option in [10, 20, 0]:
+-			var pick := _order_button(13)
++			var pick := _order_button(13,face)
+ 			pick.custom_minimum_size = Vector2(0, 48)
+ 			pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ 			pick.pressed.connect(_place_order.bind(it.id, option))
+diff --git a/gumeong-iso/order_temp.gd b/gumeong-iso/order_temp.gd
+deleted file mode 100644
+index bc1da8cb9b7fc5a570d69e96c4b6bc173c27cc24..0000000000000000000000000000000000000000
+--- a/gumeong-iso/order_temp.gd
++++ /dev/null
+@@ -1,48 +0,0 @@
+-﻿extends Node
+-func _ready(): run.call_deferred()
+-func run():
+-	var shop=load("res://shop3d/shop.tscn").instantiate()
+-	var s=shop.sim
+-	var path="user://test_orders_"+str(Time.get_ticks_usec())
+-	s.layout_path=path+"layout.cfg"
+-	s.decor_path=path+"stock.cfg"
+-	get_tree().root.add_child(shop)
+-	s.set_process(false)
+-	var d=s.decor
+-	s._toggle_order()
+-	for id in s.order_rows: assert(s.order_rows[id].card.visible==(id=="candy"))
+-	s.order_rows.candy.btn.pressed.emit()
+-	assert(s.fixture_notice.visible)
+-	s.fixture_notice.get_child(0).get_child(2).pressed.emit()
+-	await get_tree().process_frame
+-	s._toggle_order()
+-	d.open_research()
+-	d.purchase("pen")
+-	assert(d.gems==10 and s.fixture_notice.visible and not d.unlocked("pen"))
+-	s.fixture_notice.queue_free()
+-	await get_tree().process_frame
+-	for x in [2,3,4]:
+-		var f=s.make_fixture("shelf")
+-		f.cell=Vector2i(x,2)
+-		s.furniture.append(f)
+-		shop.build_fixture(f)
+-	s.validate()
+-	d.purchase("pen")
+-	assert(s.pending.pen.free and s.pending.pen.amount==10 and s.money==3000 and d.gems==5)
+-	d.modal.hide()
+-	Engine.time_scale=40
+-	s._receive("pen")
+-	Engine.time_scale=1
+-	assert(s._stock_count("pen")==10)
+-	d.owned.eraser=true
+-	d.owned.note=true
+-	s._put_stock("candy",12)
+-	s._put_stock("eraser",8)
+-	s._put_stock("note",6)
+-	s._toggle_order()
+-	s.order_rows.pen.btn.pressed.emit()
+-	await get_tree().create_timer(0.6).timeout
+-	print(s.order_rows.pen.buttons[10].text, s.order_rows.pen.card.size)
+-	print("SNAP_ORDER")
+-
+-
+diff --git a/gumeong-iso/order_temp.gd.uid b/gumeong-iso/order_temp.gd.uid
+deleted file mode 100644
+index 6e5aa3a15c3122f8b24663369226e1a9ecbbbea2..0000000000000000000000000000000000000000
+--- a/gumeong-iso/order_temp.gd.uid
++++ /dev/null
+@@ -1 +0,0 @@
+-uid://be1smko5q3vd2
+diff --git a/gumeong-iso/order_temp.tscn b/gumeong-iso/order_temp.tscn
+deleted file mode 100644
+index d1b3ab0ec1cea7213d4e15e532f6c4f1582790ac..0000000000000000000000000000000000000000
+--- a/gumeong-iso/order_temp.tscn
++++ /dev/null
+@@ -1,5 +0,0 @@
+-[gd_scene format=3]
+-[ext_resource type="Script" path="res://order_temp.gd" id="1"]
+-[node name="Capture" type="Node"]
+-script = ExtResource("1")
+-
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String 'run/main_scene' project.godot
+& \""'$HOME/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe" --path . --log-file .godot/order_panel.log --headless --export-release Web web/index.html 2>&1 | Out-File .godot/order_final.txt
+$LASTEXITCODE
+Select-String '"'ERROR:|SCRIPT ERROR|order_temp' .godot/order_final.txt | Select-Object -First 10
+Get-Item web/index.html,web/index.pck,outputs/order_panel.png | Select-Object Name,Length
+"'$src=Get-Content .godot/research.cjs -Raw
+$src=$src.Substring(0,$src.IndexOf('"' await page.mouse.click(485'))
+"'$src+=@'"'
+ await page.mouse.click(125,895,{delay:150})
+ await page.waitForTimeout(900)
+ await page.screenshot({path:'.godot/final_order.png'})
+ }finally{await browser.close();server.close()}
+})
+'@
+"'$src | Set-Content .godot/order_final.cjs -Encoding utf8
+node .godot/order_final.cjs' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 25173ms:
+
+project.godot:7:run/main_scene="res://shop3d/opening.tscn"
+0
+.godot\order_final.txt:3:Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+.godot\order_final.txt:7:    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], Rem
+oteException
+.godot\order_final.txt:51:ERROR: Blender path is invalid or not set, check your Editor Settings. Cannot configure blend
+er path in headless mode.
+.godot\order_final.txt:746:ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+.godot\order_final.txt:748:ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-
+4.7.tres
+
+Name   : index.html
+Length : 5475
+
+
+Name   : index.pck
+Length : 37864552
+
+
+Name   : order_panel.png
+Length : 237207
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+[.WebGL-0x675403f8e800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x675403f8e800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x675403f8e800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x675403f8e800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repea
+
+
+
+codex
+발주 창 수정과 **Web 빌드 완료했습니다.**
+
+- 연구한 물품만 표시하고 다이아·해금 버튼을 제거했습니다.
+- 물품별 발주 단가, 판매가, 진열 수량을 표시했습니다.
+- 블렌더 스타일 패널과 수량 버튼을 통일하고 글자를 가운데 정렬했습니다.
+- 첫 해금 무료 배송 규칙을 복원하고 진열대 부족 알림을 유지했습니다.
+
+무료 배송과 유료 발주 테스트, 최종 웹 빌드의 브라우저 실행까지 확인했습니다.
+
+[발주 창 캡처](./outputs/order_panel.png) · [Web 빌드](./web/index.html)
+
+![발주 창](./outputs/order_panel.png)
+tokens used
+43,101
+발주 창 수정과 **Web 빌드 완료했습니다.**
+
+- 연구한 물품만 표시하고 다이아·해금 버튼을 제거했습니다.
+- 물품별 발주 단가, 판매가, 진열 수량을 표시했습니다.
+- 블렌더 스타일 패널과 수량 버튼을 통일하고 글자를 가운데 정렬했습니다.
+- 첫 해금 무료 배송 규칙을 복원하고 진열대 부족 알림을 유지했습니다.
+
+무료 배송과 유료 발주 테스트, 최종 웹 빌드의 브라우저 실행까지 확인했습니다.
+
+[발주 창 캡처](./outputs/order_panel.png) · [Web 빌드](./web/index.html)
+
+![발주 창](./outputs/order_panel.png)

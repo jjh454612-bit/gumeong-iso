@@ -30,7 +30,8 @@ func run():
 	sim.order_rows.eraser.btn.pressed.emit()
 	sim.order_rows.pen.hit.pressed.emit()
 	assert(sim.selected_product == "pen" and not sim.pending.has("pen"))
-	assert(sim.order_rows.pen.buttons[0].text == "최대 21개\n2,940원")
+	assert(sim.order_rows.pen.buttons[0].get_node("Quantity").text == "최대 21개")
+	assert(sim.order_rows.pen.buttons[0].get_node("Price/Amount").text == "2,940")
 	if DisplayServer.get_name() != "headless":
 		await create_timer(0.5).timeout
 		await RenderingServer.frame_post_draw

@@ -19,5 +19,6 @@ void fragment(){
 	float ridge = pad(p-vec2(0.0,0.055));
 	ALBEDO = mix(vec3(0.28,0.44,0.64),vec3(1.0),smoothstep(-0.02,0.045,d));
 	float cover = smoothstep(0.0,0.2,snow*1.23-snow_drift(ground));
+	cover *= 1.0-traffic(ground)*smoothstep(0.17,0.64,snow_drift(ground));
 	ALPHA = fade*cover*(1.0-smoothstep(-0.02,0.03,min(d,ridge)));
 }

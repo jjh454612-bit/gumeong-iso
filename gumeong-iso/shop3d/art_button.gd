@@ -3,7 +3,7 @@ extends Button
 var face := TextureRect.new()
 var motion: Tween
 
-func _init(id: String, area: Rect2):
+func _init(id: String, area: Rect2, folder := "res://art/gemini_ui/"):
 	name = id
 	flat = true
 	focus_mode = FOCUS_NONE
@@ -11,7 +11,7 @@ func _init(id: String, area: Rect2):
 		add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	position = area.position
 	size = area.size
-	face.texture = load("res://art/gemini_ui/"+id+".png")
+	face.texture = load(folder+id+".png")
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.mouse_filter = MOUSE_FILTER_IGNORE
 	face.size = size

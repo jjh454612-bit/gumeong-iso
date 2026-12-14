@@ -336,16 +336,86 @@ def outfit():
 
 origins={'Body':(0,0,0),'ArmL':(-.611,-.099,.692),'Left':(-.269,-.057,.173),
          'ArmR':(.611,-.099,.692),'Right':(.269,-.057,.173),'Tail':(0,0,0)}
-for kind,skin in fur.items():
+def bird():
+    global group, W, D
+    hen = kind == 'hen'
+    W,D = (1.04,.85) if hen else (1.085,.89)
+    grid(skin,48,32,lambda u,v:head(tau*u,1.93-.91*cos(pi*v)),poles=True)
+    if hen:
+        for x,z,r in [(-.23,2.88,.18),(0,2.98,.23),(.23,2.86,.16)]:
+            ball('E44338',x,0,z,r,.149,r*1.32,x*1.7,n=20)
+        for s in signs:
+            ball('DC3933',s*.061,.793,1.49,.092,.069,.147,-s*.32)
+    else:
+        for s in signs:
+            ball(skin,s*.084,-.078,2.787,.094,.12,.188,s*.82)
+    for s in signs:
+        ball(ink,s*.391,D-.052,1.925,.107,.068,.144,n=20,yaw=s*.3)
+        ball('FFFFFF',s*.391-.024,D+.01+s*.009,1.98,.032,n=10)
+        ball(blush,*head(s*.69,1.737,.01),.14,.044,.07,yaw=s*.69)
+    w=.199 if hen else .329
+    ball('E27D20',0,D+.093,1.654,w*.88,.203,.086)
+    ball('FFAB28',0,D+.098,1.733,w,.236 if hen else .299,.128 if hen else .105,n=24)
+    for s in signs:
+        ball('C47222',s*.077,D+.201,1.846 if hen else 1.826,.019,.03,.011,n=10)
+    ball('FFF9ED',0,0,.811,.581,.496,.593,n=28)
+    # Gathered skirt or sailor shirt, with a contrasting hem.
+    def coat(u,v):
+        t=tau*u
+        z=.36+.88*v
+        r=sqrt(1-((z-.812)/.593)**2)+.079
+        if hen: r+=(.47+.039*cos(t*14))*(1-v)**2
+        return .596*r*sin(t),.516*r*cos(t),z
+    base='CB4853' if hen else '335C9C'
+    grid(lambda u,v:milk if v<.09 or (not hen and .16<v<.21) else base,56,24,coat)
+    ball(milk,0,0,1.104,.633,.548,.105)
+    for s in signs:
+        ball(milk,s*.168,.501,.976,.203,.069,.122,s*.52)
+        ball('FFC541' if hen else 'ED4C3C',s*.101,.571,.905,.124,.074,.093,s*.29)
+    ball(gold,0,.625,.9,.068)
+    if hen:
+        for i in range(12):
+            t=tau*i/12
+            ball('FFF4D9',*coat(i/12,.25),.045,.045,.048,n=10)
+    for s in signs:
+        group='ArmL' if s<0 else 'ArmR'
+        ball('FFF7E2',s*.698,.063,.827,.193,.248,.359,-s*.39,n=20)
+        for j in range(3):
+            ball('FFF7E2' if hen else 'FFEAC3',s*(.772+.04*j),.184-.117*j,.663,.094,.108,.193,-s*.3)
+        group='Left' if s<0 else 'Right'
+        ball('F69426',s*.269,0,.279,.119,.124,.187)
+        ball('FF9824',s*.269,.079,.129,.225,.312,.128,n=20)
+        for j in range(-1,2):
+            ball('FF9824',s*.269+.12*j,.293-.031*abs(j),.099,.099,.154,.081,yaw=j*.35)
+    group='Tail'
+    for j in range(-1,2):
+        ball('FFF2DC',j*.127,-.656,.727,.123,.319,.223 if hen else .146,j*.47,yaw=-j*.34)
+
+def select_part(name):
+    global group
+    group=name
+
+birds = 'birds' in sys.argv
+batch=dict(hen='FFFBF3',duck='FFFEF6') if birds else fur
+if 'animals4' in sys.argv:
+    sys.path.insert(0,str(root/'tools'))
+    import animals4
+    batch={'gibbon':animals4.coats['gibbon']} if 'gibbon' in sys.argv else animals4.coats
+for kind,skin in batch.items():
     sheep,deer,tiger,lion,elephant,cheetah=[kind==k for k in fur]
     cat=tiger or cheetah
     dark='613529' if tiger else '41272A'
-    parts={k:([],[],[]) for k in origins}
+    parts={k:([],[],[]) for k in origins if k!='Tail' or kind!='gibbon'}
     group='Body'
-    face()
-    crown()
-    markings()
-    outfit()
+    if 'animals4' in sys.argv:
+        animals4.build(kind,select_part,grid,ball,tube,patch)
+    elif birds:
+        bird()
+    else:
+        face()
+        crown()
+        markings()
+        outfit()
     for name,(verts,faces,colors) in parts.items():
         me=b.data.meshes.new(name)
         origin=Vector(origins[name])
@@ -362,7 +432,7 @@ for kind,skin in fur.items():
     b.ops.export_scene.gltf(filepath=str(file),export_format='GLB',export_animations=False,export_texcoords=False)
     data=file.read_bytes()
     g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
-    assert [o['name'] for o in g['nodes']]==list(origins)
+    assert [o['name'] for o in g['nodes']]==list(parts)
     print('CHECK',kind,len(data),sum(len(f) for v,f,c in parts.values()))
     for o in list(b.data.objects): b.data.objects.remove(o,do_unlink=True)
 

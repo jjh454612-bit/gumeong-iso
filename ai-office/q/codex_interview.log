@@ -1,0 +1,4647 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27524-476a-7e12-afa7-83f27b352da6
+--------
+user
+알바 면접 흐름 바꾸기. 대표님 말씀(그대로 인용): "끝나고 면접 결과가 나오는거야. 3명 왼쪽에 동그라미 안에 얼굴 이름 만족도 숫자 고용OR 설득 해가지고 리스트 딱 띄워주는거임. 돌아가면. 그리고 누르면 스탯 볼 수 있고. 이런 식으로 하는건뎅.."
+지금 상태: 지원자 3명이 가게를 40초(shop3d/staff.gd STAY, 클로드가 임시로 넣음) 둘러본 뒤 staff.dismiss()로 그냥 사라짐(공고 날아감). 이걸 아래처럼 바꾸기:
+1) 3명이 다 둘러보고 가게를 나가면(돌아가면) "면접 결과" 창이 뜸.
+2) 창 안에 3명 리스트: 줄마다 왼쪽 동그라미 안 얼굴(손님 초상화와 같은 방식), 이름, 만족도 숫자(예: 85%), 오른쪽 버튼 — 만족도 꽉 찼으면 "고용", 아니면 "설득"(다이아 아이콘 + 개수).
+3) 줄(얼굴·이름 쪽)을 누르면 그 지원자의 직원 카드(신분증 모양 스탯 창)가 뜸. 닫으면 결과 리스트로 돌아옴.
+4) 고용·설득한 사람은 다시 가게로 와서 앞치마 입고 일함. 결과 창을 닫으면 남은 지원자는 그대로 끝(공고 사용됨).
+5) 둘러보는 중에는 머리 위 만족도 바만(지금처럼). 둘러보는 도중 지원자를 눌러 카드 보는 건 있어도 됨.
+6) UI는 블렌더 투명 PNG·기존 창들과 같은 느낌. 화면 위 흰 글씨 금지.
+7) 저장·불러오기(결과 창 띄우기 전에 껐다 켜도 결과 창 이어서).
+끝나면 웹 빌드, 캡처 outputs/interview_result.png.
+8) 대표님 확인(그대로 인용): "ㅇㅇ40초 보고 돌아가면 이제 뜨는거임. 그 창이" → 둘러보는 시간 40초(STAY)는 그대로 두고, 40초 보고 돌아가면 결과 창이 뜨게.
+
+codex
+먼저 지원자가 퇴장하는 시점과 기존 직원 카드, 저장 방식을 확인하겠습니다. 40초는 그대로 두고 마지막 지원자가 나간 뒤 결과 창이 열리도록 연결하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -Name; git status --short; Get-Content shop3d/staff.gd -Encoding UTF8; rg -n 'staff\\.|Staff\\.' -g '*.gd' | Select-Object -First 140" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 335ms:
+.godot
+art
+audio
+docs
+fonts
+gumeong-iso
+outputs
+shop3d
+tools
+web
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+slot_capture.gd
+slot_capture.gd.uid
+slot_capture.tscn
+staff_probe.gd
+staff_probe.gd.uid
+staff_probe.tscn
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/index.html
+ M ../ai-office/log.jsonl
+ M ../ai-office/office.js
+ M ../ai-office/server.js
+ M ../ai-office/status.json
+ M export_presets.cfg
+ M main.gd
+ M project.godot
+ M shop3d/art_button.gd
+ M shop3d/blanket.gdshader
+ M shop3d/courier.glb
+ M shop3d/decor.gd
+ M shop3d/delivery.gd
+ M shop3d/layout.gd
+ M shop3d/lighting.gd
+ M shop3d/models/bear.glb
+ M shop3d/models/candy.glb
+ M shop3d/models/drink.glb
+ M shop3d/models/eraser.glb
+ M shop3d/models/icecream.glb
+ M shop3d/models/note.glb
+ M shop3d/models/pen.glb
+ M shop3d/models/penguin.glb
+ M shop3d/models/ramen.glb
+ M shop3d/models/seaotter.glb
+ M shop3d/models/snack.glb
+ M shop3d/paw.gdshader
+ M shop3d/puddle.gdshader
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/snow.gdshaderinc
+ M shop3d/walk.gd
+ M shop3d/weather.gd
+ M tools/build_guests.py
+?? ../ai-office/img/1797212800097_blender_ui_compare.png
+?? ../ai-office/img/1797213166680_blender_ui_game.png
+?? ../ai-office/img/1797213474746_blender_menu.png
+?? ../ai-office/img/1797214163776_penguin_beak.png
+?? ../ai-office/img/1797214163836_bags_check.png
+?? ../ai-office/img/1797214376470_raccoon_arm.png
+?? ../ai-office/img/1797215612589_sidewalk.png
+?? ../ai-office/img/1797216058318_products.png
+?? ../ai-office/img/1797216500121_order_icons.png
+?? ../ai-office/img/1797217209152_free_slots.png
+?? ../ai-office/img/1797217209208_need_shelf.png
+?? ../ai-office/img/1797250085862_regulars.png
+?? ../ai-office/img/1797251599148_variants.png
+?? ../ai-office/img/1797251599196_order_panel.png
+?? ../ai-office/img/1797251599248_research.png
+?? ../ai-office/img/1797251599296_new_items.png
+?? ../ai-office/img/1797251599344_menu_moved.png
+?? ../ai-office/img/1797251779706_research_decor.png
+?? ../ai-office/img/1797252866108_sidewalk2.png
+?? ../ai-office/img/1797253752133_queue.png
+?? ../ai-office/img/1797254352456_variants2.png
+?? ../ai-office/img/1797255724939_furniture.png
+?? ../ai-office/img/1797255724992_items2.png
+?? ../ai-office/img/1797257351112_core.png
+?? ../ai-office/img/1797258321660_merchant.png
+?? ../ai-office/img/1797258321715_expand.png
+?? ../ai-office/img/1797258652167_merchant_eagle_ref.webp
+?? ../ai-office/img/1797258652213_sportscar_ref.webp
+?? ../ai-office/img/1797259147485_merchant2.png
+?? ../ai-office/img/1797259147535_merchant2_game.png
+?? ../ai-office/img/1797259745290_headlight.png
+?? ../ai-office/img/1797259745340_headlight_car.png
+?? ../ai-office/img/1797259961801_apron.png
+?? ../ai-office/img/1797261105578_staff_interview.png
+?? ../ai-office/img/1797261105630_staff_card.png
+?? ../ai-office/img/1797261105679_staff_work.png
+?? ../ai-office/img/1797261105724_otter.png
+?? ../ai-office/img/1797261639923_staff_rates.png
+?? ../ai-office/q/build_claude.log
+?? ../ai-office/q/codex_apron.log
+?? ../ai-office/q/codex_apron.txt
+?? ../ai-office/q/codex_apron_a.txt
+?? ../ai-office/q/codex_blender_ui.log
+?? ../ai-office/q/codex_blender_ui.txt
+?? ../ai-office/q/codex_blender_ui2.log
+?? ../ai-office/q/codex_blender_ui2.txt
+?? ../ai-office/q/codex_blender_ui2_a.txt
+?? ../ai-office/q/codex_blender_ui_a.txt
+?? ../ai-office/q/codex_core.log
+?? ../ai-office/q/codex_core.txt
+?? ../ai-office/q/codex_core_a.txt
+?? ../ai-office/q/codex_fly.log
+?? ../ai-office/q/codex_fly.txt
+?? ../ai-office/q/codex_fly2.log
+?? ../ai-office/q/codex_fly2.txt
+?? ../ai-office/q/codex_fly2_a.txt
+?? ../ai-office/q/codex_fly_a.txt
+?? ../ai-office/q/codex_free_slots.log
+?? ../ai-office/q/codex_free_slots.txt
+?? ../ai-office/q/codex_free_slots_a.txt
+?? ../ai-office/q/codex_furniture.log
+?? ../ai-office/q/codex_furniture.txt
+?? ../ai-office/q/codex_furniture_a.txt
+?? ../ai-office/q/codex_interview.log
+?? ../ai-office/q/codex_interview.txt
+?? ../ai-office/q/codex_interview_a.txt
+?? ../ai-office/q/codex_items2.log
+?? ../ai-office/q/codex_items2.txt
+?? ../ai-office/q/codex_items2_a.txt
+?? ../ai-office/q/codex_measure.log
+?? ../ai-office/q/codex_measure.txt
+?? ../ai-office/q/codex_measure_a.txt
+?? ../ai-office/q/codex_menu_move.log
+?? ../ai-office/q/codex_menu_move.txt
+?? ../ai-office/q/codex_menu_move_a.txt
+?? ../ai-office/q/codex_menu_panel.log
+?? ../ai-office/q/codex_menu_panel.txt
+?? ../ai-office/q/codex_menu_panel_a.txt
+?? ../ai-office/q/codex_merchant.log
+?? ../ai-office/q/codex_merchant.txt
+?? ../ai-office/q/codex_merchant2.log
+?? ../ai-office/q/codex_merchant2.txt
+?? ../ai-office/q/codex_merchant2_a.txt
+?? ../ai-office/q/codex_merchant_a.txt
+?? ../ai-office/q/codex_new_items.log
+?? ../ai-office/q/codex_new_items.txt
+?? ../ai-office/q/codex_new_items_a.txt
+?? ../ai-office/q/codex_no_shop.log
+?? ../ai-office/q/codex_no_shop.txt
+?? ../ai-office/q/codex_no_shop_a.txt
+?? ../ai-office/q/codex_nowarehouse.txt
+?? ../ai-office/q/codex_order_icons.log
+?? ../ai-office/q/codex_order_icons.txt
+?? ../ai-office/q/codex_order_icons_a.txt
+?? ../ai-office/q/codex_order_panel.log
+?? ../ai-office/q/codex_order_panel.txt
+?? ../ai-office/q/codex_order_panel_a.txt
+?? ../ai-office/q/codex_otter.log
+?? ../ai-office/q/codex_otter.txt
+?? ../ai-office/q/codex_otter_a.txt
+?? ../ai-office/q/codex_penguin.log
+?? ../ai-office/q/codex_penguin.txt
+?? ../ai-office/q/codex_penguin2.log
+?? ../ai-office/q/codex_penguin2.txt
+?? ../ai-office/q/codex_penguin2_a.txt
+?? ../ai-office/q/codex_penguin_a.txt
+?? ../ai-office/q/codex_products.txt
+?? ../ai-office/q/codex_queue_fix.log
+?? ../ai-office/q/codex_queue_fix.txt
+?? ../ai-office/q/codex_queue_fix_a.txt
+?? ../ai-office/q/codex_raccoon.log
+?? ../ai-office/q/codex_raccoon.txt
+?? ../ai-office/q/codex_raccoon_a.txt
+?? ../ai-office/q/codex_rates.log
+?? ../ai-office/q/codex_rates.txt
+?? ../ai-office/q/codex_rates_a.txt
+?? ../ai-office/q/codex_regulars.log
+?? ../ai-office/q/codex_regulars.txt
+?? ../ai-office/q/codex_regulars_a.txt
+?? ../ai-office/q/codex_research.log
+?? ../ai-office/q/codex_research.txt
+?? ../ai-office/q/codex_research_a.txt
+?? ../ai-office/q/codex_rigging.txt
+?? ../ai-office/q/codex_sidewalk.log
+?? ../ai-office/q/codex_sidewalk.txt
+?? ../ai-office/q/codex_sidewalk2.log
+?? ../ai-office/q/codex_sidewalk2.txt
+?? ../ai-office/q/codex_sidewalk2_a.txt
+?? ../ai-office/q/codex_sidewalk_a.txt
+?? ../ai-office/q/codex_sound.log
+?? ../ai-office/q/codex_sound.txt
+?? ../ai-office/q/codex_sound_a.txt
+?? ../ai-office/q/codex_staff.log
+?? ../ai-office/q/codex_staff.txt
+?? ../ai-office/q/codex_staff2.log
+?? ../ai-office/q/codex_staff2.txt
+?? ../ai-office/q/codex_staff2_a.txt
+?? ../ai-office/q/codex_staff_a.txt
+?? ../ai-office/q/codex_text_min.log
+?? ../ai-office/q/codex_text_min.txt
+?? ../ai-office/q/codex_text_min_a.txt
+?? ../ai-office/q/codex_variants.log
+?? ../ai-office/q/codex_variants.txt
+?? ../ai-office/q/codex_variants2.log
+?? ../ai-office/q/codex_variants2.txt
+?? ../ai-office/q/codex_variants2_a.txt
+?? ../ai-office/q/codex_variants_a.txt
+?? ../ai-office/q/codex_wh_prod.log
+?? ../ai-office/q/codex_wh_prod.txt
+?? ../ai-office/q/codex_wh_prod_a.txt
+?? ../ai-office/q/reply_remaining.txt
+?? ../ai-office/q/run_one.sh
+?? ../ai-office/q/run_queue.sh
+?? ../ai-office/q/run_queue2.sh
+?? ../ai-office/q/run_queue3.sh
+?? ../ai-office/todo.json
+?? art/blender_ui/
+?? art/ref3d/merchant_eagle_ref.webp
+?? art/ref3d/merchant_eagle_ref.webp.import
+?? art/ref3d/sportscar_ref.webp
+?? art/ref3d/sportscar_ref.webp.import
+?? art/regulars/
+?? audio/
+?? docs/gemini_balance_2026-12-14.md
+?? docs/gemini_plan_2026-12-14.md
+?? outputs/apron.png
+?? outputs/apron.png.import
+?? outputs/bags_check.png
+?? outputs/bags_check.png.import
+?? outputs/blender_menu.png
+?? outputs/blender_menu.png.import
+?? outputs/blender_ui_compare.png
+?? outputs/blender_ui_compare.png.import
+?? outputs/blender_ui_game.png
+?? outputs/blender_ui_game.png.import
+?? outputs/core.png
+?? outputs/core.png.import
+?? outputs/expand.png
+?? outputs/expand.png.import
+?? outputs/fly_coin.png
+?? outputs/fly_coin.png.import
+?? outputs/free_slots.png
+?? outputs/free_slots.png.import
+?? outputs/furniture.blend
+?? outputs/furniture.png
+?? outputs/furniture.png.import
+?? outputs/headlight.png
+?? outputs/headlight.png.import
+?? outputs/headlight_car.png
+?? outputs/headlight_car.png.import
+?? outputs/items2.png
+?? outputs/items2.png.import
+?? outputs/measure.md
+?? outputs/measure_core.md
+?? outputs/menu_moved.png
+?? outputs/menu_moved.png.import
+?? outputs/merchant-web.zip
+?? outputs/merchant.png
+?? outputs/merchant.png.import
+?? outputs/merchant2.png
+?? outputs/merchant2.png.import
+?? outputs/merchant2_game.png
+?? outputs/merchant2_game.png.import
+?? outputs/need_shelf.png
+?? outputs/need_shelf.png.import
+?? outputs/new_items.png
+?? outputs/new_items.png.import
+?? outputs/order_icons.png
+?? outputs/order_icons.png.import
+?? outputs/order_panel.png
+?? outputs/order_panel.png.import
+?? outputs/otter.png
+?? outputs/otter.png.import
+?? outputs/penguin.blend
+?? outputs/penguin_beak.png
+?? outputs/penguin_beak.png.import
+?? outputs/penguin_before_after.png
+?? outputs/penguin_before_after.png.import
+?? outputs/products.blend
+?? outputs/products.png
+?? outputs/products.png.import
+?? outputs/products2.blend
+?? outputs/queue.png
+?? outputs/queue.png.import
+?? outputs/raccoon_arm.png
+?? outputs/raccoon_arm.png.import
+?? outputs/regulars.png
+?? outputs/regulars.png.import
+?? outputs/research.png
+?? outputs/research.png.import
+?? outputs/research_decor.png
+?? outputs/research_decor.png.import
+?? outputs/sidewalk.png
+?? outputs/sidewalk.png.import
+?? outputs/sidewalk2.png
+?? outputs/sidewalk2.png.import
+?? outputs/sidewalk2_after.png
+?? outputs/sidewalk2_after.png.import
+?? outputs/sidewalk2_before.png
+?? outputs/sidewalk2_before.png.import
+?? outputs/sound-web.zip
+?? outputs/staff_card.png
+?? outputs/staff_card.png.import
+?? outputs/staff_interview.png
+?? outputs/staff_interview.png.import
+?? outputs/staff_menu.png
+?? outputs/staff_menu.png.import
+?? outputs/staff_rates.png
+?? outputs/staff_rates.png.import
+?? outputs/staff_work.png
+?? outputs/staff_work.png.import
+?? outputs/variants.png
+?? outputs/variants.png.import
+?? outputs/variants2.png
+?? outputs/variants2.png.import
+?? shop3d/audio.gd
+?? shop3d/audio.gd.uid
+?? shop3d/guest_coat.gdshader
+?? shop3d/guest_coat.gdshader.uid
+?? shop3d/guest_variants.gd
+?? shop3d/guest_variants.gd.uid
+?? shop3d/merchant.gd
+?? shop3d/merchant.gd.uid
+?? shop3d/models/apollo.glb
+?? shop3d/models/apollo.glb.import
+?? shop3d/models/aprons/
+?? shop3d/models/bananamilk.glb
+?? shop3d/models/bananamilk.glb.import
+?? shop3d/models/battery.glb
+?? shop3d/models/battery.glb.import
+?? shop3d/models/boardgame.glb
+?? shop3d/models/boardgame.glb.import
+?? shop3d/models/bottle.glb
+?? shop3d/models/bottle.glb.import
+?? shop3d/models/bubbles.glb
+?? shop3d/models/bubbles.glb.import
+?? shop3d/models/can.glb
+?? shop3d/models/can.glb.import
+?? shop3d/models/cardpack.glb
+?? shop3d/models/cardpack.glb.import
+?? shop3d/models/cupcoffee.glb
+?? shop3d/models/cupcoffee.glb.import
+?? shop3d/models/cupramen.glb
+?? shop3d/models/cupramen.glb.import
+?? shop3d/models/cvsnack.glb
+?? shop3d/models/cvsnack.glb.import
+?? shop3d/models/dalgona.glb
+?? shop3d/models/dalgona.glb.import
+?? shop3d/models/duck.glb
+?? shop3d/models/duck.glb.import
+?? shop3d/models/energybar.glb
+?? shop3d/models/energybar.glb.import
+?? shop3d/models/frozen.glb
+?? shop3d/models/frozen.glb.import
+?? shop3d/models/furniture/
+?? shop3d/models/gonggi.glb
+?? shop3d/models/gonggi.glb.import
+?? shop3d/models/gum.glb
+?? shop3d/models/gum.glb.import
+?? shop3d/models/hen.glb
+?? shop3d/models/hen.glb.import
+?? shop3d/models/hotbar.glb
+?? shop3d/models/hotbar.glb.import
+?? shop3d/models/jelly.glb
+?? shop3d/models/jelly.glb.import
+?? shop3d/models/jjondeugi.glb
+?? shop3d/models/jjondeugi.glb.import
+?? shop3d/models/lunchbox.glb
+?? shop3d/models/lunchbox.glb.import
+?? shop3d/models/marbles.glb
+?? shop3d/models/marbles.glb.import
+?? shop3d/models/mechpencil.glb
+?? shop3d/models/mechpencil.glb.import
+?? shop3d/models/melodica.glb
+?? shop3d/models/melodica.glb.import
+?? shop3d/models/merchant_eagle.glb
+?? shop3d/models/merchant_eagle.glb.import
+?? shop3d/models/paperdoll.glb
+?? shop3d/models/paperdoll.glb.import
+?? shop3d/models/ppopai.glb
+?? shop3d/models/ppopai.glb.import
+?? shop3d/models/pudding.glb
+?? shop3d/models/pudding.glb.import
+?? shop3d/models/rccar.glb
+?? shop3d/models/rccar.glb.import
+?? shop3d/models/recorder.glb
+?? shop3d/models/recorder.glb.import
+?? shop3d/models/riceball.glb
+?? shop3d/models/riceball.glb.import
+?? shop3d/models/sandwich.glb
+?? shop3d/models/sandwich.glb.import
+?? shop3d/models/scarlet_gt.glb
+?? shop3d/models/scarlet_gt.glb.import
+?? shop3d/models/shampoo.glb
+?? shop3d/models/shampoo.glb.import
+?? shop3d/models/soccerball.glb
+?? shop3d/models/soccerball.glb.import
+?? shop3d/models/tissue.glb
+?? shop3d/models/tissue.glb.import
+?? shop3d/models/top.glb
+?? shop3d/models/top.glb.import
+?? shop3d/models/ttakji.glb
+?? shop3d/models/ttakji.glb.import
+?? shop3d/models/umbrella.glb
+?? shop3d/models/umbrella.glb.import
+?? shop3d/models/water.glb
+?? shop3d/models/water.glb.import
+?? shop3d/models/xylophone.glb
+?? shop3d/models/xylophone.glb.import
+?? shop3d/models/yoyo.glb
+?? shop3d/models/yoyo.glb.import
+?? shop3d/regulars.gd
+?? shop3d/regulars.gd.uid
+?? shop3d/staff.gd
+?? shop3d/staff.gd.uid
+?? shop3d/staff_view.gd
+?? shop3d/staff_view.gd.uid
+?? slot_capture.gd
+?? slot_capture.gd.uid
+?? slot_capture.tscn
+?? staff_probe.gd
+?? staff_probe.gd.uid
+?? staff_probe.tscn
+?? tools/apron_sheet.py
+?? tools/build_aprons.py
+?? tools/build_merchant.py
+?? tools/build_seaotter.py
+?? tools/cap_headlight.gd
+?? tools/cap_headlight.gd.uid
+?? tools/gen_sfx.js
+?? tools/measure.gd
+?? tools/measure.gd.uid
+?? tools/render_staff.py
+?? tools/render_staff_help.py
+?? tools/render_variants.gd
+?? tools/render_variants.gd.uid
+?? tools/render_variants.py
+?? tools/test_aprons.gd
+?? tools/test_aprons.gd.uid
+?? tools/test_merchant.gd
+?? tools/test_merchant.gd.uid
+?? tools/test_staff.gd
+?? tools/test_staff.gd.uid
+?? ../work/check_street.gd
+extends ColorRect
+
+const Variants = preload("res://shop3d/guest_variants.gd")
+const GuestNames = preload("res://shop3d/regulars.gd").NAMES
+const StaffView = preload("res://shop3d/staff_view.gd")
+const NAMES = [
+	"지우","서준","유진","지민","수아","은우","도윤","민재","예린","윤서",
+	"다은","지호","하준","예원","시윤","나연","지안","준영","서연","채원",
+	"현우","은지","시우","혜원","재윤","우진","건우","다현","승민","가은",
+	"수빈","민준","지수","하윤","소윤","태희","정우","유나","해준","동현",
+	"성민","아영","지환","소영","세진","유리","민서","다인","연우","수현",
+	"지훈","예슬","채영","영준","경민","주원","승우","도현","준서","진아",
+	"유찬","세아","지율","선우","시현","정민","은재","재희","가영","주희",
+	"태윤","예진","다정","성준","연수","시은","주하","현진","민지","서영",
+	"지유","민규","준호","윤재","보민","하진","수연","은호","지혜","예나",
+	"수진","현서","다솜","지영","윤아","도영","소율","이준","진우","한솔"
+]
+const GRADES = ["F","E","D","C","B","A","S"]
+const SALARY = [1800,3000,4200,6000,18000,24000,36000]
+const NEED = [0,0,0,20,40,70,100]
+const RATES = [[10,30,35,17,8,0,0],[0,0,0,0,35,50,15],[0,0,0,0,20,50,30]]
+const PRICE = [500,15,25]
+const POST_TITLES = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"]
+const GRADE_COLORS = ["ac9583","99bf73","51c3b4","65b7ef","ab94ef","ff8c83","ffc444"]
+const PERSUADE = 3 # 임시
+const STAY := 40.0 # 지원자가 가게 안을 둘러보는 시간(초). 다 보면 돌아감 (대표님: 적당히 봤으면 돌려보내기), 임시
+const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+	"SandwichBoard":5,"Streetlamp":5,"ParasolSet":8,"counter_deluxe":10}
+var sim
+var shop
+var workers := []
+var applicants := []
+var view := StaffView.new()
+var dot: TextureRect
+var board: Control
+var selected := {}
+var decision: Button
+var status: Label
+var turn := 0
+
+func setup(game) -> void:
+	sim = game
+	shop = sim.get_parent()
+	theme = sim.mode_btn.theme
+	color = Color("31203580")
+	size = Vector2(360,sim.SH)
+	hide()
+	dot = sim._art(sim.drop.get_child(0).get_node("menu_staff"),"09_alert",Rect2(100,2,12,12))
+	sync()
+	shop.add_child(view)
+	view.setup(self)
+
+func write(cfg: ConfigFile) -> void:
+	cfg.set_value("staff","workers",workers)
+	cfg.set_value("staff","applicants",applicants)
+
+func restore(cfg: ConfigFile) -> void:
+	workers = cfg.get_value("staff","workers",[])
+	applicants = cfg.get_value("staff","applicants",[])
+
+func sync() -> void:
+	dot.visible = not applicants.is_empty()
+	sim.set_regular_alert(sim.regular_unread)
+	sim.decor._refresh_gem_label()
+	sim._refresh_money_label()
+
+static func grade(stats: Array) -> int:
+	var total := 0
+	for v in stats: total += v
+	return clampi(floori((total-150)/50.0),0,6)
+
+static func roll(level: int, draw: int) -> int:
+	for i in GRADES.size():
+		draw -= RATES[level][i]
+		if draw<0: return i
+	return 0
+
+static func generate(rank: int) -> Array:
+	var total := randi_range(0 if rank==0 else 150+rank*50,500 if rank==6 else 199+rank*50)
+	var stats := []
+	for i in 5:
+		var v := randi_range(maxi(0,total-100*(4-i)),mini(100,total))
+		stats.append(v)
+		total -= v
+	stats.shuffle()
+	return stats
+
+func payroll() -> int:
+	var amount := 0
+	for w in workers: amount += SALARY[grade(w.stats)]
+	return amount
+
+func attraction() -> int:
+	var seen := {}
+	var score := 0
+	var ids: Array = sim.decor.built.keys()
+	for f in sim.furniture: ids.append(f.kind)
+	for id in ids:
+		var points: int = POINTS.get(id,0)
+		if id in sim.merchant.FURNITURE:
+			points = clampi(sim.cost_of(id)/50,10,20)
+		score += maxi(1,roundi(points*0.4)) if points>0 and seen.has(id) else points
+		seen[id] = true
+	return score
+
+func need(person: Dictionary) -> int:
+	return NEED[grade(person.stats)] * (2 if sim.merchant.expanded else 1)
+
+func desks() -> Array:
+	return sim.furniture.filter(func(f): return f.kind=="counter")
+
+func idle_desk() -> Dictionary:
+	var counters := desks()
+	var count := mini(counters.size(),workers.size()+1)
+	for i in count:
+		var index := (turn+i)%count
+		if index==0:
+			if sim.checkout.is_empty():
+				turn = 1
+				return {}
+			continue
+		var desk: Dictionary = counters[index]
+		if not sim.customers.any(func(c): return is_same(c.get("register"),desk)):
+			turn = index+1
+			return desk
+	return {}
+
+func reset_routes(layout_changed := true) -> void:
+	for cu in sim.customers:
+		if cu.has("register"):
+			cu.erase("register")
+			cu.state = "topay"
+	if layout_changed: view.reset_routes()
+
+func bonus(cu: Dictionary, stat: int) -> float:
+	if not cu.has("register"): return 0.0
+	var index := desks().find_custom(func(d): return is_same(cu.register,d))-1
+	if index<0 or index>=workers.size(): return 0.0
+	return workers[index].stats[stat]/2000.0
+
+func seconds(cu: Dictionary, night: bool) -> float:
+	if not cu.has("register"): return 1.5
+	return 1.5 - bonus(cu,1)*20 + (1.0-bonus(cu,2)*20 if night else 0.0)
+
+func fill_factor() -> float:
+	var best := 0
+	for w in workers: best = maxi(best,w.stats[3])
+	return 1.0-best/200.0
+
+func post(level: int) -> void:
+	if not applicants.is_empty(): return
+	var ticket: bool = level>0 and sim.merchant.tickets>0
+	var price: int = PRICE[level]
+	if not ticket and (sim.money if level==0 else sim.decor.gems)<price:
+		open("돈이 부족해요" if level==0 else "다이아가 부족해요")
+		return
+	var names := NAMES.filter(func(n): return not GuestNames.values().has(n))
+	var looks: Array = sim.STAFF_CANDIDATES.duplicate()
+	for w in workers:
+		names.erase(w.title)
+		looks.erase(w.look)
+	if names.size()<3 or looks.size()<3:
+		open("지원할 수 있는 동물이 부족해요")
+		return
+	names.shuffle()
+	looks.shuffle()
+	if ticket: sim.merchant.tickets -= 1
+	elif level==0: sim.money -= price
+	else: sim.decor.gems -= price
+	for i in 3:
+		applicants.append({"look":looks[i],"title":names[i],"stats":generate(roll(level,randi_range(0,99))),"progress":0.0})
+	if not sim.decor.save():
+		applicants.clear()
+		if ticket: sim.merchant.tickets += 1
+		elif level==0: sim.money += price
+		else: sim.decor.gems += price
+		open("공고를 저장하지 못했어요")
+		return
+	sync()
+	hide()
+
+# 둘러볼 만큼 본 지원자는 스스로 돌아감
+func dismiss(person: Dictionary) -> void:
+	if not applicants.has(person): return
+	applicants.erase(person)
+	sim.decor.save()
+	view.release(person,true)
+	sync()
+	if is_same(selected,person): hide()
+
+func decide(person: Dictionary, accept: bool) -> void:
+	var employed := workers.has(person)
+	if not employed and not applicants.has(person): return
+	var cost := 0
+	if accept:
+		if employed or not view.inside(person): return
+		if person.progress<1.0:
+			if attraction()>=need(person): return
+			cost = PERSUADE
+			if sim.decor.gems<cost:
+				status.text = "다이아가 부족해요"
+				return
+	var old_workers := workers.duplicate()
+	var old_applicants := applicants.duplicate()
+	sim.decor.gems -= cost
+	if employed: workers.erase(person)
+	else: applicants.erase(person)
+	if accept: workers.append(person)
+	if not sim.decor.save():
+		workers = old_workers
+		applicants = old_applicants
+		sim.decor.gems += cost
+		status.text = "저장하지 못했어요"
+		return
+	if employed: reset_routes(false)
+	view.release(person,not accept)
+	sync()
+	hide()
+
+func hit(point: Vector2) -> bool:
+	var person: Dictionary = view.pick(point)
+	if person.is_empty(): return false
+	card(person)
+	return true
+
+func panel(art: String, h: float) -> void:
+	if board:
+		board.hide()
+		board.queue_free()
+	selected = {}
+	board = sim._art(self,art,Rect2(10,(sim.SH-h)/2,340,h))
+	show()
+
+func button(parent: Control, area: Rect2, title: String, action: Callable) -> Button:
+	var b: Button = sim.decor.action_button(parent,area,title)
+	b.pressed.connect(action)
+	return b
+
+func face(parent: Control, person: Dictionary, area: Rect2) -> void:
+	var pic := TextureRect.new()
+	pic.texture = load("res://art/regulars/"+person.look+".png")
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.position = area.position
+	pic.size = area.size
+	parent.add_child(pic)
+
+func post_price(level: int) -> String:
+	return ("%d원" if level==0 else "다이아 %d개") % PRICE[level]
+
+func show_rates(message: String) -> void:
+	var h := minf(492,sim.SH-28)
+	panel("menu_panel",h)
+	sim._caption(board,"지원자 등급별 확률",Rect2(16,19,308,32),19)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(24,52)
+	scroll.size = Vector2(294,h-112)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	board.add_child(scroll)
+	var body := Control.new()
+	scroll.add_child(body)
+	var y := 0
+	for level in RATES.size():
+		var header := Panel.new()
+		header.position = Vector2(0,y)
+		header.size = Vector2(288,28)
+		header.add_theme_stylebox_override("panel",sim._sbox("ffda89","eeb460",1,10))
+		body.add_child(header)
+		sim._caption(header,POST_TITLES[level],Rect2(12,0,152,28),14).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		sim._caption(header,post_price(level),Rect2(164,0,112,28),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		y += 32
+		for j in range(GRADES.size()-1,-1,-1):
+			var rate: int = RATES[level][j]
+			if rate == 0: continue
+			var badge: Label = sim._caption(body,GRADES[j],Rect2(9,y,28,20),13)
+			var style: StyleBoxFlat = sim._sbox(GRADE_COLORS[j],"835733",0,8)
+			style.set_content_margin_all(0)
+			badge.add_theme_stylebox_override("normal",style)
+			view.meter(body,Rect2(47,y+5,181,10),rate/100.0,GRADE_COLORS[j])
+			sim._caption(body,"%d%%"%rate,Rect2(229,y,48,20),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			y += 24
+		y += 5
+	body.custom_minimum_size = Vector2(288,y-5)
+	button(board,Rect2(110,h-51,120,34),"닫기",open.bind(message))
+
+func open(message := "") -> void:
+	var h := minf(376 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+	panel("menu_panel",h)
+	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+	sim._caption(board,"직원 고용",Rect2(120,16,116,36),20)
+	sim._caption(board,"매력도 %d   ·   공고권 %d장   ·   직원 %d명" % [attraction(),sim.merchant.tickets,workers.size()],Rect2(12,52,316,22),12)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(22,82)
+	scroll.size = Vector2(298,h-153)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	board.add_child(scroll)
+	var body := Control.new()
+	scroll.add_child(body)
+	var y := 0
+	if applicants.is_empty():
+		var help := preload("res://shop3d/art_button.gd").new("staff_help",Rect2(275,15,44,44),sim.HUD_ART)
+		help.face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		help.accessibility_name = "지원자 등급별 확률"
+		help.pressed.connect(show_rates.bind(message))
+		board.add_child(help)
+		for i in RATES.size():
+			var price := "공고권 1장" if i>0 and sim.merchant.tickets>0 else post_price(i)
+			button(body,Rect2(11 if workers.is_empty() else 3,y,276,41),POST_TITLES[i]+"   ·   "+price,post.bind(i))
+			y += 53
+	else:
+		sim._caption(body,"면접 중인 지원자",Rect2(0,0,282,25),15)
+		y += 29
+	for group in [applicants,workers]:
+		if is_same(group,workers):
+			sim._caption(body,"직원   ·   월급 합계 %s원"%sim._comma(payroll()),Rect2(0,y,282,27),14)
+			y += 30
+		for p in group:
+			var label := "면접"
+			if is_same(group,workers):
+				var index := workers.find(p)+1
+				label = "%d번 계산대"%(index+1) if index<desks().size() else "대기 중"
+			var row := button(body,Rect2(3,y,276,42),"%s    %s등급    %s"%[p.title,GRADES[grade(p.stats)],label],card.bind(p))
+			face(row,p,Rect2(8,2,37,37))
+			y += 47
+	if workers.is_empty():
+		sim._caption(body,"추가 계산대는 직원이 맡아요",Rect2(0,y,282,26),13)
+		y += 27
+	body.custom_minimum_size = Vector2(282,y)
+	sim._caption(board,message,Rect2(16,h-74,308,22),12)
+	button(board,Rect2(110,h-51,120,34),"닫기",hide)
+
+func card(p: Dictionary, confirm := false) -> void:
+	panel("staff_card",230)
+	face(board,p,Rect2(20,20,94,100))
+	sim._caption(board,p.title,Rect2(15,122,104,27),17)
+	for i in 5:
+		var y := 18+26*i
+		sim._caption(board,["대화","민첩","체력","꼼꼼","행운"][i],Rect2(125,y,40,22),13)
+		view.meter(board,Rect2(170,y+5,113,12),p.stats[i]/100.0,["e77f69","4aadd0","87b752","9986ce","f0aa35"][i])
+		sim._caption(board,str(p.stats[i]),Rect2(284,y,40,22),13)
+	var rank := grade(p.stats)
+	sim._caption(board,"%s등급    월급 %s원"%[GRADES[rank],sim._comma(SALARY[rank])],Rect2(31,145,278,23),16)
+	status = sim._caption(board,"",Rect2(12,167,316,19),12)
+	button(board,Rect2(19,187,68,30),"닫기",hide)
+	if workers.has(p):
+		status.text = "정말 해고할까요?" if confirm else ("근무 중" if workers.find(p)+1<desks().size() else "대기 중 · 건설에서 직원 계산대를 놓아 주세요")
+		button(board,Rect2(191,187,130,30),"해고 확정" if confirm else "해고",decide.bind(p,false) if confirm else card.bind(p,true))
+	else:
+		button(board,Rect2(93,187,66,30),"거절",decide.bind(p,false))
+		decision = button(board,Rect2(165,187,156,30),"",decide.bind(p,true))
+		selected = p
+		_process(0)
+
+func _process(_dt: float) -> void:
+	if not visible or selected.is_empty(): return
+	var ready: bool = selected.progress>=1
+	var persuade := not ready and attraction()<need(selected)
+	decision.disabled = not view.inside(selected) or not (ready or persuade)
+	decision.text = "고용" if ready else ("설득 · 다이아 %d개"%PERSUADE if persuade else "둘러보는 중")
+	if status.text in ["다이아가 부족해요","저장하지 못했어요"]: return
+	status.text = "여기서 일할래요!" if ready else "매력도 %d / %d"%[attraction(),need(selected)]
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/staff_view.gd,staff_probe.gd,tools/test_staff.gd -Encoding utf8; Select-String -Path shop3d/*.gd -Pattern 'staff\\.|func _caption|func action_button|func _art\\(' | Where-Object Path -NotMatch 'staff.gd'; Get-ChildItem art/blender_ui -Filter *.png -Name; Get-ChildItem .. -Name; Get-Command godot*; Get-ChildItem web -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2022ms:
+extends Node
+
+const Variants = preload("res://shop3d/guest_variants.gd")
+const Walk = preload("res://shop3d/walk.gd")
+var staff
+var sim
+var shop
+var actors := {}
+var leaving := []
+var overlay := Control.new()
+
+func setup(owner_ui) -> void:
+	staff = owner_ui
+	sim = staff.sim
+	shop = staff.shop
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	staff.get_parent().add_child(overlay)
+	staff.get_parent().move_child(overlay,0)
+
+func meter(parent: Control, rect: Rect2, value: float, tint: String) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.show_percentage = false
+	bar.max_value = 1.0
+	bar.step = 0.001
+	bar.value = value
+	bar.add_theme_stylebox_override("background",sim._sbox("eadbc5","835733",1,5))
+	var fill: StyleBoxFlat = sim._sbox(tint,"835733",1,5)
+	# Button padding would add 16 pixels even to a nearly empty meter.
+	fill.set_content_margin_all(0)
+	bar.add_theme_stylebox_override("fill",fill)
+	bar.position = rect.position
+	bar.size = rect.size
+	parent.add_child(bar)
+	return bar
+
+func spawn(p: Dictionary, applicant: bool, index: int) -> Dictionary:
+	var actor: Node3D = shop.model(p.look)
+	if not applicant: Variants.set_employed(actor,true)
+	Walk.new().bind(actor,Variants.model_id(p.look))
+	actor.scale = Vector3.ONE*Variants.size_for(p.look)
+	var a := {"actor":actor,"cell":sim.DOOR,"path":[],"inside":false,"pause":0.0,"bar":null}
+	actor.position = shop.cell_position(sim.DOOR)
+	if applicant:
+		actor.position += Vector3(-4-index*2.8,0,1.2)
+		a.path = [sim.DOOR]
+		a.bar = meter(overlay,Rect2(0,0,34,7),p.progress,"6ed29a")
+	actors[p.title] = a
+	return a
+
+func inside(p: Dictionary) -> bool:
+	return actors.has(p.title) and actors[p.title].inside
+
+func release(p: Dictionary, depart: bool) -> void:
+	if not actors.has(p.title): return
+	var a: Dictionary = actors[p.title]
+	if a.bar: a.bar.queue_free()
+	if not depart:
+		a.bar = null
+		Variants.set_employed(a.actor,true)
+		return
+	actors.erase(p.title)
+	Variants.set_employed(a.actor,false)
+	a.path = sim._path(a.cell,sim.DOOR) if not sim.astar.is_point_solid(a.cell) else [sim.DOOR]
+	a.path.append(sim.DOOR+Vector2i(12,1))
+	leaving.append(a)
+
+func reset_routes() -> void:
+	for a in actors.values()+leaving: a.actor.queue_free()
+	for a in actors.values():
+		if a.bar: a.bar.queue_free()
+	actors.clear()
+	leaving.clear()
+
+func pick(point: Vector2) -> Dictionary:
+	var selected := {}
+	var limit := maxf(15.0,sim.SH*1.45/shop.camera.size)
+	for p in staff.applicants+staff.workers:
+		if not actors.has(p.title): continue
+		var actor: Node3D = actors[p.title].actor
+		if not actor.visible: continue
+		var center: Vector2 = shop.camera.unproject_position(actor.position+Vector3.UP*1.4)
+		var distance := center.distance_to(point)
+		if distance<limit:
+			limit = distance
+			selected = p
+	return selected
+
+func stroll(a: Dictionary, dt: float) -> void:
+	if a.path.is_empty():
+		a.pause -= dt
+		if a.pause<=0:
+			for attempt in 24:
+				var cell := Vector2i(randi_range(0,sim.COLS-1),randi_range(sim.first_row,sim.ROWS-1))
+				if cell==a.cell or sim.astar.is_point_solid(cell): continue
+				a.path = sim._path(a.cell,cell).slice(1)
+				if not a.path.is_empty(): break
+			a.pause = randf_range(0.7,1.7)
+	move(a,dt)
+
+func move(a: Dictionary, dt: float) -> void:
+	var actor: Node3D = a.actor
+	var travel := 0.0
+	if not a.path.is_empty():
+		var target: Vector3 = shop.cell_position(a.path.front())
+		var delta := target-actor.position
+		travel = minf(delta.length(),dt*4.1)
+		if travel>0:
+			actor.rotation.y = lerp_angle(actor.rotation.y,atan2(delta.x,delta.z),1-exp(-14*dt))
+			actor.position = actor.position.move_toward(target,travel)
+		if actor.position.is_equal_approx(target):
+			a.cell = a.path.pop_front()
+			if sim.in_room(a.cell): a.inside = true
+	actor.get_node("Walk").advance(travel/actor.scale.x,dt)
+
+func _process(dt: float) -> void:
+	if not staff: return
+	overlay.visible = not sim.edit_mode
+	for a in actors.values()+leaving: a.actor.visible = not sim.edit_mode
+	if sim.edit_mode: return
+	for a in leaving.duplicate():
+		move(a,dt)
+		if a.path.is_empty():
+			a.actor.queue_free()
+			leaving.erase(a)
+	var desks: Array = staff.desks()
+	for i in staff.workers.size():
+		var p: Dictionary = staff.workers[i]
+		var a: Dictionary = actors.get(p.title,{})
+		if a.is_empty(): a = spawn(p,false,i)
+		if i+1>=desks.size():
+			stroll(a,dt)
+			continue
+		var desk: Dictionary = desks[i+1]
+		var actor: Node3D = a.actor
+		a.cell = desk.cell-sim._ffront(desk)
+		actor.position = shop.cell_position(a.cell)
+		actor.rotation.y = desk.turn*PI/2+0.16
+		actor.get_node("Walk").advance(0,dt)
+		for cu in sim.customers:
+			if cu.state=="pay" and is_same(cu.get("register"),desk):
+				for arm in actor.get_node("Walk").arms: arm.rotation.x = -0.85+sin(cu.wait*13)*0.23
+				break
+	if staff.applicants.is_empty(): return
+	var score: int = staff.attraction()
+	for i in staff.applicants.size():
+		var p: Dictionary = staff.applicants[i]
+		var a: Dictionary = actors.get(p.title,{})
+		if a.is_empty(): a = spawn(p,true,i)
+		stroll(a,dt)
+		var need: int = staff.need(p)
+		if a.inside:
+			p.stay = float(p.get("stay",0.0))+dt
+			if p.stay>=staff.STAY:
+				staff.dismiss(p)
+				return
+			var goal := minf(1.0,float(score)/need) if need>0 else 1.0
+			p.progress = move_toward(p.progress,goal,dt/4.0)
+		a.bar.value = p.progress
+		a.bar.position = shop.camera.unproject_position(a.actor.position+Vector3.UP*3.25)-Vector2(17,7)
+extends Node
+
+var shop
+var sim
+var staff
+var path := "user://staff_test_%s"%Time.get_ticks_usec()
+
+func _ready() -> void:
+	run.call_deferred()
+
+func make_shop() -> void:
+	shop = load("res://shop3d/shop.tscn").instantiate()
+	sim = shop.sim
+	sim.layout_path = path+"_layout.cfg"
+	sim.decor_path = path+"_decor.cfg"
+	get_tree().root.add_child(shop)
+	sim.set_process(false)
+	staff = sim.staff
+	staff.view.set_process(false)
+	sim.weather = "sun"
+	sim.day_t = 48
+	sim._tick_calendar(0)
+	shop.weather_fx._process(0.1)
+
+func shot(id: String) -> void:
+	if DisplayServer.get_name()=="headless": return
+	for i in 5: await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var req := HTTPRequest.new()
+	add_child(req)
+	req.request_raw("http://127.0.0.1:18764/"+id,[],HTTPClient.METHOD_POST,get_viewport().get_texture().get_image().save_png_to_buffer())
+	await req.request_completed
+
+func fixture(kind: String, cell: Vector2i, turn := 0) -> void:
+	var f = sim.make_fixture(kind)
+	sim.furniture.append(f)
+	f.cell = cell
+	f.turn = turn
+	if kind=="shelf":
+		sim._set_section(f,0,"candy")
+		sim._set_section(f,20,"note")
+	if f.has("slots"): f.slots = f.want.duplicate()
+	shop.build_fixture(f)
+
+func run() -> void:
+	make_shop()
+	seed(471)
+	assert(sim.STAFF_CANDIDATES.size()==88)
+	for n in staff.NAMES: assert(n not in staff.GuestNames.values())
+	for i in 3:
+		var counts := [0,0,0,0,0,0,0]
+		for j in 100: counts[staff.roll(i,j)] += 1
+		assert(counts==staff.RATES[i])
+	for r in 7:
+		for i in 100:
+			var stats: Array = staff.generate(r)
+			assert(stats.min()>=0 and stats.max()<=100 and staff.grade(stats)==r)
+	sim.money = 35000
+	sim.decor.gems = 45
+	sim.decor.owned = {"fridge":true,"freezer":true,"note":true}
+	sim._menu_pick("직원 고용")
+	assert(staff.visible)
+	await shot("menu")
+	staff.post(0)
+	assert(sim.money==34500 and staff.applicants.size()==3)
+	staff.post(0)
+	assert(sim.money==34500)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	sim.merchant.tickets = 1
+	staff.post(2)
+	assert(sim.merchant.tickets==0 and sim.decor.gems==45)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	staff.post(1)
+	assert(sim.decor.gems==30)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	fixture("shelf",Vector2i(1,1))
+	fixture("shelf",Vector2i(3,1))
+	fixture("fridge",Vector2i(5,1))
+	fixture("fridge",Vector2i(6,1))
+	fixture("freezer",Vector2i(0,2),1)
+	assert(staff.attraction()==12)
+	for item in sim.decor.ITEMS:
+		sim.decor.owned[item[0]]=true
+		sim.decor.built[item[0]]=true
+	sim.decor.refresh()
+	assert(staff.attraction()==39)
+	sim._set_mode("edit")
+	shop.layout.add_fixture("counter")
+	shop.layout.check(Vector2i(5,4))
+	shop.layout.commit()
+	shop.layout.confirm()
+	sim.set_process(false)
+	assert(not sim.edit_mode and staff.desks().size()==2 and sim.validate()=="")
+	assert(staff.idle_desk().is_empty())
+	staff.post(2)
+	var p0 = staff.applicants[0]
+	p0.look = "seaotter_rose"
+	p0.stats = [89,95,79,86,83]
+	staff.applicants[1].look = "dog_honey"
+	staff.applicants[1].stats = [82,84,71,69,65]
+	staff.applicants[2].look = "rabbit_ash"
+	staff.applicants[2].stats = [100,99,97,90,89]
+	assert(staff.need(p0)==70)
+	sim.merchant.expanded=true
+	assert(staff.need(p0)==140)
+	sim.merchant.expanded=false
+	shop.orbit_distance = 30
+	shop.orbit_yaw = 17
+	shop.orbit_pitch = 33
+	shop.frame_shop()
+	shop._process(2)
+	seed(13)
+	for i in 190: staff.view._process(0.05)
+	# Stop at three separate points in the central aisle for the portrait capture.
+	for i in 3:
+		var a = staff.view.actors[staff.applicants[i].title]
+		a.cell = [Vector2i(3,4),Vector2i(2,3),Vector2i(4,3)][i]
+		a.actor.position = shop.cell_position(a.cell)
+		a.actor.rotation.y = [0.35,0.85,-0.35][i]
+		a.path.clear()
+		a.pause = 1.0
+	staff.view._process(0.05)
+	print("INTERVIEW ",staff.applicants)
+	await shot("interview")
+	shop.focus_tap(shop.camera.unproject_position(staff.view.actors[p0.title].actor.position+Vector3.UP*1.4))
+	assert(staff.visible and staff.selected==p0)
+	await shot("card")
+	staff.decision.pressed.emit()
+	assert(staff.workers.size()==1 and sim.decor.gems==2 and staff.payroll()==24000)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	for i in 230: staff.view._process(0.05)
+	assert(staff.view.actors[p0.title].actor.has_node("Torso/Body/StaffApron"))
+	var desk = staff.desks()[1]
+	var cu := {"register":desk}
+	assert(is_equal_approx(staff.seconds(cu,false),0.55))
+	assert(is_equal_approx(staff.seconds(cu,true),0.76))
+	assert(is_equal_approx(staff.fill_factor(),0.57))
+	assert(is_equal_approx(staff.bonus(cu,0),0.0445) and is_equal_approx(staff.bonus(cu,4),0.0415))
+	staff.turn = 0
+	for counter in staff.desks():
+		sim._spawn_customer()
+		var c = sim.customers.back()
+		c.animal = "bear_trip" if is_same(counter,desk) else "dog"
+		c.pos = Vector2(sim._stand_cell(counter))
+		c.cell = Vector2i(c.pos)
+		c.path = []
+		sim.furniture[1].slots[sim.customers.size()-1] = ""
+		c.item = sim._item("candy")
+		c.state = "topay"
+		sim._update_customer(c,0.05)
+		assert(c.state=="pay")
+	var buyer = sim.customers.back()
+	assert(is_same(buyer.register,desk))
+	shop.close = true
+	shop.orbit_distance = 18
+	shop.orbit_yaw = 38
+	shop.orbit_pitch = 28
+	shop.pan = shop.world_point(Vector2(4.6,4.3))-Vector3.UP*1.4
+	shop.frame_shop()
+	shop._process(2)
+	staff.view._process(0.05)
+	await shot("work")
+	print('PROBE DONE')
+extends SceneTree
+
+var shop
+var sim
+var staff
+var path := "res://.godot/staff_test_%s"%Time.get_ticks_usec()
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func make_shop() -> void:
+	shop = load("res://shop3d/shop.tscn").instantiate()
+	sim = shop.sim
+	sim.layout_path = path+"_layout.cfg"
+	sim.decor_path = path+"_decor.cfg"
+	root.add_child(shop)
+	sim.set_process(false)
+	staff = sim.staff
+	staff.view.set_process(false)
+	sim.weather = "sun"
+	sim.day_t = 48
+	sim._tick_calendar(0)
+	shop.weather_fx._process(0.1)
+
+func shot(id: String) -> void:
+	if DisplayServer.get_name()=="headless": return
+	for i in 5: await process_frame
+	await RenderingServer.frame_post_draw
+	assert(root.get_texture().get_image().save_png("res://outputs/staff_"+id+".png")==OK)
+
+func check_rates() -> void:
+	for label in staff.board.find_children("*","Label",true,false):
+		assert("%" not in label.text)
+	var menu: Image
+	if DisplayServer.get_name()!="headless":
+		await RenderingServer.frame_post_draw
+		menu = root.get_texture().get_image()
+	staff.board.get_node("staff_help").pressed.emit()
+	var expected := []
+	for rates in staff.RATES:
+		for j in range(rates.size()-1,-1,-1):
+			if rates[j]: expected.append_array([staff.GRADES[j],"%d%%"%rates[j]])
+	var actual := []
+	for label in staff.board.find_children("*","Label",true,false):
+		if label.text in staff.GRADES or "%" in label.text: actual.append(label.text)
+	assert(actual==expected)
+	if menu:
+		for i in 5: await process_frame
+		await RenderingServer.frame_post_draw
+		var rates := root.get_texture().get_image()
+		var size := menu.get_size()
+		var pair := Image.create_empty(size.x*2,size.y,false,menu.get_format())
+		pair.blit_rect(menu,Rect2i(Vector2i.ZERO,size),Vector2i.ZERO)
+		pair.blit_rect(rates,Rect2i(Vector2i.ZERO,size),Vector2i(size.x,0))
+		assert(pair.save_png("res://outputs/staff_rates.png")==OK)
+	staff.board.find_children("*","Button",true,false)[0].pressed.emit()
+	assert(staff.board.has_node("staff_help") and staff.applicants.is_empty())
+
+func fixture(kind: String, cell: Vector2i, turn := 0) -> void:
+	var f = sim.make_fixture(kind)
+	sim.furniture.append(f)
+	f.cell = cell
+	f.turn = turn
+	if kind=="shelf":
+		sim._set_section(f,0,"candy")
+		sim._set_section(f,20,"note")
+	if f.has("slots"): f.slots = f.want.duplicate()
+	shop.build_fixture(f)
+
+func run() -> void:
+	make_shop()
+	seed(471)
+	assert(sim.STAFF_CANDIDATES.size()==88)
+	for n in staff.NAMES: assert(n not in staff.GuestNames.values())
+	for i in 3:
+		var counts := [0,0,0,0,0,0,0]
+		for j in 100: counts[staff.roll(i,j)] += 1
+		assert(counts==staff.RATES[i])
+	for r in 7:
+		for i in 100:
+			var stats: Array = staff.generate(r)
+			assert(stats.min()>=0 and stats.max()<=100 and staff.grade(stats)==r)
+	sim.money = 35000
+	sim.decor.gems = 45
+	sim.decor.owned = {"fridge":true,"freezer":true,"note":true}
+	sim._menu_pick("직원 고용")
+	assert(staff.visible)
+	if "--rates" in OS.get_cmdline_user_args():
+		for i in 5: await process_frame
+		await check_rates()
+		print("RATES PASS")
+		quit()
+		return
+	await shot("menu")
+	await check_rates()
+	staff.post(0)
+	assert(sim.money==34500 and staff.applicants.size()==3)
+	staff.post(0)
+	assert(sim.money==34500)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	sim.merchant.tickets = 1
+	staff.post(2)
+	assert(sim.merchant.tickets==0 and sim.decor.gems==45)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	staff.post(1)
+	assert(sim.decor.gems==30)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	fixture("shelf",Vector2i(1,1))
+	fixture("shelf",Vector2i(3,1))
+	fixture("fridge",Vector2i(5,1))
+	fixture("fridge",Vector2i(6,1))
+	fixture("freezer",Vector2i(0,2),1)
+	assert(staff.attraction()==12)
+	for item in sim.decor.ITEMS:
+		sim.decor.owned[item[0]]=true
+		sim.decor.built[item[0]]=true
+	sim.decor.refresh()
+	assert(staff.attraction()==39)
+	sim._set_mode("edit")
+	shop.layout.add_fixture("counter")
+	shop.layout.check(Vector2i(5,4))
+	shop.layout.commit()
+	shop.layout.confirm()
+	sim.set_process(false)
+	assert(not sim.edit_mode and staff.desks().size()==2 and sim.validate()=="")
+	assert(staff.idle_desk().is_empty())
+	staff.post(2)
+	var p0 = staff.applicants[0]
+	p0.look = "seaotter_rose"
+	p0.stats = [89,95,79,86,83]
+	staff.applicants[1].look = "dog_honey"
+	staff.applicants[1].stats = [82,84,71,69,65]
+	staff.applicants[2].look = "rabbit_ash"
+	staff.applicants[2].stats = [100,99,97,90,89]
+	assert(staff.need(p0)==70)
+	sim.merchant.expanded=true
+	assert(staff.need(p0)==140)
+	sim.merchant.expanded=false
+	shop.orbit_distance = 30
+	shop.orbit_yaw = 17
+	shop.orbit_pitch = 33
+	shop.frame_shop()
+	shop._process(2)
+	seed(13)
+	for i in 190: staff.view._process(0.05)
+	# Stop at three separate points in the central aisle for the portrait capture.
+	for i in 3:
+		var a = staff.view.actors[staff.applicants[i].title]
+		a.cell = [Vector2i(3,4),Vector2i(2,3),Vector2i(4,3)][i]
+		a.actor.position = shop.cell_position(a.cell)
+		a.actor.rotation.y = [0.35,0.85,-0.35][i]
+		a.path.clear()
+		a.pause = 1.0
+	staff.view._process(0.05)
+	print("INTERVIEW ",staff.applicants)
+	await shot("interview")
+	shop.focus_tap(shop.camera.unproject_position(staff.view.actors[p0.title].actor.position+Vector3.UP*1.4))
+	assert(staff.visible and staff.selected==p0)
+	await shot("card")
+	staff.decision.pressed.emit()
+	assert(staff.workers.size()==1 and sim.decor.gems==2 and staff.payroll()==24000)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	for i in 230: staff.view._process(0.05)
+	assert(staff.view.actors[p0.title].actor.has_node("Torso/Body/StaffApron"))
+	var desk = staff.desks()[1]
+	var cu := {"register":desk}
+	assert(is_equal_approx(staff.seconds(cu,false),0.55))
+	assert(is_equal_approx(staff.seconds(cu,true),0.76))
+	assert(is_equal_approx(staff.fill_factor(),0.57))
+	assert(is_equal_approx(staff.bonus(cu,0),0.0445) and is_equal_approx(staff.bonus(cu,4),0.0415))
+	staff.turn = 0
+	for counter in staff.desks():
+		sim._spawn_customer()
+		var c = sim.customers.back()
+		c.animal = "bear_trip" if is_same(counter,desk) else "dog"
+		c.pos = Vector2(sim._stand_cell(counter))
+		c.cell = Vector2i(c.pos)
+		c.path = []
+		sim.furniture[1].slots[sim.customers.size()-1] = ""
+		c.item = sim._item("candy")
+		c.state = "topay"
+		sim._update_customer(c,0.05)
+		assert(c.state=="pay")
+	var buyer = sim.customers.back()
+	assert(is_same(buyer.register,desk))
+	shop.close = true
+	shop.orbit_distance = 18
+	shop.orbit_yaw = 38
+	shop.orbit_pitch = 28
+	shop.pan = shop.world_point(Vector2(4.6,4.3))-Vector3.UP*1.4
+	shop.frame_shop()
+	shop._process(2)
+	staff.view._process(0.05)
+	await shot("work")
+	var previous = sim.money
+	sim._update_customer(buyer,0.56)
+	assert(buyer.state=="exit" and sim.money==previous+buyer.item.price)
+	previous = sim.money
+	sim.day_t = sim.DAY_LEN-0.1
+	sim._tick_calendar(0.2)
+	assert(sim.money==previous-24000)
+	staff.post(0)
+	var balance = sim.money
+	var saved = staff.applicants.duplicate(true)
+	shop.free()
+	make_shop()
+	print("RESTORE ",staff.workers.size()," ",staff.applicants==saved," ",sim.money," ",balance," ",staff.desks().size())
+	assert(staff.workers.size()==1 and staff.applicants==saved and sim.money==balance and staff.desks().size()==2)
+	staff.view._process(0.05)
+	staff.card(staff.workers[0],true)
+	staff.decide(staff.workers[0],false)
+	assert(staff.payroll()==0 and staff.idle_desk().is_empty())
+	var willing = staff.applicants[0]
+	willing.stats = [40,40,40,40,40]
+	var gems = sim.decor.gems
+	for i in 300: staff.view._process(0.05)
+	assert(willing.progress==1.0)
+	staff.card(willing)
+	assert(staff.decision.text=="고용" and not staff.decision.disabled)
+	staff.decision.pressed.emit()
+	assert(staff.workers==[willing] and sim.decor.gems==gems)
+	staff.view._process(0.05)
+	var refused = staff.applicants[0]
+	refused.stats = [100,100,100,100,100]
+	staff.view._process(1.0)
+	sim.decor.gems = 0
+	staff.card(refused)
+	staff.decision.pressed.emit()
+	assert(staff.applicants.has(refused) and sim.decor.gems==0)
+	assert(staff.status.text=="다이아가 부족해요")
+	print("STAFF PASS")
+	quit()
+
+shop3d\decor.gd:47:		sim.staff.restore(cfg)
+shop3d\decor.gd:98:func action_button(parent: Control, area: Rect2, title: String) -> Button:
+shop3d\decor.gd:408:	sim.staff.write(cfg)
+shop3d\delivery.gd:215:		await animate(0.34 * sim.staff.fill_factor(),func(t):
+shop3d\layout.gd:264:	var counters: Array = sim.staff.desks()
+shop3d\shop.gd:248:	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible 
+or sim.merchant.panel.visible: return
+shop3d\shop.gd:302:	if sim.staff.hit(point): return
+shop3d\simulation.gd:5:var staff := preload("res://shop3d/staff.gd").new()
+shop3d\simulation.gd:42:	staff.setup(self)
+shop3d\simulation.gd:194:		money -= staff.payroll()
+shop3d\simulation.gd:419:		var desk: Dictionary = staff.idle_desk()
+shop3d\simulation.gd:600:		cu.wait = staff.seconds(cu,hour()>=19.0)
+shop3d\simulation.gd:619:	if randf() < 0.15 + staff.bonus(cu,4):
+shop3d\simulation.gd:626:	if randf() >= (rule[1]-extra)/100.0 + _charm_bonus() + staff.bonus(cu,0): return
+shop3d\simulation.gd:639:	menu_alert.visible = unread or research_unread or not staff.applicants.is_empty()
+shop3d\simulation.gd:872:		staff.reset_routes()
+shop3d\simulation.gd:911:			staff.open()
+shop3d\staff_view.gd:14:	sim = staff.sim
+shop3d\staff_view.gd:15:	shop = staff.shop
+shop3d\staff_view.gd:17:	staff.get_parent().add_child(overlay)
+shop3d\staff_view.gd:18:	staff.get_parent().move_child(overlay,0)
+shop3d\staff_view.gd:78:	for p in staff.applicants+staff.workers:
+shop3d\staff_view.gd:126:	var desks: Array = staff.desks()
+shop3d\staff_view.gd:127:	for i in staff.workers.size():
+shop3d\staff_view.gd:128:		var p: Dictionary = staff.workers[i]
+shop3d\staff_view.gd:144:	if staff.applicants.is_empty(): return
+shop3d\staff_view.gd:145:	var score: int = staff.attraction()
+shop3d\staff_view.gd:146:	for i in staff.applicants.size():
+shop3d\staff_view.gd:147:		var p: Dictionary = staff.applicants[i]
+shop3d\staff_view.gd:151:		var need: int = staff.need(p)
+shop3d\staff_view.gd:154:			if p.stay>=staff.STAY:
+shop3d\staff_view.gd:155:				staff.dismiss(p)
+03_calendar.png
+04_menu.png
+05_shop.png
+06_rating.png
+07_order.png
+08_build.png
+09_alert.png
+apollo.png
+bakery_case.png
+bananamilk.png
+basket_stack.png
+battery.png
+boardgame.png
+bottle.png
+bubbles.png
+can.png
+candy.png
+cardpack.png
+coffee_counter.png
+coin.png
+counter_deluxe.png
+cupcoffee.png
+cupramen.png
+cvsnack.png
+dalgona.png
+diamond.png
+drink.png
+energybar.png
+eraser.png
+frame.png
+freezer_icecream.png
+freezer_upright.png
+fridge_double.png
+fridge_triple.png
+frozen.png
+gonggi.png
+gum.png
+hotbar.png
+icecream.png
+jelly.png
+jjondeugi.png
+lunchbox.png
+magazine_rack.png
+marbles.png
+mechpencil.png
+melodica.png
+menu_decor.png
+menu_guest.png
+menu_panel.png
+menu_record.png
+menu_row.png
+menu_setting.png
+menu_shop.png
+menu_staff.png
+microwave_counter.png
+note.png
+paperdoll.png
+pen.png
+ppopai.png
+produce_stand.png
+pudding.png
+ramen.png
+rccar.png
+recorder.png
+recycling_station.png
+riceball.png
+sandwich.png
+shampoo.png
+shelf_candy.png
+shelf_double.png
+shelf_endcap.png
+shelf_metal.png
+shelf_wall.png
+slush_counter.png
+snack.png
+soccerball.png
+staff_card.png
+staff_help.png
+tissue.png
+top.png
+ttakji.png
+umbrella.png
+umbrella_stand.png
+warmer.png
+water.png
+xylophone.png
+yoyo.png
+.claude
+.codex-attachments
+ai-office
+gumeong
+gumeong-iso
+outputs
+templates
+work
+.gitignore
+README.md
+참고_고양이_앞옆뒤.png
+참고_물품.png
+캐릭터_앞모습.png
+index.apple-touch-icon.png
+index.apple-touch-icon.png.import
+index.audio.position.worklet.js
+index.audio.worklet.js
+index.html
+index.icon.png
+index.icon.png.import
+index.js
+index.pck
+index.png
+index.png.import
+index.wasm
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem ..\\work, ..\\templates -Name | Select-String 'godot|web|build|export'; Get-ChildItem C:\\Users\\jjh45 -Filter '*godot*.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 8 FullName;" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 268ms:
+
+export_shop.py
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content ..\\README.md -Encoding UTF8 -TotalCount 35; Get-Content shop3d/simulation.gd -Encoding UTF8 -TotalCount 65; Get-Content shop3d/decor.gd -Encoding UTF8 | Select-Object -Index (94..121+392..432); Select-String -Path main.gd,shop3d/regulars.gd -Pattern 'func _caption|func _art\\(|portrait|regulars/|circle|func _notification' -Context 1,10; Get-Content export_presets.cfg -TotalCount 24; Get-ChildItem C:\\ -Name; Get-ChildItem ..\\work -Name | Select-Object -First 35; Get-Command rg,python,node" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1792ms:
+# 구멍가게 키우기 3D
+
+동물 손님들이 찾아오는 작은 구멍가게를 키워 편의점, 마트, 백화점까지 넓혀 가는 모바일 경영 게임입니다. Godot 4로 만들었고, 웹으로도 내보낼 수 있습니다.
+
+## 폴더
+
+| 폴더 | 내용 |
+|---|---|
+| `gumeong-iso/` | 3D 게임 본체 (Godot 4 프로젝트, 메인 장면 `res://shop3d/shop.tscn`) |
+| `gumeong/` | 예전 정면 시점 게임 (원작, 효과음 원본 포함) |
+| `ai-office/` | 개발 사무실 화면 (팀 대화 기록, 할 일 목록) |
+
+## 게임 흐름
+
+- 하루가 곧 한 달이고, 4분(낮 2분 + 밤 2분)입니다. 사탕 하나와 1,500원으로 시작합니다.
+- 손님 동물은 23종, 모습은 96가지입니다. 무작위로 찾아오고, 동네 손님(1~20번)이 자주 옵니다.
+- 손님이 만족하며 여러 번 사면 확률로 단골이 됩니다. 뒷번호 손님일수록 단골이 되기 어렵습니다.
+- 단골 수가 늘면 새 물품이 물품 연구에 생깁니다. 다이아로 연구하면 발주할 수 있습니다.
+- 다이아는 평상 손님(한 달 최대 4개), 팁, 단골 보상, 1년 보상으로 얻습니다.
+- 매년 3월에는 독수리 장사꾼이 스포츠카를 타고 와서 반 달 동안 특별 물품, 가구, 확장공사권을 팝니다.
+- 확장공사권과 다이아 10개, 10만 원으로 2달짜리 공사를 하면 가게가 그 자리에서 편의점으로 넓어집니다.
+
+## 실행
+
+1. Godot 4.7에서 `gumeong-iso/project.godot`을 엽니다.
+2. 실행(F5)하거나, 웹으로 내보내려면 아래 명령을 씁니다.
+
+```
+godot --headless --path gumeong-iso --export-release "Web" web/index.html
+```
+
+## 만드는 중
+
+직원 고용(알바 공고, 면접, 스탯 카드, 월급), 가구 매력도, 대회(8월 신청, 12월 결과), 편의점 다음 단계 확장.
+extends "res://main.gd"
+
+var GUESTS := preload("res://shop3d/regulars.gd").NAMES.keys()
+var STAFF_CANDIDATES := GUESTS.filter(preload("res://shop3d/guest_variants.gd").can_hire)
+var staff := preload("res://shop3d/staff.gd").new()
+var merchant := preload("res://shop3d/merchant.gd").new()
+const Decor = preload("res://shop3d/decor.gd")
+var decor: Decor
+var decor_path := "user://shop_decor_v1.cfg"
+const PATIENCE := 16.0
+const REGULAR_RULES := [[3,30],[4,25],[5,20],[6,15],[8,10]]
+const MILESTONES := {5:3,10:5,30:10}
+var members := {}
+var favorites := {}
+var research_unread := false
+var purchases := {}
+var regular_unread := false
+var regulars := preload("res://shop3d/regulars.gd").new()
+var saved_slots := []
+var display_order := [] # 이전 저장 형식
+const FIXTURE_COST := {"counter":1000,"shelf":500,"fridge":1000,"freezer":1500}
+const PER_PRODUCT := 10 * 2
+
+func _build_room() -> void:
+	pass
+
+func _unhandled_input(_event: InputEvent) -> void:
+	pass
+
+func _ready() -> void:
+	super()
+	decor = Decor.new()
+	decor.save_path = decor_path
+	add_child(decor)
+	var stock := decor.setup(self,get_parent().get_node("Yard"))
+	ShopAudio.set_night(hour() >= 19.0)
+	_refresh_hud()
+	_refresh_clock()
+	hud_root.get_parent().add_child(regulars)
+	regulars.setup(self)
+	hud_root.get_parent().add_child(staff)
+	staff.setup(self)
+	hide()
+	cam.enabled = false
+	restore_layout()
+	_restore_slots(stock)
+	# 이전 저장의 합산 재고 및 계산 전 손님이 집은 상품을 복원한다.
+	var refund := 0
+	for id in stock:
+		if stock[id] > 0:
+			refund += _put_stock(id, stock[id]) * _item(id).cost
+	var deliveries := pending.duplicate()
+	pending.clear()
+	for id in deliveries:
+		pending[id] = deliveries[id]
+		var shipment: Dictionary = pending[id]
+		var n := _order_amount(id, shipment.remaining)
+		if not shipment.free: refund += (shipment.remaining - n) * _item(id).cost
+		shipment.amount = n
+		shipment.remaining = n
+		if n == 0: pending.erase(id)
+	money += refund
+	if refund > 0 or decor.new_favorites:
+		_save_stock()
+	decor.refresh()
+	refresh()
+	return stock
+
+func action_button(parent: Control, area: Rect2, title: String) -> Button:
+	var b := Button.new()
+	sim._gold_btn(b)
+	b.add_theme_font_size_override("font_size",14)
+	b.position = area.position
+	b.size = area.size
+	b.text = title
+	parent.add_child(b)
+	return b
+
+var previews := {}
+
+# Render each catalog model once, isolated from the shop's weather and lighting.
+func preview_texture(id: String) -> Texture2D:
+	if previews.has(id): return previews[id]
+	var view := SubViewport.new()
+	view.size = Vector2i(336,174)
+	view.transparent_bg = true
+	view.own_world_3d = true
+	view.msaa_3d = Viewport.MSAA_4X
+	view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(view)
+	var shop = sim.get_parent()
+	if id in ["move","counter_deluxe"]:
+		shop.model("counter" if id=="move" else "furniture/counter_deluxe",view)
+			b.text = "확장 공사 중" if busy else "공사권   +          10  +  100,000원   ·   착공"
+			continue
+		var cost: Label=b.get_node("Price/Cost")
+		b.disabled = false
+		if id=="move": cost.text="이동 · 회전"
+		elif sim.equipment(id):
+			b.disabled=sim.money<sim.cost_of(id)
+			cost.text=sim._comma(sim.cost_of(id))+"원" + (" · 부족" if b.disabled else "")
+		else:
+			b.disabled=built.has(id)
+			cost.text="설치됨" if b.disabled else "바로 설치"
+
+func save() -> bool:
+	var cfg := ConfigFile.new()
+	sim.merchant.write(cfg)
+	sim.staff.write(cfg)
+	cfg.set_value("guests", "satisfied", sim.purchases)
+	cfg.set_value("guests","members",sim.members)
+	cfg.set_value("guests","favorites",sim.favorites)
+	cfg.set_value("guests","research_unread",sim.research_unread)
+	cfg.set_value("built","counter_deluxe",built.has("counter_deluxe"))
+	cfg.set_value("guests", "unread", sim.regular_unread)
+	cfg.set_value("stock", "slots", sim.furniture.map(func(f): return f.get("slots", [])))
+	cfg.set_value("wallet","gems",gems)
+	cfg.set_value("calendar","year",sim.year)
+	cfg.set_value("calendar","month",sim.month)
+	cfg.set_value("calendar","elapsed",sim.day_t)
+	cfg.set_value("calendar","platform",platform_gems)
+	cfg.set_value("wallet", "money", sim.money)
+	for id in owned: cfg.set_value("owned",id,true)
+	for item in ITEMS: cfg.set_value("built",item[0],built.has(item[0]))
+	for it in sim.ITEMS:
+		var count: int = sim._stock_count(it.id)
+		# 재시작하면 계산 전 손님이 사라지므로 집어 든 물건을 재고에 포함한다.
+		for cu in sim.customers:
+			if cu.state in ["topay", "pay"] and cu.item != null and cu.item.get("id") == it.id:
+				count += 1
+		if count > 0: cfg.set_value("stock", it.id, count)
+	for id in sim.pending:
+		cfg.set_value("delivery", id, sim.pending[id].remaining)
+		cfg.set_value("free", id, sim.pending[id].free)
+
+  main.gd:806:
+> main.gd:807:func _caption(parent: Control, title: String, area: Rect2, px := 14) -> Label:
+  main.gd:808:	var label := _hud_label(title,px)
+  main.gd:809:	label.position = area.position
+  main.gd:810:	label.size = area.size
+  main.gd:811:	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+  main.gd:812:	parent.add_child(label)
+  main.gd:813:	return label
+  main.gd:814:
+  main.gd:815:var gem_label: Label
+  main.gd:816:
+  main.gd:817:func _hud_label(t: String, size := 15) -> Label:
+  main.gd:848:
+> main.gd:849:func _art(parent: Control, id: String, area: Rect2) -> TextureRect:
+  main.gd:850:	var art := TextureRect.new()
+  main.gd:851:	art.texture = load(HUD_ART+id+".png")
+  main.gd:852:	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+  main.gd:853:	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+  main.gd:854:	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+  main.gd:855:	art.position = area.position
+  main.gd:856:	art.size = area.size
+  main.gd:857:	parent.add_child(art)
+  main.gd:858:	return art
+  main.gd:859:
+  shop3d\regulars.gd:100:		var face := TextureRect.new()
+> shop3d\regulars.gd:101:		face.texture = load("res://art/regulars/"+id+".png")
+  shop3d\regulars.gd:102:		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+  shop3d\regulars.gd:103:		face.position = Vector2(2,3)
+  shop3d\regulars.gd:104:		face.size = Vector2(80,80)
+  shop3d\regulars.gd:105:		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+  shop3d\regulars.gd:106:		photo.add_child(face)
+  shop3d\regulars.gd:107:	else:
+  shop3d\regulars.gd:108:		var mark: Label = sim._caption(photo, "?", Rect2(0,0,84,84), 36)
+  shop3d\regulars.gd:109:		mark.add_theme_color_override("font_color", Color("ba9166"))
+  shop3d\regulars.gd:110:		mark.add_theme_color_override("font_outline_color", Color("ba9166"))
+  shop3d\regulars.gd:111:	var label: Label = sim._caption(frame, NAMES[id] if known else "???", Rect2(0,87,90,26), 14)
+[preset.0]
+
+name="Web"
+platform="Web"
+runnable=true
+dedicated_server=false
+custom_features=""
+export_filter="all_resources"
+include_filter="fonts/*.txt"
+exclude_filter="art/blender_ui/*.blend,outputs/*,tools/*,docs/*,web/*,art/opening/concept.png,staff_probe.*"
+export_path="web/index.html"
+patch_list=Array[Dictionary]([])
+
+[preset.0.options]
+
+custom_template/debug=""
+custom_template/release=""
+variant/extensions_support=false
+variant/thread_support=false
+vram_texture_compression/for_desktop=true
+vram_texture_compression/for_mobile=false
+html/export_icon=true
+html/canvas_resize_policy=2
+html/focus_canvas_on_start=true
+AMD
+boot
+farm_timer
+iMyfone
+inetpub
+Kakaogames
+LDPlayer
+lotto_app
+Nexon
+out
+PerfLogs
+Program Files
+Program Files (x86)
+Riot Games
+Temp
+UnityProjects
+Users
+Windows
+Windows.old
+XboxGames
+appverifUI.dll
+audio.log
+Reflect_Install.log
+vfcompat.dll
+gait
+trip_film
+check_business.gd
+check_shop.gd
+check_street.gd
+delivery.py
+export_shop.py
+front_check.gd
+gallery.gd
+input_shop.gd
+layout-39668.cfg
+layout-41020.cfg
+layout-44448.cfg
+outfits.gd
+raccoon.py
+run_delivery.gd
+shop.py
+shop_assets.py
+shop_large.py
+test_controls.gd
+test_layout.gd
+test_zoom.gd
+van.py
+van_view.gd
+verify_cold.gd
+walk_preview.gd
+Get-Command : 'python' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다
+음 다시 시도하십시오.
+위치 줄:2 문자:478
++ ... m ..\work -Name | Select-Object -First 35; Get-Command rg,python,node
++                                                ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+
+Path               : C:\Users\jjh45\AppData\Local\Microsoft\WinGet\Links\rg.exe
+Extension          : .exe
+Definition         : C:\Users\jjh45\AppData\Local\Microsoft\WinGet\Links\rg.exe
+Source             : C:\Users\jjh45\AppData\Local\Microsoft\WinGet\Links\rg.exe
+Version            : 0.0.0.0
+Visibility         : Public
+OutputType         : {System.String}
+Name               : rg.exe
+CommandType        : Application
+ModuleName         : 
+Module             : 
+RemotingCapability : PowerShell
+Parameters         : 
+ParameterSets      : 
+HelpUri            : 
+FileVersionInfo    : File:             C:\Users\jjh45\AppData\Local\Microsoft\WinGet\Links\rg.exe
+                     InternalName:     
+                     OriginalFilename: 
+                     FileVersion:      
+                     FileDescription:  
+                     Product:          
+                     ProductVersion:   
+                     Debug:            False
+                     Patched:          False
+                     PreRelease:       False
+                     PrivateBuild:     False
+                     SpecialBuild:     False
+                     Language:         
+                     
+
+
+Path               : C:\Program Files\nodejs\node.exe
+Extension          : .exe
+Definition         : C:\Program Files\nodejs\node.exe
+Source             : C:\Program Files\nodejs\node.exe
+Version            : 24.19.0.0
+Visibility         : Public
+OutputType         : {System.String}
+Name               : node.exe
+CommandType        : Application
+ModuleName         : 
+Module             : 
+RemotingCapability : PowerShell
+Parameters         : 
+ParameterSets      : 
+HelpUri            : 
+FileVersionInfo    : File:             C:\Program Files\nodejs\node.exe
+                     InternalName:     node
+                     OriginalFilename: node.exe
+                     FileVersion:      24.19.0
+                     FileDescription:  Node.js JavaScript Runtime
+                     Product:          Node.js
+                     ProductVersion:   24.19.0
+                     Debug:            False
+                     Patched:          False
+                     PreRelease:       False
+                     PrivateBuild:     False
+                     SpecialBuild:     False
+                     Language:         영어(미국)
+                     
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem ..\\templates -Recurse | Select-Object -First 15 FullName; Get-ChildItem \""'$env:APPDATA'"\\Godot\\export_templates\" -Recurse -Filter web_release.zip; Get-Content shop3d/regulars.gd -Encoding utf8 | Select-Object -Index (85..100); Get-Content project.godot -TotalCount 42; rg --files --hidden -g '*[Gg]odot*.exe' -g 'web_release.zip' C:\\Users\\jjh45 C:\\Temp 'C:\\Program Files' 2>"'$null' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 2521ms:
+
+FullName                                                                                    
+--------                                                                                    
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\templates\android_debug.apk           
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\templates\android_release.apk         
+C:\Users\jjh45\AppData\Roaming\Godot\export_templates\4.7.2.stable\web_release.zip          
+C:\Users\jjh45\AppData\Roaming\Godot\export_templates\4.7.2.stable\templates\web_release.zip
+
+func _card(sim, id: String, known: bool) -> Panel:
+	var frame := Panel.new()
+	frame.set_meta("known", known)
+	frame.custom_minimum_size = Vector2(90, 116)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_theme_stylebox_override("panel", sim._soft("fffaf0","daa66b",10))
+	var photo := Panel.new()
+	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	photo.position = Vector2(3,3)
+	photo.size = Vector2(84,84)
+	photo.add_theme_stylebox_override("panel", sim._sbox("ffe6ae" if known else "f1dfc3","e6c699",1,8))
+	frame.add_child(photo)
+	if known:
+		var face := TextureRect.new()
+		face.texture = load("res://art/regulars/"+id+".png")
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="援щ찉媛寃??ㅼ슦湲?(?꾩씠?뚮찓?몃┃)"
+run/main_scene="res://shop3d/opening.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+ShopAudio="*res://shop3d/audio.gd"
+
+[display]
+
+window/size/viewport_width=360
+window/size/viewport_height=640
+window/size/window_width_override=360
+window/size/window_height_override=640
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep_width"
+window/handheld/orientation=1
+
+[filesystem]
+
+import/blender/enabled=false
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
+2d/snap/snap_2d_transforms_to_pixel=true
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Process *godot* | Select-Object Path; Get-ChildItem C:\\Users\\jjh45\\Downloads -Filter '*godot*'; Get-ChildItem -Path C:\\Users\\jjh45\\Documents\\Codex -Recurse -Filter '*godot*.exe' -ErrorAction SilentlyContinue | Format-List FullName; Get-Content .godot/editor/project_metadata.cfg -TotalCount 15; Get-Content main.gd -Encoding utf8 | Select-Object -Index (816..834); rg 'DOOR :=|func in_room|func _path|SH :=' main.gd shop3d/simulation.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 9575ms:
+
+
+    디렉터리: C:\Users\jjh45\Downloads
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2026-12-08   오후 5:32                Godot_v4.7.2-stable_win64.exe                                        
+-a----        2026-12-02   오후 6:59       86013866 Godot_v4.7.2-stable_win64.exe.zip                                    
+
+
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-09\rlt\work\godot\Godot_v4.7.2-stable_win64.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-09\rlt\work\godot\Godot_v4.7.2-stable_win64_console.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2-stable_win64.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2-stable_win64_conso
+           le.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\localengine\Godot_v4.7.2-stable_win
+           64.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\localengine\Godot_v4.7.2-stable_win
+           64_console.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\menu_engine\Godot_v4.7.2-stable_win
+           64.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\menu_engine\Godot_v4.7.2-stable_win
+           64_console.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\pedestrian-test\Godot_v4.7.2-stable
+           _win64.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\pedestrian-test\Godot_v4.7.2-stable
+           _win64_console.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\slot_engine\Godot_v4.7.2-stable_win
+           64.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\slot_engine\Godot_v4.7.2-stable_win
+           64_console.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\weather-engine\Godot_v4.7.2-stable_
+           win64.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\weather-engine\Godot_v4.7.2-stable_
+           win64_console.exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\yard-test\Godot_v4.7.2-stable_win64
+           .exe
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\yard-test\Godot_v4.7.2-stable_win64
+           _console.exe
+
+
+
+[game_view]
+
+select_mode=0
+
+[editor_metadata]
+
+executable_path="C:/Users/jjh45/AppData/Local/Temp/staff-godot/Godot_v4.7.2-stable_win64.exe"
+
+[recent_files]
+
+scenes=["res://shop3d/opening.tscn", "res://shop3d/shop.tscn", "res://main.tscn"]
+func _hud_label(t: String, size := 15) -> Label:
+	var l := Label.new(); l.text = t; l.add_theme_constant_override("outline_size",1); l.add_theme_color_override("font_outline_color",Color(C_TEXT)); l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color(C_TEXT))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+func _season() -> String:
+	if month >= 3 and month <= 5: return "봄"
+	if month >= 6 and month <= 8: return "여름"
+	if month >= 9 and month <= 11: return "가을"
+	return "겨울"
+
+func _pick_weather() -> void:
+	var pool: Array = {"봄": ["sun", "sun", "cloud", "rain"], "여름": ["sun", "sun", "rain", "rain", "cloud"],
+		"가을": ["sun", "cloud", "cloud", "rain"], "겨울": ["snow", "snow", "cloud", "sun"]}[_season()]
+	weather = pool[randi() % pool.size()]
+
+func _money_short(v: int) -> String:
+	if v < 0: return "-" + _money_short(-v)
+main.gd:const DOOR := Vector2i(3, 7)   # 가게 입구 바로 밖 인도 칸 (안쪽은 (3, 6))
+main.gd:func in_room(c: Vector2i) -> bool:
+main.gd:func _path(a: Vector2i, b: Vector2i) -> Array:
+main.gd:var SH := 640.0
+
+codex
+현재는 지원자 한 명이 40초를 채울 때마다 저장 목록에서도 그 사람을 지웁니다. 퇴장한 지원자의 만족도를 보존하고, 세 명 모두 퇴장 동작을 마친 뒤에만 고용과 설득을 열겠습니다. 설득 비용은 기존 설정인 다이아 3개를 유지합니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem .godot/bin -Name; Get-ChildItem .godot/bin -Filter web_release.zip -Recurse; rg -A8 'func _path|func in_room|func _gold_btn' main.gd; rg 'save\\(|_notification' shop3d/simulation.gd; Get-Content shop3d/art_button.gd -TotalCount 45; Get-ChildItem .godot -Name | Select-String 'staff|web'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 334ms:
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64_console.exe
+func in_room(c: Vector2i) -> bool:
+	return c.x >= 0 and c.y >= first_row and c.x < COLS and c.y < ROWS
+
+func _sprite(key: String, at: Vector2, parent: Node) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = tex[key]; s.centered = false; s.offset = -(ANCHOR[key] if ANCHOR.has(key) else OUT_ANCHOR[key])
+	s.position = at
+	parent.add_child(s)
+	return s
+--
+func _path(a: Vector2i, b: Vector2i) -> Array:
+	if astar.is_point_solid(b): return []
+	return Array(astar.get_id_path(a, b))
+
+## 문에서 계산대와 모든 매대까지 갈 수 있는지
+func _layout_ok() -> bool:
+	var door := DOOR
+	for f in furniture:
+		var s := _stand_cell(f)
+--
+func _gold_btn(btn: Button) -> void:
+	btn.add_theme_stylebox_override("normal",_soft("ffda78","d68b3e"))
+	btn.add_theme_stylebox_override("hover",_soft("ffe495","da9340"))
+	btn.add_theme_stylebox_override("pressed",_soft("f6bd5e","c37d38"))
+	btn.add_theme_stylebox_override("disabled",_soft("e6dbc7","c7b59e"))
+	btn.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+	for k in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+		btn.add_theme_color_override(k,Color(C_TEXT))
+
+	if not decor.save(): _hint("재고를 저장하지 못했어요")
+	return cfg.save(layout_path)==OK
+extends Button
+
+var face := TextureRect.new()
+var motion: Tween
+
+func _init(id: String, area: Rect2, folder := "res://art/gemini_ui/"):
+	name = id
+	flat = true
+	focus_mode = FOCUS_NONE
+	for state in ["normal","pressed","hover","hover_pressed","disabled"]:
+		add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	position = area.position
+	size = area.size
+	face.texture = load(folder+id+".png")
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.mouse_filter = MOUSE_FILTER_IGNORE
+	face.size = size
+	face.pivot_offset = size/2
+	add_child(face)
+	button_down.connect(animate.bind(true))
+	button_up.connect(animate.bind(false))
+
+# Animate only the illustration, keeping the touch target stable.
+func animate(down: bool):
+	if motion: motion.kill()
+	motion = create_tween().set_parallel()
+	if down:
+		face.scale = Vector2.ONE*0.96
+		face.modulate = Color("eaeaea")
+		motion.tween_property(face,"scale",Vector2.ONE*0.91,0.07)
+		motion.tween_property(face,"modulate",Color("cdcdcd"),0.07)
+	else:
+		motion.tween_property(face,"scale",Vector2.ONE,0.23).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		motion.tween_property(face,"modulate",Color.WHITE,0.11)
+
+orderweb
+regweb
+slotweb
+staff_env
+staff_web
+audio-web.cjs
+audio_web.png
+core_web.cjs
+hudweb.txt
+icons_web.log
+icons_web.txt
+menu_web.log
+mweb.cjs
+mweb.log
+mweb2.log
+queueweb.cjs
+queueweb.png
+staff.cjs
+staff.log
+staff_edit.py
+staff_import.log
+staff_live.cjs
+staff_release.log
+staff_render.log
+staff_test.log
+staff_test_268414_decor.cfg
+staff_test_268414_layout.cfg
+staff_test_269662_decor.cfg
+staff_test_269662_layout.cfg
+staff_test_271664_decor.cfg
+staff_test_271664_layout.cfg
+staff_test_273408_decor.cfg
+staff_test_273408_layout.cfg
+staff_test_273875_decor.cfg
+staff_test_273875_layout.cfg
+staff_test_278497_decor.cfg
+staff_test_278497_layout.cfg
+staff_test_566091_decor.cfg
+staff_test_566091_layout.cfg
+staff_test_793235_decor.cfg
+staff_test_809956_decor.cfg
+staff_web.log
+ui_web.log
+web2.log
+webprep.py
+web_build.txt
+web_export.log
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem .godot/staff_env -Name; Get-Content .godot/staff_test.log -TotalCount 6; Get-Content .godot/staff.cjs -TotalCount 12; rg 'SH =|func _sbox' main.gd -A8; Get-ChildItem \""'$env:TEMP'"\\staff-godot\" -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 221ms:
+Godot
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+INTERVIEW [{ "look": "seaotter_rose", "title": "?ъ쑄", "stats": [89, 95, 79, 86, 83], "progress": 0.55714285714286 }, { "look": "dog_honey", "title": "?꾩슦", "stats": [82, 84, 71, 69, 65], "progress": 0.975 }, { "look": "rabbit_ash", "title": "梨꾩썝", "stats": [100, 99, 97, 90, 89], "progress": 0.39 }]
+RESTORE 1 true 9100 9100 2
+const {chromium}=require(process.env.USERPROFILE+'/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')
+const http=require('http'),fs=require('fs')
+const prod=!!process.argv[2],dir=prod?'web/':'.godot/staff_web/'
+const server=http.createServer((req,res)=>{
+ let f=req.url.slice(1)||'index.html'
+ if(!prod&&req.method==='POST'&&/^(menu|card|interview|work)$/.test(f)){
+ const buf=[];req.on('data',d=>buf.push(d));req.on('end',()=>{fs.writeFileSync('outputs/staff_'+f+'.png',Buffer.concat(buf));console.log(f);res.end('ok')});return}
+ if(!/^index[.\w-]+$/.test(f)||!fs.existsSync(dir+f))return res.writeHead(404).end()
+ res.writeHead(200,{'Content-Type':({js:'application/javascript',html:'text/html',wasm:'application/wasm',png:'image/png'})[f.split('.').pop()]||'application/octet-stream','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp'})
+ if(f==='index.html'&&!prod)return res.end(fs.readFileSync(dir+f,'utf8').replace('"args":[]','"args":[]'))
+ fs.createReadStream(dir+f).pipe(res)
+}).listen(18764,'127.0.0.1',async()=>{
+	SH = get_viewport().get_visible_rect().size.y
+	SAFE = 0.0
+	if OS.has_feature("mobile"):
+		var safe := DisplayServer.get_display_safe_area()
+		var win := DisplayServer.window_get_size()
+		if win.x > 0: SAFE = safe.position.y * 360.0 / win.x
+	SAFE = maxf(SAFE, SAFE_MIN)   # 카메라 높이를 못 읽거나 컴퓨터에서도 늘 이만큼은 비워 둔다
+	for a in OS.get_cmdline_user_args():   # 시험용으로 바꿀 때: -- safe=40
+		if a.begins_with("safe="): SAFE = float(a.substr(5))
+--
+func _sbox(bg: String, border: String, bw := 2, r := 6) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new(); b.bg_color = Color(bg); b.border_color = Color(border)
+	b.set_border_width_all(bw); b.set_corner_radius_all(r)
+	b.content_margin_left = 8; b.content_margin_right = 8; b.content_margin_top = 4; b.content_margin_bottom = 4
+	return b
+
+## 발주 창
+const C_WOOD := "8a5a34"; const C_WOOD_D := "4a2a16"; const C_CREAM := "f7ead0"; const C_CARD := "fbf2dc"
+const C_LINE := "c9a77a"; const C_TEXT := "4a2a16"; const C_GOLD := "f5c542"; const C_GOLD_D := "a8761c"
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64_console.exe
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\staff.gd
+diff --git a/gumeong-iso/shop3d/staff.gd b/gumeong-iso/shop3d/staff.gd
+index 0abb2cd39261c068f75eef396015e2f87807522d..0b70f770957e8d0f6892917c7fa24ab738228b8f
+--- a/gumeong-iso/shop3d/staff.gd
++++ b/gumeong-iso/shop3d/staff.gd
+@@ -23,7 +23,7 @@
+ const POST_TITLES = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"]
+ const GRADE_COLORS = ["ac9583","99bf73","51c3b4","65b7ef","ab94ef","ff8c83","ffc444"]
+ const PERSUADE = 3 # 임시
+-const STAY := 40.0 # 지원자가 가게 안을 둘러보는 시간(초). 다 보면 돌아감 (대표님: 적당히 봤으면 돌려보내기), 임시
++const STAY := 40.0 # 입장 후 둘러보는 시간(초)
+ const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+ 	"SandwichBoard":5,"Streetlamp":5,"ParasolSet":8,"counter_deluxe":10}
+ var sim
+@@ -34,7 +34,7 @@
+ var dot: TextureRect
+ var board: Control
+ var selected := {}
+-var decision: Button
++var results_ready := false
+ var status: Label
+ var turn := 0
+ 
+@@ -49,6 +49,7 @@
+ 	sync()
+ 	shop.add_child(view)
+ 	view.setup(self)
++	if finished(): show_results()
+ 
+ func write(cfg: ConfigFile) -> void:
+ 	cfg.set_value("staff","workers",workers)
+@@ -119,6 +120,7 @@
+ 				turn = 1
+ 				return {}
+ 			continue
++		if workers[index-1].get("returning",false): continue
+ 		var desk: Dictionary = counters[index]
+ 		if not sim.customers.any(func(c): return is_same(c.get("register"),desk)):
+ 			turn = index+1
+@@ -179,23 +181,28 @@
+ 	sync()
+ 	hide()
+ 
+-# 둘러볼 만큼 본 지원자는 스스로 돌아감
+-func dismiss(person: Dictionary) -> void:
+-	if not applicants.has(person): return
+-	applicants.erase(person)
+-	sim.decor.save()
+-	view.release(person,true)
++func finished() -> bool:
++	return not applicants.is_empty() and applicants.all(func(p): return p.get("stay",0.0)>=STAY)
++
++func close_results() -> void:
++	var remaining := applicants
++	applicants = []
++	if not sim.decor.save():
++		applicants = remaining
++		status.text = "저장하지 못했어요"
++		return
++	results_ready = false
+ 	sync()
+-	if is_same(selected,person): hide()
++	hide()
+ 
+ func decide(person: Dictionary, accept: bool) -> void:
+ 	var employed := workers.has(person)
+-	if not employed and not applicants.has(person): return
++	if accept:
++		if not results_ready or not applicants.has(person): return
++	elif not employed: return
+ 	var cost := 0
+ 	if accept:
+-		if employed or not view.inside(person): return
+ 		if person.progress<1.0:
+-			if attraction()>=need(person): return
+ 			cost = PERSUADE
+ 			if sim.decor.gems<cost:
+ 				status.text = "다이아가 부족해요"
+@@ -205,16 +212,24 @@
+ 	sim.decor.gems -= cost
+ 	if employed: workers.erase(person)
+ 	else: applicants.erase(person)
+-	if accept: workers.append(person)
++	if accept:
++		person.returning = true
++		workers.append(person)
+ 	if not sim.decor.save():
+ 		workers = old_workers
+ 		applicants = old_applicants
++		if accept: person.erase("returning")
+ 		sim.decor.gems += cost
+ 		status.text = "저장하지 못했어요"
+ 		return
+-	if employed: reset_routes(false)
+-	view.release(person,not accept)
++	if employed:
++		reset_routes(false)
++		view.release(person)
+ 	sync()
++	if results_ready and not applicants.is_empty():
++		show_results()
++		return
++	results_ready = false
+ 	hide()
+ 
+ func hit(point: Vector2) -> bool:
+@@ -284,7 +299,48 @@
+ 	body.custom_minimum_size = Vector2(288,y-5)
+ 	button(board,Rect2(110,h-51,120,34),"닫기",open.bind(message))
+ 
++func show_results() -> void:
++	results_ready = true
++	var h := 134 + 76*applicants.size()
++	panel("menu_panel",h)
++	sim._art(board,"menu_staff",Rect2(89,17,33,33))
++	sim._caption(board,"면접 결과",Rect2(120,16,116,36),20)
++	for i in applicants.size():
++		var p: Dictionary = applicants[i]
++		var y := 57+i*76
++		sim._art(board,"menu_row",Rect2(17,y,306,72))
++		var row := Button.new()
++		row.flat = true
++		row.position = Vector2(23,y+5)
++		row.size = Vector2(185,62)
++		row.accessibility_name = p.title+" 직원 카드"
++		row.pressed.connect(card.bind(p))
++		board.add_child(row)
++		var photo := Panel.new()
++		photo.mouse_filter = MOUSE_FILTER_IGNORE
++		photo.position = Vector2(7,4)
++		photo.size = Vector2(54,54)
++		photo.add_theme_stylebox_override("panel",sim._sbox("fff4d9","d69c5e",2,27))
++		photo.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
++		row.add_child(photo)
++		face(photo,p,Rect2(2,2,50,50))
++		sim._caption(row,p.title,Rect2(72,5,108,26),17).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		var full: bool = p.progress>=1.0
++		var percent := 100 if full else mini(99,roundi(p.progress*100))
++		sim._caption(row,"만족도 %d%%"%percent,Rect2(72,31,110,23),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		var action := button(board,Rect2(209,y+16,95,40),"고용" if full else "",decide.bind(p,true))
++		if not full:
++			action.accessibility_name = "설득 다이아 %d개"%PERSUADE
++			sim._caption(action,"설득",Rect2(7,0,36,40),14)
++			sim._art(action,"diamond",Rect2(46,9,22,22))
++			sim._caption(action,str(PERSUADE),Rect2(67,0,19,40),14)
++	status = sim._caption(board,"닫으면 남은 지원자는 돌아가요",Rect2(16,h-76,308,22),12)
++	button(board,Rect2(110,h-51,120,34),"닫기",close_results)
++
+ func open(message := "") -> void:
++	if results_ready:
++		show_results()
++		return
+ 	var h := minf(376 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+ 	panel("menu_panel",h)
+ 	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+@@ -342,21 +398,10 @@
+ 	var rank := grade(p.stats)
+ 	sim._caption(board,"%s등급    월급 %s원"%[GRADES[rank],sim._comma(SALARY[rank])],Rect2(31,145,278,23),16)
+ 	status = sim._caption(board,"",Rect2(12,167,316,19),12)
+-	button(board,Rect2(19,187,68,30),"닫기",hide)
++	button(board,Rect2(19 if workers.has(p) else 117,187,68 if workers.has(p) else 106,30),"닫기",show_results if results_ready else hide)
+ 	if workers.has(p):
+ 		status.text = "정말 해고할까요?" if confirm else ("근무 중" if workers.find(p)+1<desks().size() else "대기 중 · 건설에서 직원 계산대를 놓아 주세요")
+ 		button(board,Rect2(191,187,130,30),"해고 확정" if confirm else "해고",decide.bind(p,false) if confirm else card.bind(p,true))
+ 	else:
+-		button(board,Rect2(93,187,66,30),"거절",decide.bind(p,false))
+-		decision = button(board,Rect2(165,187,156,30),"",decide.bind(p,true))
+ 		selected = p
+-		_process(0)
+-
+-func _process(_dt: float) -> void:
+-	if not visible or selected.is_empty(): return
+-	var ready: bool = selected.progress>=1
+-	var persuade := not ready and attraction()<need(selected)
+-	decision.disabled = not view.inside(selected) or not (ready or persuade)
+-	decision.text = "고용" if ready else ("설득 · 다이아 %d개"%PERSUADE if persuade else "둘러보는 중")
+-	if status.text in ["다이아가 부족해요","저장하지 못했어요"]: return
+-	status.text = "여기서 일할래요!" if ready else "매력도 %d / %d"%[attraction(),need(selected)]
++		status.text = "여기서 일할래요!" if p.progress>=1 else "매력도 %d / %d"%[attraction(),need(p)]
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\staff_view.gd
+diff --git a/gumeong-iso/shop3d/staff.gd b/gumeong-iso/shop3d/staff.gd
+index 0abb2cd39261c068f75eef396015e2f87807522d..0b70f770957e8d0f6892917c7fa24ab738228b8f
+--- a/gumeong-iso/shop3d/staff.gd
++++ b/gumeong-iso/shop3d/staff.gd
+@@ -23,7 +23,7 @@
+ const POST_TITLES = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"]
+ const GRADE_COLORS = ["ac9583","99bf73","51c3b4","65b7ef","ab94ef","ff8c83","ffc444"]
+ const PERSUADE = 3 # 임시
+-const STAY := 40.0 # 지원자가 가게 안을 둘러보는 시간(초). 다 보면 돌아감 (대표님: 적당히 봤으면 돌려보내기), 임시
++const STAY := 40.0 # 입장 후 둘러보는 시간(초)
+ const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+ 	"SandwichBoard":5,"Streetlamp":5,"ParasolSet":8,"counter_deluxe":10}
+ var sim
+@@ -34,7 +34,7 @@
+ var dot: TextureRect
+ var board: Control
+ var selected := {}
+-var decision: Button
++var results_ready := false
+ var status: Label
+ var turn := 0
+ 
+@@ -49,6 +49,7 @@
+ 	sync()
+ 	shop.add_child(view)
+ 	view.setup(self)
++	if finished(): show_results()
+ 
+ func write(cfg: ConfigFile) -> void:
+ 	cfg.set_value("staff","workers",workers)
+@@ -119,6 +120,7 @@
+ 				turn = 1
+ 				return {}
+ 			continue
++		if workers[index-1].get("returning",false): continue
+ 		var desk: Dictionary = counters[index]
+ 		if not sim.customers.any(func(c): return is_same(c.get("register"),desk)):
+ 			turn = index+1
+@@ -179,23 +181,28 @@
+ 	sync()
+ 	hide()
+ 
+-# 둘러볼 만큼 본 지원자는 스스로 돌아감
+-func dismiss(person: Dictionary) -> void:
+-	if not applicants.has(person): return
+-	applicants.erase(person)
+-	sim.decor.save()
+-	view.release(person,true)
++func finished() -> bool:
++	return not applicants.is_empty() and applicants.all(func(p): return p.get("stay",0.0)>=STAY)
++
++func close_results() -> void:
++	var remaining := applicants
++	applicants = []
++	if not sim.decor.save():
++		applicants = remaining
++		status.text = "저장하지 못했어요"
++		return
++	results_ready = false
+ 	sync()
+-	if is_same(selected,person): hide()
++	hide()
+ 
+ func decide(person: Dictionary, accept: bool) -> void:
+ 	var employed := workers.has(person)
+-	if not employed and not applicants.has(person): return
++	if accept:
++		if not results_ready or not applicants.has(person): return
++	elif not employed: return
+ 	var cost := 0
+ 	if accept:
+-		if employed or not view.inside(person): return
+ 		if person.progress<1.0:
+-			if attraction()>=need(person): return
+ 			cost = PERSUADE
+ 			if sim.decor.gems<cost:
+ 				status.text = "다이아가 부족해요"
+@@ -205,16 +212,24 @@
+ 	sim.decor.gems -= cost
+ 	if employed: workers.erase(person)
+ 	else: applicants.erase(person)
+-	if accept: workers.append(person)
++	if accept:
++		person.returning = true
++		workers.append(person)
+ 	if not sim.decor.save():
+ 		workers = old_workers
+ 		applicants = old_applicants
++		if accept: person.erase("returning")
+ 		sim.decor.gems += cost
+ 		status.text = "저장하지 못했어요"
+ 		return
+-	if employed: reset_routes(false)
+-	view.release(person,not accept)
++	if employed:
++		reset_routes(false)
++		view.release(person)
+ 	sync()
++	if results_ready and not applicants.is_empty():
++		show_results()
++		return
++	results_ready = false
+ 	hide()
+ 
+ func hit(point: Vector2) -> bool:
+@@ -284,7 +299,48 @@
+ 	body.custom_minimum_size = Vector2(288,y-5)
+ 	button(board,Rect2(110,h-51,120,34),"닫기",open.bind(message))
+ 
++func show_results() -> void:
++	results_ready = true
++	var h := 134 + 76*applicants.size()
++	panel("menu_panel",h)
++	sim._art(board,"menu_staff",Rect2(89,17,33,33))
++	sim._caption(board,"면접 결과",Rect2(120,16,116,36),20)
++	for i in applicants.size():
++		var p: Dictionary = applicants[i]
++		var y := 57+i*76
++		sim._art(board,"menu_row",Rect2(17,y,306,72))
++		var row := Button.new()
++		row.flat = true
++		row.position = Vector2(23,y+5)
++		row.size = Vector2(185,62)
++		row.accessibility_name = p.title+" 직원 카드"
++		row.pressed.connect(card.bind(p))
++		board.add_child(row)
++		var photo := Panel.new()
++		photo.mouse_filter = MOUSE_FILTER_IGNORE
++		photo.position = Vector2(7,4)
++		photo.size = Vector2(54,54)
++		photo.add_theme_stylebox_override("panel",sim._sbox("fff4d9","d69c5e",2,27))
++		photo.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
++		row.add_child(photo)
++		face(photo,p,Rect2(2,2,50,50))
++		sim._caption(row,p.title,Rect2(72,5,108,26),17).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		var full: bool = p.progress>=1.0
++		var percent := 100 if full else mini(99,roundi(p.progress*100))
++		sim._caption(row,"만족도 %d%%"%percent,Rect2(72,31,110,23),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		var action := button(board,Rect2(209,y+16,95,40),"고용" if full else "",decide.bind(p,true))
++		if not full:
++			action.accessibility_name = "설득 다이아 %d개"%PERSUADE
++			sim._caption(action,"설득",Rect2(7,0,36,40),14)
++			sim._art(action,"diamond",Rect2(46,9,22,22))
++			sim._caption(action,str(PERSUADE),Rect2(67,0,19,40),14)
++	status = sim._caption(board,"닫으면 남은 지원자는 돌아가요",Rect2(16,h-76,308,22),12)
++	button(board,Rect2(110,h-51,120,34),"닫기",close_results)
++
+ func open(message := "") -> void:
++	if results_ready:
++		show_results()
++		return
+ 	var h := minf(376 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+ 	panel("menu_panel",h)
+ 	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+@@ -342,21 +398,10 @@
+ 	var rank := grade(p.stats)
+ 	sim._caption(board,"%s등급    월급 %s원"%[GRADES[rank],sim._comma(SALARY[rank])],Rect2(31,145,278,23),16)
+ 	status = sim._caption(board,"",Rect2(12,167,316,19),12)
+-	button(board,Rect2(19,187,68,30),"닫기",hide)
++	button(board,Rect2(19 if workers.has(p) else 117,187,68 if workers.has(p) else 106,30),"닫기",show_results if results_ready else hide)
+ 	if workers.has(p):
+ 		status.text = "정말 해고할까요?" if confirm else ("근무 중" if workers.find(p)+1<desks().size() else "대기 중 · 건설에서 직원 계산대를 놓아 주세요")
+ 		button(board,Rect2(191,187,130,30),"해고 확정" if confirm else "해고",decide.bind(p,false) if confirm else card.bind(p,true))
+ 	else:
+-		button(board,Rect2(93,187,66,30),"거절",decide.bind(p,false))
+-		decision = button(board,Rect2(165,187,156,30),"",decide.bind(p,true))
+ 		selected = p
+-		_process(0)
+-
+-func _process(_dt: float) -> void:
+-	if not visible or selected.is_empty(): return
+-	var ready: bool = selected.progress>=1
+-	var persuade := not ready and attraction()<need(selected)
+-	decision.disabled = not view.inside(selected) or not (ready or persuade)
+-	decision.text = "고용" if ready else ("설득 · 다이아 %d개"%PERSUADE if persuade else "둘러보는 중")
+-	if status.text in ["다이아가 부족해요","저장하지 못했어요"]: return
+-	status.text = "여기서 일할래요!" if ready else "매력도 %d / %d"%[attraction(),need(selected)]
++		status.text = "여기서 일할래요!" if p.progress>=1 else "매력도 %d / %d"%[attraction(),need(p)]
+diff --git a/gumeong-iso/shop3d/staff_view.gd b/gumeong-iso/shop3d/staff_view.gd
+index 6b437f9fe88cf4c7fefe03b36ab1976ec2142199..0b691f676e2dbfe6bd04d80ce2d9298a41347e69
+--- a/gumeong-iso/shop3d/staff_view.gd
++++ b/gumeong-iso/shop3d/staff_view.gd
+@@ -7,6 +7,7 @@
+ var shop
+ var actors := {}
+ var leaving := []
++var checkpoint := 0.0
+ var overlay := Control.new()
+ 
+ func setup(owner_ui) -> void:
+@@ -41,24 +42,20 @@
+ 	actor.scale = Vector3.ONE*Variants.size_for(p.look)
+ 	var a := {"actor":actor,"cell":sim.DOOR,"path":[],"inside":false,"pause":0.0,"bar":null}
+ 	actor.position = shop.cell_position(sim.DOOR)
+-	if applicant:
++	if applicant or p.get("returning",false):
+ 		actor.position += Vector3(-4-index*2.8,0,1.2)
+ 		a.path = [sim.DOOR]
++	if applicant:
+ 		a.bar = meter(overlay,Rect2(0,0,34,7),p.progress,"6ed29a")
+ 	actors[p.title] = a
+ 	return a
+ 
+-func inside(p: Dictionary) -> bool:
+-	return actors.has(p.title) and actors[p.title].inside
+-
+-func release(p: Dictionary, depart: bool) -> void:
++func release(p: Dictionary) -> void:
+ 	if not actors.has(p.title): return
+ 	var a: Dictionary = actors[p.title]
+ 	if a.bar: a.bar.queue_free()
+-	if not depart:
+-		a.bar = null
+-		Variants.set_employed(a.actor,true)
+-		return
++	a.interview = a.bar != null
++	a.bar = null
+ 	actors.erase(p.title)
+ 	Variants.set_employed(a.actor,false)
+ 	a.path = sim._path(a.cell,sim.DOOR) if not sim.astar.is_point_solid(a.cell) else [sim.DOOR]
+@@ -128,6 +125,15 @@
+ 		var p: Dictionary = staff.workers[i]
+ 		var a: Dictionary = actors.get(p.title,{})
+ 		if a.is_empty(): a = spawn(p,false,i)
++		if p.get("returning",false):
++			if a.path.is_empty() and a.cell==sim.DOOR:
++				var target: Vector2i = sim.DOOR+Vector2i.UP
++				if i+1<desks.size(): target = desks[i+1].cell-sim._ffront(desks[i+1])
++				a.path = sim._path(sim.DOOR,target).slice(1)
++			move(a,dt)
++			if not a.path.is_empty() or a.cell==sim.DOOR: continue
++			p.erase("returning")
++			sim.decor.save()
+ 		if i+1>=desks.size():
+ 			stroll(a,dt)
+ 			continue
+@@ -141,20 +147,29 @@
+ 			if cu.state=="pay" and is_same(cu.get("register"),desk):
+ 				for arm in actor.get_node("Walk").arms: arm.rotation.x = -0.85+sin(cu.wait*13)*0.23
+ 				break
+-	if staff.applicants.is_empty(): return
++	if staff.applicants.is_empty() or staff.results_ready: return
++	if staff.finished():
++		if not leaving.any(func(a): return a.interview): staff.show_results()
++		return
++	checkpoint += dt
+ 	var score: int = staff.attraction()
+ 	for i in staff.applicants.size():
+ 		var p: Dictionary = staff.applicants[i]
++		if p.get("stay",0.0)>=staff.STAY: continue
+ 		var a: Dictionary = actors.get(p.title,{})
+ 		if a.is_empty(): a = spawn(p,true,i)
+ 		stroll(a,dt)
+ 		var need: int = staff.need(p)
+ 		if a.inside:
+-			p.stay = float(p.get("stay",0.0))+dt
+-			if p.stay>=staff.STAY:
+-				staff.dismiss(p)
+-				return
+ 			var goal := minf(1.0,float(score)/need) if need>0 else 1.0
+ 			p.progress = move_toward(p.progress,goal,dt/4.0)
++			p.stay = minf(staff.STAY,float(p.get("stay",0.0))+dt)
++			if p.stay>=staff.STAY:
++				release(p)
++				checkpoint = 1.0
++				continue
+ 		a.bar.value = p.progress
+ 		a.bar.position = shop.camera.unproject_position(a.actor.position+Vector3.UP*3.25)-Vector2(17,7)
++	if checkpoint>=1.0:
++		checkpoint = 0.0
++		sim.decor.save()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem .godot/staff_env -Filter web_release.zip -Recurse; rg 'func _ffront|func _stand_cell' main.gd -A5; Get-Content .godot/staff_release.log -TotalCount 4; Get-ChildItem .godot/localengine -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 264ms:
+func _ffront(f) -> Vector2i:
+	var d: Vector2i = FRONT[f.kind]
+	return Vector2i(d.y, d.x) if f.flip else d
+
+func _fcells(f, at = null, flip = null) -> Array:
+	var keep: bool = f.flip
+--
+func _stand_cell(f) -> Vector2i:
+	var fr := _ffront(f)
+	var cells := _fcells(f)
+	for c0 in cells:   # 앞쪽 칸 먼저
+		var c: Vector2i = c0 + fr
+		if in_room(c) and not astar.is_point_solid(c): return c
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64_console.exe
+
+codex
+결과 목록과 직원 카드를 연결했습니다. 이제 실제 게임 장면에서 40초 전에는 고용이 막히는지, 퇴장 중 재시작해도 결과가 이어지는지, 채용한 직원이 앞치마를 입고 계산대까지 오는지 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg 'func _ffront|counter.*solid|set_point_solid|_ffront\\(' shop3d/simulation.gd main.gd | Select-Object -First 30; Get-ChildItem .godot/staff_env/Godot -Name; Get-Content .godot/staff.cjs | Select-Object -Last 16; Get-Content shop3d/decor.gd | Select-Object -Index (432..440)" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 274ms:
+shop3d/simulation.gd:		if f.kind=="counter": astar.set_point_solid(f.cell-_ffront(f))
+shop3d/simulation.gd:			astar.set_point_solid(cell)
+shop3d/simulation.gd:				astar.set_point_solid(cell,false)
+shop3d/simulation.gd:		for cell in line.slice(1): astar.set_point_solid(cell,false)
+shop3d/simulation.gd:			astar.set_point_solid(cell)
+shop3d/simulation.gd:	for cell in reserved: astar.set_point_solid(cell,false)
+shop3d/simulation.gd:func _ffront(f) -> Vector2i:
+shop3d/simulation.gd:	return desk.cell - _ffront(desk) if desk else counter_cell-Vector2i.DOWN
+shop3d/simulation.gd:	return f.cell + _ffront(f)
+shop3d/simulation.gd:		var clerk: Vector2i = desk.cell-_ffront(desk)
+shop3d/simulation.gd:		var customer: Vector2i = desk.cell+_ffront(desk)
+shop3d/simulation.gd:		var front: Vector2i = f.cell + _ffront(f)
+main.gd:func _ffront(f) -> Vector2i:
+main.gd:	var fr := _ffront(f)
+main.gd:		if c != DOOR.x: astar.set_point_solid(Vector2i(c, ROWS), true)
+main.gd:		for c in _fcells(f): astar.set_point_solid(c, true)
+main.gd:	astar.set_point_solid(_owner_cell(), true)
+app_userdata
+export_templates
+feature_profiles
+keystores
+script_templates
+text_editor_themes
+editor_settings-4.7.tres
+ res.writeHead(200,{'Content-Type':({js:'application/javascript',html:'text/html',wasm:'application/wasm',png:'image/png'})[f.split('.').pop()]||'application/octet-stream','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp'})
+ if(f==='index.html'&&!prod)return res.end(fs.readFileSync(dir+f,'utf8').replace('"args":[]','"args":[]'))
+ fs.createReadStream(dir+f).pipe(res)
+}).listen(18764,'127.0.0.1',async()=>{
+ let b
+ try{
+ b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+ const p=await b.newPage({viewport:{width:540,height:960}})
+ p.on('pageerror',console.error)
+ p.on('console',m=>console.log(m.text().slice(0,220)))
+ await p.goto('http://127.0.0.1:18764/')
+ if(prod){await p.waitForTimeout(11000);await p.mouse.click(270,510);await p.waitForTimeout(8500);await p.screenshot({path:'.godot/live.png'})}
+ else await p.waitForEvent('console',{predicate:m=>m.text().includes("PROBE DONE"),timeout:60000})
+ }finally{if(b)await b.close();server.close()}
+})
+
+		cfg.set_value("free", id, sim.pending[id].free)
+	return cfg.save(save_path)==OK
+
+func unlocked(id: String) -> bool:
+	if id=="counter_deluxe": return sim.members.size()>=20
+	if id=="ramen": return false
+	if sim.merchant.expanded and id in sim.merchant.FURNITURE: return true
+	return id in ["counter","shelf","candy","Platform"] or owned.has(id)
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -C4 'var clerk:|func _owner_cell' shop3d/simulation.gd; Get-ChildItem .godot/staff_env/Godot/export_templates -Name; Get-ChildItem .godot/bin -Force -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 215ms:
+
+func _ffront(f) -> Vector2i:
+	return DIRS[f.get("turn",0 if f.kind=="counter" else 1)]
+
+func _owner_cell() -> Vector2i:
+	var desk = _counter()
+	return desk.cell - _ffront(desk) if desk else counter_cell-Vector2i.DOWN
+
+func _stand_cell(f) -> Vector2i:
+--
+		if used.has(c): return "다른 가구가 있어요"
+		used[c] = true
+	for desk in furniture:
+		if desk.kind!="counter": continue
+		var clerk: Vector2i = desk.cell-_ffront(desk)
+		if not in_room(clerk) or used.has(clerk) or clerk==DOOR-Vector2i.DOWN:
+			blocked_cell = clerk
+			return "계산대 뒤에 일할 자리가 필요해요"
+		used[clerk] = true
+4.7.2.stable
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64_console.exe
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\staff_view.gd
+diff --git a/gumeong-iso/shop3d/staff.gd b/gumeong-iso/shop3d/staff.gd
+index 0abb2cd39261c068f75eef396015e2f87807522d..0b70f770957e8d0f6892917c7fa24ab738228b8f
+--- a/gumeong-iso/shop3d/staff.gd
++++ b/gumeong-iso/shop3d/staff.gd
+@@ -23,7 +23,7 @@
+ const POST_TITLES = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"]
+ const GRADE_COLORS = ["ac9583","99bf73","51c3b4","65b7ef","ab94ef","ff8c83","ffc444"]
+ const PERSUADE = 3 # 임시
+-const STAY := 40.0 # 지원자가 가게 안을 둘러보는 시간(초). 다 보면 돌아감 (대표님: 적당히 봤으면 돌려보내기), 임시
++const STAY := 40.0 # 입장 후 둘러보는 시간(초)
+ const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+ 	"SandwichBoard":5,"Streetlamp":5,"ParasolSet":8,"counter_deluxe":10}
+ var sim
+@@ -34,7 +34,7 @@
+ var dot: TextureRect
+ var board: Control
+ var selected := {}
+-var decision: Button
++var results_ready := false
+ var status: Label
+ var turn := 0
+ 
+@@ -49,6 +49,7 @@
+ 	sync()
+ 	shop.add_child(view)
+ 	view.setup(self)
++	if finished(): show_results()
+ 
+ func write(cfg: ConfigFile) -> void:
+ 	cfg.set_value("staff","workers",workers)
+@@ -119,6 +120,7 @@
+ 				turn = 1
+ 				return {}
+ 			continue
++		if workers[index-1].get("returning",false): continue
+ 		var desk: Dictionary = counters[index]
+ 		if not sim.customers.any(func(c): return is_same(c.get("register"),desk)):
+ 			turn = index+1
+@@ -179,23 +181,28 @@
+ 	sync()
+ 	hide()
+ 
+-# 둘러볼 만큼 본 지원자는 스스로 돌아감
+-func dismiss(person: Dictionary) -> void:
+-	if not applicants.has(person): return
+-	applicants.erase(person)
+-	sim.decor.save()
+-	view.release(person,true)
++func finished() -> bool:
++	return not applicants.is_empty() and applicants.all(func(p): return p.get("stay",0.0)>=STAY)
++
++func close_results() -> void:
++	var remaining := applicants
++	applicants = []
++	if not sim.decor.save():
++		applicants = remaining
++		status.text = "저장하지 못했어요"
++		return
++	results_ready = false
+ 	sync()
+-	if is_same(selected,person): hide()
++	hide()
+ 
+ func decide(person: Dictionary, accept: bool) -> void:
+ 	var employed := workers.has(person)
+-	if not employed and not applicants.has(person): return
++	if accept:
++		if not results_ready or not applicants.has(person): return
++	elif not employed: return
+ 	var cost := 0
+ 	if accept:
+-		if employed or not view.inside(person): return
+ 		if person.progress<1.0:
+-			if attraction()>=need(person): return
+ 			cost = PERSUADE
+ 			if sim.decor.gems<cost:
+ 				status.text = "다이아가 부족해요"
+@@ -205,16 +212,24 @@
+ 	sim.decor.gems -= cost
+ 	if employed: workers.erase(person)
+ 	else: applicants.erase(person)
+-	if accept: workers.append(person)
++	if accept:
++		person.returning = true
++		workers.append(person)
+ 	if not sim.decor.save():
+ 		workers = old_workers
+ 		applicants = old_applicants
++		if accept: person.erase("returning")
+ 		sim.decor.gems += cost
+ 		status.text = "저장하지 못했어요"
+ 		return
+-	if employed: reset_routes(false)
+-	view.release(person,not accept)
++	if employed:
++		reset_routes(false)
++		view.release(person)
+ 	sync()
++	if results_ready and not applicants.is_empty():
++		show_results()
++		return
++	results_ready = false
+ 	hide()
+ 
+ func hit(point: Vector2) -> bool:
+@@ -284,7 +299,48 @@
+ 	body.custom_minimum_size = Vector2(288,y-5)
+ 	button(board,Rect2(110,h-51,120,34),"닫기",open.bind(message))
+ 
++func show_results() -> void:
++	results_ready = true
++	var h := 134 + 76*applicants.size()
++	panel("menu_panel",h)
++	sim._art(board,"menu_staff",Rect2(89,17,33,33))
++	sim._caption(board,"면접 결과",Rect2(120,16,116,36),20)
++	for i in applicants.size():
++		var p: Dictionary = applicants[i]
++		var y := 57+i*76
++		sim._art(board,"menu_row",Rect2(17,y,306,72))
++		var row := Button.new()
++		row.flat = true
++		row.position = Vector2(23,y+5)
++		row.size = Vector2(185,62)
++		row.accessibility_name = p.title+" 직원 카드"
++		row.pressed.connect(card.bind(p))
++		board.add_child(row)
++		var photo := Panel.new()
++		photo.mouse_filter = MOUSE_FILTER_IGNORE
++		photo.position = Vector2(7,4)
++		photo.size = Vector2(54,54)
++		photo.add_theme_stylebox_override("panel",sim._sbox("fff4d9","d69c5e",2,27))
++		photo.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
++		row.add_child(photo)
++		face(photo,p,Rect2(2,2,50,50))
++		sim._caption(row,p.title,Rect2(72,5,108,26),17).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		var full: bool = p.progress>=1.0
++		var percent := 100 if full else mini(99,roundi(p.progress*100))
++		sim._caption(row,"만족도 %d%%"%percent,Rect2(72,31,110,23),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		var action := button(board,Rect2(209,y+16,95,40),"고용" if full else "",decide.bind(p,true))
++		if not full:
++			action.accessibility_name = "설득 다이아 %d개"%PERSUADE
++			sim._caption(action,"설득",Rect2(7,0,36,40),14)
++			sim._art(action,"diamond",Rect2(46,9,22,22))
++			sim._caption(action,str(PERSUADE),Rect2(67,0,19,40),14)
++	status = sim._caption(board,"닫으면 남은 지원자는 돌아가요",Rect2(16,h-76,308,22),12)
++	button(board,Rect2(110,h-51,120,34),"닫기",close_results)
++
+ func open(message := "") -> void:
++	if results_ready:
++		show_results()
++		return
+ 	var h := minf(376 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+ 	panel("menu_panel",h)
+ 	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+@@ -342,21 +398,10 @@
+ 	var rank := grade(p.stats)
+ 	sim._caption(board,"%s등급    월급 %s원"%[GRADES[rank],sim._comma(SALARY[rank])],Rect2(31,145,278,23),16)
+ 	status = sim._caption(board,"",Rect2(12,167,316,19),12)
+-	button(board,Rect2(19,187,68,30),"닫기",hide)
++	button(board,Rect2(19 if workers.has(p) else 117,187,68 if workers.has(p) else 106,30),"닫기",show_results if results_ready else hide)
+ 	if workers.has(p):
+ 		status.text = "정말 해고할까요?" if confirm else ("근무 중" if workers.find(p)+1<desks().size() else "대기 중 · 건설에서 직원 계산대를 놓아 주세요")
+ 		button(board,Rect2(191,187,130,30),"해고 확정" if confirm else "해고",decide.bind(p,false) if confirm else card.bind(p,true))
+ 	else:
+-		button(board,Rect2(93,187,66,30),"거절",decide.bind(p,false))
+-		decision = button(board,Rect2(165,187,156,30),"",decide.bind(p,true))
+ 		selected = p
+-		_process(0)
+-
+-func _process(_dt: float) -> void:
+-	if not visible or selected.is_empty(): return
+-	var ready: bool = selected.progress>=1
+-	var persuade := not ready and attraction()<need(selected)
+-	decision.disabled = not view.inside(selected) or not (ready or persuade)
+-	decision.text = "고용" if ready else ("설득 · 다이아 %d개"%PERSUADE if persuade else "둘러보는 중")
+-	if status.text in ["다이아가 부족해요","저장하지 못했어요"]: return
+-	status.text = "여기서 일할래요!" if ready else "매력도 %d / %d"%[attraction(),need(selected)]
++		status.text = "여기서 일할래요!" if p.progress>=1 else "매력도 %d / %d"%[attraction(),need(p)]
+diff --git a/gumeong-iso/shop3d/staff_view.gd b/gumeong-iso/shop3d/staff_view.gd
+index 6b437f9fe88cf4c7fefe03b36ab1976ec2142199..8cc1a14c9197ed0b9404bdb4abe5df3c802292bf
+--- a/gumeong-iso/shop3d/staff_view.gd
++++ b/gumeong-iso/shop3d/staff_view.gd
+@@ -7,6 +7,7 @@
+ var shop
+ var actors := {}
+ var leaving := []
++var checkpoint := 0.0
+ var overlay := Control.new()
+ 
+ func setup(owner_ui) -> void:
+@@ -41,24 +42,20 @@
+ 	actor.scale = Vector3.ONE*Variants.size_for(p.look)
+ 	var a := {"actor":actor,"cell":sim.DOOR,"path":[],"inside":false,"pause":0.0,"bar":null}
+ 	actor.position = shop.cell_position(sim.DOOR)
+-	if applicant:
++	if applicant or p.get("returning",false):
+ 		actor.position += Vector3(-4-index*2.8,0,1.2)
+ 		a.path = [sim.DOOR]
++	if applicant:
+ 		a.bar = meter(overlay,Rect2(0,0,34,7),p.progress,"6ed29a")
+ 	actors[p.title] = a
+ 	return a
+ 
+-func inside(p: Dictionary) -> bool:
+-	return actors.has(p.title) and actors[p.title].inside
+-
+-func release(p: Dictionary, depart: bool) -> void:
++func release(p: Dictionary) -> void:
+ 	if not actors.has(p.title): return
+ 	var a: Dictionary = actors[p.title]
+ 	if a.bar: a.bar.queue_free()
+-	if not depart:
+-		a.bar = null
+-		Variants.set_employed(a.actor,true)
+-		return
++	a.interview = a.bar != null
++	a.bar = null
+ 	actors.erase(p.title)
+ 	Variants.set_employed(a.actor,false)
+ 	a.path = sim._path(a.cell,sim.DOOR) if not sim.astar.is_point_solid(a.cell) else [sim.DOOR]
+@@ -128,6 +125,20 @@
+ 		var p: Dictionary = staff.workers[i]
+ 		var a: Dictionary = actors.get(p.title,{})
+ 		if a.is_empty(): a = spawn(p,false,i)
++		if p.get("returning",false):
++			if a.path.is_empty() and a.cell==sim.DOOR:
++				var target: Vector2i = sim.DOOR+Vector2i.UP
++				if i+1<desks.size():
++					# 손님에게 막아 둔 직원 자리는 복귀 경로를 구할 때만 연다.
++					target = desks[i+1].cell-sim._ffront(desks[i+1])
++					sim.astar.set_point_solid(target,false)
++					a.path = sim._path(sim.DOOR,target).slice(1)
++					sim.astar.set_point_solid(target,true)
++				if a.path.is_empty(): a.path = [sim.DOOR+Vector2i.UP]
++			move(a,dt)
++			if not a.path.is_empty() or a.cell==sim.DOOR: continue
++			p.erase("returning")
++			sim.decor.save()
+ 		if i+1>=desks.size():
+ 			stroll(a,dt)
+ 			continue
+@@ -141,20 +152,29 @@
+ 			if cu.state=="pay" and is_same(cu.get("register"),desk):
+ 				for arm in actor.get_node("Walk").arms: arm.rotation.x = -0.85+sin(cu.wait*13)*0.23
+ 				break
+-	if staff.applicants.is_empty(): return
++	if staff.applicants.is_empty() or staff.results_ready: return
++	if staff.finished():
++		if not leaving.any(func(a): return a.interview): staff.show_results()
++		return
++	checkpoint += dt
+ 	var score: int = staff.attraction()
+ 	for i in staff.applicants.size():
+ 		var p: Dictionary = staff.applicants[i]
++		if p.get("stay",0.0)>=staff.STAY: continue
+ 		var a: Dictionary = actors.get(p.title,{})
+ 		if a.is_empty(): a = spawn(p,true,i)
+ 		stroll(a,dt)
+ 		var need: int = staff.need(p)
+ 		if a.inside:
+-			p.stay = float(p.get("stay",0.0))+dt
+-			if p.stay>=staff.STAY:
+-				staff.dismiss(p)
+-				return
+ 			var goal := minf(1.0,float(score)/need) if need>0 else 1.0
+ 			p.progress = move_toward(p.progress,goal,dt/4.0)
++			p.stay = minf(staff.STAY,float(p.get("stay",0.0))+dt)
++			if p.stay>=staff.STAY:
++				release(p)
++				checkpoint = 1.0
++				continue
+ 		a.bar.value = p.progress
+ 		a.bar.position = shop.camera.unproject_position(a.actor.position+Vector3.UP*3.25)-Vector2(17,7)
++	if checkpoint>=1.0:
++		checkpoint = 0.0
++		sim.decor.save()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-ChildItem .godot/staff_env/Godot/export_templates/4.7.2.stable -Name; $env:APPDATA="$PWD'"\\.godot\\staff_env\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/interview.log --headless --check-only --script shop3d/staff.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 675ms:
+web_nothreads_release.zip
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const fs=require('fs');function edit(path,f){fs.writeFileSync(path,f(fs.readFileSync(path,'utf8').replaceAll('\\r','')))}
+for(let file of ['staff_probe.gd','tools/test_staff.gd'])edit(file,s=>{
+s=s.replaceAll('for p in staff.applicants.duplicate(): staff.decide(p,false)','for p in staff.applicants: p.stay = staff.STAY\\n\\tstaff.view._process(0.05)\\n\\tstaff.close_results()')
+.replace('[82,84,71,69,65]','[60,60,60,60,60]')
+.replace('\\tstaff.decision.pressed.emit()',"'`	staff.decide(p0,true)
+	assert(staff.workers.is_empty() and not staff.results_ready)
+	staff.hide()
+	for i in 600: staff.view._process(0.05)
+	assert(not staff.results_ready and staff.applicants.size()==3)
+	while not staff.finished(): staff.view._process(0.05)
+	assert(not staff.results_ready and not staff.view.leaving.is_empty())
+	for i in 250: staff.view._process(0.05)
+	assert(staff.results_ready and staff.visible and staff.view.actors.is_empty())
+	await shot("result")
+	staff.board.find_children("*","Button",true,false)[0].pressed.emit()
+	assert(staff.selected==p0)
+	staff.board.find_children("*","Button",true,false)[0].pressed.emit()
+	assert(staff.selected.is_empty() and staff.results_ready)
+	staff.board.find_children("*","Button",true,false)[1].pressed.emit()`)
+.replace(/(staff.payroll'"\\(\\)==24000\\)\\n)[\\s\\S]*?staff.close_results\\(\\)/,'"'$1'"\\tassert(staff.applicants.size()==2 and staff.visible)\\n\\tstaff.close_results()')
+if(file.startsWith('tools'))s=s.replace(/\\tstaff.card\\(willing\\)[\\s\\S]*?\\tprint\\(\"STAFF PASS\"\\)/,"'`	var refused = staff.applicants[1]
+	refused.stats = [100,100,100,100,100]
+	while not staff.finished(): staff.view._process(0.05)
+	assert(not staff.results_ready)
+	shop.free()
+	make_shop()
+	assert(staff.results_ready and staff.visible and staff.applicants.size()==3)
+	willing = staff.applicants[0]
+	staff.decide(willing,true)
+	assert(staff.workers==[willing] and sim.decor.gems==gems)
+	shop.free()
+	make_shop()
+	assert(staff.results_ready and staff.applicants.size()==2 and staff.workers.size()==1)
+	refused = staff.applicants[0]
+	sim.decor.gems = 0
+	staff.decide(refused,true)
+	assert(staff.applicants.has(refused) and sim.decor.gems==0)
+	assert(staff.status.text=="다이아가 부족해요")
+	staff.close_results()
+	shop.free()
+	make_shop()
+	assert(not staff.visible and staff.applicants.is_empty() and staff.workers.size()==1)
+	print("STAFF PASS")`).replace('"'if DisplayServer.get_name()==\"headless\": return','if DisplayServer.get_name()==\"headless\" or id"'!="result": return'"').replace('\"res://outputs/staff_\"+id+\".png\"','\"res://outputs/interview_result.png\"').replace('if DisplayServer.get_name()"'!="headless":'"','if DisplayServer.get_name()"'!="headless" and "--rates" in OS.get_cmdline_user_args():'"')
+return s})
+'@ | node" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 235ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\\staff_env\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/interview.log --headless --script tools/test_staff.gd --quit-after 100" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2047ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+INTERVIEW [{ "look": "seaotter_rose", "title": "재윤", "stats": [89, 95, 79, 86, 83], "progress": 0.55714285714286, &"stay": 7.74999999999998 }, { "look": "dog_honey", "title": "현우", "stats": [60, 60, 60, 60, 60], "progress": 1.0, &"stay": 7.09999999999998 }, { "look": "rabbit_ash", "title": "채원", "stats": [100, 99, 97, 90, 89], "progress": 0.39, &"stay": 6.39999999999999 }]
+SCRIPT ERROR: Assertion failed.
+   at: run (res://tools/test_staff.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/test_staff.gd:174)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content tools/test_staff.gd -Encoding UTF8 | Select-Object -Index (165..180); $env:APPDATA="$PWD'"\\.godot\\staff_env\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/interview.log --resolution 540x960 --script tools/test_staff.gd --quit-after 60" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 8286ms:
+	staff.decide(p0,true)
+	assert(staff.workers.is_empty() and not staff.results_ready)
+	staff.hide()
+	for i in 600: staff.view._process(0.05)
+	assert(not staff.results_ready and staff.applicants.size()==3)
+	while not staff.finished(): staff.view._process(0.05)
+	assert(not staff.results_ready and not staff.view.leaving.is_empty())
+	for i in 250: staff.view._process(0.05)
+	assert(staff.results_ready and staff.visible and staff.view.actors.is_empty())
+	await shot("result")
+	staff.board.find_children("*","Button",true,false)[0].pressed.emit()
+	assert(staff.selected==p0)
+	staff.board.find_children("*","Button",true,false)[0].pressed.emit()
+	assert(staff.selected.is_empty() and staff.results_ready)
+	staff.board.find_children("*","Button",true,false)[1].pressed.emit()
+	assert(staff.workers.size()==1 and sim.decor.gems==2 and staff.payroll()==24000)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+INTERVIEW [{ "look": "seaotter_rose", "title": "재윤", "stats": [89, 95, 79, 86, 83], "progress": 0.55714285714286, &"stay": 7.74999999999998 }, { "look": "dog_honey", "title": "현우", "stats": [60, 60, 60, 60, 60], "progress": 1.0, &"stay": 7.09999999999998 }, { "look": "rabbit_ash", "title": "채원", "stats": [100, 99, 97, 90, 89], "progress": 0.39, &"stay": 6.39999999999999 }]
+SCRIPT ERROR: Assertion failed.
+   at: run (res://tools/test_staff.gd:174)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/test_staff.gd:174)
+ERROR: Parameter "material" is null.
+   at: material_casts_shadows (drivers/gles3/storage/material_storage.cpp:2592)
+ERROR: Parameter "material" is null.
+   at: material_is_animated (drivers/gles3/storage/material_storage.cpp:2579)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (drivers/gles3/storage/material_storage.cpp:2618)
+ERROR: Parameter "material" is null.
+   at: material_update_dependency (drivers/gles3/storage/material_storage.cpp:2630)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const fs=require('fs');function edit(path,f){fs.writeFileSync(path,f(fs.readFileSync(path,'utf8').replaceAll('\\r','')))}
+edit('tools/test_staff.gd',s=>s.replace('assert(staff.results_ready and staff.visible and staff.view.actors','print(\"CHECK \",staff.results_ready,staff.visible,staff.view.actors.keys(),staff.view.leaving)\\n\\tassert(staff.results_ready and staff.visible and staff.view.actors'))
+'@ | node" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 220ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\\staff_env\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/interview.log --headless --script tools/test_staff.gd --quit-after 30" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1589ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+INTERVIEW [{ "look": "seaotter_rose", "title": "재윤", "stats": [89, 95, 79, 86, 83], "progress": 0.55714285714286, &"stay": 7.74999999999998 }, { "look": "dog_honey", "title": "현우", "stats": [60, 60, 60, 60, 60], "progress": 1.0, &"stay": 7.09999999999998 }, { "look": "rabbit_ash", "title": "채원", "stats": [100, 99, 97, 90, 89], "progress": 0.39, &"stay": 6.39999999999999 }]
+SCRIPT ERROR: Assertion failed.
+CHECK falsefalse[][{ "actor": seaotter:<Node3D#161531041758>, "cell": (3, 7), "path": [(15, 8)], "inside": true, "pause": 1.09929023866575, "bar": <null>, &"interview": true }, { "actor": rabbit:<Node3D#163779188826>, "cell": (3, 7), "path": [(15, 8)], "inside": true, "pause": 1.07810513138109, "bar": <null>, &"interview": true }]
+   at: run (res://tools/test_staff.gd:175)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/test_staff.gd:175)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const fs=require('fs');function edit(path,f){fs.writeFileSync(path,f(fs.readFileSync(path,'utf8').replaceAll('\\r','')))}
+edit('shop3d/staff_view.gd',s=>s.replace('return a.interview)','return a.interview and a.cell"'!=sim.DOOR)'"'))
+edit('tools/test_staff.gd',s=>s.replace(/\\tprint\\(\"CHECK .*\\n/,''))
+'@ | node" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 238ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\\staff_env\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/interview.log --headless --script tools/test_staff.gd --quit-after 30" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2995ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+INTERVIEW [{ "look": "seaotter_rose", "title": "재윤", "stats": [89, 95, 79, 86, 83], "progress": 0.55714285714286, &"stay": 7.74999999999998 }, { "look": "dog_honey", "title": "현우", "stats": [60, 60, 60, 60, 60], "progress": 1.0, &"stay": 7.09999999999998 }, { "look": "rabbit_ash", "title": "채원", "stats": [100, 99, 97, 90, 89], "progress": 0.39, &"stay": 6.39999999999999 }]
+RESTORE 1 true 9100 9100 2
+SCRIPT ERROR: Assertion failed.
+   at: run (res://tools/test_staff.gd:256)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/test_staff.gd:256)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content tools/test_staff.gd -Encoding UTF8 | Select-Object -Index (245..262); $env:APPDATA="$PWD'"\\.godot\\staff_env\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/interview.log --resolution 540x960 --script tools/test_staff.gd --quit-after 70" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 5565ms:
+	willing = staff.applicants[0]
+	staff.decide(willing,true)
+	assert(staff.workers==[willing] and sim.decor.gems==gems)
+	shop.free()
+	make_shop()
+	assert(staff.results_ready and staff.applicants.size()==2 and staff.workers.size()==1)
+	refused = staff.applicants[0]
+	sim.decor.gems = 0
+	staff.decide(refused,true)
+	assert(staff.applicants.has(refused) and sim.decor.gems==0)
+	assert(staff.status.text=="???? ????")
+	staff.close_results()
+	shop.free()
+	make_shop()
+	assert(not staff.visible and staff.applicants.is_empty() and staff.workers.size()==1)
+	print("STAFF PASS")
+	quit()
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+INTERVIEW [{ "look": "seaotter_rose", "title": "재윤", "stats": [89, 95, 79, 86, 83], "progress": 0.55714285714286, &"stay": 7.74999999999998 }, { "look": "dog_honey", "title": "현우", "stats": [60, 60, 60, 60, 60], "progress": 1.0, &"stay": 7.09999999999998 }, { "look": "rabbit_ash", "title": "채원", "stats": [100, 99, 97, 90, 89], "progress": 0.39, &"stay": 6.39999999999999 }]
+ERROR: Parameter "material" is null.
+   at: material_casts_shadows (drivers/gles3/storage/material_storage.cpp:2592)
+ERROR: Parameter "material" is null.
+   at: material_is_animated (drivers/gles3/storage/material_storage.cpp:2579)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (drivers/gles3/storage/material_storage.cpp:2618)
+ERROR: Parameter "material" is null.
+   at: material_update_dependency (drivers/gles3/storage/material_storage.cpp:2630)
+RESTORE 1 true 9100 9100 2
+SCRIPT ERROR: Assertion failed.
+   at: run (res://tools/test_staff.gd:256)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/test_staff.gd:256)
+       [1] shot (res://tools/test_staff.gd:29)
+
+codex
+첫 캡처에서 세 명의 초상화와 만족도, 고용·설득 버튼을 확인했습니다. 퇴장 경로가 가게 밖 인도까지 길게 이어져서, 마지막 지원자가 문 밖에 도착하면 바로 결과가 뜨도록 맞췄습니다. 이제 즉시 고용했을 때 같은 동물이 화면에 두 번 보이지 않도록 처리하고 웹 빌드를 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'add_child\\(|visible|modal' shop3d/simulation.gd | Select-Object -First 38; rg -n 'func _process|func _input|staff.visible' shop3d/shop.gd -A8; rg 'func set_employed' shop3d/guest_variants.gd -A22; rg 'func _process|func _notification' shop3d/decor.gd -A10; Get-Content .godot/staff_release.log -Tail 4" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 339ms:
+34:	add_child(decor)
+39:	hud_root.get_parent().add_child(regulars)
+41:	hud_root.get_parent().add_child(staff)
+634:	if regulars.visible: regulars.refresh(self)
+635:	set_regular_alert(regular_unread or not regulars.visible)
+639:	menu_alert.visible = unread or research_unread or not staff.applicants.is_empty()
+640:	research_alert.visible = research_unread
+641:	guest_alert.visible = unread
+693:	order_panel.get_parent().add_child(fixture_notice)
+698:	fixture_notice.add_child(card)
+705:	card.add_child(icon)
+712:	card.add_child(ok)
+734:	if order_panel and order_panel.visible:
+738:			row.card.visible = decor.unlocked(it.id)
+739:			if not row.card.visible or pending.has(it.id): continue
+892:		if order_panel.visible: _toggle_order()
+908:		if order_panel.visible: _toggle_order()
+248:	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+249-	if sim.edit_mode:
+250-		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+251-			layout.zoom_edit(-2.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 2.0)
+252-			return
+253-		if event is InputEventScreenTouch and event.pressed: layout.start(event)
+254-		return
+255-	if event is InputEventMouseButton:
+256-		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
+--
+390:func _process(delta: float) -> void:
+391-	elapsed += delta
+392-	$HUD/Controls.visible = false
+393-	clerk.position = cell_position(sim._owner_cell())
+394-	clerk.rotation.y = sim._counter().turn*PI/2 + 0.22
+395-	var board_x := -3.08
+396-	var left_clear := true
+397-	var right_clear := true
+398-	for f in sim.furniture:
+static func set_employed(actor: Node3D, employed: bool) -> bool:
+	var parent := actor.get_node_or_null("Torso")
+	if parent == null:
+		parent = actor
+	var body := parent.get_node_or_null("Body")
+	if body == null:
+		return false
+	var apron := body.get_node_or_null("StaffApron")
+	if not employed:
+		if apron != null:
+			for item in apron.get_meta(&"covered"):
+				item.show()
+			apron.free()
+		return true
+	if apron != null:
+		return true
+	var id: String = actor.get_meta(&"guest_id", "")
+	if not can_hire(id):
+		return false
+	var scene := load("res://shop3d/models/aprons/" + model_id(id) + ".glb") as PackedScene
+	if scene == null:
+		return false
+	apron = scene.instantiate()
+[  98% ] savepack | ?뚯씪 ???以? res://.godot/uid_cache.bin
+[  98% ] savepack | ?뚯씪 ???以? res://project.binary
+[ DONE ] savepack
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\staff.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\staff_view.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\test_staff.gd
+diff --git a/gumeong-iso/shop3d/staff.gd b/gumeong-iso/shop3d/staff.gd
+index 0abb2cd39261c068f75eef396015e2f87807522d..a7385afef4a953272bf9f209c20f9e37737c2a3c
+--- a/gumeong-iso/shop3d/staff.gd
++++ b/gumeong-iso/shop3d/staff.gd
+@@ -23,7 +23,7 @@
+ const POST_TITLES = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"]
+ const GRADE_COLORS = ["ac9583","99bf73","51c3b4","65b7ef","ab94ef","ff8c83","ffc444"]
+ const PERSUADE = 3 # 임시
+-const STAY := 40.0 # 지원자가 가게 안을 둘러보는 시간(초). 다 보면 돌아감 (대표님: 적당히 봤으면 돌려보내기), 임시
++const STAY := 40.0 # 입장 후 둘러보는 시간(초)
+ const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+ 	"SandwichBoard":5,"Streetlamp":5,"ParasolSet":8,"counter_deluxe":10}
+ var sim
+@@ -34,7 +34,7 @@
+ var dot: TextureRect
+ var board: Control
+ var selected := {}
+-var decision: Button
++var results_ready := false
+ var status: Label
+ var turn := 0
+ 
+@@ -49,6 +49,7 @@
+ 	sync()
+ 	shop.add_child(view)
+ 	view.setup(self)
++	if finished(): show_results()
+ 
+ func write(cfg: ConfigFile) -> void:
+ 	cfg.set_value("staff","workers",workers)
+@@ -119,6 +120,7 @@
+ 				turn = 1
+ 				return {}
+ 			continue
++		if workers[index-1].get("returning",false): continue
+ 		var desk: Dictionary = counters[index]
+ 		if not sim.customers.any(func(c): return is_same(c.get("register"),desk)):
+ 			turn = index+1
+@@ -179,23 +181,28 @@
+ 	sync()
+ 	hide()
+ 
+-# 둘러볼 만큼 본 지원자는 스스로 돌아감
+-func dismiss(person: Dictionary) -> void:
+-	if not applicants.has(person): return
+-	applicants.erase(person)
+-	sim.decor.save()
+-	view.release(person,true)
++func finished() -> bool:
++	return not applicants.is_empty() and applicants.all(func(p): return p.get("stay",0.0)>=STAY)
++
++func close_results() -> void:
++	var remaining := applicants
++	applicants = []
++	if not sim.decor.save():
++		applicants = remaining
++		status.text = "저장하지 못했어요"
++		return
++	results_ready = false
+ 	sync()
+-	if is_same(selected,person): hide()
++	hide()
+ 
+ func decide(person: Dictionary, accept: bool) -> void:
+ 	var employed := workers.has(person)
+-	if not employed and not applicants.has(person): return
++	if accept:
++		if not results_ready or not applicants.has(person): return
++	elif not employed: return
+ 	var cost := 0
+ 	if accept:
+-		if employed or not view.inside(person): return
+ 		if person.progress<1.0:
+-			if attraction()>=need(person): return
+ 			cost = PERSUADE
+ 			if sim.decor.gems<cost:
+ 				status.text = "다이아가 부족해요"
+@@ -205,16 +212,24 @@
+ 	sim.decor.gems -= cost
+ 	if employed: workers.erase(person)
+ 	else: applicants.erase(person)
+-	if accept: workers.append(person)
++	if accept:
++		person.returning = true
++		workers.append(person)
+ 	if not sim.decor.save():
+ 		workers = old_workers
+ 		applicants = old_applicants
++		if accept: person.erase("returning")
+ 		sim.decor.gems += cost
+ 		status.text = "저장하지 못했어요"
+ 		return
+-	if employed: reset_routes(false)
+-	view.release(person,not accept)
++	if employed:
++		reset_routes(false)
++		view.release(person)
+ 	sync()
++	if results_ready and not applicants.is_empty():
++		show_results()
++		return
++	results_ready = false
+ 	hide()
+ 
+ func hit(point: Vector2) -> bool:
+@@ -284,7 +299,48 @@
+ 	body.custom_minimum_size = Vector2(288,y-5)
+ 	button(board,Rect2(110,h-51,120,34),"닫기",open.bind(message))
+ 
++func show_results() -> void:
++	results_ready = true
++	var h := 134 + 76*applicants.size()
++	panel("menu_panel",h)
++	sim._art(board,"menu_staff",Rect2(89,17,33,33))
++	sim._caption(board,"면접 결과",Rect2(120,16,116,36),20)
++	for i in applicants.size():
++		var p: Dictionary = applicants[i]
++		var y := 57+i*76
++		sim._art(board,"menu_row",Rect2(17,y,306,72))
++		var row := Button.new()
++		row.flat = true
++		row.position = Vector2(23,y+5)
++		row.size = Vector2(185,62)
++		row.accessibility_name = p.title+" 직원 카드"
++		row.pressed.connect(card.bind(p))
++		board.add_child(row)
++		var photo := Panel.new()
++		photo.mouse_filter = MOUSE_FILTER_IGNORE
++		photo.position = Vector2(7,4)
++		photo.size = Vector2(54,54)
++		photo.add_theme_stylebox_override("panel",sim._sbox("fff4d9","d69c5e",2,27))
++		photo.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
++		row.add_child(photo)
++		face(photo,p,Rect2(-2,2,58,58))
++		sim._caption(row,p.title,Rect2(72,5,108,26),17).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		var full: bool = p.progress>=1.0
++		var percent := 100 if full else mini(99,roundi(p.progress*100))
++		sim._caption(row,"만족도 %d%%"%percent,Rect2(72,31,110,23),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		var action := button(board,Rect2(209,y+16,95,40),"고용" if full else "",decide.bind(p,true))
++		if not full:
++			action.accessibility_name = "설득 다이아 %d개"%PERSUADE
++			sim._caption(action,"설득",Rect2(7,0,36,40),14)
++			sim._art(action,"diamond",Rect2(46,9,22,22))
++			sim._caption(action,str(PERSUADE),Rect2(67,0,19,40),14)
++	status = sim._caption(board,"닫으면 남은 지원자는 고용할 수 없어요",Rect2(16,h-76,308,22),12)
++	button(board,Rect2(110,h-51,120,34),"닫기",close_results)
++
+ func open(message := "") -> void:
++	if results_ready:
++		show_results()
++		return
+ 	var h := minf(376 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+ 	panel("menu_panel",h)
+ 	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+@@ -342,21 +398,10 @@
+ 	var rank := grade(p.stats)
+ 	sim._caption(board,"%s등급    월급 %s원"%[GRADES[rank],sim._comma(SALARY[rank])],Rect2(31,145,278,23),16)
+ 	status = sim._caption(board,"",Rect2(12,167,316,19),12)
+-	button(board,Rect2(19,187,68,30),"닫기",hide)
++	button(board,Rect2(19 if workers.has(p) else 117,187,68 if workers.has(p) else 106,30),"닫기",show_results if results_ready else hide)
+ 	if workers.has(p):
+ 		status.text = "정말 해고할까요?" if confirm else ("근무 중" if workers.find(p)+1<desks().size() else "대기 중 · 건설에서 직원 계산대를 놓아 주세요")
+ 		button(board,Rect2(191,187,130,30),"해고 확정" if confirm else "해고",decide.bind(p,false) if confirm else card.bind(p,true))
+ 	else:
+-		button(board,Rect2(93,187,66,30),"거절",decide.bind(p,false))
+-		decision = button(board,Rect2(165,187,156,30),"",decide.bind(p,true))
+ 		selected = p
+-		_process(0)
+-
+-func _process(_dt: float) -> void:
+-	if not visible or selected.is_empty(): return
+-	var ready: bool = selected.progress>=1
+-	var persuade := not ready and attraction()<need(selected)
+-	decision.disabled = not view.inside(selected) or not (ready or persuade)
+-	decision.text = "고용" if ready else ("설득 · 다이아 %d개"%PERSUADE if persuade else "둘러보는 중")
+-	if status.text in ["다이아가 부족해요","저장하지 못했어요"]: return
+-	status.text = "여기서 일할래요!" if ready else "매력도 %d / %d"%[attraction(),need(selected)]
++		status.text = "여기서 일할래요!" if p.progress>=1 else "매력도 %d / %d"%[attraction(),need(p)]
+diff --git a/gumeong-iso/shop3d/staff_view.gd b/gumeong-iso/shop3d/staff_view.gd
+index 6b437f9fe88cf4c7fefe03b36ab1976ec2142199..18b0a2141e436a591b819ab915b44c41d2192217
+--- a/gumeong-iso/shop3d/staff_view.gd
++++ b/gumeong-iso/shop3d/staff_view.gd
+@@ -7,6 +7,7 @@
+ var shop
+ var actors := {}
+ var leaving := []
++var checkpoint := 0.0
+ var overlay := Control.new()
+ 
+ func setup(owner_ui) -> void:
+@@ -35,30 +36,36 @@
+ 	return bar
+ 
+ func spawn(p: Dictionary, applicant: bool, index: int) -> Dictionary:
++	# 문 밖에서 아직 걸어가는 중에 채용하면 같은 동물이 돌아선다.
++	if p.get("returning",false):
++		for a in leaving:
++			if a.interview and a.title==p.title:
++				leaving.erase(a)
++				a.path = [sim.DOOR]
++				Variants.set_employed(a.actor,true)
++				actors[p.title] = a
++				return a
+ 	var actor: Node3D = shop.model(p.look)
+ 	if not applicant: Variants.set_employed(actor,true)
+ 	Walk.new().bind(actor,Variants.model_id(p.look))
+ 	actor.scale = Vector3.ONE*Variants.size_for(p.look)
+ 	var a := {"actor":actor,"cell":sim.DOOR,"path":[],"inside":false,"pause":0.0,"bar":null}
+ 	actor.position = shop.cell_position(sim.DOOR)
+-	if applicant:
++	if applicant or p.get("returning",false):
+ 		actor.position += Vector3(-4-index*2.8,0,1.2)
+ 		a.path = [sim.DOOR]
++	if applicant:
+ 		a.bar = meter(overlay,Rect2(0,0,34,7),p.progress,"6ed29a")
+ 	actors[p.title] = a
+ 	return a
+ 
+-func inside(p: Dictionary) -> bool:
+-	return actors.has(p.title) and actors[p.title].inside
+-
+-func release(p: Dictionary, depart: bool) -> void:
++func release(p: Dictionary) -> void:
+ 	if not actors.has(p.title): return
+ 	var a: Dictionary = actors[p.title]
+ 	if a.bar: a.bar.queue_free()
+-	if not depart:
+-		a.bar = null
+-		Variants.set_employed(a.actor,true)
+-		return
++	a.interview = a.bar != null
++	a.title = p.title
++	a.bar = null
+ 	actors.erase(p.title)
+ 	Variants.set_employed(a.actor,false)
+ 	a.path = sim._path(a.cell,sim.DOOR) if not sim.astar.is_point_solid(a.cell) else [sim.DOOR]
+@@ -128,6 +135,20 @@
+ 		var p: Dictionary = staff.workers[i]
+ 		var a: Dictionary = actors.get(p.title,{})
+ 		if a.is_empty(): a = spawn(p,false,i)
++		if p.get("returning",false):
++			if a.path.is_empty() and a.cell==sim.DOOR:
++				var target: Vector2i = sim.DOOR+Vector2i.UP
++				if i+1<desks.size():
++					# 손님에게 막아 둔 직원 자리는 복귀 경로를 구할 때만 연다.
++					target = desks[i+1].cell-sim._ffront(desks[i+1])
++					sim.astar.set_point_solid(target,false)
++					a.path = sim._path(sim.DOOR,target).slice(1)
++					sim.astar.set_point_solid(target,true)
++				if a.path.is_empty(): a.path = [sim.DOOR+Vector2i.UP]
++			move(a,dt)
++			if not a.path.is_empty() or a.cell==sim.DOOR: continue
++			p.erase("returning")
++			sim.decor.save()
+ 		if i+1>=desks.size():
+ 			stroll(a,dt)
+ 			continue
+@@ -141,20 +162,29 @@
+ 			if cu.state=="pay" and is_same(cu.get("register"),desk):
+ 				for arm in actor.get_node("Walk").arms: arm.rotation.x = -0.85+sin(cu.wait*13)*0.23
+ 				break
+-	if staff.applicants.is_empty(): return
++	if staff.applicants.is_empty() or staff.results_ready: return
++	if staff.finished():
++		if not leaving.any(func(a): return a.interview and a.cell!=sim.DOOR): staff.show_results()
++		return
++	checkpoint += dt
+ 	var score: int = staff.attraction()
+ 	for i in staff.applicants.size():
+ 		var p: Dictionary = staff.applicants[i]
++		if p.get("stay",0.0)>=staff.STAY: continue
+ 		var a: Dictionary = actors.get(p.title,{})
+ 		if a.is_empty(): a = spawn(p,true,i)
+ 		stroll(a,dt)
+ 		var need: int = staff.need(p)
+ 		if a.inside:
+-			p.stay = float(p.get("stay",0.0))+dt
+-			if p.stay>=staff.STAY:
+-				staff.dismiss(p)
+-				return
+ 			var goal := minf(1.0,float(score)/need) if need>0 else 1.0
+ 			p.progress = move_toward(p.progress,goal,dt/4.0)
++			p.stay = minf(staff.STAY,float(p.get("stay",0.0))+dt)
++			if p.stay>=staff.STAY:
++				release(p)
++				checkpoint = 1.0
++				continue
+ 		a.bar.value = p.progress
+ 		a.bar.position = shop.camera.unproject_position(a.actor.position+Vector3.UP*3.25)-Vector2(17,7)
++	if checkpoint>=1.0:
++		checkpoint = 0.0
++		sim.decor.save()
+diff --git a/gumeong-iso/tools/test_staff.gd b/gumeong-iso/tools/test_staff.gd
+index 78658d5169e62c2b03aea70fee3a8e879f5cbc1d..1963ecacac17b6dea1e041085c48b555e9bbf15a
+--- a/gumeong-iso/tools/test_staff.gd
++++ b/gumeong-iso/tools/test_staff.gd
+@@ -253,7 +253,7 @@
+ 	sim.decor.gems = 0
+ 	staff.decide(refused,true)
+ 	assert(staff.applicants.has(refused) and sim.decor.gems==0)
+-	assert(staff.status.text=="???? ????")
++	assert(staff.status.text=="다이아가 부족해요")
+ 	staff.close_results()
+ 	shop.free()
+ 	make_shop()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\\staff_env\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/interview.log --resolution 540x960 --script tools/test_staff.gd --quit-after 70" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 3553ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+INTERVIEW [{ "look": "seaotter_rose", "title": "재윤", "stats": [89, 95, 79, 86, 83], "progress": 0.55714285714286, &"stay": 7.74999999999998 }, { "look": "dog_honey", "title": "현우", "stats": [60, 60, 60, 60, 60], "progress": 1.0, &"stay": 7.09999999999998 }, { "look": "rabbit_ash", "title": "채원", "stats": [100, 99, 97, 90, 89], "progress": 0.39, &"stay": 6.39999999999999 }]
+ERROR: Parameter "material" is null.
+   at: material_casts_shadows (drivers/gles3/storage/material_storage.cpp:2592)
+ERROR: Parameter "material" is null.
+   at: material_is_animated (drivers/gles3/storage/material_storage.cpp:2579)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (drivers/gles3/storage/material_storage.cpp:2618)
+ERROR: Parameter "material" is null.
+   at: material_update_dependency (drivers/gles3/storage/material_storage.cpp:2630)
+SCRIPT ERROR: Assertion failed.
+   at: run (res://tools/test_staff.gd:204)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/test_staff.gd:204)
+       [1] shot (res://tools/test_staff.gd:29)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content tools/test_staff.gd -Encoding utf8 | Select-Object -Index (181..205); Get-Content shop3d/staff_view.gd -Encoding utf8 | Select-Object -Index (124..177)' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 261ms:
+	assert(staff.applicants.size()==2 and staff.visible)
+	staff.close_results()
+	for i in 230: staff.view._process(0.05)
+	assert(staff.view.actors[p0.title].actor.has_node("Torso/Body/StaffApron"))
+	var desk = staff.desks()[1]
+	var cu := {"register":desk}
+	assert(is_equal_approx(staff.seconds(cu,false),0.55))
+	assert(is_equal_approx(staff.seconds(cu,true),0.76))
+	assert(is_equal_approx(staff.fill_factor(),0.57))
+	assert(is_equal_approx(staff.bonus(cu,0),0.0445) and is_equal_approx(staff.bonus(cu,4),0.0415))
+	staff.turn = 0
+	for counter in staff.desks():
+		sim._spawn_customer()
+		var c = sim.customers.back()
+		c.animal = "bear_trip" if is_same(counter,desk) else "dog"
+		c.pos = Vector2(sim._stand_cell(counter))
+		c.cell = Vector2i(c.pos)
+		c.path = []
+		sim.furniture[1].slots[sim.customers.size()-1] = ""
+		c.item = sim._item("candy")
+		c.state = "topay"
+		sim._update_customer(c,0.05)
+		assert(c.state=="pay")
+	var buyer = sim.customers.back()
+	assert(is_same(buyer.register,desk))
+	overlay.visible = not sim.edit_mode
+	for a in actors.values()+leaving: a.actor.visible = not sim.edit_mode
+	if sim.edit_mode: return
+	for a in leaving.duplicate():
+		move(a,dt)
+		if a.path.is_empty():
+			a.actor.queue_free()
+			leaving.erase(a)
+	var desks: Array = staff.desks()
+	for i in staff.workers.size():
+		var p: Dictionary = staff.workers[i]
+		var a: Dictionary = actors.get(p.title,{})
+		if a.is_empty(): a = spawn(p,false,i)
+		if p.get("returning",false):
+			if a.path.is_empty() and a.cell==sim.DOOR:
+				var target: Vector2i = sim.DOOR+Vector2i.UP
+				if i+1<desks.size():
+					# 손님에게 막아 둔 직원 자리는 복귀 경로를 구할 때만 연다.
+					target = desks[i+1].cell-sim._ffront(desks[i+1])
+					sim.astar.set_point_solid(target,false)
+					a.path = sim._path(sim.DOOR,target).slice(1)
+					sim.astar.set_point_solid(target,true)
+				if a.path.is_empty(): a.path = [sim.DOOR+Vector2i.UP]
+			move(a,dt)
+			if not a.path.is_empty() or a.cell==sim.DOOR: continue
+			p.erase("returning")
+			sim.decor.save()
+		if i+1>=desks.size():
+			stroll(a,dt)
+			continue
+		var desk: Dictionary = desks[i+1]
+		var actor: Node3D = a.actor
+		a.cell = desk.cell-sim._ffront(desk)
+		actor.position = shop.cell_position(a.cell)
+		actor.rotation.y = desk.turn*PI/2+0.16
+		actor.get_node("Walk").advance(0,dt)
+		for cu in sim.customers:
+			if cu.state=="pay" and is_same(cu.get("register"),desk):
+				for arm in actor.get_node("Walk").arms: arm.rotation.x = -0.85+sin(cu.wait*13)*0.23
+				break
+	if staff.applicants.is_empty() or staff.results_ready: return
+	if staff.finished():
+		if not leaving.any(func(a): return a.interview and a.cell!=sim.DOOR): staff.show_results()
+		return
+	checkpoint += dt
+	var score: int = staff.attraction()
+	for i in staff.applicants.size():
+		var p: Dictionary = staff.applicants[i]
+		if p.get("stay",0.0)>=staff.STAY: continue
+		var a: Dictionary = actors.get(p.title,{})
+		if a.is_empty(): a = spawn(p,true,i)
+		stroll(a,dt)
+		var need: int = staff.need(p)
+		if a.inside:
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const fs=require('fs');function edit(path,f){fs.writeFileSync(path,f(fs.readFileSync(path,'utf8').replaceAll('\\r','')))}
+for(let f of ['tools/test_staff.gd','staff_probe.gd'])edit(f,s=>s.replace('for i in 250: staff.view._process(0.05)','for i in 400:\\n\\t\\tstaff.view._process(0.05)\\n\\t\\tif staff.results_ready: break\\n\\t\\tassert(staff.view.leaving.any(func(a): return a.cell"'!=sim.DOOR))'"').replace('for i in 230: staff.view._process(0.05)','for i in 500:\\n\\t\\tstaff.view._process(0.05)\\n\\t\\tif not p0.has(\"returning\"): break\\n\\tassert(not p0.has(\"returning\"))').replace('while not staff.finished(): staff.view._process(0.05)','for i in 1000:\\n\\t\\tstaff.view._process(0.05)\\n\\t\\tif staff.finished(): break\\n\\tassert(staff.finished())').replace('while not staff.finished(): staff.view._process(0.05)','for i in 1000:\\n\\t\\tstaff.view._process(0.05)\\n\\t\\tif staff.finished(): break\\n\\tassert(staff.finished())'))
+'@ | node" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 258ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\\staff_env\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/interview.log --headless --script tools/test_staff.gd --quit-after 30" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 3177ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+INTERVIEW [{ "look": "seaotter_rose", "title": "재윤", "stats": [89, 95, 79, 86, 83], "progress": 0.55714285714286, &"stay": 7.74999999999998 }, { "look": "dog_honey", "title": "현우", "stats": [60, 60, 60, 60, 60], "progress": 1.0, &"stay": 7.09999999999998 }, { "look": "rabbit_ash", "title": "채원", "stats": [100, 99, 97, 90, 89], "progress": 0.39, &"stay": 6.39999999999999 }]
+RESTORE 1 true 9100 9100 2
+STAFF PASS
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\\staff_env\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/interview_export.log --headless --export-release Web web/index.html *> .godot/interview_build.txt; "'$LASTEXITCODE; Select-String -Path .godot/interview_build.txt -Pattern '"'ERROR|FAILED' | Select-Object -First 8; Get-Content .godot/interview_build.txt -Tail 4; Get-Item web/index.pck,web/index.wasm | Select-Object Name,Length,LastWriteTime" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 5123ms:
+0
+
+.godot\interview_build.txt:3:Godot_v4.7.2-stable_win64_console.exe : ERROR: Failed to read the root certificate store.
+.godot\interview_build.txt:7:    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [],
+ RemoteException
+.godot\interview_build.txt:8:    + FullyQualifiedErrorId : NativeCommandError
+[  98% ] [90m[1msavepack[22m | 파일 저장 중: res://.godot/uid_cache.bin[39m[0m
+[  98% ] [90m[1msavepack[22m | 파일 저장 중: res://project.binary[39m[0m
+[92m[ DONE ][39m [1msavepack[22m
+[0m
+
+Name          : index.pck
+Length        : 59648540
+LastWriteTime : 2026-12-15 오전 12:25:13
+
+
+Name          : index.wasm
+Length        : 39514754
+LastWriteTime : 2026-12-15 오전 12:25:13
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'node .godot/staff.cjs prod' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\\staff_env\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/interview.log --resolution 540x960 --script tools/test_staff.gd --quit-after 70" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 5720ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+INTERVIEW [{ "look": "seaotter_rose", "title": "재윤", "stats": [89, 95, 79, 86, 83], "progress": 0.55714285714286, &"stay": 7.74999999999998 }, { "look": "dog_honey", "title": "현우", "stats": [60, 60, 60, 60, 60], "progress": 1.0, &"stay": 7.09999999999998 }, { "look": "rabbit_ash", "title": "채원", "stats": [100, 99, 97, 90, 89], "progress": 0.39, &"stay": 6.39999999999999 }]
+RESTORE 1 true 9100 9100 2
+STAFF PASS
+
+ succeeded in 20568ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+[.WebGL-0x17dc06796800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x17dc06796800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x17dc06796800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0x17dc06796800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+
+codex
+Godot에서 카드 복귀, 설득 비용 차감, 다이아 부족 처리, 앞치마 착용과 계산대 근무, 결과 저장·복원 테스트가 통과했습니다. 웹 빌드도 완료됐고, 지금은 크롬에서 실제 공고를 내고 면접 결과까지 확인하고 있습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'menu_staff|직원 고용|menu_panel|menu_row' main.gd -C5; Get-Content .godot/staff_live.cjs -Tail 24" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 211ms:
+584-var SH := 640.0
+585-const BOT_H := 90.0
+586-const DROP_W := 132.0
+587-const MENU_ENTRIES := [
+588-	["note","물품 연구"], ["06_rating","평점"], ["menu_guest","손님"],
+589:	["menu_record","기록"], ["menu_setting","설정"], ["menu_staff","직원 고용"],
+590-	["menu_decor","꾸미기"]
+591-]
+592-const DROP_STEP := 33
+593-const DROP_H := 18.0 + DROP_STEP * len(MENU_ENTRIES)
+594-const SAFE_MIN := 28.0  # 폰 카메라·상태줄 자리로 상단에 늘 비워 두는 최소 높이   # 하단 나무 바 높이
+--
+662-	btn.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+663-	for k in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+664-		btn.add_theme_color_override(k,Color(C_TEXT))
+665-
+666-func _order_button(px: int, face: Texture2D) -> Button:
+667:	var button := _menu_row()
+668-	button.focus_mode = Control.FOCUS_NONE
+669-	button.mouse_filter = Control.MOUSE_FILTER_PASS
+670-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+671-	button.add_theme_font_size_override("font_size",px)
+672-	for state in ["normal","hover","pressed","disabled"]:
+--
+686-	order_panel = Control.new(); order_panel.theme = theme; order_panel.visible = false
+687-	order_panel.position = Vector2(10, SH - 90 - height)
+688-	order_panel.size = Vector2(340, height)
+689-	ui.add_child(order_panel)
+690-	order_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+691:	_art(order_panel,"menu_panel",Rect2(Vector2.ZERO,order_panel.size))
+692-	_caption(order_panel,"발주",Rect2(0,14,340,36),20)
+693-	var close := Button.new()
+694-	close.flat = true
+695-	close.position = Vector2(284,14)
+696-	close.size = Vector2(38,38)
+--
+709-	var list := VBoxContainer.new()
+710-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+711-	list.add_theme_constant_override("separation", 6)
+712-	sc.add_child(list)
+713-	# 메뉴용 아이콘 구분선이 가운데 정렬한 글자와 겹치지 않게 한다.
+714:	var surface := preload("res://art/blender_ui/menu_row.png").get_image()
+715-	surface.blit_rect(surface,Rect2i(202,0,16,surface.get_height()),Vector2i(185,0))
+716-	surface.generate_mipmaps()
+717-	var face := ImageTexture.create_from_image(surface)
+718-	for it in ITEMS:
+719-		var card := PanelContainer.new()
+--
+878-	label.add_theme_color_override("font_outline_color",Color("79401e"))
+879-	label.add_theme_constant_override("outline_size",3 if wide else 2)
+880-	button.pressed.connect(callback)
+881-	return button
+882-
+883:func _menu_row() -> Button:
+884-	var button := Button.new()
+885-	_gold_btn(button)
+886-	# 기존 금색 버튼의 상태별 색 변화만 블렌더 그림에 적용한다.
+887-	var base: Color = button.get_theme_stylebox("normal").bg_color
+888-	for state in ["normal","hover","pressed","disabled"]:
+889-		var tint: Color = button.get_theme_stylebox(state).bg_color
+890-		var style := StyleBoxTexture.new()
+891:		style.texture = preload("res://art/blender_ui/menu_row.png")
+892-		style.modulate_color = tint / base
+893-		button.add_theme_stylebox_override(state,style)
+894-	return button
+895-
+896-func _build_hud(ui: CanvasLayer, theme: Theme) -> void:
+--
+937-	drop = Control.new()
+938-	drop.clip_contents = true
+939-	drop.position = Vector2(350-DROP_W,st+55)
+940-	drop.size = Vector2(DROP_W,0)
+941-	root.add_child(drop)
+942:	var menu := _art(drop,"menu_panel",Rect2(0,0,DROP_W,DROP_H))
+943-	var y := 9
+944-	for entry in MENU_ENTRIES:
+945:		var b := _menu_row()
+946-		b.position = Vector2(8,y)
+947-		b.size = Vector2(DROP_W-16,32)
+948-		b.name = entry[0]
+949-		menu.add_child(b)
+950-		# 아래쪽 두 픽셀은 버튼 두께이므로 앞면 높이 30을 기준으로 정렬한다.
+const http=require('http'),fs=require('fs')
+const prod=!!process.argv[2],dir=prod?'web/':'.godot/staff_web/'
+const server=http.createServer((req,res)=>{
+ let f=req.url.slice(1)||'index.html'
+ if(!prod&&req.method==='POST'&&/^(menu|card|interview|work)$/.test(f)){
+ const buf=[];req.on('data',d=>buf.push(d));req.on('end',()=>{fs.writeFileSync('outputs/staff_'+f+'.png',Buffer.concat(buf));console.log(f);res.end('ok')});return}
+ if(!/^index[.\w-]+$/.test(f)||!fs.existsSync(dir+f))return res.writeHead(404).end()
+ res.writeHead(200,{'Content-Type':({js:'application/javascript',html:'text/html',wasm:'application/wasm',png:'image/png'})[f.split('.').pop()]||'application/octet-stream','Cross-Origin-Opener-Policy':'same-origin','Cross-Origin-Embedder-Policy':'require-corp'})
+ if(f==='index.html'&&!prod)return res.end(fs.readFileSync(dir+f,'utf8').replace('"args":[]','"args":[]'))
+ fs.createReadStream(dir+f).pipe(res)
+}).listen(18764,'127.0.0.1',async()=>{
+ let b
+ try{
+ b=await chromium.launch({channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']})
+ const p=await b.newPage({viewport:{width:540,height:960}})
+ p.on('pageerror',console.error)
+ p.on('console',m=>console.log(m.text().slice(0,220)))
+ await p.goto('http://127.0.0.1:18764/')
+ if(prod){await p.waitForTimeout(11000);await p.mouse.click(270,810);await p.waitForTimeout(8500);await p.mouse.click(485,78);await p.waitForTimeout(1800);await p.mouse.click(435,410);await p.waitForTimeout(1800);await p.screenshot({path:'.godot/live.png'});await p.mouse.click(268,280);await p.waitForTimeout(6500);await p.screenshot({path:'.godot/posted.png'})}
+ else await p.waitForEvent('console',{predicate:m=>m.text().includes("PROBE DONE"),timeout:60000})
+ }finally{if(b)await b.close();server.close()}
+})
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$src=Get-Content .godot/staff_live.cjs -Raw
+$src.Replace("268,280","268,352").Replace("'"'.godot/posted.png'})\",\"'.godot/posted.png'});await p.waitForTimeout(53000);await p.screenshot({path:'.godot/web_result.png'});await p.mouse.click(170,345);await p.waitForTimeout(1700);await p.screenshot({path:'.godot/web_card.png'});await p.mouse.click(260,610);await p.waitForTimeout(1500);await p.screenshot({path:'.godot/web_return.png'})\") | Set-Content .godot/interview.cjs -Encoding UTF8
+node .godot/interview.cjs prod" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools/test_staff.gd -Encoding UTF8 | Select-Object -Index (23..38+85..120+232..275); rg 'staff\\.decision|staff.dismiss|view.inside|view.release' -g '*.gd' .; Get-ChildItem web -File | Select-Object Name,Length; Get-Content shop3d/staff.gd -Encoding UTF8 | Select-Object -Index (175..229)" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 414ms:
+
+func shot(id: String) -> void:
+	if DisplayServer.get_name()=="headless" or id!="result": return
+	for i in 5: await process_frame
+	await RenderingServer.frame_post_draw
+	assert(root.get_texture().get_image().save_png("res://outputs/interview_result.png")==OK)
+
+func check_rates() -> void:
+	for label in staff.board.find_children("*","Label",true,false):
+		assert("%" not in label.text)
+	var menu: Image
+	if DisplayServer.get_name()!="headless" and "--rates" in OS.get_cmdline_user_args():
+		await RenderingServer.frame_post_draw
+		menu = root.get_texture().get_image()
+	staff.board.get_node("staff_help").pressed.emit()
+	var expected := []
+	sim._menu_pick("직원 고용")
+	assert(staff.visible)
+	if "--rates" in OS.get_cmdline_user_args():
+		for i in 5: await process_frame
+		await check_rates()
+		print("RATES PASS")
+		quit()
+		return
+	await shot("menu")
+	await check_rates()
+	staff.post(0)
+	assert(sim.money==34500 and staff.applicants.size()==3)
+	staff.post(0)
+	assert(sim.money==34500)
+	for p in staff.applicants: p.stay = staff.STAY
+	staff.view._process(0.05)
+	staff.close_results()
+	sim.merchant.tickets = 1
+	staff.post(2)
+	assert(sim.merchant.tickets==0 and sim.decor.gems==45)
+	for p in staff.applicants: p.stay = staff.STAY
+	staff.view._process(0.05)
+	staff.close_results()
+	staff.post(1)
+	assert(sim.decor.gems==30)
+	for p in staff.applicants: p.stay = staff.STAY
+	staff.view._process(0.05)
+	staff.close_results()
+	fixture("shelf",Vector2i(1,1))
+	fixture("shelf",Vector2i(3,1))
+	fixture("fridge",Vector2i(5,1))
+	fixture("fridge",Vector2i(6,1))
+	fixture("freezer",Vector2i(0,2),1)
+	assert(staff.attraction()==12)
+	for item in sim.decor.ITEMS:
+		sim.decor.owned[item[0]]=true
+	var balance = sim.money
+	var saved = staff.applicants.duplicate(true)
+	shop.free()
+	make_shop()
+	print("RESTORE ",staff.workers.size()," ",staff.applicants==saved," ",sim.money," ",balance," ",staff.desks().size())
+	assert(staff.workers.size()==1 and staff.applicants==saved and sim.money==balance and staff.desks().size()==2)
+	staff.view._process(0.05)
+	staff.card(staff.workers[0],true)
+	staff.decide(staff.workers[0],false)
+	assert(staff.payroll()==0 and staff.idle_desk().is_empty())
+	var willing = staff.applicants[0]
+	willing.stats = [40,40,40,40,40]
+	var gems = sim.decor.gems
+	for i in 300: staff.view._process(0.05)
+	assert(willing.progress==1.0)
+	var refused = staff.applicants[1]
+	refused.stats = [100,100,100,100,100]
+	for i in 1000:
+		staff.view._process(0.05)
+		if staff.finished(): break
+	assert(staff.finished())
+	assert(not staff.results_ready)
+	shop.free()
+	make_shop()
+	assert(staff.results_ready and staff.visible and staff.applicants.size()==3)
+	willing = staff.applicants[0]
+	staff.decide(willing,true)
+	assert(staff.workers==[willing] and sim.decor.gems==gems)
+	shop.free()
+	make_shop()
+	assert(staff.results_ready and staff.applicants.size()==2 and staff.workers.size()==1)
+	refused = staff.applicants[0]
+	sim.decor.gems = 0
+	staff.decide(refused,true)
+	assert(staff.applicants.has(refused) and sim.decor.gems==0)
+	assert(staff.status.text=="다이아가 부족해요")
+	staff.close_results()
+	shop.free()
+	make_shop()
+	assert(not staff.visible and staff.applicants.is_empty() and staff.workers.size()==1)
+	print("STAFF PASS")
+	quit()
+.\shop3d\staff.gd:		view.release(person)
+
+Name                                Length
+----                                ------
+index.apple-touch-icon.png           11944
+index.apple-touch-icon.png.import      974
+index.audio.position.worklet.js       2973
+index.audio.worklet.js                7298
+index.html                            5475
+index.icon.png                        5700
+index.icon.png.import                  938
+index.js                            279815
+index.pck                         59648540
+index.png                            21443
+index.png.import                       923
+index.wasm                        39514754
+		if ticket: sim.merchant.tickets += 1
+		elif level==0: sim.money += price
+		else: sim.decor.gems += price
+		open("공고를 저장하지 못했어요")
+		return
+	sync()
+	hide()
+
+func finished() -> bool:
+	return not applicants.is_empty() and applicants.all(func(p): return p.get("stay",0.0)>=STAY)
+
+func close_results() -> void:
+	var remaining := applicants
+	applicants = []
+	if not sim.decor.save():
+		applicants = remaining
+		status.text = "저장하지 못했어요"
+		return
+	results_ready = false
+	sync()
+	hide()
+
+func decide(person: Dictionary, accept: bool) -> void:
+	var employed := workers.has(person)
+	if accept:
+		if not results_ready or not applicants.has(person): return
+	elif not employed: return
+	var cost := 0
+	if accept:
+		if person.progress<1.0:
+			cost = PERSUADE
+			if sim.decor.gems<cost:
+				status.text = "다이아가 부족해요"
+				return
+	var old_workers := workers.duplicate()
+	var old_applicants := applicants.duplicate()
+	sim.decor.gems -= cost
+	if employed: workers.erase(person)
+	else: applicants.erase(person)
+	if accept:
+		person.returning = true
+		workers.append(person)
+	if not sim.decor.save():
+		workers = old_workers
+		applicants = old_applicants
+		if accept: person.erase("returning")
+		sim.decor.gems += cost
+		status.text = "저장하지 못했어요"
+		return
+	if employed:
+		reset_routes(false)
+		view.release(person)
+	sync()
+	if results_ready and not applicants.is_empty():
+		show_results()
+
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\test_staff.gd
+diff --git a/gumeong-iso/shop3d/staff.gd b/gumeong-iso/shop3d/staff.gd
+index 0abb2cd39261c068f75eef396015e2f87807522d..a7385afef4a953272bf9f209c20f9e37737c2a3c
+--- a/gumeong-iso/shop3d/staff.gd
++++ b/gumeong-iso/shop3d/staff.gd
+@@ -23,7 +23,7 @@
+ const POST_TITLES = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"]
+ const GRADE_COLORS = ["ac9583","99bf73","51c3b4","65b7ef","ab94ef","ff8c83","ffc444"]
+ const PERSUADE = 3 # 임시
+-const STAY := 40.0 # 지원자가 가게 안을 둘러보는 시간(초). 다 보면 돌아감 (대표님: 적당히 봤으면 돌려보내기), 임시
++const STAY := 40.0 # 입장 후 둘러보는 시간(초)
+ const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+ 	"SandwichBoard":5,"Streetlamp":5,"ParasolSet":8,"counter_deluxe":10}
+ var sim
+@@ -34,7 +34,7 @@
+ var dot: TextureRect
+ var board: Control
+ var selected := {}
+-var decision: Button
++var results_ready := false
+ var status: Label
+ var turn := 0
+ 
+@@ -49,6 +49,7 @@
+ 	sync()
+ 	shop.add_child(view)
+ 	view.setup(self)
++	if finished(): show_results()
+ 
+ func write(cfg: ConfigFile) -> void:
+ 	cfg.set_value("staff","workers",workers)
+@@ -119,6 +120,7 @@
+ 				turn = 1
+ 				return {}
+ 			continue
++		if workers[index-1].get("returning",false): continue
+ 		var desk: Dictionary = counters[index]
+ 		if not sim.customers.any(func(c): return is_same(c.get("register"),desk)):
+ 			turn = index+1
+@@ -179,23 +181,28 @@
+ 	sync()
+ 	hide()
+ 
+-# 둘러볼 만큼 본 지원자는 스스로 돌아감
+-func dismiss(person: Dictionary) -> void:
+-	if not applicants.has(person): return
+-	applicants.erase(person)
+-	sim.decor.save()
+-	view.release(person,true)
++func finished() -> bool:
++	return not applicants.is_empty() and applicants.all(func(p): return p.get("stay",0.0)>=STAY)
++
++func close_results() -> void:
++	var remaining := applicants
++	applicants = []
++	if not sim.decor.save():
++		applicants = remaining
++		status.text = "저장하지 못했어요"
++		return
++	results_ready = false
+ 	sync()
+-	if is_same(selected,person): hide()
++	hide()
+ 
+ func decide(person: Dictionary, accept: bool) -> void:
+ 	var employed := workers.has(person)
+-	if not employed and not applicants.has(person): return
++	if accept:
++		if not results_ready or not applicants.has(person): return
++	elif not employed: return
+ 	var cost := 0
+ 	if accept:
+-		if employed or not view.inside(person): return
+ 		if person.progress<1.0:
+-			if attraction()>=need(person): return
+ 			cost = PERSUADE
+ 			if sim.decor.gems<cost:
+ 				status.text = "다이아가 부족해요"
+@@ -205,16 +212,24 @@
+ 	sim.decor.gems -= cost
+ 	if employed: workers.erase(person)
+ 	else: applicants.erase(person)
+-	if accept: workers.append(person)
++	if accept:
++		person.returning = true
++		workers.append(person)
+ 	if not sim.decor.save():
+ 		workers = old_workers
+ 		applicants = old_applicants
++		if accept: person.erase("returning")
+ 		sim.decor.gems += cost
+ 		status.text = "저장하지 못했어요"
+ 		return
+-	if employed: reset_routes(false)
+-	view.release(person,not accept)
++	if employed:
++		reset_routes(false)
++		view.release(person)
+ 	sync()
++	if results_ready and not applicants.is_empty():
++		show_results()
++		return
++	results_ready = false
+ 	hide()
+ 
+ func hit(point: Vector2) -> bool:
+@@ -284,7 +299,48 @@
+ 	body.custom_minimum_size = Vector2(288,y-5)
+ 	button(board,Rect2(110,h-51,120,34),"닫기",open.bind(message))
+ 
++func show_results() -> void:
++	results_ready = true
++	var h := 134 + 76*applicants.size()
++	panel("menu_panel",h)
++	sim._art(board,"menu_staff",Rect2(89,17,33,33))
++	sim._caption(board,"면접 결과",Rect2(120,16,116,36),20)
++	for i in applicants.size():
++		var p: Dictionary = applicants[i]
++		var y := 57+i*76
++		sim._art(board,"menu_row",Rect2(17,y,306,72))
++		var row := Button.new()
++		row.flat = true
++		row.position = Vector2(23,y+5)
++		row.size = Vector2(185,62)
++		row.accessibility_name = p.title+" 직원 카드"
++		row.pressed.connect(card.bind(p))
++		board.add_child(row)
++		var photo := Panel.new()
++		photo.mouse_filter = MOUSE_FILTER_IGNORE
++		photo.position = Vector2(7,4)
++		photo.size = Vector2(54,54)
++		photo.add_theme_stylebox_override("panel",sim._sbox("fff4d9","d69c5e",2,27))
++		photo.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
++		row.add_child(photo)
++		face(photo,p,Rect2(-2,2,58,58))
++		sim._caption(row,p.title,Rect2(72,5,108,26),17).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		var full: bool = p.progress>=1.0
++		var percent := 100 if full else mini(99,roundi(p.progress*100))
++		sim._caption(row,"만족도 %d%%"%percent,Rect2(72,31,110,23),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		var action := button(board,Rect2(209,y+16,95,40),"고용" if full else "",decide.bind(p,true))
++		if not full:
++			action.accessibility_name = "설득 다이아 %d개"%PERSUADE
++			sim._caption(action,"설득",Rect2(7,0,36,40),14)
++			sim._art(action,"diamond",Rect2(46,9,22,22))
++			sim._caption(action,str(PERSUADE),Rect2(67,0,19,40),14)
++	status = sim._caption(board,"닫으면 남은 지원자는 고용할 수 없어요",Rect2(16,h-76,308,22),12)
++	button(board,Rect2(110,h-51,120,34),"닫기",close_results)
++
+ func open(message := "") -> void:
++	if results_ready:
++		show_results()
++		return
+ 	var h := minf(376 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+ 	panel("menu_panel",h)
+ 	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+@@ -342,21 +398,10 @@
+ 	var rank := grade(p.stats)
+ 	sim._caption(board,"%s등급    월급 %s원"%[GRADES[rank],sim._comma(SALARY[rank])],Rect2(31,145,278,23),16)
+ 	status = sim._caption(board,"",Rect2(12,167,316,19),12)
+-	button(board,Rect2(19,187,68,30),"닫기",hide)
++	button(board,Rect2(19 if workers.has(p) else 117,187,68 if workers.has(p) else 106,30),"닫기",show_results if results_ready else hide)
+ 	if workers.has(p):
+ 		status.text = "정말 해고할까요?" if confirm else ("근무 중" if workers.find(p)+1<desks().size() else "대기 중 · 건설에서 직원 계산대를 놓아 주세요")
+ 		button(board,Rect2(191,187,130,30),"해고 확정" if confirm else "해고",decide.bind(p,false) if confirm else card.bind(p,true))
+ 	else:
+-		button(board,Rect2(93,187,66,30),"거절",decide.bind(p,false))
+-		decision = button(board,Rect2(165,187,156,30),"",decide.bind(p,true))
+ 		selected = p
+-		_process(0)
+-
+-func _process(_dt: float) -> void:
+-	if not visible or selected.is_empty(): return
+-	var ready: bool = selected.progress>=1
+-	var persuade := not ready and attraction()<need(selected)
+-	decision.disabled = not view.inside(selected) or not (ready or persuade)
+-	decision.text = "고용" if ready else ("설득 · 다이아 %d개"%PERSUADE if persuade else "둘러보는 중")
+-	if status.text in ["다이아가 부족해요","저장하지 못했어요"]: return
+-	status.text = "여기서 일할래요!" if ready else "매력도 %d / %d"%[attraction(),need(selected)]
++		status.text = "여기서 일할래요!" if p.progress>=1 else "매력도 %d / %d"%[attraction(),need(p)]
+diff --git a/gumeong-iso/shop3d/staff_view.gd b/gumeong-iso/shop3d/staff_view.gd
+index 6b437f9fe88cf4c7fefe03b36ab1976ec2142199..18b0a2141e436a591b819ab915b44c41d2192217
+--- a/gumeong-iso/shop3d/staff_view.gd
++++ b/gumeong-iso/shop3d/staff_view.gd
+@@ -7,6 +7,7 @@
+ var shop
+ var actors := {}
+ var leaving := []
++var checkpoint := 0.0
+ var overlay := Control.new()
+ 
+ func setup(owner_ui) -> void:
+@@ -35,30 +36,36 @@
+ 	return bar
+ 
+ func spawn(p: Dictionary, applicant: bool, index: int) -> Dictionary:
++	# 문 밖에서 아직 걸어가는 중에 채용하면 같은 동물이 돌아선다.
++	if p.get("returning",false):
++		for a in leaving:
++			if a.interview and a.title==p.title:
++				leaving.erase(a)
++				a.path = [sim.DOOR]
++				Variants.set_employed(a.actor,true)
++				actors[p.title] = a
++				return a
+ 	var actor: Node3D = shop.model(p.look)
+ 	if not applicant: Variants.set_employed(actor,true)
+ 	Walk.new().bind(actor,Variants.model_id(p.look))
+ 	actor.scale = Vector3.ONE*Variants.size_for(p.look)
+ 	var a := {"actor":actor,"cell":sim.DOOR,"path":[],"inside":false,"pause":0.0,"bar":null}
+ 	actor.position = shop.cell_position(sim.DOOR)
+-	if applicant:
++	if applicant or p.get("returning",false):
+ 		actor.position += Vector3(-4-index*2.8,0,1.2)
+ 		a.path = [sim.DOOR]
++	if applicant:
+ 		a.bar = meter(overlay,Rect2(0,0,34,7),p.progress,"6ed29a")
+ 	actors[p.title] = a
+ 	return a
+ 
+-func inside(p: Dictionary) -> bool:
+-	return actors.has(p.title) and actors[p.title].inside
+-
+-func release(p: Dictionary, depart: bool) -> void:
++func release(p: Dictionary) -> void:
+ 	if not actors.has(p.title): return
+ 	var a: Dictionary = actors[p.title]
+ 	if a.bar: a.bar.queue_free()
+-	if not depart:
+-		a.bar = null
+-		Variants.set_employed(a.actor,true)
+-		return
++	a.interview = a.bar != null
++	a.title = p.title
++	a.bar = null
+ 	actors.erase(p.title)
+ 	Variants.set_employed(a.actor,false)
+ 	a.path = sim._path(a.cell,sim.DOOR) if not sim.astar.is_point_solid(a.cell) else [sim.DOOR]
+@@ -128,6 +135,20 @@
+ 		var p: Dictionary = staff.workers[i]
+ 		var a: Dictionary = actors.get(p.title,{})
+ 		if a.is_empty(): a = spawn(p,false,i)
++		if p.get("returning",false):
++			if a.path.is_empty() and a.cell==sim.DOOR:
++				var target: Vector2i = sim.DOOR+Vector2i.UP
++				if i+1<desks.size():
++					# 손님에게 막아 둔 직원 자리는 복귀 경로를 구할 때만 연다.
++					target = desks[i+1].cell-sim._ffront(desks[i+1])
++					sim.astar.set_point_solid(target,false)
++					a.path = sim._path(sim.DOOR,target).slice(1)
++					sim.astar.set_point_solid(target,true)
++				if a.path.is_empty(): a.path = [sim.DOOR+Vector2i.UP]
++			move(a,dt)
++			if not a.path.is_empty() or a.cell==sim.DOOR: continue
++			p.erase("returning")
++			sim.decor.save()
+ 		if i+1>=desks.size():
+ 			stroll(a,dt)
+ 			continue
+@@ -141,20 +162,29 @@
+ 			if cu.state=="pay" and is_same(cu.get("register"),desk):
+ 				for arm in actor.get_node("Walk").arms: arm.rotation.x = -0.85+sin(cu.wait*13)*0.23
+ 				break
+-	if staff.applicants.is_empty(): return
++	if staff.applicants.is_empty() or staff.results_ready: return
++	if staff.finished():
++		if not leaving.any(func(a): return a.interview and a.cell!=sim.DOOR): staff.show_results()
++		return
++	checkpoint += dt
+ 	var score: int = staff.attraction()
+ 	for i in staff.applicants.size():
+ 		var p: Dictionary = staff.applicants[i]
++		if p.get("stay",0.0)>=staff.STAY: continue
+ 		var a: Dictionary = actors.get(p.title,{})
+ 		if a.is_empty(): a = spawn(p,true,i)
+ 		stroll(a,dt)
+ 		var need: int = staff.need(p)
+ 		if a.inside:
+-			p.stay = float(p.get("stay",0.0))+dt
+-			if p.stay>=staff.STAY:
+-				staff.dismiss(p)
+-				return
+ 			var goal := minf(1.0,float(score)/need) if need>0 else 1.0
+ 			p.progress = move_toward(p.progress,goal,dt/4.0)
++			p.stay = minf(staff.STAY,float(p.get("stay",0.0))+dt)
++			if p.stay>=staff.STAY:
++				release(p)
++				checkpoint = 1.0
++				continue
+ 		a.bar.value = p.progress
+ 		a.bar.position = shop.camera.unproject_position(a.actor.position+Vector3.UP*3.25)-Vector2(17,7)
++	if checkpoint>=1.0:
++		checkpoint = 0.0
++		sim.decor.save()
+diff --git a/gumeong-iso/tools/test_staff.gd b/gumeong-iso/tools/test_staff.gd
+index 78658d5169e62c2b03aea70fee3a8e879f5cbc1d..049a6bea7635adcebc670b8b3e6e158fd83a4e93
+--- a/gumeong-iso/tools/test_staff.gd
++++ b/gumeong-iso/tools/test_staff.gd
+@@ -23,16 +23,18 @@
+ 	shop.weather_fx._process(0.1)
+ 
+ func shot(id: String) -> void:
+-	if DisplayServer.get_name()=="headless" or id!="result": return
++	if DisplayServer.get_name()=="headless": return
++	if "--result-only" in OS.get_cmdline_user_args() and id!="result": return
+ 	for i in 5: await process_frame
+ 	await RenderingServer.frame_post_draw
+-	assert(root.get_texture().get_image().save_png("res://outputs/interview_result.png")==OK)
++	var filename := "interview_result" if id=="result" else "staff_"+id
++	assert(root.get_texture().get_image().save_png("res://outputs/"+filename+".png")==OK)
+ 
+ func check_rates() -> void:
+ 	for label in staff.board.find_children("*","Label",true,false):
+ 		assert("%" not in label.text)
+ 	var menu: Image
+-	if DisplayServer.get_name()!="headless" and "--rates" in OS.get_cmdline_user_args():
++	if DisplayServer.get_name()!="headless" and "--result-only" not in OS.get_cmdline_user_args():
+ 		await RenderingServer.frame_post_draw
+ 		menu = root.get_texture().get_image()
+ 	staff.board.get_node("staff_help").pressed.emit()
+@@ -168,9 +170,15 @@
+ 	staff.hide()
+ 	for i in 600: staff.view._process(0.05)
+ 	assert(not staff.results_ready and staff.applicants.size()==3)
+-	while not staff.finished(): staff.view._process(0.05)
++	for i in 1000:
++		staff.view._process(0.05)
++		if staff.finished(): break
++	assert(staff.finished())
+ 	assert(not staff.results_ready and not staff.view.leaving.is_empty())
+-	for i in 250: staff.view._process(0.05)
++	for i in 400:
++		staff.view._process(0.05)
++		if staff.results_ready: break
++		assert(staff.view.leaving.any(func(a): return a.cell!=sim.DOOR))
+ 	assert(staff.results_ready and staff.visible and staff.view.actors.is_empty())
+ 	await shot("result")
+ 	staff.board.find_children("*","Button",true,false)[0].pressed.emit()
+@@ -181,7 +189,10 @@
+ 	assert(staff.workers.size()==1 and sim.decor.gems==2 and staff.payroll()==24000)
+ 	assert(staff.applicants.size()==2 and staff.visible)
+ 	staff.close_results()
+-	for i in 230: staff.view._process(0.05)
++	for i in 500:
++		staff.view._process(0.05)
++		if not p0.has("returning"): break
++	assert(not p0.has("returning"))
+ 	assert(staff.view.actors[p0.title].actor.has_node("Torso/Body/StaffApron"))
+ 	var desk = staff.desks()[1]
+ 	var cu := {"register":desk}
+@@ -236,9 +247,17 @@
+ 	var gems = sim.decor.gems
+ 	for i in 300: staff.view._process(0.05)
+ 	assert(willing.progress==1.0)
++	var elapsed: float = willing.stay
++	shop.free()
++	make_shop()
++	assert(not staff.results_ready and staff.applicants.size()==3)
++	assert(absf(staff.applicants[0].stay-elapsed)<1.1 and staff.applicants[0].progress==1.0)
+ 	var refused = staff.applicants[1]
+ 	refused.stats = [100,100,100,100,100]
+-	while not staff.finished(): staff.view._process(0.05)
++	for i in 1000:
++		staff.view._process(0.05)
++		if staff.finished(): break
++	assert(staff.finished())
+ 	assert(not staff.results_ready)
+ 	shop.free()
+ 	make_shop()
+@@ -253,7 +272,7 @@
+ 	sim.decor.gems = 0
+ 	staff.decide(refused,true)
+ 	assert(staff.applicants.has(refused) and sim.decor.gems==0)
+-	assert(staff.status.text=="???? ????")
++	assert(staff.status.text=="다이아가 부족해요")
+ 	staff.close_results()
+ 	shop.free()
+ 	make_shop()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Item .godot/live.png,.godot/posted.png | Select-Object Name,LastWriteTime; $env:APPDATA="$PWD'"\\.godot\\staff_env\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/interview.log --headless --script tools/test_staff.gd --quit-after 30" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 8235ms:
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+INTERVIEW [{ "look": "seaotter_rose", "title": "재윤", "stats": [89, 95, 79, 86, 83], "progress": 0.55714285714286, &"stay": 7.74999999999998 }, { "look": "dog_honey", "title": "현우", "stats": [60, 60, 60, 60, 60], "progress": 1.0, &"stay": 7.09999999999998 }, { "look": "rabbit_ash", "title": "채원", "stats": [100, 99, 97, 90, 89], "progress": 0.39, &"stay": 6.39999999999999 }]
+RESTORE 1 true 9100 9100 2
+STAFF PASS
+Name       LastWriteTime         
+----       -------------         
+live.png   2026-12-15 오전 12:25:39
+posted.png 2026-12-15 오전 12:07:30
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-ChildItem web -File -Exclude *.import | Compress-Archive -DestinationPath outputs/interview-web.zip -CompressionLevel Fastest -Force; Add-Type -AssemblyName System.IO.Compression.FileSystem; $zip=[IO.Compression.ZipFile]::OpenRead("$PWD'"\\outputs\\interview-web.zip\"); "'$zip.Entries | Select-Object FullName,Length; $zip.Dispose(); Get-Date' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2073ms:
+"1"개의 인수가 있는 "OpenRead"을(를) 호출하는 동안 예외가 발생했습니다. "'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\out
+puts\interview-web.zip' 파일을 찾을 수 없습니다."
+위치 줄:2 문자:196
++ ... FileSystem; $zip=[IO.Compression.ZipFile]::OpenRead("$PWD\outputs\int ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : FileNotFoundException
+ 
+null 값 식에서 메서드를 호출할 수 없습니다.
+위치 줄:2 문자:317
++ ...  $zip.Entries | Select-Object FullName,Length; $zip.Dispose(); Get-Da ...
++                                                    ~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+
+2026년 12월 15일 화요일 오전 12:26:41
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$files=Get-ChildItem web'"\\* -File -Exclude *.import; Compress-Archive -LiteralPath "'$files.FullName -DestinationPath outputs/interview-web.zip -CompressionLevel Fastest -Force; Add-Type -AssemblyName System.IO.Compression.FileSystem; $zip=[IO.Compression.ZipFile]::OpenRead("$PWD'"\\outputs\\interview-web.zip\"); "'$zip.Entries | Select-Object FullName,Length; $zip.Dispose(); Get-Date' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 6105ms:
+
+FullName                          Length
+--------                          ------
+index.apple-touch-icon.png         11944
+index.audio.position.worklet.js     2973
+index.audio.worklet.js              7298
+index.html                          5475
+index.icon.png                      5700
+index.js                          279815
+index.pck                       59648540
+index.png                          21443
+index.wasm                      39514754
+                                        
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Item .godot/posted.png,.godot/web_result.png,.godot/web_card.png,.godot/web_return.png | Select-Object Name,LastWriteTime; Get-Date -Format T' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 859ms:
+
+Name       LastWriteTime         
+----       -------------         
+posted.png 2026-12-15 오전 12:26:35
+Get-Item : 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\web_result.png' 경로는 존재하지 않으므로 찾을 수
+ 없습니다.
+위치 줄:2 문자:1
++ Get-Item .godot/posted.png,.godot/web_result.png,.godot/web_card.png, ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\jjh45\...\web_result.png:String) [Get-Item], ItemNotFoundExcep 
+   tion
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+ 
+Get-Item : 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\web_card.png' 경로는 존재하지 않으므로 찾을 수 없
+습니다.
+위치 줄:2 문자:1
++ Get-Item .godot/posted.png,.godot/web_result.png,.godot/web_card.png, ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\jjh45\...ot\web_card.png:String) [Get-Item], ItemNotFoundExcep 
+   tion
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+ 
+Get-Item : 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\web_return.png' 경로는 존재하지 않으므로 찾을 수
+ 없습니다.
+위치 줄:2 문자:1
++ Get-Item .godot/posted.png,.godot/web_result.png,.godot/web_card.png, ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\jjh45\...\web_return.png:String) [Get-Item], ItemNotFoundExcep 
+   tion
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+ 
+오전 12:27:27
+
+
+
+ succeeded in 102765ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+[.WebGL-0xfcc0540d600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0xfcc0540d600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0xfcc0540d600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+[.WebGL-0xfcc0540d600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+
+codex
+크롬의 소프트웨어 렌더링에서는 실제 시간이 1분 지나도 게임 속 지원자들이 아직 둘러보고 있었습니다. 게임 내 40초 설정은 유지하고, 브라우저에서 결과 창이 실제로 뜰 때까지 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$src=Get-Content .godot/interview.cjs -Raw
+$src.Replace("'"'--enable-unsafe-swiftshader','--use-angle=swiftshader'\",\"'--enable-unsafe-swiftshader','--ignore-gpu-blocklist'\").Replace('width:540,height:960','width:360,height:640').Replace('await p.goto','const tap = (x,y)=>p.mouse.click(x/1.5,y/1.5);await p.goto').Replace('await p.mouse.click','await tap').Replace('await p.waitForTimeout(53000)',\"for(let i=1;i<=18;i++){await p.waitForTimeout(10000);let shot=await p.screenshot({path:'.godot/poll.png'});let pixels=await p.evaluate(async data=>{let img=new Image();img.src='data:image/png;base64,'+data;await img.decode();let ctx=document.createElement('canvas').getContext('2d');ctx.drawImage(img,0,0);return [...ctx.getImageData(160,200,1,1).data]},shot.toString('base64'));console.log(i,pixels);if(pixels[0]>235 && pixels[1]>185 && pixels[2]<185)break}\").Replace('ctx.drawImage(img','ctx.canvas.height=640;ctx.drawImage(img') | Set-Content .godot/interview2.cjs -Encoding UTF8
+node .godot/interview2.cjs prod" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 87559ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL
+Build configuration: Emscripten 4.0.20, single-threaded, no GDExtension support.
+1 [ 157, 161, 143, 255 ]
+2 [ 161, 167, 150, 255 ]
+3 [ 167, 174, 156, 255 ]
+4 [ 171, 178, 160, 255 ]
+5 [ 251, 219, 159, 255 ]
+
+codex
+**알바 면접 흐름 변경과 웹 빌드를 완료했습니다.**
+
+지원자 3명이 각각 40초 동안 가게를 둘러보고 모두 퇴장하면 면접 결과 창이 자동으로 열립니다.
+
+- 원형 초상화, 이름, 만족도와 고용·설득 버튼을 표시합니다.
+- 만족도 100%는 무료 고용, 미만은 기존 설정대로 다이아 3개로 설득합니다.
+- 얼굴이나 이름을 누르면 직원 카드가 열리고, 닫으면 결과 목록으로 돌아옵니다.
+- 채용한 직원은 앞치마를 입고 복귀하며, 결과 창을 닫으면 남은 지원자는 종료됩니다.
+- 면접 도중이나 결과 확인 전에 종료해도 저장된 상태에서 이어집니다.
+
+크롬에서 실제 면접 결과 표시와 카드 복귀를 확인했고, Godot의 고용·저장·불러오기 테스트도 통과했습니다.
+
+[웹 빌드 다운로드](outputs/interview-web.zip) · [결과 화면 캡처](outputs/interview_result.png)
+
+![면접 결과](outputs/interview_result.png)
+tokens used
+62,030
+**알바 면접 흐름 변경과 웹 빌드를 완료했습니다.**
+
+지원자 3명이 각각 40초 동안 가게를 둘러보고 모두 퇴장하면 면접 결과 창이 자동으로 열립니다.
+
+- 원형 초상화, 이름, 만족도와 고용·설득 버튼을 표시합니다.
+- 만족도 100%는 무료 고용, 미만은 기존 설정대로 다이아 3개로 설득합니다.
+- 얼굴이나 이름을 누르면 직원 카드가 열리고, 닫으면 결과 목록으로 돌아옵니다.
+- 채용한 직원은 앞치마를 입고 복귀하며, 결과 창을 닫으면 남은 지원자는 종료됩니다.
+- 면접 도중이나 결과 확인 전에 종료해도 저장된 상태에서 이어집니다.
+
+크롬에서 실제 면접 결과 표시와 카드 복귀를 확인했고, Godot의 고용·저장·불러오기 테스트도 통과했습니다.
+
+[웹 빌드 다운로드](outputs/interview-web.zip) · [결과 화면 캡처](outputs/interview_result.png)
+
+![면접 결과](outputs/interview_result.png)

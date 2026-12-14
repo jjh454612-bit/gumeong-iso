@@ -142,7 +142,8 @@
       const a = agents[k];
       a.busy = window.officeNow ? !!officeNow(k).active : recent(k, 45000);
       let target = SPOTS[k].desk;
-      if (standup) target = SPOTS[k].meet;
+      if (a.busy) target = SPOTS[k].desk;   // 일하는 중이면 자리에 가만히
+      else if (standup) target = SPOTS[k].meet;
       else if (meeting && (k === "claude" || k === "codex")) target = SPOTS[k].meet;
       else if (!a.busy) {
         // 한가하면 가끔 커피나 화분 쪽으로 산책

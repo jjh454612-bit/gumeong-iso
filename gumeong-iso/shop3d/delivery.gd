@@ -19,12 +19,13 @@ var blinkers: Array[Node3D] = []
 var shoulders: Array[Node3D] = []
 var waiting := {}
 var batch := {}
-var busy := false
-var inside := false
+var stocker := preload("res://shop3d/stocker.gd").new()
+var running := false
+var busy: bool:
+	get: return running or not stocker.boxes.is_empty() or stocker.active()
 var driving := false
 var stage := ""
 var carrying := false
-var badge: Label
 var clock := 0.0
 
 func setup(game) -> void:
@@ -43,14 +44,9 @@ func setup(game) -> void:
 	add_child(van)
 	van.hide()
 	build_van()
-	badge = Label.new()
-	badge.theme = sim.mode_btn.theme
-	badge.position = Vector2(70,sim.SAFE+108)
-	badge.size = Vector2(290,28)
-	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	badge.add_theme_color_override("font_outline_color",Color("402319"))
-	badge.add_theme_constant_override("outline_size",5)
-	shop.get_node("HUD").add_child(badge)
+	shop.weather_fx.lighting.add_headlights(van,["fff7dc"],["fd3029"])
+	add_child(stocker)
+	stocker.setup(self)
 
 func block(p: Node, at: Vector3, size: Vector3, color: String) -> void:
 	shop.block(p,at,size,color)
@@ -93,27 +89,30 @@ func build_van() -> void:
 	block(shutter,Vector3(0,-0.49,0.09),Vector3(0.57,0.09,0.06),ink)
 
 func focus() -> Vector3:
-	if not busy: return Vector3.ZERO
+	if stocker.active(): return stocker.person.actor.position
+	if not running: return Vector3.ZERO
 	if driving: return Vector3(clampf(van.position.x,-10,10),0,19.1)
 	return driver.position
 
 func status(id: String) -> String:
-	if batch.has(id): return "진열" if stage=="진열 중" else "배송"
+	if stocker.boxes.has(id): return "진열" if stocker.id==id else "도착"
+	if batch.has(id): return "배송"
 	return "대기" if not batch.is_empty() else "출발"
 
 func enqueue() -> void:
 	for id in sim.pending:
+		if sim.pending[id].has("box_cell"):
+			if not stocker.boxes.has(id): stocker.add_box(id)
+			continue
 		if waiting.has(id) or batch.has(id): continue
 		waiting[id] = sim.pending[id]
-	if not busy:
-		busy = true
+	if not running and not waiting.is_empty():
+		running = true
 		run.call_deferred()
 
 func _process(dt: float) -> void:
-	if not busy: return
+	if not running: return
 	clock += dt
-	badge.visible = not sim.order_panel.visible and not sim.edit_mode
-	badge.text = "택배  ·  " + stage
 	for light in blinkers: light.visible = not driving and fmod(clock,0.8)<0.42
 
 func animate(seconds: float, action: Callable) -> void:
@@ -126,10 +125,13 @@ func pose(angle: float) -> void:
 
 func drive(x: float, arriving: bool) -> void:
 	driving = true
+	ShopAudio.play("truck_in" if arriving else "truck_out")
 	var start := van.position.x
 	await animate(4.5 if arriving else 3.1,func(t):
 		var u: float = 1.0-(1.0-t)**2 if arriving else t*t
 		van.position.x = lerpf(start,x,u)
+		if not arriving and sim.merchant.car.visible:
+			van.position.z = PARK.z+4.1*smoothstep(start,1.0,van.position.x)
 		driver.position = van.position+SEAT
 		for wheel in wheels: wheel.rotation.z = -(van.position.x-start)/0.60
 	)
@@ -173,11 +175,6 @@ func settle() -> void:
 		pose(0.0 if carrying else 1.01)
 	)
 
-func path_to(from: Vector2i,to: Vector2i) -> void:
-	var cells: Array = sim._path(from,to)
-	for cell in cells.slice(1): await go(shop.cell_position(cell))
-	await settle()
-
 func pickup() -> void:
 	stage = "상자 꺼내는 중"
 	await face(PARK+Vector3(-1.33,0,0))
@@ -197,32 +194,6 @@ func roll_up(amount: float) -> void:
 	shutter.scale.y = 1.0-0.96*amount
 	shutter.position.y = 2.13+1.23*(1-shutter.scale.y)
 
-func stock(f,entries: Array) -> void:
-	stage = "진열 중"
-	if f.kind=="fridge": f.restocking=true
-	await face(f.model.position)
-	if f.kind=="fridge": await get_tree().create_timer(0.28).timeout
-	for pair in entries:
-		var id: String = pair[0]
-		var j: int = pair[1]
-		var product: Node3D = shop.model(id)
-		var start := driver.position+driver.basis.z*1.04+Vector3.UP*1.11
-		var dest: Vector3 = f.goods[j].global_position
-		await animate(0.34,func(t):
-			product.global_position = start.lerp(dest,t)+Vector3.UP*sin(PI*t)*0.72
-			product.rotation.y = f.model.rotation.y
-			pose(-0.24*sin(PI*t))
-			parcel.position.y = 0.16*sin(PI*t)
-		)
-		product.queue_free()
-		batch[id].remaining -= 1
-		f.slots[j] = id
-		f.goods[j].show()
-		sim._refresh_shelf(f)
-		sim._refresh_ui()
-	f.restocking=false
-	shop.popup("진열 완료  +%d" % entries.size(),f.cell,Color("baffaa"))
-
 func run() -> void:
 	while not waiting.is_empty():
 		stage = "가게로 오는 중"
@@ -239,48 +210,8 @@ func run() -> void:
 		waiting = {}
 		stage = "하차 중"
 		await board(true)
-		await go(LOAD)
-		await settle()
-		await pickup()
-		stage = "매장으로 이동 중"
-		await go(CORNER)
-		await go(CURB)
-		await go(Vector3(2.55,0,16.51))
-		await go(shop.cell_position(sim.DOOR))
-		inside = true
-		var here: Vector2i = sim.DOOR
-		for f in sim.furniture:
-			if not f.has("slots"): continue
-			var entries := []
-			var planned := {}
-			for j in f.slots.size():
-				var id: String = f.want[j]
-				if f.slots[j] != "" or not batch.has(id): continue
-				if planned.get(id, 0) >= batch[id].remaining: continue
-				entries.append([id, j])
-				planned[id] = planned.get(id, 0) + 1
-			if entries.is_empty(): continue
-			stage = "매대로 이동 중"
-			var cell: Vector2i = sim._stand_cell(f)
-			await path_to(here,cell)
-			here = cell
-			await stock(f,entries)
-		for id in batch: sim._receive(id)
-		batch.clear()
-		sim._refresh_ui()
-		stage = "배송 완료 · 복귀 중"
-		await animate(0.38,func(t):
-			parcel.scale = Vector3.ONE*(1.0-0.99*t)
-			pose(t*1.01)
-		)
-		parcel.hide()
-		parcel.scale = Vector3.ONE
-		carrying = false
-		await path_to(here,sim.DOOR)
-		inside = false
-		await go(Vector3(2.55,0,16.51))
-		await go(CURB)
-		await go(CORNER)
+		while not batch.is_empty():
+			await unload()
 		await go(STEP)
 		await settle()
 		await face(STEP+Vector3.BACK)
@@ -289,6 +220,47 @@ func run() -> void:
 		await drive(40,false)
 		van.hide()
 		driver.hide()
-	badge.text = ""
 	stage = ""
-	busy = false
+	running = false
+
+func unload() -> void:
+	await go(LOAD)
+	await settle()
+	var load_ids := batch.keys().slice(0,3)
+	var extra := []
+	for i in range(1,load_ids.size()):
+		var box: Node3D = parcel.duplicate()
+		box.position = Vector3.UP*i*stocker.HEIGHT
+		box.show()
+		extra.append(box)
+	for box in extra: parcel.add_child(box)
+	await pickup()
+	stage = "매장으로 이동 중"
+	await go(CORNER)
+	await go(CURB)
+	await go(Vector3(2.55,0,16.51))
+	var spot: Vector3 = stocker.pile_position()
+	await go(spot+Vector3.BACK*1.18)
+	await settle()
+	await face(spot)
+	var start := parcel.global_position
+	await animate(0.35,func(t):
+		parcel.global_position = start.lerp(spot-parcel.global_basis*stocker.CENTER,smoothstep(0,1,t))
+		pose(0.65*t)
+	)
+	parcel.hide()
+	parcel.position = Vector3.ZERO
+	carrying = false
+	for box in extra:
+		parcel.remove_child(box)
+		box.free()
+	for id in load_ids:
+		batch.erase(id)
+		sim.pending[id].box_cell = sim.DOOR
+		stocker.add_box(id)
+	sim._save_stock()
+	sim._refresh_ui()
+	stage = "배송 완료 · 복귀 중"
+	await go(Vector3(2.55,0,16.51))
+	await go(CURB)
+	await go(CORNER)

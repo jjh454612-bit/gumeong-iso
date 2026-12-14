@@ -1,0 +1,2270 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27520-e89d-7380-9b59-d58bebed6d86
+--------
+user
+직원 고용(알바 공고) 창 확률 표시 고치기. 대표님 말씀(그대로 인용): "알바 모집에 뭐 몇프로 이렇게 돼있는데 할거면 좀 이쁘게 해. 이쁘게 못하겠으면 하지를 말던지. 아니면 좋은 방법은 동그라미 안에 물음표 그 버튼을 만들어서 누르면 거기에 확률 보여주는 창을 만들어줘."
+- 공고 버튼들에 붙은 "몇 %" 글자는 전부 빼기.
+- 공고 창 구석에 동그라미 안 물음표(?) 버튼 (블렌더 투명 PNG, 다른 UI 버튼들과 같은 느낌).
+- 누르면 확률 창: 일반 공고(500원) / 고급 공고(다이아 15) / 고급 공고(다이아 25) 각각 등급별 확률을 예쁘게. 등급은 S·A·B·C·D·E·F 등급 색 배지 + 막대 또는 깔끔한 표. 확률 0%인 등급은 빼기. 닫기 버튼.
+- 값은 shop3d/staff.gd RATES 그대로 읽어서 표시(하드코딩 금지).
+- 웹 빌드하고 캡처 outputs/staff_rates.png (공고 창, 확률 창).
+
+codex
+먼저 공고 창 코드와 기존 UI 버튼 제작 방식을 확인하겠습니다. 캡처는 두 화면을 한 장에서 비교할 수 있게 구성하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -Name; git status --short | Select-Object -First 30; rg -n 'RATES|공고|알바 모집' shop3d; Get-Command blender,godot,node,python -ErrorAction SilentlyContinue" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 2022ms:
+.godot
+art
+audio
+docs
+fonts
+gumeong-iso
+outputs
+shop3d
+tools
+web
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+slot_capture.gd
+slot_capture.gd.uid
+slot_capture.tscn
+staff_probe.gd
+staff_probe.gd.uid
+staff_probe.tscn
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/index.html
+ M ../ai-office/log.jsonl
+ M ../ai-office/office.js
+ M ../ai-office/server.js
+ M ../ai-office/status.json
+ M export_presets.cfg
+ M main.gd
+ M project.godot
+ M shop3d/art_button.gd
+ M shop3d/blanket.gdshader
+ M shop3d/courier.glb
+ M shop3d/decor.gd
+ M shop3d/delivery.gd
+ M shop3d/layout.gd
+ M shop3d/lighting.gd
+ M shop3d/models/bear.glb
+ M shop3d/models/candy.glb
+ M shop3d/models/drink.glb
+ M shop3d/models/eraser.glb
+ M shop3d/models/icecream.glb
+ M shop3d/models/note.glb
+ M shop3d/models/pen.glb
+ M shop3d/models/penguin.glb
+ M shop3d/models/ramen.glb
+ M shop3d/models/seaotter.glb
+ M shop3d/models/snack.glb
+ M shop3d/paw.gdshader
+ M shop3d/puddle.gdshader
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+shop3d\merchant.gd:189:			title = "확장공사권" if id=="permit" else "고급 알바 공고권"
+shop3d\staff.gd:21:const RATES = [[10,30,35,17,8,0,0],[0,0,0,0,35,50,15],[0,0,0,0,20,50,30]]
+shop3d\staff.gd:72:		draw -= RATES[level][i]
+shop3d\staff.gd:175:		open("공고를 저장하지 못했어요")
+shop3d\staff.gd:252:	sim._caption(board,"매력도 %d   ·   공고권 %d장   ·   직원 %d명" % [attraction(),sim.merchant.tickets,workers.size()],Rect2(12,52,316,22),12)
+shop3d\staff.gd:263:			var price := "500원" if i==0 else ("공고권 1장" if sim.merchant.tickets>0 else "다이아 %d개"%PRICE[i])
+shop3d\staff.gd:264:			var title: String = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"][i]
+shop3d\staff.gd:268:				if RATES[i][j]: odds.append("%s %d%%"%[GRADES[j],RATES[i][j]])
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     node.exe                                           24.19.0.0  C:\Program Files\nodejs\node.exe         
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/staff.gd -Encoding UTF8 | Select-Object -First 90 -Skip 220; Get-Content shop3d/staff.gd -Encoding UTF8 -First 42; Get-Content staff_probe.gd -Encoding UTF8; Get-ChildItem tools -Name; Get-ChildItem ../ -Name; Get-ChildItem 'C:/Program Files/Blender Foundation' -Name; Get-Content export_presets.cfg -First 20" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 305ms:
+	card(person)
+	return true
+
+func panel(art: String, h: float) -> void:
+	if board:
+		board.hide()
+		board.queue_free()
+	selected = {}
+	board = sim._art(self,art,Rect2(10,(sim.SH-h)/2,340,h))
+	show()
+
+func button(parent: Control, area: Rect2, title: String, action: Callable) -> Button:
+	var b: Button = sim.decor.action_button(parent,area,title)
+	b.pressed.connect(action)
+	return b
+
+func face(parent: Control, person: Dictionary, area: Rect2) -> void:
+	var pic := TextureRect.new()
+	pic.texture = load("res://art/regulars/"+person.look+".png")
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.position = area.position
+	pic.size = area.size
+	parent.add_child(pic)
+
+func open(message := "") -> void:
+	var h := minf(456,sim.SH-28)
+	panel("menu_panel",h)
+	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+	sim._caption(board,"직원 고용",Rect2(120,16,116,36),20)
+	sim._caption(board,"매력도 %d   ·   공고권 %d장   ·   직원 %d명" % [attraction(),sim.merchant.tickets,workers.size()],Rect2(12,52,316,22),12)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(22,82)
+	scroll.size = Vector2(298,h-153)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	board.add_child(scroll)
+	var body := Control.new()
+	scroll.add_child(body)
+	var y := 0
+	if applicants.is_empty():
+		for i in 3:
+			var price := "500원" if i==0 else ("공고권 1장" if sim.merchant.tickets>0 else "다이아 %d개"%PRICE[i])
+			var title: String = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"][i]
+			button(body,Rect2(3,y,276,37),title+"   ·   "+price,post.bind(i))
+			var odds := PackedStringArray()
+			for j in range(6,-1,-1):
+				if RATES[i][j]: odds.append("%s %d%%"%[GRADES[j],RATES[i][j]])
+			sim._caption(body,"   ".join(odds),Rect2(0,y+38,282,24),12)
+			y += 65
+	else:
+		sim._caption(body,"면접 중인 지원자",Rect2(0,0,282,25),15)
+		y += 29
+	for group in [applicants,workers]:
+		if is_same(group,workers):
+			sim._caption(body,"직원   ·   월급 합계 %s원"%sim._comma(payroll()),Rect2(0,y,282,27),14)
+			y += 30
+		for p in group:
+			var label := "면접"
+			if is_same(group,workers):
+				var index := workers.find(p)+1
+				label = "%d번 계산대"%(index+1) if index<desks().size() else "대기 중"
+			var row := button(body,Rect2(3,y,276,42),"%s    %s등급    %s"%[p.title,GRADES[grade(p.stats)],label],card.bind(p))
+			face(row,p,Rect2(8,2,37,37))
+			y += 47
+	if workers.is_empty():
+		sim._caption(body,"추가 계산대는 직원이 맡아요",Rect2(0,y,282,26),13)
+		y += 27
+	body.custom_minimum_size = Vector2(282,y)
+	sim._caption(board,message,Rect2(16,h-74,308,22),12)
+	button(board,Rect2(110,h-51,120,34),"닫기",hide)
+
+func card(p: Dictionary, confirm := false) -> void:
+	panel("staff_card",230)
+	face(board,p,Rect2(20,20,94,100))
+	sim._caption(board,p.title,Rect2(15,122,104,27),17)
+	for i in 5:
+		var y := 18+26*i
+		sim._caption(board,["대화","민첩","체력","꼼꼼","행운"][i],Rect2(125,y,40,22),13)
+		view.meter(board,Rect2(170,y+5,113,12),p.stats[i]/100.0,["e77f69","4aadd0","87b752","9986ce","f0aa35"][i])
+		sim._caption(board,str(p.stats[i]),Rect2(284,y,40,22),13)
+	var rank := grade(p.stats)
+	sim._caption(board,"%s등급    월급 %s원"%[GRADES[rank],sim._comma(SALARY[rank])],Rect2(31,145,278,23),16)
+	status = sim._caption(board,"",Rect2(12,167,316,19),12)
+	button(board,Rect2(19,187,68,30),"닫기",hide)
+	if workers.has(p):
+		status.text = "정말 해고할까요?" if confirm else ("근무 중" if workers.find(p)+1<desks().size() else "대기 중 · 건설에서 직원 계산대를 놓아 주세요")
+		button(board,Rect2(191,187,130,30),"해고 확정" if confirm else "해고",decide.bind(p,false) if confirm else card.bind(p,true))
+	else:
+		button(board,Rect2(93,187,66,30),"거절",decide.bind(p,false))
+extends ColorRect
+
+const Variants = preload("res://shop3d/guest_variants.gd")
+const GuestNames = preload("res://shop3d/regulars.gd").NAMES
+const StaffView = preload("res://shop3d/staff_view.gd")
+const NAMES = [
+	"지우","서준","유진","지민","수아","은우","도윤","민재","예린","윤서",
+	"다은","지호","하준","예원","시윤","나연","지안","준영","서연","채원",
+	"현우","은지","시우","혜원","재윤","우진","건우","다현","승민","가은",
+	"수빈","민준","지수","하윤","소윤","태희","정우","유나","해준","동현",
+	"성민","아영","지환","소영","세진","유리","민서","다인","연우","수현",
+	"지훈","예슬","채영","영준","경민","주원","승우","도현","준서","진아",
+	"유찬","세아","지율","선우","시현","정민","은재","재희","가영","주희",
+	"태윤","예진","다정","성준","연수","시은","주하","현진","민지","서영",
+	"지유","민규","준호","윤재","보민","하진","수연","은호","지혜","예나",
+	"수진","현서","다솜","지영","윤아","도영","소율","이준","진우","한솔"
+]
+const GRADES = ["F","E","D","C","B","A","S"]
+const SALARY = [1800,3000,4200,6000,18000,24000,36000]
+const NEED = [0,0,0,20,40,70,100]
+const RATES = [[10,30,35,17,8,0,0],[0,0,0,0,35,50,15],[0,0,0,0,20,50,30]]
+const PRICE = [500,15,25]
+const PERSUADE = 3 # 임시
+const STAY := 40.0 # 지원자가 가게 안을 둘러보는 시간(초). 다 보면 돌아감 (대표님: 적당히 봤으면 돌려보내기), 임시
+const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+	"SandwichBoard":5,"Streetlamp":5,"ParasolSet":8,"counter_deluxe":10}
+var sim
+var shop
+var workers := []
+var applicants := []
+var view := StaffView.new()
+var dot: TextureRect
+var board: Control
+var selected := {}
+var decision: Button
+var status: Label
+var turn := 0
+
+func setup(game) -> void:
+	sim = game
+	shop = sim.get_parent()
+	theme = sim.mode_btn.theme
+extends Node
+
+var shop
+var sim
+var staff
+var path := "user://staff_test_%s"%Time.get_ticks_usec()
+
+func _ready() -> void:
+	run.call_deferred()
+
+func make_shop() -> void:
+	shop = load("res://shop3d/shop.tscn").instantiate()
+	sim = shop.sim
+	sim.layout_path = path+"_layout.cfg"
+	sim.decor_path = path+"_decor.cfg"
+	get_tree().root.add_child(shop)
+	sim.set_process(false)
+	staff = sim.staff
+	staff.view.set_process(false)
+	sim.weather = "sun"
+	sim.day_t = 48
+	sim._tick_calendar(0)
+	shop.weather_fx._process(0.1)
+
+func shot(id: String) -> void:
+	if DisplayServer.get_name()=="headless": return
+	for i in 5: await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	var req := HTTPRequest.new()
+	add_child(req)
+	req.request_raw("http://127.0.0.1:18764/"+id,[],HTTPClient.METHOD_POST,get_viewport().get_texture().get_image().save_png_to_buffer())
+	await req.request_completed
+
+func fixture(kind: String, cell: Vector2i, turn := 0) -> void:
+	var f = sim.make_fixture(kind)
+	sim.furniture.append(f)
+	f.cell = cell
+	f.turn = turn
+	if kind=="shelf":
+		sim._set_section(f,0,"candy")
+		sim._set_section(f,20,"note")
+	if f.has("slots"): f.slots = f.want.duplicate()
+	shop.build_fixture(f)
+
+func run() -> void:
+	make_shop()
+	seed(471)
+	assert(sim.STAFF_CANDIDATES.size()==88)
+	for n in staff.NAMES: assert(n not in staff.GuestNames.values())
+	for i in 3:
+		var counts := [0,0,0,0,0,0,0]
+		for j in 100: counts[staff.roll(i,j)] += 1
+		assert(counts==staff.RATES[i])
+	for r in 7:
+		for i in 100:
+			var stats: Array = staff.generate(r)
+			assert(stats.min()>=0 and stats.max()<=100 and staff.grade(stats)==r)
+	sim.money = 35000
+	sim.decor.gems = 45
+	sim.decor.owned = {"fridge":true,"freezer":true,"note":true}
+	sim._menu_pick("직원 고용")
+	assert(staff.visible)
+	await shot("menu")
+	staff.post(0)
+	assert(sim.money==34500 and staff.applicants.size()==3)
+	staff.post(0)
+	assert(sim.money==34500)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	sim.merchant.tickets = 1
+	staff.post(2)
+	assert(sim.merchant.tickets==0 and sim.decor.gems==45)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	staff.post(1)
+	assert(sim.decor.gems==30)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	fixture("shelf",Vector2i(1,1))
+	fixture("shelf",Vector2i(3,1))
+	fixture("fridge",Vector2i(5,1))
+	fixture("fridge",Vector2i(6,1))
+	fixture("freezer",Vector2i(0,2),1)
+	assert(staff.attraction()==12)
+	for item in sim.decor.ITEMS:
+		sim.decor.owned[item[0]]=true
+		sim.decor.built[item[0]]=true
+	sim.decor.refresh()
+	assert(staff.attraction()==39)
+	sim._set_mode("edit")
+	shop.layout.add_fixture("counter")
+	shop.layout.check(Vector2i(5,4))
+	shop.layout.commit()
+	shop.layout.confirm()
+	sim.set_process(false)
+	assert(not sim.edit_mode and staff.desks().size()==2 and sim.validate()=="")
+	assert(staff.idle_desk().is_empty())
+	staff.post(2)
+	var p0 = staff.applicants[0]
+	p0.look = "seaotter_rose"
+	p0.stats = [89,95,79,86,83]
+	staff.applicants[1].look = "dog_honey"
+	staff.applicants[1].stats = [82,84,71,69,65]
+	staff.applicants[2].look = "rabbit_ash"
+	staff.applicants[2].stats = [100,99,97,90,89]
+	assert(staff.need(p0)==70)
+	sim.merchant.expanded=true
+	assert(staff.need(p0)==140)
+	sim.merchant.expanded=false
+	shop.orbit_distance = 30
+	shop.orbit_yaw = 17
+	shop.orbit_pitch = 33
+	shop.frame_shop()
+	shop._process(2)
+	seed(13)
+	for i in 190: staff.view._process(0.05)
+	# Stop at three separate points in the central aisle for the portrait capture.
+	for i in 3:
+		var a = staff.view.actors[staff.applicants[i].title]
+		a.cell = [Vector2i(3,4),Vector2i(2,3),Vector2i(4,3)][i]
+		a.actor.position = shop.cell_position(a.cell)
+		a.actor.rotation.y = [0.35,0.85,-0.35][i]
+		a.path.clear()
+		a.pause = 1.0
+	staff.view._process(0.05)
+	print("INTERVIEW ",staff.applicants)
+	await shot("interview")
+	shop.focus_tap(shop.camera.unproject_position(staff.view.actors[p0.title].actor.position+Vector3.UP*1.4))
+	assert(staff.visible and staff.selected==p0)
+	await shot("card")
+	staff.decision.pressed.emit()
+	assert(staff.workers.size()==1 and sim.decor.gems==2 and staff.payroll()==24000)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	for i in 230: staff.view._process(0.05)
+	assert(staff.view.actors[p0.title].actor.has_node("Torso/Body/StaffApron"))
+	var desk = staff.desks()[1]
+	var cu := {"register":desk}
+	assert(is_equal_approx(staff.seconds(cu,false),0.55))
+	assert(is_equal_approx(staff.seconds(cu,true),0.76))
+	assert(is_equal_approx(staff.fill_factor(),0.57))
+	assert(is_equal_approx(staff.bonus(cu,0),0.0445) and is_equal_approx(staff.bonus(cu,4),0.0415))
+	staff.turn = 0
+	for counter in staff.desks():
+		sim._spawn_customer()
+		var c = sim.customers.back()
+		c.animal = "bear_trip" if is_same(counter,desk) else "dog"
+		c.pos = Vector2(sim._stand_cell(counter))
+		c.cell = Vector2i(c.pos)
+		c.path = []
+		sim.furniture[1].slots[sim.customers.size()-1] = ""
+		c.item = sim._item("candy")
+		c.state = "topay"
+		sim._update_customer(c,0.05)
+		assert(c.state=="pay")
+	var buyer = sim.customers.back()
+	assert(is_same(buyer.register,desk))
+	shop.close = true
+	shop.orbit_distance = 18
+	shop.orbit_yaw = 38
+	shop.orbit_pitch = 28
+	shop.pan = shop.world_point(Vector2(4.6,4.3))-Vector3.UP*1.4
+	shop.frame_shop()
+	shop._process(2)
+	staff.view._process(0.05)
+	await shot("work")
+	print('PROBE DONE')
+apron_sheet.py
+bottom_bar_fix.png
+bottom_bar_fix.png.import
+build_aprons.py
+build_guests.py
+build_merchant.py
+build_seaotter.py
+build_yard.py
+cap.gd
+cap.gd.uid
+cap_gemini.gd
+cap_gemini.gd.uid
+cap_headlight.gd
+cap_headlight.gd.uid
+cap_menu.gd
+cap_menu.gd.uid
+cap_order.gd
+cap_order.gd.uid
+cap_stock.gd
+cap_stock.gd.uid
+cap_street.gd
+cap_street.gd.uid
+cap_yard.gd
+cap_yard.gd.uid
+cut.gd
+cut.gd.uid
+cut_hud.py
+cut_out.py
+cut_road.py
+gen_sfx.js
+measure.gd
+measure.gd.uid
+order_title_fix.png
+order_title_fix.png.import
+prepare_gemini.gd
+prepare_gemini.gd.uid
+preview.png
+preview.png.import
+preview_hud.png
+preview_hud.png.import
+preview_out.png
+preview_out.png.import
+preview_road.png
+preview_road.png.import
+preview_small.png
+preview_small.png.import
+preview_stock.png
+preview_stock.png.import
+preview_stock2.png
+preview_stock2.png.import
+preview_ui.png
+preview_ui.png.import
+render_products.gd
+render_products.gd.uid
+render_staff.py
+render_variants.gd
+render_variants.gd.uid
+render_variants.py
+run.log
+serve_web.js
+street_view.png
+street_view.png.import
+sz_menu.gd
+sz_menu.gd.uid
+test_aprons.gd
+test_aprons.gd.uid
+test_day.gd
+test_day.gd.uid
+test_decor.gd
+test_decor.gd.uid
+test_editcam.gd
+test_editcam.gd.uid
+test_layout_nav.gd
+test_layout_nav.gd.uid
+test_merchant.gd
+test_merchant.gd.uid
+test_staff.gd
+test_staff.gd.uid
+test_weather.gd
+test_weather.gd.uid
+top_menu_fix.png
+top_menu_fix.png.import
+.claude
+.codex-attachments
+ai-office
+gumeong
+gumeong-iso
+outputs
+templates
+work
+.gitignore
+README.md
+참고_고양이_앞옆뒤.png
+참고_물품.png
+캐릭터_앞모습.png
+Blender 5.0
+[preset.0]
+
+name="Web"
+platform="Web"
+runnable=true
+dedicated_server=false
+custom_features=""
+export_filter="all_resources"
+include_filter="fonts/*.txt"
+exclude_filter="art/blender_ui/*.blend,outputs/*,tools/*,docs/*,web/*,art/opening/concept.png,staff_probe.*"
+export_path="web/index.html"
+patch_list=Array[Dictionary]([])
+
+[preset.0.options]
+
+custom_template/debug=""
+custom_template/release=""
+variant/extensions_support=false
+variant/thread_support=false
+vram_texture_compression/for_desktop=true
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem ../work -Name | Select-String 'godot|web|capture|staff|blender'; Get-ChildItem art/blender_ui -Name | Select-Object -First 70; Get-Content tools/render_staff.py -First 65; rg -n 'func _art|func _caption|func .*button|var SH' shop3d/simulation.gd; Get-Content tools/cap_menu.gd -First 42; Get-ChildItem C:/Users/jjh45/Downloads -Filter '*godot*' -Name; Get-ChildItem outputs -Filter '*staff*' -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 287ms:
+03_calendar.png
+03_calendar.png.import
+04_menu.png
+04_menu.png.import
+05_shop.png
+05_shop.png.import
+06_rating.png
+06_rating.png.import
+07_order.png
+07_order.png.import
+08_build.png
+08_build.png.import
+09_alert.png
+09_alert.png.import
+apollo.png
+apollo.png.import
+bakery_case.png
+bakery_case.png.import
+bananamilk.png
+bananamilk.png.import
+basket_stack.png
+basket_stack.png.import
+battery.png
+battery.png.import
+boardgame.png
+boardgame.png.import
+bottle.png
+bottle.png.import
+bubbles.png
+bubbles.png.import
+can.png
+can.png.import
+candy.png
+candy.png.import
+cardpack.png
+cardpack.png.import
+coffee_counter.png
+coffee_counter.png.import
+coin.png
+coin.png.import
+counter_deluxe.png
+counter_deluxe.png.import
+cupcoffee.png
+cupcoffee.png.import
+cupramen.png
+cupramen.png.import
+cvsnack.png
+cvsnack.png.import
+dalgona.png
+dalgona.png.import
+diamond.png
+diamond.png.import
+drink.png
+drink.png.import
+energybar.png
+energybar.png.import
+eraser.png
+eraser.png.import
+frame.png
+frame.png.import
+freezer_icecream.png
+freezer_icecream.png.import
+freezer_upright.png
+freezer_upright.png.import
+fridge_double.png
+fridge_double.png.import
+fridge_triple.png
+fridge_triple.png.import
+frozen.png
+frozen.png.import
+"""Blender -b -P tools/render_staff.py"""
+import bpy as b
+from math import pi
+from pathlib import Path
+
+b.ops.wm.read_factory_settings(use_empty=True)
+s = b.context.scene
+s.render.engine = 'CYCLES'
+s.cycles.samples = 12
+s.cycles.use_denoising = True
+s.render.film_transparent = True
+s.render.image_settings.color_mode = 'RGBA'
+s.view_settings.view_transform = 'Standard'
+s.view_settings.exposure = .53
+s.world = b.data.worlds.new('Fill')
+s.world.color = (.83, .83, .83)
+b.ops.object.camera_add(location=(0,0,50))
+cam = s.camera = b.context.object
+cam.data.type = 'ORTHO'
+cam.data.ortho_scale = 34
+b.ops.object.light_add(type='SUN',rotation=(.45,-.35,0))
+b.context.object.data.energy = 2.1
+b.context.object.data.angle = .3
+
+def slab(x,y,w,h,z,r,c):
+    b.ops.mesh.primitive_cube_add(location=((x-170)/10,(115-y)/10,z))
+    o=b.context.object
+    o.dimensions=(w/10,h/10,2*r)
+    b.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    bevel=o.modifiers.new('Round','BEVEL')
+    bevel.width=r*.96
+    bevel.segments=8
+    m=b.data.materials.new(c)
+    m.diffuse_color=tuple((n/255)**2.2 for n in bytes.fromhex(c))+(1,)
+    m.use_nodes=True
+    m.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value=m.diffuse_color
+    o.data.materials.append(m)
+    return o
+
+slab(170,115,336,226,0,1.5,'B46938')
+slab(170,113,332,222,.4,1.4,'FFCE76')
+slab(170,112,322,211,.99,1,'FFF0CE')
+slab(67,70,101,104,1.81,.48,'87CDCB')
+for i in range(5):
+    slab(145,29+26*i,40,22,1.95,.22,'FFFFFF')
+for x in (25,315):
+    slab(x,155,6,6,2,.26,'DE9244')
+s.render.resolution_x,s.render.resolution_y=1020,690
+s.render.resolution_percentage=100
+s.render.filepath=str(Path('art/blender_ui/staff_card.png').resolve())
+b.ops.render.render(write_still=True)
+extends SceneTree
+# 硫붾돱瑜??쇱튇 ?붾㈃ ??? ?몄옄: ???寃쎈줈
+func _initialize():
+	run.call_deferred()
+func run():
+	var a := OS.get_cmdline_user_args()
+	var g = load("res://main.tscn").instantiate()
+	root.add_child(g)
+	await create_timer(6.0).timeout
+	g._toggle_drop()
+	await create_timer(0.6).timeout
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(a[0])
+	quit()
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64.exe.zip
+staff_card.png
+staff_card.png.import
+staff_interview.png
+staff_interview.png.import
+staff_menu.png
+staff_menu.png.import
+staff_work.png
+staff_work.png.import
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem ~/Downloads/Godot*exe | Select-Object FullName,Length; rg -n 'func _art|func _caption|func _.*btn|var SH|const SH' main.gd shop3d; Get-Content project.godot -First 45; Get-Content shop3d/art_button.gd -First 65; Get-ChildItem web -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 315ms:
+
+main.gd:53:const SHELF_CAP := 20
+main.gd:584:var SH := 640.0
+main.gd:657:func _gold_btn(btn: Button) -> void:
+main.gd:807:func _caption(parent: Control, title: String, area: Rect2, px := 14) -> Label:
+main.gd:849:func _art(parent: Control, id: String, area: Rect2) -> TextureRect:
+shop3d\merchant.gd:3:const SHOW_FAST_FORWARD := true
+FullName                                               Length
+--------                                               ------
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe       
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="援щ찉媛寃??ㅼ슦湲?(?꾩씠?뚮찓?몃┃)"
+run/main_scene="res://shop3d/opening.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+ShopAudio="*res://shop3d/audio.gd"
+
+[display]
+
+window/size/viewport_width=360
+window/size/viewport_height=640
+window/size/window_width_override=360
+window/size/window_height_override=640
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep_width"
+window/handheld/orientation=1
+
+[filesystem]
+
+import/blender/enabled=false
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
+2d/snap/snap_2d_transforms_to_pixel=true
+extends Button
+
+var face := TextureRect.new()
+var motion: Tween
+
+func _init(id: String, area: Rect2, folder := "res://art/gemini_ui/"):
+	name = id
+	flat = true
+	focus_mode = FOCUS_NONE
+	for state in ["normal","pressed","hover","hover_pressed","disabled"]:
+		add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	position = area.position
+	size = area.size
+	face.texture = load(folder+id+".png")
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.mouse_filter = MOUSE_FILTER_IGNORE
+	face.size = size
+	face.pivot_offset = size/2
+	add_child(face)
+	button_down.connect(animate.bind(true))
+	button_up.connect(animate.bind(false))
+
+# Animate only the illustration, keeping the touch target stable.
+func animate(down: bool):
+	if motion: motion.kill()
+	motion = create_tween().set_parallel()
+	if down:
+		face.scale = Vector2.ONE*0.96
+		face.modulate = Color("eaeaea")
+		motion.tween_property(face,"scale",Vector2.ONE*0.91,0.07)
+		motion.tween_property(face,"modulate",Color("cdcdcd"),0.07)
+	else:
+		motion.tween_property(face,"scale",Vector2.ONE,0.23).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		motion.tween_property(face,"modulate",Color.WHITE,0.11)
+index.apple-touch-icon.png
+index.apple-touch-icon.png.import
+index.audio.position.worklet.js
+index.audio.worklet.js
+index.html
+index.icon.png
+index.icon.png.import
+index.js
+index.pck
+index.png
+index.png.import
+index.wasm
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem ~/Downloads/Godot*exe/* -Name; (Get-Content main.gd -Encoding UTF8)[806..866]; rg -n 'ArtButton|func meter|func .*box' shop3d/staff_view.gd main.gd; Get-ChildItem \""'$env:APPDATA/Godot/export_templates" -Name; Get-Content shop3d/staff.gd -Encoding UTF8 | Select-Object -Skip 41 -First 25' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 314ms:
+Godot_v4.7.2-stable_win64_console.exe
+func _caption(parent: Control, title: String, area: Rect2, px := 14) -> Label:
+	var label := _hud_label(title,px)
+	label.position = area.position
+	label.size = area.size
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
+
+var gem_label: Label
+
+func _hud_label(t: String, size := 15) -> Label:
+	var l := Label.new(); l.text = t; l.add_theme_constant_override("outline_size",1); l.add_theme_color_override("font_outline_color",Color(C_TEXT)); l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color(C_TEXT))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+func _season() -> String:
+	if month >= 3 and month <= 5: return "봄"
+	if month >= 6 and month <= 8: return "여름"
+	if month >= 9 and month <= 11: return "가을"
+	return "겨울"
+
+func _pick_weather() -> void:
+	var pool: Array = {"봄": ["sun", "sun", "cloud", "rain"], "여름": ["sun", "sun", "rain", "rain", "cloud"],
+		"가을": ["sun", "cloud", "cloud", "rain"], "겨울": ["snow", "snow", "cloud", "sun"]}[_season()]
+	weather = pool[randi() % pool.size()]
+
+func _money_short(v: int) -> String:
+	if v < 0: return "-" + _money_short(-v)
+	if v >= 100000000: return "%.1f억" % (v / 100000000.0)
+	if v >= 1000000: return "%s만" % _comma(v / 10000)
+	return _comma(v)
+
+const ArtButton = preload("res://shop3d/art_button.gd")
+const HUD_ART := "res://art/blender_ui/"
+var order_alert: TextureRect
+var build_alert: TextureRect
+var menu_alert: TextureRect
+var research_alert: TextureRect
+var guest_alert: TextureRect
+var hud_root: Control
+
+func _art(parent: Control, id: String, area: Rect2) -> TextureRect:
+	var art := TextureRect.new()
+	art.texture = load(HUD_ART+id+".png")
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.position = area.position
+	art.size = area.size
+	parent.add_child(art)
+	return art
+
+func _hud_slot(parent: Control, area: Rect2, icon: String, side: float) -> Control:
+	var slot := Control.new()
+	slot.position = area.position
+	slot.size = area.size
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(slot)
+	var inset := roundf(side / 2)
+	_art(slot,"frame",Rect2(inset,2,area.size.x-inset,area.size.y-4))
+main.gd:629:func _sbox(bg: String, border: String, bw := 2, r := 6) -> StyleBoxFlat:
+main.gd:840:const ArtButton = preload("res://shop3d/art_button.gd")
+main.gd:871:func _action(parent: Control, id: String, area: Rect2, title: String, callback: Callable) -> ArtButton:
+main.gd:872:	var button := ArtButton.new(id,area,HUD_ART)
+shop3d/staff_view.gd:20:func meter(parent: Control, rect: Rect2, value: float, tint: String) -> ProgressBar:
+4.7.2.stable
+	theme = sim.mode_btn.theme
+	color = Color("31203580")
+	size = Vector2(360,sim.SH)
+	hide()
+	dot = sim._art(sim.drop.get_child(0).get_node("menu_staff"),"09_alert",Rect2(100,2,12,12))
+	sync()
+	shop.add_child(view)
+	view.setup(self)
+
+func write(cfg: ConfigFile) -> void:
+	cfg.set_value("staff","workers",workers)
+	cfg.set_value("staff","applicants",applicants)
+
+func restore(cfg: ConfigFile) -> void:
+	workers = cfg.get_value("staff","workers",[])
+	applicants = cfg.get_value("staff","applicants",[])
+
+func sync() -> void:
+	dot.visible = not applicants.is_empty()
+	sim.set_regular_alert(sim.regular_unread)
+	sim.decor._refresh_gem_label()
+	sim._refresh_money_label()
+
+static func grade(stats: Array) -> int:
+	var total := 0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem ~/Downloads/Godot*exe -Force; Get-ChildItem ~/ -Filter '*godot*' -Recurse -File -ErrorAction SilentlyContinue | Where-Object Name -like '*.exe' | Select-Object -First 15 FullName; (Get-Content main.gd)[870..888]; (Get-Content shop3d/staff_view.gd)[19..40]" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 276ms:
+
+
+    디렉터리: C:\Users\jjh45\Downloads
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2026-12-08   오후 5:32                Godot_v4.7.2-stable_win64.exe                                        
+func _action(parent: Control, id: String, area: Rect2, title: String, callback: Callable) -> ArtButton:
+	var button := ArtButton.new(id,area,HUD_ART)
+	parent.add_child(button)
+	var wide := area.size.x > area.size.y
+	var text_area := Rect2(68,0,82,57) if wide else Rect2(0,area.size.y*0.60,area.size.x,area.size.y*0.36)
+	var label := _caption(button.face,title,text_area,27 if wide else (9 if id=="04_menu" or area.size.x < 50 else 11))
+	label.add_theme_color_override("font_color",Color("fff4d6"))
+	label.add_theme_color_override("font_outline_color",Color("79401e"))
+	label.add_theme_constant_override("outline_size",3 if wide else 2)
+	button.pressed.connect(callback)
+	return button
+
+func _menu_row() -> Button:
+	var button := Button.new()
+	_gold_btn(button)
+	# 湲곗〈 湲덉깋 踰꾪듉???곹깭蹂???蹂?붾쭔 釉붾젋??洹몃┝???곸슜?쒕떎.
+	var base: Color = button.get_theme_stylebox("normal").bg_color
+	for state in ["normal","hover","pressed","disabled"]:
+		var tint: Color = button.get_theme_stylebox(state).bg_color
+func meter(parent: Control, rect: Rect2, value: float, tint: String) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.show_percentage = false
+	bar.max_value = 1.0
+	bar.step = 0.001
+	bar.value = value
+	bar.add_theme_stylebox_override("background",sim._sbox("eadbc5","835733",1,5))
+	var fill: StyleBoxFlat = sim._sbox(tint,"835733",1,5)
+	# Button padding would add 16 pixels even to a nearly empty meter.
+	fill.set_content_margin_all(0)
+	bar.add_theme_stylebox_override("fill",fill)
+	bar.position = rect.position
+	bar.size = rect.size
+	parent.add_child(bar)
+	return bar
+
+func spawn(p: Dictionary, applicant: bool, index: int) -> Dictionary:
+	var actor: Node3D = shop.model(p.look)
+	if not applicant: Variants.set_employed(actor,true)
+	Walk.new().bind(actor,Variants.model_id(p.look))
+	actor.scale = Vector3.ONE*Variants.size_for(p.look)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -LiteralPath 'C:/Users/jjh45/Downloads/Godot_v4.7.2-stable_win64.exe' -Force; Get-ChildItem C:/ -Name; Get-ChildItem ../work -Name | Select-Object -First 30; Get-ChildItem 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe'; (Get-Content main.gd)[628..640]" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 300ms:
+
+
+    디렉터리: C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-02   오후 6:59         198152 Godot_v4.7.2-stable_win64_console.exe                                
+AMD
+boot
+farm_timer
+iMyfone
+inetpub
+Kakaogames
+LDPlayer
+lotto_app
+Nexon
+out
+PerfLogs
+Program Files
+Program Files (x86)
+Riot Games
+Temp
+UnityProjects
+Users
+Windows
+Windows.old
+XboxGames
+appverifUI.dll
+audio.log
+Reflect_Install.log
+vfcompat.dll
+gait
+trip_film
+check_business.gd
+check_shop.gd
+check_street.gd
+delivery.py
+export_shop.py
+front_check.gd
+gallery.gd
+input_shop.gd
+layout-39668.cfg
+layout-41020.cfg
+layout-44448.cfg
+outfits.gd
+raccoon.py
+run_delivery.gd
+shop.py
+shop_assets.py
+shop_large.py
+test_controls.gd
+test_layout.gd
+test_zoom.gd
+van.py
+van_view.gd
+verify_cold.gd
+walk_preview.gd
+
+
+    디렉터리: C:\Program Files\Blender Foundation\Blender 5.0
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2025-12-16   오전 2:35       93353104 blender.exe                                                          
+func _sbox(bg: String, border: String, bw := 2, r := 6) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new(); b.bg_color = Color(bg); b.border_color = Color(border)
+	b.set_border_width_all(bw); b.set_corner_radius_all(r)
+	b.content_margin_left = 8; b.content_margin_right = 8; b.content_margin_top = 4; b.content_margin_bottom = 4
+	return b
+
+## 諛쒖＜ 李?
+const C_WOOD := "8a5a34"; const C_WOOD_D := "4a2a16"; const C_CREAM := "f7ead0"; const C_CARD := "fbf2dc"
+const C_LINE := "c9a77a"; const C_TEXT := "4a2a16"; const C_GOLD := "f5c542"; const C_GOLD_D := "a8761c"
+var order_dim: ColorRect
+
+func _inset(bg: String, edge: String, pad: Vector4) -> StyleBoxFlat:
+	var box := _soft(bg,edge)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$godot="$env:TEMP'"\\staff-godot\\Godot_v4.7.2-stable_win64.exe\"; Expand-Archive -LiteralPath \""'$HOME/Downloads/Godot_v4.7.2-stable_win64.exe.zip" -DestinationPath "$env:TEMP/staff-godot"; & $godot --version | Out-String; Get-ChildItem "$env:TEMP/staff-godot"' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2668ms:
+4.7.2.stable.official.ed1daf0bf
+
+
+
+    디렉터리: C:\Users\jjh45\AppData\Local\Temp\staff-godot
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-08-17   오후 4:50      180858888 Godot_v4.7.2-stable_win64.exe                                        
+-a----        2026-08-17   오후 4:50         198152 Godot_v4.7.2-stable_win64_console.exe                                
+
+
+
+codex
+기존 공고 버튼 아래에 확률을 따로 붙이는 코드가 있었습니다. 그 줄을 없애고, 물음표를 누르면 실제 추첨에 쓰는 `RATES`에서 0보다 큰 값만 읽어 보여주도록 바꾸겠습니다.
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\render_staff_help.py
+diff --git a/gumeong-iso/tools/render_staff_help.py b/gumeong-iso/tools/render_staff_help.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..954a7dcc6d158d1142a1667d9c5500e9514cbeb3
+--- /dev/null
++++ b/gumeong-iso/tools/render_staff_help.py
+@@ -0,0 +1,48 @@
++"""Run from project root with blender -b -P tools/render_staff_help.py."""
++import bpy
++from pathlib import Path
++
++bpy.ops.wm.read_factory_settings(use_empty=True)
++s = bpy.context.scene
++s.render.engine = 'CYCLES'
++s.cycles.samples = 24
++s.render.film_transparent = True
++s.render.image_settings.color_mode = 'RGBA'
++s.render.resolution_x = s.render.resolution_y = 256
++s.render.resolution_percentage = 100
++s.view_settings.view_transform = 'Standard'
++s.world = bpy.data.worlds.new('Fill')
++s.world.color = (.76, .76, .76)
++bpy.ops.object.camera_add(location=(0, 0, 6))
++s.camera = bpy.context.object
++s.camera.data.type = 'ORTHO'
++s.camera.data.ortho_scale = 2.35
++bpy.ops.object.light_add(type='SUN', rotation=(.5, .4, 0))
++bpy.context.object.data.energy = 2
++bpy.context.object.data.angle = .4
++
++def paint(obj, color):
++    mat = bpy.data.materials.new(color)
++    mat.diffuse_color = tuple((v/255)**2.2 for v in bytes.fromhex(color)) + (1,)
++    obj.data.materials.append(mat)
++
++for radius, y, z, color in [(1, -.055, 0, 'A8562C'), (.99, .015, .09, 'FFBE62'),
++                             (.87, .02, .16, '259D9C')]:
++    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=radius, depth=.2, location=(0,y,z))
++    obj = bpy.context.object
++    bevel = obj.modifiers.new('Soft edge', 'BEVEL')
++    bevel.width = .09
++    bevel.segments = 8
++    paint(obj, color)
++
++bpy.ops.object.text_add(location=(0, .02, .29))
++mark = bpy.context.object
++mark.data.body = '?'
++mark.data.align_x = mark.data.align_y = 'CENTER'
++mark.data.size = 1.72
++mark.data.extrude = .035
++mark.data.bevel_depth = .04
++mark.data.bevel_resolution = 6
++paint(mark, 'FFF4CF')
++s.render.filepath = str(Path('art/blender_ui/staff_help.png').resolve())
++bpy.ops.render.render(write_still=True)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 4 -P tools/render_staff_help.py | Select-Object -Last 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1885ms:
+00:01.500  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\art\blender_ui\staff_help.png'
+Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppData\\Roaming\\Blender Foundation\\Blender\\5.0\\extensions\\.cache').
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$godot="$env:TEMP'"\\staff-godot\\Godot_v4.7.2-stable_win64.exe\"; & "'$godot --log-file "$env:TEMP/staffimport.log" --headless --import 2>&1 | Select-Object -Last 10; Get-Content "$env:TEMP/staffimport.log" | Select-String "ERROR|SCRIPT" | Select-Object -First 8' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 3175ms:
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started 편집기를 불러오는 중 (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | 편집기 레이아웃을 불러오는 중...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | 독을 불러오는 중...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+   at: save (scene/resources/resource_format_text.cpp:1768)
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+   at: save (editor/settings/editor_settings.cpp:1525)
+
+ERROR: Failed to read the root certificate store.
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\render_staff_help.py
+diff --git a/gumeong-iso/tools/render_staff_help.py b/gumeong-iso/tools/render_staff_help.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..110ce5261bde2a1861774c109cb8add7dc3417ce
+--- /dev/null
++++ b/gumeong-iso/tools/render_staff_help.py
+@@ -0,0 +1,50 @@
++"""Run from project root with blender -b -P tools/render_staff_help.py."""
++import bpy
++from pathlib import Path
++
++bpy.ops.wm.read_factory_settings(use_empty=True)
++s = bpy.context.scene
++s.render.engine = 'CYCLES'
++s.cycles.samples = 24
++s.render.film_transparent = True
++s.render.image_settings.color_mode = 'RGBA'
++s.render.resolution_x = s.render.resolution_y = 256
++s.render.resolution_percentage = 100
++s.view_settings.view_transform = 'Standard'
++s.world = bpy.data.worlds.new('Fill')
++s.world.color = (.76, .76, .76)
++bpy.ops.object.camera_add(location=(0, 0, 6))
++s.camera = bpy.context.object
++s.camera.data.type = 'ORTHO'
++s.camera.data.ortho_scale = 2.35
++bpy.ops.object.light_add(type='SUN', rotation=(.5, .4, 0))
++bpy.context.object.data.energy = 2
++bpy.context.object.data.angle = .4
++
++def paint(obj, color):
++    mat = bpy.data.materials.new(color)
++    mat.diffuse_color = tuple((v/255)**2.2 for v in bytes.fromhex(color)) + (1,)
++    mat.use_nodes = True
++    mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = mat.diffuse_color
++    obj.data.materials.append(mat)
++
++for radius, y, z, color in [(1, -.055, 0, 'A8562C'), (.99, .015, .09, 'FFBE62'),
++                             (.87, .02, .16, '259D9C')]:
++    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=radius, depth=.2, location=(0,y,z))
++    obj = bpy.context.object
++    bevel = obj.modifiers.new('Soft edge', 'BEVEL')
++    bevel.width = .09
++    bevel.segments = 8
++    paint(obj, color)
++
++bpy.ops.object.text_add(location=(0, .02, .29))
++mark = bpy.context.object
++mark.data.body = '?'
++mark.data.align_x = mark.data.align_y = 'CENTER'
++mark.data.size = 1.72
++mark.data.extrude = .035
++mark.data.bevel_depth = .04
++mark.data.bevel_resolution = 6
++paint(mark, 'FFF4CF')
++s.render.filepath = str(Path('art/blender_ui/staff_help.png').resolve())
++bpy.ops.render.render(write_still=True)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 4 -P tools/render_staff_help.py | Select-Object -Last 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1883ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\render_staff_help.py:27: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+00:01.500  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\art\blender_ui\staff_help.png'
+Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppData\\Roaming\\Blender Foundation\\Blender\\5.0\\extensions\\.cache').
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\staff.gd
+diff --git a/gumeong-iso/shop3d/staff.gd b/gumeong-iso/shop3d/staff.gd
+index ce57adf089ecff0673bc46464a4d448dab17cffd..792b2b69c683b243d369910dfee8f3a300a253fc
+--- a/gumeong-iso/shop3d/staff.gd
++++ b/gumeong-iso/shop3d/staff.gd
+@@ -20,6 +20,8 @@
+ const NEED = [0,0,0,20,40,70,100]
+ const RATES = [[10,30,35,17,8,0,0],[0,0,0,0,35,50,15],[0,0,0,0,20,50,30]]
+ const PRICE = [500,15,25]
++const POST_TITLES = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"]
++const GRADE_COLORS = ["ac9583","99bf73","51c3b4","65b7ef","ab94ef","ff8c83","ffc444"]
+ const PERSUADE = 3 # 임시
+ const STAY := 40.0 # 지원자가 가게 안을 둘러보는 시간(초). 다 보면 돌아감 (대표님: 적당히 봤으면 돌려보내기), 임시
+ const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+@@ -244,8 +246,46 @@
+ 	pic.size = area.size
+ 	parent.add_child(pic)
+ 
++func post_price(level: int) -> String:
++	return ("%d원" if level==0 else "다이아 %d개") % PRICE[level]
++
++func show_rates(message: String) -> void:
++	var h := minf(492,sim.SH-28)
++	panel("menu_panel",h)
++	sim._caption(board,"지원자 등급별 확률",Rect2(16,15,308,32),19)
++	var scroll := ScrollContainer.new()
++	scroll.position = Vector2(24,52)
++	scroll.size = Vector2(294,h-112)
++	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
++	board.add_child(scroll)
++	var body := Control.new()
++	scroll.add_child(body)
++	var y := 0
++	for level in RATES.size():
++		var header := Panel.new()
++		header.position = Vector2(0,y)
++		header.size = Vector2(288,28)
++		header.add_theme_stylebox_override("panel",sim._sbox("ffda89","eeb460",1,10))
++		body.add_child(header)
++		sim._caption(header,POST_TITLES[level],Rect2(12,0,152,28),14).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		sim._caption(header,post_price(level),Rect2(164,0,112,28),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
++		y += 32
++		for j in range(GRADES.size()-1,-1,-1):
++			var rate: int = RATES[level][j]
++			if rate == 0: continue
++			var badge: Label = sim._caption(body,GRADES[j],Rect2(9,y,28,20),13)
++			var style: StyleBoxFlat = sim._sbox(GRADE_COLORS[j],"",0,8)
++			style.set_content_margin_all(0)
++			badge.add_theme_stylebox_override("normal",style)
++			view.meter(body,Rect2(47,y+5,181,10),rate/100.0,GRADE_COLORS[j])
++			sim._caption(body,"%d%%"%rate,Rect2(229,y,48,20),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
++			y += 24
++		y += 5
++	body.custom_minimum_size = Vector2(288,y-5)
++	button(board,Rect2(110,h-51,120,34),"닫기",open.bind(message))
++
+ func open(message := "") -> void:
+-	var h := minf(456,sim.SH-28)
++	var h := minf(376 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+ 	panel("menu_panel",h)
+ 	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+ 	sim._caption(board,"직원 고용",Rect2(120,16,116,36),20)
+@@ -259,15 +299,15 @@
+ 	scroll.add_child(body)
+ 	var y := 0
+ 	if applicants.is_empty():
+-		for i in 3:
+-			var price := "500원" if i==0 else ("공고권 1장" if sim.merchant.tickets>0 else "다이아 %d개"%PRICE[i])
+-			var title: String = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"][i]
+-			button(body,Rect2(3,y,276,37),title+"   ·   "+price,post.bind(i))
+-			var odds := PackedStringArray()
+-			for j in range(6,-1,-1):
+-				if RATES[i][j]: odds.append("%s %d%%"%[GRADES[j],RATES[i][j]])
+-			sim._caption(body,"   ".join(odds),Rect2(0,y+38,282,24),12)
+-			y += 65
++		var help := preload("res://shop3d/art_button.gd").new("staff_help",Rect2(275,15,44,44),sim.HUD_ART)
++		help.face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
++		help.accessibility_name = "지원자 등급별 확률"
++		help.pressed.connect(show_rates.bind(message))
++		board.add_child(help)
++		for i in RATES.size():
++			var price := "공고권 1장" if i>0 and sim.merchant.tickets>0 else post_price(i)
++			button(body,Rect2(11,y,276,41),POST_TITLES[i]+"   ·   "+price,post.bind(i))
++			y += 53
+ 	else:
+ 		sim._caption(body,"면접 중인 지원자",Rect2(0,0,282,25),15)
+ 		y += 29
+diff --git a/gumeong-iso/tools/render_staff_help.py b/gumeong-iso/tools/render_staff_help.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..110ce5261bde2a1861774c109cb8add7dc3417ce
+--- /dev/null
++++ b/gumeong-iso/tools/render_staff_help.py
+@@ -0,0 +1,50 @@
++"""Run from project root with blender -b -P tools/render_staff_help.py."""
++import bpy
++from pathlib import Path
++
++bpy.ops.wm.read_factory_settings(use_empty=True)
++s = bpy.context.scene
++s.render.engine = 'CYCLES'
++s.cycles.samples = 24
++s.render.film_transparent = True
++s.render.image_settings.color_mode = 'RGBA'
++s.render.resolution_x = s.render.resolution_y = 256
++s.render.resolution_percentage = 100
++s.view_settings.view_transform = 'Standard'
++s.world = bpy.data.worlds.new('Fill')
++s.world.color = (.76, .76, .76)
++bpy.ops.object.camera_add(location=(0, 0, 6))
++s.camera = bpy.context.object
++s.camera.data.type = 'ORTHO'
++s.camera.data.ortho_scale = 2.35
++bpy.ops.object.light_add(type='SUN', rotation=(.5, .4, 0))
++bpy.context.object.data.energy = 2
++bpy.context.object.data.angle = .4
++
++def paint(obj, color):
++    mat = bpy.data.materials.new(color)
++    mat.diffuse_color = tuple((v/255)**2.2 for v in bytes.fromhex(color)) + (1,)
++    mat.use_nodes = True
++    mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = mat.diffuse_color
++    obj.data.materials.append(mat)
++
++for radius, y, z, color in [(1, -.055, 0, 'A8562C'), (.99, .015, .09, 'FFBE62'),
++                             (.87, .02, .16, '259D9C')]:
++    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=radius, depth=.2, location=(0,y,z))
++    obj = bpy.context.object
++    bevel = obj.modifiers.new('Soft edge', 'BEVEL')
++    bevel.width = .09
++    bevel.segments = 8
++    paint(obj, color)
++
++bpy.ops.object.text_add(location=(0, .02, .29))
++mark = bpy.context.object
++mark.data.body = '?'
++mark.data.align_x = mark.data.align_y = 'CENTER'
++mark.data.size = 1.72
++mark.data.extrude = .035
++mark.data.bevel_depth = .04
++mark.data.bevel_resolution = 6
++paint(mark, 'FFF4CF')
++s.render.filepath = str(Path('art/blender_ui/staff_help.png').resolve())
++bpy.ops.render.render(write_still=True)
+
+codex
+블렌더에서 금색 테두리와 청록색 바탕의 물음표 버튼을 렌더링했습니다. 이제 실제 게임 화면에서 버튼 위치와 막대 길이, 닫기를 눌렀을 때 공고 창으로 돌아오는 동작을 확인하겠습니다.
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\staff.gd
+diff --git a/gumeong-iso/shop3d/staff.gd b/gumeong-iso/shop3d/staff.gd
+index ce57adf089ecff0673bc46464a4d448dab17cffd..3a6ec581c0985c92302bc838f4372c42e5929a7b
+--- a/gumeong-iso/shop3d/staff.gd
++++ b/gumeong-iso/shop3d/staff.gd
+@@ -20,6 +20,8 @@
+ const NEED = [0,0,0,20,40,70,100]
+ const RATES = [[10,30,35,17,8,0,0],[0,0,0,0,35,50,15],[0,0,0,0,20,50,30]]
+ const PRICE = [500,15,25]
++const POST_TITLES = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"]
++const GRADE_COLORS = ["ac9583","99bf73","51c3b4","65b7ef","ab94ef","ff8c83","ffc444"]
+ const PERSUADE = 3 # 임시
+ const STAY := 40.0 # 지원자가 가게 안을 둘러보는 시간(초). 다 보면 돌아감 (대표님: 적당히 봤으면 돌려보내기), 임시
+ const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+@@ -244,8 +246,46 @@
+ 	pic.size = area.size
+ 	parent.add_child(pic)
+ 
++func post_price(level: int) -> String:
++	return ("%d원" if level==0 else "다이아 %d개") % PRICE[level]
++
++func show_rates(message: String) -> void:
++	var h := minf(492,sim.SH-28)
++	panel("menu_panel",h)
++	sim._caption(board,"지원자 등급별 확률",Rect2(16,15,308,32),19)
++	var scroll := ScrollContainer.new()
++	scroll.position = Vector2(24,52)
++	scroll.size = Vector2(294,h-112)
++	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
++	board.add_child(scroll)
++	var body := Control.new()
++	scroll.add_child(body)
++	var y := 0
++	for level in RATES.size():
++		var header := Panel.new()
++		header.position = Vector2(0,y)
++		header.size = Vector2(288,28)
++		header.add_theme_stylebox_override("panel",sim._sbox("ffda89","eeb460",1,10))
++		body.add_child(header)
++		sim._caption(header,POST_TITLES[level],Rect2(12,0,152,28),14).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		sim._caption(header,post_price(level),Rect2(164,0,112,28),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
++		y += 32
++		for j in range(GRADES.size()-1,-1,-1):
++			var rate: int = RATES[level][j]
++			if rate == 0: continue
++			var badge: Label = sim._caption(body,GRADES[j],Rect2(9,y,28,20),13)
++			var style: StyleBoxFlat = sim._sbox(GRADE_COLORS[j],"835733",0,8)
++			style.set_content_margin_all(0)
++			badge.add_theme_stylebox_override("normal",style)
++			view.meter(body,Rect2(47,y+5,181,10),rate/100.0,GRADE_COLORS[j])
++			sim._caption(body,"%d%%"%rate,Rect2(229,y,48,20),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
++			y += 24
++		y += 5
++	body.custom_minimum_size = Vector2(288,y-5)
++	button(board,Rect2(110,h-51,120,34),"닫기",open.bind(message))
++
+ func open(message := "") -> void:
+-	var h := minf(456,sim.SH-28)
++	var h := minf(376 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+ 	panel("menu_panel",h)
+ 	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+ 	sim._caption(board,"직원 고용",Rect2(120,16,116,36),20)
+@@ -259,15 +299,15 @@
+ 	scroll.add_child(body)
+ 	var y := 0
+ 	if applicants.is_empty():
+-		for i in 3:
+-			var price := "500원" if i==0 else ("공고권 1장" if sim.merchant.tickets>0 else "다이아 %d개"%PRICE[i])
+-			var title: String = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"][i]
+-			button(body,Rect2(3,y,276,37),title+"   ·   "+price,post.bind(i))
+-			var odds := PackedStringArray()
+-			for j in range(6,-1,-1):
+-				if RATES[i][j]: odds.append("%s %d%%"%[GRADES[j],RATES[i][j]])
+-			sim._caption(body,"   ".join(odds),Rect2(0,y+38,282,24),12)
+-			y += 65
++		var help := preload("res://shop3d/art_button.gd").new("staff_help",Rect2(275,15,44,44),sim.HUD_ART)
++		help.face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
++		help.accessibility_name = "지원자 등급별 확률"
++		help.pressed.connect(show_rates.bind(message))
++		board.add_child(help)
++		for i in RATES.size():
++			var price := "공고권 1장" if i>0 and sim.merchant.tickets>0 else post_price(i)
++			button(body,Rect2(11 if workers.is_empty() else 3,y,276,41),POST_TITLES[i]+"   ·   "+price,post.bind(i))
++			y += 53
+ 	else:
+ 		sim._caption(body,"면접 중인 지원자",Rect2(0,0,282,25),15)
+ 		y += 29
+diff --git a/gumeong-iso/tools/render_staff_help.py b/gumeong-iso/tools/render_staff_help.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..110ce5261bde2a1861774c109cb8add7dc3417ce
+--- /dev/null
++++ b/gumeong-iso/tools/render_staff_help.py
+@@ -0,0 +1,50 @@
++"""Run from project root with blender -b -P tools/render_staff_help.py."""
++import bpy
++from pathlib import Path
++
++bpy.ops.wm.read_factory_settings(use_empty=True)
++s = bpy.context.scene
++s.render.engine = 'CYCLES'
++s.cycles.samples = 24
++s.render.film_transparent = True
++s.render.image_settings.color_mode = 'RGBA'
++s.render.resolution_x = s.render.resolution_y = 256
++s.render.resolution_percentage = 100
++s.view_settings.view_transform = 'Standard'
++s.world = bpy.data.worlds.new('Fill')
++s.world.color = (.76, .76, .76)
++bpy.ops.object.camera_add(location=(0, 0, 6))
++s.camera = bpy.context.object
++s.camera.data.type = 'ORTHO'
++s.camera.data.ortho_scale = 2.35
++bpy.ops.object.light_add(type='SUN', rotation=(.5, .4, 0))
++bpy.context.object.data.energy = 2
++bpy.context.object.data.angle = .4
++
++def paint(obj, color):
++    mat = bpy.data.materials.new(color)
++    mat.diffuse_color = tuple((v/255)**2.2 for v in bytes.fromhex(color)) + (1,)
++    mat.use_nodes = True
++    mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = mat.diffuse_color
++    obj.data.materials.append(mat)
++
++for radius, y, z, color in [(1, -.055, 0, 'A8562C'), (.99, .015, .09, 'FFBE62'),
++                             (.87, .02, .16, '259D9C')]:
++    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=radius, depth=.2, location=(0,y,z))
++    obj = bpy.context.object
++    bevel = obj.modifiers.new('Soft edge', 'BEVEL')
++    bevel.width = .09
++    bevel.segments = 8
++    paint(obj, color)
++
++bpy.ops.object.text_add(location=(0, .02, .29))
++mark = bpy.context.object
++mark.data.body = '?'
++mark.data.align_x = mark.data.align_y = 'CENTER'
++mark.data.size = 1.72
++mark.data.extrude = .035
++mark.data.bevel_depth = .04
++mark.data.bevel_resolution = 6
++paint(mark, 'FFF4CF')
++s.render.filepath = str(Path('art/blender_ui/staff_help.png').resolve())
++bpy.ops.render.render(write_still=True)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content tools/test_staff.gd -First 28; Get-Content shop3d/shop.gd -First 35; Get-ChildItem "$env:APPDATA/Godot/export_templates/4.7.2.stable" -Filter '"'web*' -Name; Get-Content art/blender_ui/staff_help.png.import -First 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 220ms:
+extends SceneTree
+
+var shop
+var sim
+var staff
+var path := "res://.godot/staff_test_%s"%Time.get_ticks_usec()
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func make_shop() -> void:
+	shop = load("res://shop3d/shop.tscn").instantiate()
+	sim = shop.sim
+	sim.layout_path = path+"_layout.cfg"
+	sim.decor_path = path+"_decor.cfg"
+	root.add_child(shop)
+	sim.set_process(false)
+	staff = sim.staff
+	staff.view.set_process(false)
+	sim.weather = "sun"
+	sim.day_t = 48
+	sim._tick_calendar(0)
+	shop.weather_fx._process(0.1)
+
+func shot(id: String) -> void:
+	if DisplayServer.get_name()=="headless": return
+	for i in 5: await process_frame
+	await RenderingServer.frame_post_draw
+extends Node3D
+
+const GRID := 7
+const CELL := 21.6 / GRID
+const CENTER := Vector2i(3, 3)
+@onready var courier: Node3D = $Courier
+@onready var camera: Camera3D = $Camera
+var sim := preload("res://shop3d/simulation.gd").new()
+var weather_fx := preload("res://shop3d/weather.gd").new()
+var delivery := preload("res://shop3d/delivery.gd").new()
+var layout := preload("res://shop3d/layout.gd").new()
+var clerk: Node3D
+var actors := {}
+var cache := {}
+var pan := Vector3.ZERO
+var press := Vector2.ZERO
+var moved := false
+var extension := 0.0
+var elapsed := 0.0
+var close := false
+var orbit_yaw := 45.0
+var orbit_pitch := 38.0
+var orbit_distance := 59.0
+var touch_points := {}
+var pinch_distance := 0.0
+var orbiting := false
+var previous_view := Vector3.ZERO
+var orbit_start := Vector2.ZERO
+
+func _ready() -> void:
+	preload("res://shop3d/tail_motion.gd").new().attach(courier, "raccoon")
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+	for part in $Store.find_children("*", "MeshInstance3D"):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for part in courier.find_children("*", "MeshInstance3D"):
+web_debug.zip
+web_dlink_debug.zip
+web_dlink_nothreads_debug.zip
+web_dlink_nothreads_release.zip
+web_dlink_release.zip
+web_nothreads_debug.zip
+web_nothreads_release.zip
+web_release.zip
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://cpxbmlrx2631i"
+path="res://.godot/imported/staff_help.png-4df7a9551405e3db339c6339b6567734.ctex"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Get-Content tools/test_staff.gd -Encoding UTF8)[25..69]; Get-Content tools/test_staff.gd -Tail 10; Get-ChildItem web/index.pck | Select-Object Length' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 258ms:
+	if DisplayServer.get_name()=="headless": return
+	for i in 5: await process_frame
+	await RenderingServer.frame_post_draw
+	assert(root.get_texture().get_image().save_png("res://outputs/staff_"+id+".png")==OK)
+
+func fixture(kind: String, cell: Vector2i, turn := 0) -> void:
+	var f = sim.make_fixture(kind)
+	sim.furniture.append(f)
+	f.cell = cell
+	f.turn = turn
+	if kind=="shelf":
+		sim._set_section(f,0,"candy")
+		sim._set_section(f,20,"note")
+	if f.has("slots"): f.slots = f.want.duplicate()
+	shop.build_fixture(f)
+
+func run() -> void:
+	make_shop()
+	seed(471)
+	assert(sim.STAFF_CANDIDATES.size()==88)
+	for n in staff.NAMES: assert(n not in staff.GuestNames.values())
+	for i in 3:
+		var counts := [0,0,0,0,0,0,0]
+		for j in 100: counts[staff.roll(i,j)] += 1
+		assert(counts==staff.RATES[i])
+	for r in 7:
+		for i in 100:
+			var stats: Array = staff.generate(r)
+			assert(stats.min()>=0 and stats.max()<=100 and staff.grade(stats)==r)
+	sim.money = 35000
+	sim.decor.gems = 45
+	sim.decor.owned = {"fridge":true,"freezer":true,"note":true}
+	sim._menu_pick("직원 고용")
+	assert(staff.visible)
+	await shot("menu")
+	staff.post(0)
+	assert(sim.money==34500 and staff.applicants.size()==3)
+	staff.post(0)
+	assert(sim.money==34500)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	sim.merchant.tickets = 1
+	staff.post(2)
+	assert(sim.merchant.tickets==0 and sim.decor.gems==45)
+	for p in staff.applicants.duplicate(): staff.decide(p,false)
+	staff.post(1)
+	var refused = staff.applicants[0]
+	refused.stats = [100,100,100,100,100]
+	staff.view._process(1.0)
+	sim.decor.gems = 0
+	staff.card(refused)
+	staff.decision.pressed.emit()
+	assert(staff.applicants.has(refused) and sim.decor.gems==0)
+	assert(staff.status.text=="?ㅼ씠?꾧? 遺議깊빐??)
+	print("STAFF PASS")
+	quit()
+
+  Length
+  ------
+59570980
+
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\test_staff.gd
+diff --git a/gumeong-iso/shop3d/staff.gd b/gumeong-iso/shop3d/staff.gd
+index ce57adf089ecff0673bc46464a4d448dab17cffd..3a6ec581c0985c92302bc838f4372c42e5929a7b
+--- a/gumeong-iso/shop3d/staff.gd
++++ b/gumeong-iso/shop3d/staff.gd
+@@ -20,6 +20,8 @@
+ const NEED = [0,0,0,20,40,70,100]
+ const RATES = [[10,30,35,17,8,0,0],[0,0,0,0,35,50,15],[0,0,0,0,20,50,30]]
+ const PRICE = [500,15,25]
++const POST_TITLES = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"]
++const GRADE_COLORS = ["ac9583","99bf73","51c3b4","65b7ef","ab94ef","ff8c83","ffc444"]
+ const PERSUADE = 3 # 임시
+ const STAY := 40.0 # 지원자가 가게 안을 둘러보는 시간(초). 다 보면 돌아감 (대표님: 적당히 봤으면 돌려보내기), 임시
+ const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+@@ -244,8 +246,46 @@
+ 	pic.size = area.size
+ 	parent.add_child(pic)
+ 
++func post_price(level: int) -> String:
++	return ("%d원" if level==0 else "다이아 %d개") % PRICE[level]
++
++func show_rates(message: String) -> void:
++	var h := minf(492,sim.SH-28)
++	panel("menu_panel",h)
++	sim._caption(board,"지원자 등급별 확률",Rect2(16,15,308,32),19)
++	var scroll := ScrollContainer.new()
++	scroll.position = Vector2(24,52)
++	scroll.size = Vector2(294,h-112)
++	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
++	board.add_child(scroll)
++	var body := Control.new()
++	scroll.add_child(body)
++	var y := 0
++	for level in RATES.size():
++		var header := Panel.new()
++		header.position = Vector2(0,y)
++		header.size = Vector2(288,28)
++		header.add_theme_stylebox_override("panel",sim._sbox("ffda89","eeb460",1,10))
++		body.add_child(header)
++		sim._caption(header,POST_TITLES[level],Rect2(12,0,152,28),14).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		sim._caption(header,post_price(level),Rect2(164,0,112,28),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
++		y += 32
++		for j in range(GRADES.size()-1,-1,-1):
++			var rate: int = RATES[level][j]
++			if rate == 0: continue
++			var badge: Label = sim._caption(body,GRADES[j],Rect2(9,y,28,20),13)
++			var style: StyleBoxFlat = sim._sbox(GRADE_COLORS[j],"835733",0,8)
++			style.set_content_margin_all(0)
++			badge.add_theme_stylebox_override("normal",style)
++			view.meter(body,Rect2(47,y+5,181,10),rate/100.0,GRADE_COLORS[j])
++			sim._caption(body,"%d%%"%rate,Rect2(229,y,48,20),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
++			y += 24
++		y += 5
++	body.custom_minimum_size = Vector2(288,y-5)
++	button(board,Rect2(110,h-51,120,34),"닫기",open.bind(message))
++
+ func open(message := "") -> void:
+-	var h := minf(456,sim.SH-28)
++	var h := minf(376 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+ 	panel("menu_panel",h)
+ 	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+ 	sim._caption(board,"직원 고용",Rect2(120,16,116,36),20)
+@@ -259,15 +299,15 @@
+ 	scroll.add_child(body)
+ 	var y := 0
+ 	if applicants.is_empty():
+-		for i in 3:
+-			var price := "500원" if i==0 else ("공고권 1장" if sim.merchant.tickets>0 else "다이아 %d개"%PRICE[i])
+-			var title: String = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"][i]
+-			button(body,Rect2(3,y,276,37),title+"   ·   "+price,post.bind(i))
+-			var odds := PackedStringArray()
+-			for j in range(6,-1,-1):
+-				if RATES[i][j]: odds.append("%s %d%%"%[GRADES[j],RATES[i][j]])
+-			sim._caption(body,"   ".join(odds),Rect2(0,y+38,282,24),12)
+-			y += 65
++		var help := preload("res://shop3d/art_button.gd").new("staff_help",Rect2(275,15,44,44),sim.HUD_ART)
++		help.face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
++		help.accessibility_name = "지원자 등급별 확률"
++		help.pressed.connect(show_rates.bind(message))
++		board.add_child(help)
++		for i in RATES.size():
++			var price := "공고권 1장" if i>0 and sim.merchant.tickets>0 else post_price(i)
++			button(body,Rect2(11 if workers.is_empty() else 3,y,276,41),POST_TITLES[i]+"   ·   "+price,post.bind(i))
++			y += 53
+ 	else:
+ 		sim._caption(body,"면접 중인 지원자",Rect2(0,0,282,25),15)
+ 		y += 29
+diff --git a/gumeong-iso/tools/render_staff_help.py b/gumeong-iso/tools/render_staff_help.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..110ce5261bde2a1861774c109cb8add7dc3417ce
+--- /dev/null
++++ b/gumeong-iso/tools/render_staff_help.py
+@@ -0,0 +1,50 @@
++"""Run from project root with blender -b -P tools/render_staff_help.py."""
++import bpy
++from pathlib import Path
++
++bpy.ops.wm.read_factory_settings(use_empty=True)
++s = bpy.context.scene
++s.render.engine = 'CYCLES'
++s.cycles.samples = 24
++s.render.film_transparent = True
++s.render.image_settings.color_mode = 'RGBA'
++s.render.resolution_x = s.render.resolution_y = 256
++s.render.resolution_percentage = 100
++s.view_settings.view_transform = 'Standard'
++s.world = bpy.data.worlds.new('Fill')
++s.world.color = (.76, .76, .76)
++bpy.ops.object.camera_add(location=(0, 0, 6))
++s.camera = bpy.context.object
++s.camera.data.type = 'ORTHO'
++s.camera.data.ortho_scale = 2.35
++bpy.ops.object.light_add(type='SUN', rotation=(.5, .4, 0))
++bpy.context.object.data.energy = 2
++bpy.context.object.data.angle = .4
++
++def paint(obj, color):
++    mat = bpy.data.materials.new(color)
++    mat.diffuse_color = tuple((v/255)**2.2 for v in bytes.fromhex(color)) + (1,)
++    mat.use_nodes = True
++    mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = mat.diffuse_color
++    obj.data.materials.append(mat)
++
++for radius, y, z, color in [(1, -.055, 0, 'A8562C'), (.99, .015, .09, 'FFBE62'),
++                             (.87, .02, .16, '259D9C')]:
++    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=radius, depth=.2, location=(0,y,z))
++    obj = bpy.context.object
++    bevel = obj.modifiers.new('Soft edge', 'BEVEL')
++    bevel.width = .09
++    bevel.segments = 8
++    paint(obj, color)
++
++bpy.ops.object.text_add(location=(0, .02, .29))
++mark = bpy.context.object
++mark.data.body = '?'
++mark.data.align_x = mark.data.align_y = 'CENTER'
++mark.data.size = 1.72
++mark.data.extrude = .035
++mark.data.bevel_depth = .04
++mark.data.bevel_resolution = 6
++paint(mark, 'FFF4CF')
++s.render.filepath = str(Path('art/blender_ui/staff_help.png').resolve())
++bpy.ops.render.render(write_still=True)
+diff --git a/gumeong-iso/tools/test_staff.gd b/gumeong-iso/tools/test_staff.gd
+index 90f3d83e7006c19f6339620004f929db32ac8248..faf1e9a655d7e478998c36cf7625da4a78d2ced2
+--- a/gumeong-iso/tools/test_staff.gd
++++ b/gumeong-iso/tools/test_staff.gd
+@@ -28,6 +28,34 @@
+ 	await RenderingServer.frame_post_draw
+ 	assert(root.get_texture().get_image().save_png("res://outputs/staff_"+id+".png")==OK)
+ 
++func check_rates() -> void:
++	for label in staff.board.find_children("*","Label",true,false):
++		assert("%" not in label.text)
++	var menu: Image
++	if DisplayServer.get_name()!="headless":
++		await RenderingServer.frame_post_draw
++		menu = root.get_texture().get_image()
++	staff.board.get_node("staff_help").pressed.emit()
++	var expected := []
++	for rates in staff.RATES:
++		for j in range(rates.size()-1,-1,-1):
++			if rates[j]: expected.append_array([staff.GRADES[j],"%d%%"%rates[j]])
++	var actual := []
++	for label in staff.board.find_children("*","Label",true,false):
++		if label.text in staff.GRADES or "%" in label.text: actual.append(label.text)
++	assert(actual==expected)
++	if menu:
++		for i in 5: await process_frame
++		await RenderingServer.frame_post_draw
++		var rates := root.get_texture().get_image()
++		var size := menu.get_size()
++		var pair := Image.create_empty(size.x*2,size.y,false,menu.get_format())
++		pair.blit_rect(menu,Rect2i(Vector2i.ZERO,size),Vector2i.ZERO)
++		pair.blit_rect(rates,Rect2i(Vector2i.ZERO,size),Vector2i(size.x,0))
++		assert(pair.save_png("res://outputs/staff_rates.png")==OK)
++	staff.board.find_children("*","Button",true,false)[0].pressed.emit()
++	assert(staff.board.has_node("staff_help") and staff.applicants.is_empty())
++
+ func fixture(kind: String, cell: Vector2i, turn := 0) -> void:
+ 	var f = sim.make_fixture(kind)
+ 	sim.furniture.append(f)
+@@ -57,7 +85,14 @@
+ 	sim.decor.owned = {"fridge":true,"freezer":true,"note":true}
+ 	sim._menu_pick("직원 고용")
+ 	assert(staff.visible)
++	if "--rates" in OS.get_cmdline_user_args():
++		for i in 5: await process_frame
++		await check_rates()
++		print("RATES PASS")
++		quit()
++		return
+ 	await shot("menu")
++	await check_rates()
+ 	staff.post(0)
+ 	assert(sim.money==34500 and staff.applicants.size()==3)
+ 	staff.post(0)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$godot="$env:TEMP'"\\staff-godot\\Godot_v4.7.2-stable_win64.exe\"; & "'$godot --log-file "$env:TEMP/staffimport.log" --headless --import 2>&1 | Select-Object -Last 10; Get-Content "$env:TEMP/staffimport.log" | Select-String "ERROR|SCRIPT" | Select-Object -First 8' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 3159ms:
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started 편집기를 불러오는 중 (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | 편집기 레이아웃을 불러오는 중...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | 독을 불러오는 중...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+   at: save (scene/resources/resource_format_text.cpp:1768)
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+   at: save (editor/settings/editor_settings.cpp:1525)
+
+ERROR: Failed to read the root certificate store.
+[   0% ] update_scripts_classes | Started ?꾩뿭 ?대옒?ㅻ? ?깅줉?섎뒗 以?.. (2 steps)
+[   0% ] update_scripts_classes | 
+[  33% ] update_scripts_classes | 
+[ DONE ] update_scripts_classes
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$godot="$env:TEMP'"\\staff-godot\\Godot_v4.7.2-stable_win64.exe\"; & "'$godot --log-file "$env:TEMP/ratescap.log" --resolution 540x960 --quit-after 200 --script tools/test_staff.gd -- --rates 2>&1 | Select-Object -Last 10; Get-Content "$env:TEMP/ratescap.log" | Select-String "ERROR|SCRIPT" | Select-Object -First 8' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2577ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+위치 줄:2 문자:63
++ ... win64.exe"; & $godot --log-file "$env:TEMP/ratescap.log" --resolution ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+RATES PASS
+
+ERROR: Failed to read the root certificate store.
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$godot="$env:TEMP'"\\staff-godot\\Godot_v4.7.2-stable_win64.exe\"; & "'$godot --log-file "$env:TEMP/stafftest.log" --headless --quit-after 500 --script tools/test_staff.gd 2>&1 | Select-Object -Last 10; Get-Content "$env:TEMP/stafftest.log" | Select-String "ERROR|SCRIPT" | Select-Object -First 8' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1967ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+위치 줄:2 문자:63
++ ... win64.exe"; & $godot --log-file "$env:TEMP/stafftest.log" --headless  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+INTERVIEW [{ "look": "seaotter_rose", "title": "재윤", "stats": [89, 95, 79, 86, 83], "progress": 0.55714285714286, &"stay": 7.74999999999998 }, { "look": "dog_honey", "title": "현우", "stats": [82, 84, 71, 69, 65], "progress": 0.975, &"stay": 7.09999999999998 }, { "look": "rabbit_ash", "title": "채원", "stats": [100, 99, 97, 90, 89], "progress": 0.39, &"stay": 6.39999999999999 }]
+RESTORE 1 true 9100 9100 2
+STAFF PASS
+
+ERROR: Failed to read the root certificate store.
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short -- . | Select-String 'staff|web/|tools/|project.godot'; Get-Content art/blender_ui/staff_help.png.import | Select-String mipmap" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 306ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+
+ M project.godot
+ M tools/build_guests.py
+?? outputs/staff_card.png
+?? outputs/staff_card.png.import
+?? outputs/staff_interview.png
+?? outputs/staff_interview.png.import
+?? outputs/staff_menu.png
+?? outputs/staff_menu.png.import
+?? outputs/staff_rates.png
+?? outputs/staff_work.png
+?? outputs/staff_work.png.import
+?? shop3d/staff.gd
+?? shop3d/staff.gd.uid
+?? shop3d/staff_view.gd
+?? shop3d/staff_view.gd.uid
+?? staff_probe.gd
+?? staff_probe.gd.uid
+?? staff_probe.tscn
+?? tools/apron_sheet.py
+?? tools/build_aprons.py
+?? tools/build_merchant.py
+?? tools/build_seaotter.py
+?? tools/cap_headlight.gd
+?? tools/cap_headlight.gd.uid
+?? tools/gen_sfx.js
+?? tools/measure.gd
+?? tools/measure.gd.uid
+?? tools/render_staff.py
+?? tools/render_staff_help.py
+?? tools/render_variants.gd
+?? tools/render_variants.gd.uid
+?? tools/render_variants.py
+?? tools/test_aprons.gd
+?? tools/test_aprons.gd.uid
+?? tools/test_merchant.gd
+?? tools/test_merchant.gd.uid
+?? tools/test_staff.gd
+?? tools/test_staff.gd.uid
+mipmaps/generate=false
+mipmaps/limit=-1
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git check-ignore -v art/blender_ui/staff_help.png web/index.pck; Get-Content ../.gitignore -First 65; Get-Content tools/serve_web.js -First 25' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 245ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+.gitignore:4:gumeong-iso/web/	web/index.pck
+# 怨좊룄 罹먯떆쨌鍮뚮뱶 寃곌낵 (?ㅼ떆 留뚮뱾 ???덉쓬)
+.godot/
+**/.godot/
+gumeong-iso/web/
+gumeong/web/
+templates/
+*.blend1
+node_modules/
+# 鍮꾨????ㅼ뼱媛????덈뒗 ?뚯씪
+.env
+.claude/settings.local.json
+// web ?대뜑(怨좊룄 ??鍮뚮뱶)瑜???而댄벂?곗뿉???댁뼱 蹂대뒗 ?묒? ?쒕쾭. ?ъ슜: node tools/serve_web.js [?ы듃]
+const http = require("http"), fs = require("fs"), path = require("path");
+const root = path.join(__dirname, "..", "web"), port = +(process.argv[2] || 8771);
+const types = { ".html": "text/html", ".js": "application/javascript", ".wasm": "application/wasm", ".pck": "application/octet-stream", ".png": "image/png" };
+http.createServer((q, s) => {
+  const f = path.join(root, decodeURIComponent(q.url.split("?")[0]) === "/" ? "index.html" : decodeURIComponent(q.url.split("?")[0]));
+  if (!f.startsWith(root)) { s.writeHead(403); return s.end(); }
+  fs.readFile(f, (e, d) => {
+    if (e) { s.writeHead(404); return s.end("?놁쓬"); }
+    s.writeHead(200, { "Content-Type": types[path.extname(f)] || "application/octet-stream",
+      "Cross-Origin-Opener-Policy": "same-origin", "Cross-Origin-Embedder-Policy": "require-corp", "Cache-Control": "no-store" });
+    s.end(d);
+  });
+}).listen(port, "0.0.0.0", () => console.log("??鍮뚮뱶 ?쒕쾭 以鍮? http://localhost:" + port));
+
+codex
+캡처에서 공고 세 종류의 확률 11개가 모두 표시되고 0% 등급은 빠진 걸 확인했습니다. 직원 고용 테스트도 통과했습니다. 물음표 아이콘이 작게 표시될 때 가장자리가 거칠어 보여서 다듬은 뒤 웹 빌드를 진행하겠습니다.
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\art\blender_ui\staff_help.png.import
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\staff.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\render_staff_help.py
+diff --git a/gumeong-iso/art/blender_ui/staff_help.png.import b/gumeong-iso/art/blender_ui/staff_help.png.import
+index d278953f47878e7d7af14cf6c051e08904a86d7f..689de3be3e9e9d2b7f1ef6717bdc2bc7d305d854
+--- a/gumeong-iso/art/blender_ui/staff_help.png.import
++++ b/gumeong-iso/art/blender_ui/staff_help.png.import
+@@ -23,7 +23,7 @@
+ compress/hdr_compression=1
+ compress/normal_map=0
+ compress/channel_pack=0
+-mipmaps/generate=false
++mipmaps/generate=true
+ mipmaps/limit=-1
+ roughness/mode=0
+ roughness/src_normal=""
+diff --git a/gumeong-iso/shop3d/staff.gd b/gumeong-iso/shop3d/staff.gd
+index ce57adf089ecff0673bc46464a4d448dab17cffd..0abb2cd39261c068f75eef396015e2f87807522d
+--- a/gumeong-iso/shop3d/staff.gd
++++ b/gumeong-iso/shop3d/staff.gd
+@@ -20,6 +20,8 @@
+ const NEED = [0,0,0,20,40,70,100]
+ const RATES = [[10,30,35,17,8,0,0],[0,0,0,0,35,50,15],[0,0,0,0,20,50,30]]
+ const PRICE = [500,15,25]
++const POST_TITLES = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"]
++const GRADE_COLORS = ["ac9583","99bf73","51c3b4","65b7ef","ab94ef","ff8c83","ffc444"]
+ const PERSUADE = 3 # 임시
+ const STAY := 40.0 # 지원자가 가게 안을 둘러보는 시간(초). 다 보면 돌아감 (대표님: 적당히 봤으면 돌려보내기), 임시
+ const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+@@ -244,8 +246,46 @@
+ 	pic.size = area.size
+ 	parent.add_child(pic)
+ 
++func post_price(level: int) -> String:
++	return ("%d원" if level==0 else "다이아 %d개") % PRICE[level]
++
++func show_rates(message: String) -> void:
++	var h := minf(492,sim.SH-28)
++	panel("menu_panel",h)
++	sim._caption(board,"지원자 등급별 확률",Rect2(16,19,308,32),19)
++	var scroll := ScrollContainer.new()
++	scroll.position = Vector2(24,52)
++	scroll.size = Vector2(294,h-112)
++	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
++	board.add_child(scroll)
++	var body := Control.new()
++	scroll.add_child(body)
++	var y := 0
++	for level in RATES.size():
++		var header := Panel.new()
++		header.position = Vector2(0,y)
++		header.size = Vector2(288,28)
++		header.add_theme_stylebox_override("panel",sim._sbox("ffda89","eeb460",1,10))
++		body.add_child(header)
++		sim._caption(header,POST_TITLES[level],Rect2(12,0,152,28),14).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
++		sim._caption(header,post_price(level),Rect2(164,0,112,28),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
++		y += 32
++		for j in range(GRADES.size()-1,-1,-1):
++			var rate: int = RATES[level][j]
++			if rate == 0: continue
++			var badge: Label = sim._caption(body,GRADES[j],Rect2(9,y,28,20),13)
++			var style: StyleBoxFlat = sim._sbox(GRADE_COLORS[j],"835733",0,8)
++			style.set_content_margin_all(0)
++			badge.add_theme_stylebox_override("normal",style)
++			view.meter(body,Rect2(47,y+5,181,10),rate/100.0,GRADE_COLORS[j])
++			sim._caption(body,"%d%%"%rate,Rect2(229,y,48,20),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
++			y += 24
++		y += 5
++	body.custom_minimum_size = Vector2(288,y-5)
++	button(board,Rect2(110,h-51,120,34),"닫기",open.bind(message))
++
+ func open(message := "") -> void:
+-	var h := minf(456,sim.SH-28)
++	var h := minf(376 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+ 	panel("menu_panel",h)
+ 	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+ 	sim._caption(board,"직원 고용",Rect2(120,16,116,36),20)
+@@ -259,15 +299,15 @@
+ 	scroll.add_child(body)
+ 	var y := 0
+ 	if applicants.is_empty():
+-		for i in 3:
+-			var price := "500원" if i==0 else ("공고권 1장" if sim.merchant.tickets>0 else "다이아 %d개"%PRICE[i])
+-			var title: String = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"][i]
+-			button(body,Rect2(3,y,276,37),title+"   ·   "+price,post.bind(i))
+-			var odds := PackedStringArray()
+-			for j in range(6,-1,-1):
+-				if RATES[i][j]: odds.append("%s %d%%"%[GRADES[j],RATES[i][j]])
+-			sim._caption(body,"   ".join(odds),Rect2(0,y+38,282,24),12)
+-			y += 65
++		var help := preload("res://shop3d/art_button.gd").new("staff_help",Rect2(275,15,44,44),sim.HUD_ART)
++		help.face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
++		help.accessibility_name = "지원자 등급별 확률"
++		help.pressed.connect(show_rates.bind(message))
++		board.add_child(help)
++		for i in RATES.size():
++			var price := "공고권 1장" if i>0 and sim.merchant.tickets>0 else post_price(i)
++			button(body,Rect2(11 if workers.is_empty() else 3,y,276,41),POST_TITLES[i]+"   ·   "+price,post.bind(i))
++			y += 53
+ 	else:
+ 		sim._caption(body,"면접 중인 지원자",Rect2(0,0,282,25),15)
+ 		y += 29
+diff --git a/gumeong-iso/tools/render_staff_help.py b/gumeong-iso/tools/render_staff_help.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..190c6fbac867a237a03a461841a3dc92fb024896
+--- /dev/null
++++ b/gumeong-iso/tools/render_staff_help.py
+@@ -0,0 +1,51 @@
++"""Run from project root with blender -b -P tools/render_staff_help.py."""
++import bpy
++from pathlib import Path
++
++bpy.ops.wm.read_factory_settings(use_empty=True)
++s = bpy.context.scene
++s.render.engine = 'CYCLES'
++s.cycles.samples = 24
++s.render.film_transparent = True
++s.render.image_settings.color_mode = 'RGBA'
++s.render.resolution_x = s.render.resolution_y = 256
++s.render.resolution_percentage = 100
++s.view_settings.view_transform = 'Standard'
++s.view_settings.exposure = .65
++s.world = bpy.data.worlds.new('Fill')
++s.world.color = (.76, .76, .76)
++bpy.ops.object.camera_add(location=(0, 0, 6))
++s.camera = bpy.context.object
++s.camera.data.type = 'ORTHO'
++s.camera.data.ortho_scale = 2.35
++bpy.ops.object.light_add(type='SUN', rotation=(.5, .4, 0))
++bpy.context.object.data.energy = 2
++bpy.context.object.data.angle = .4
++
++def paint(obj, color):
++    mat = bpy.data.materials.new(color)
++    mat.diffuse_color = tuple((v/255)**2.2 for v in bytes.fromhex(color)) + (1,)
++    mat.use_nodes = True
++    mat.node_tree.nodes.get("Principled BSDF").inputs["Base Color"].default_value = mat.diffuse_color
++    obj.data.materials.append(mat)
++
++for radius, y, z, color in [(1, -.055, 0, 'A8562C'), (.99, .015, .09, 'FFBE62'),
++                             (.87, .02, .16, '259D9C')]:
++    bpy.ops.mesh.primitive_cylinder_add(vertices=96, radius=radius, depth=.2, location=(0,y,z))
++    obj = bpy.context.object
++    bevel = obj.modifiers.new('Soft edge', 'BEVEL')
++    bevel.width = .09
++    bevel.segments = 8
++    paint(obj, color)
++
++bpy.ops.object.text_add(location=(0, .02, .29))
++mark = bpy.context.object
++mark.data.body = '?'
++mark.data.align_x = mark.data.align_y = 'CENTER'
++mark.data.size = 1.72
++mark.data.extrude = .035
++mark.data.bevel_depth = .04
++mark.data.bevel_resolution = 6
++paint(mark, 'FFF4CF')
++s.render.filepath = str(Path('art/blender_ui/staff_help.png').resolve())
++bpy.ops.render.render(write_still=True)
+diff --git a/gumeong-iso/tools/test_staff.gd b/gumeong-iso/tools/test_staff.gd
+index 90f3d83e7006c19f6339620004f929db32ac8248..faf1e9a655d7e478998c36cf7625da4a78d2ced2
+--- a/gumeong-iso/tools/test_staff.gd
++++ b/gumeong-iso/tools/test_staff.gd
+@@ -28,6 +28,34 @@
+ 	await RenderingServer.frame_post_draw
+ 	assert(root.get_texture().get_image().save_png("res://outputs/staff_"+id+".png")==OK)
+ 
++func check_rates() -> void:
++	for label in staff.board.find_children("*","Label",true,false):
++		assert("%" not in label.text)
++	var menu: Image
++	if DisplayServer.get_name()!="headless":
++		await RenderingServer.frame_post_draw
++		menu = root.get_texture().get_image()
++	staff.board.get_node("staff_help").pressed.emit()
++	var expected := []
++	for rates in staff.RATES:
++		for j in range(rates.size()-1,-1,-1):
++			if rates[j]: expected.append_array([staff.GRADES[j],"%d%%"%rates[j]])
++	var actual := []
++	for label in staff.board.find_children("*","Label",true,false):
++		if label.text in staff.GRADES or "%" in label.text: actual.append(label.text)
++	assert(actual==expected)
++	if menu:
++		for i in 5: await process_frame
++		await RenderingServer.frame_post_draw
++		var rates := root.get_texture().get_image()
++		var size := menu.get_size()
++		var pair := Image.create_empty(size.x*2,size.y,false,menu.get_format())
++		pair.blit_rect(menu,Rect2i(Vector2i.ZERO,size),Vector2i.ZERO)
++		pair.blit_rect(rates,Rect2i(Vector2i.ZERO,size),Vector2i(size.x,0))
++		assert(pair.save_png("res://outputs/staff_rates.png")==OK)
++	staff.board.find_children("*","Button",true,false)[0].pressed.emit()
++	assert(staff.board.has_node("staff_help") and staff.applicants.is_empty())
++
+ func fixture(kind: String, cell: Vector2i, turn := 0) -> void:
+ 	var f = sim.make_fixture(kind)
+ 	sim.furniture.append(f)
+@@ -57,7 +85,14 @@
+ 	sim.decor.owned = {"fridge":true,"freezer":true,"note":true}
+ 	sim._menu_pick("직원 고용")
+ 	assert(staff.visible)
++	if "--rates" in OS.get_cmdline_user_args():
++		for i in 5: await process_frame
++		await check_rates()
++		print("RATES PASS")
++		quit()
++		return
+ 	await shot("menu")
++	await check_rates()
+ 	staff.post(0)
+ 	assert(sim.money==34500 and staff.applicants.size()==3)
+ 	staff.post(0)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 4 -P tools/render_staff_help.py | Select-Object -Last 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1884ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\render_staff_help.py:28: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+00:01.484  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\art\blender_ui\staff_help.png'
+Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppData\\Roaming\\Blender Foundation\\Blender\\5.0\\extensions\\.cache').
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$godot="$env:TEMP'"\\staff-godot\\Godot_v4.7.2-stable_win64.exe\"; & "'$godot --log-file "$env:TEMP/staffweb.log" --headless --export-release Web web/index.html 2>&1 | Select-Object -Last 10; Get-Content "$env:TEMP/staffweb.log" | Select-String "ERROR|SCRIPT" | Select-Object -First 8' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 5010ms:
+[  98% ] [90m[1msavepack[22m | 파일 저장 중: res://shop3d/art_button.gd.remap[39m[0m
+[  98% ] [90m[1msavepack[22m | 파일 저장 중: res://.godot/global_script_class_cache.cfg[39m[0m
+[  98% ] [90m[1msavepack[22m | 파일 저장 중: res://.godot/uid_cache.bin[39m[0m
+[  98% ] [90m[1msavepack[22m | 파일 저장 중: res://project.binary[39m[0m
+[92m[ DONE ][39m [1msavepack[22m
+[0m
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+   at: save (scene/resources/resource_format_text.cpp:1768)
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+   at: save (editor/settings/editor_settings.cpp:1525)
+
+ERROR: Failed to read the root certificate store.
+[  98% ] savepack | ?뚯씪 ???以? res://.godot/global_script_class_cache.cfg
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$godot="$env:TEMP'"\\staff-godot\\Godot_v4.7.2-stable_win64.exe\"; & "'$godot --log-file "$env:TEMP/ratescap.log" --resolution 540x960 --quit-after 200 --script tools/test_staff.gd -- --rates 2>&1 | Select-Object -Last 10; Get-Content "$env:TEMP/ratescap.log" | Select-String "ERROR|SCRIPT" | Select-Object -First 8' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2550ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+위치 줄:2 문자:63
++ ... win64.exe"; & $godot --log-file "$env:TEMP/ratescap.log" --resolution ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+RATES PASS
+
+ERROR: Failed to read the root certificate store.
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content "$env:TEMP/staffweb.log" | Select-String '"'staff_help|staff.gdc'; node -e \"const fs=require('fs'),html=fs.readFileSync('web/index.html','utf8'); for (const f of ['index.pck','index.wasm']){const n=fs.statSync('web/'+f).size;console.log(f,n,html.includes(String(n)))}\"" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 347ms:
+
+[   0% ] _update_scan_actions | staff_help.png
+[   0% ] reimport | staff_help.png
+[  13% ] savepack | ?뚯씪 ???以? res://.godot/imported/staff_help.png-4df7a9551405e3db339c6339b6567734.ctex
+[  13% ] savepack | ?뚯씪 ???以? res://art/blender_ui/staff_help.png.import
+[  80% ] savepack | ?뚯씪 ???以? res://shop3d/staff.gdc
+index.pck 59646332 true
+index.wasm 39514754 true
+
+
+
+codex
+수정 완료했습니다. 공고 버튼 아래의 확률 문구를 모두 제거하고, 오른쪽 위에 블렌더로 제작한 원형 물음표 버튼을 추가했습니다.
+
+물음표를 누르면 공고별 등급 확률이 색상 배지와 막대로 표시됩니다. `staff.gd`의 `RATES`를 직접 읽으며, 0% 등급은 제외했습니다.
+
+![공고 창과 확률 창](outputs/staff_rates.png)
+
+[캡처 원본](outputs/staff_rates.png) · [웹 빌드](web/index.html)
+
+웹 빌드와 직원 고용 테스트를 완료했습니다. 캡처는 Godot 실행 화면에서 촬영했으며, 브라우저에서의 동작은 별도로 확인하지 않았습니다.
+tokens used
+38,367
+수정 완료했습니다. 공고 버튼 아래의 확률 문구를 모두 제거하고, 오른쪽 위에 블렌더로 제작한 원형 물음표 버튼을 추가했습니다.
+
+물음표를 누르면 공고별 등급 확률이 색상 배지와 막대로 표시됩니다. `staff.gd`의 `RATES`를 직접 읽으며, 0% 등급은 제외했습니다.
+
+![공고 창과 확률 창](outputs/staff_rates.png)
+
+[캡처 원본](outputs/staff_rates.png) · [웹 빌드](web/index.html)
+
+웹 빌드와 직원 고용 테스트를 완료했습니다. 캡처는 Godot 실행 화면에서 촬영했으며, 브라우저에서의 동작은 별도로 확인하지 않았습니다.

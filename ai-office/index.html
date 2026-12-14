@@ -66,6 +66,15 @@
   .chat button { flex: 0 0 auto; background: var(--ceo); color: #1d1b26; border: 0; border-radius: 10px; padding: 0 16px; font-weight: 700; font-size: 14px; }
   .chat button:disabled { opacity: .5; }
   .empty { color: var(--dim); text-align: center; padding: 24px; font-size: 13px; }
+  /* 할 일 */
+  .todo-wrap { margin: 0 12px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+  .todo { list-style: none; margin: 0; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .todo li { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 1.4; word-break: keep-all; }
+  .todo .st { flex: 0 0 auto; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 9px; background: #3a3650; color: var(--dim); }
+  .todo li.doing .st { background: var(--c); color: #1d1b26; animation: blink 1.2s infinite; }
+  .todo li.done { color: var(--dim); text-decoration: line-through; }
+  .todo li.done .st { background: transparent; border: 1px solid var(--line); }
+  .todo .who { flex: 0 0 auto; margin-left: auto; font-size: 11px; color: var(--c); }
   @media (max-width: 520px) { .desks { grid-template-columns: repeat(2, 1fr); } }
 </style>
 </head>
@@ -82,6 +91,11 @@
     <div class="ibub" id="bub-codex"></div><div class="ibub" id="bub-gemini"></div>
   </div>
   <div class="desks" id="desks"></div>
+</section>
+
+<section class="todo-wrap">
+  <div class="feed-head"><span>할 일</span><span id="todoCount"></span></div>
+  <ul class="todo" id="todo"></ul>
 </section>
 
 <section class="feed-wrap">
@@ -243,6 +257,29 @@ poll();
 pollLimits();
 setInterval(pollLimits, 30000);
 setInterval(poll, 1000);
+async function pollTodo() {
+  try {
+    const list = await (await fetch("/todo")).json();
+    const RANK = { doing: 0, wait: 1, later: 2, done: 3 };
+    list.sort((a, b) => (RANK[a.state] ?? 1) - (RANK[b.state] ?? 1));   // 하는 중 → 대기 → 끝 순서
+    const ST = { doing: "하는 중", wait: "대기", done: "끝", later: "나중에" };
+    const ul = document.getElementById("todo");
+    ul.innerHTML = "";
+    for (const t of list) {
+      const li = document.createElement("li");
+      li.className = t.state;
+      const p = PEOPLE[t.who] || {};
+      li.style.setProperty("--c", p.color || "var(--dim)");
+      li.innerHTML = "<span class=st></span><span class=tx></span><span class=who></span>";
+      li.querySelector(".st").textContent = ST[t.state] || t.state;
+      li.querySelector(".tx").textContent = t.text;
+      li.querySelector(".who").textContent = p.name || "";
+      ul.appendChild(li);
+    }
+    document.getElementById("todoCount").textContent = list.filter(t => t.state === "done").length + " / " + list.length + " 끝";
+  } catch {}
+}
+pollTodo(); setInterval(pollTodo, 5000);
 </script>
 <script src="office.js"></script>
 </body>

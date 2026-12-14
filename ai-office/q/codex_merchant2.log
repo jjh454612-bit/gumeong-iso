@@ -1,0 +1,2167 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a274f6-ac0f-7100-b056-af9a042dfe2b
+--------
+user
+대표님 평가 (그대로 인용): "너무 구림. 일단 안경이 얼굴에 박혀버렸고, 자동차도 마감이 이상한데...?" 앞서 대표님 요청: "장사꾼이랑 자동차 3d모델링 간지나게 해서 만들어주셈"
+지금 결과(outputs/merchant.png) 문제:
+- 독수리(shop3d/models/merchant_eagle.glb): 선글라스가 얼굴 속에 파묻힘. 머리·부리 비율이 어색하고 멋이 없음.
+- 차(shop3d/models/scarlet_gt.glb): 지붕 위에 빨간 원반 같은 덩어리가 붙어 있음, 뒷날개(스포일러)가 떠 보임, 면 이음새·마감이 거침.
+할 일: 둘 다 블렌더에서 새로 제대로 다시 만들기 (기존 파일 덮어쓰기, 이름·기준점·크기는 그대로라 게임 코드는 안 바꿔도 되게).
+- 독수리: 흰 머리·갈색 몸의 흰머리독수리, 부리는 대표님 말씀대로 "그냥 뾰족하고 굵게" — 굵고 뾰족한 노란 갈고리 부리가 얼굴에서 또렷하게 튀어나옴(지금 부리는 이상함), 선글라스는 얼굴 앞에 떠 있지 않고 딱 걸쳐진 상태(테가 얼굴 표면 바로 위, 파묻히지 않게), 몸에 맞는 정장·넥타이, 날개 끝이 손처럼 보이게, 자신감 있는 자세. 다른 동물들처럼 귀엽지만 멋있게.
+- 차: 매끈한 스포츠카(낮고 넓은 차체, 둥근 곡면, 깔끔한 창문 선, 헤드라이트·테일라이트, 휠 디테일, 차체와 붙은 작은 스포일러). 지붕 덩어리 같은 이상한 조각 없이. 반짝이는 빨간 도장.
+- 둘 다 여러 각도(앞·옆·뒤·위) 렌더로 스스로 확인하고 이상한 곳 고친 뒤 끝내기.
+웹 빌드는 하지 말 것(다른 작업과 겹침). 끝나면 여러 각도 렌더 outputs/merchant2.png 와 게임 안 캡처.
+
+[추가] 제미나이 그림을 보고 그대로 만들 것:
+- 독수리: gumeong-iso/art/ref3d/merchant_eagle_ref.webp (정면·옆). 흰 머리, 굵고 뾰족한 노란 갈고리 부리, 검은 선글라스가 얼굴 위에 걸침(파묻히지 않게), 남색 정장·흰 셔츠·빨간 넥타이·금시계, 갈색 날개손, 노란 발, 흰 꼬리깃.
+- 스포츠카: gumeong-iso/art/ref3d/sportscar_ref.webp (앞·옆·뒤). 대표님 말씀(그대로 인용): "그 차 만들때 좀 사진은 지금 짧아보이는데 사진 보단 조금 길게 해달라고 해줘" → 그림보다 차체 앞뒤 길이를 조금 길게(약 1.3배). 실제 브랜드 로고·엠블럼 넣지 말 것.
+
+codex
+먼저 참고 그림과 기존 모델의 크기·기준점, 게임에서 배치되는 방식을 확인하겠습니다. 웹 빌드는 건드리지 않고 기존 실행 환경에서 캡처할 방법도 찾아보겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -Name; git status --short; Get-ChildItem 'C:\\Program Files\\Blender Foundation' -Name; rg --files | rg 'merchant|scarlet|sportscar|blender|AGENTS.md'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 330ms:
+.godot
+art
+audio
+docs
+fonts
+gumeong-iso
+outputs
+shop3d
+tools
+web
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+slot_capture.gd
+slot_capture.gd.uid
+slot_capture.tscn
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/index.html
+ M ../ai-office/log.jsonl
+ M ../ai-office/office.js
+ M ../ai-office/server.js
+ M ../ai-office/status.json
+ M export_presets.cfg
+ M main.gd
+ M project.godot
+ M shop3d/art_button.gd
+ M shop3d/blanket.gdshader
+ M shop3d/courier.glb
+ M shop3d/decor.gd
+ M shop3d/delivery.gd
+ M shop3d/layout.gd
+ M shop3d/lighting.gd
+ M shop3d/models/bear.glb
+ M shop3d/models/candy.glb
+ M shop3d/models/drink.glb
+ M shop3d/models/eraser.glb
+ M shop3d/models/icecream.glb
+ M shop3d/models/note.glb
+ M shop3d/models/pen.glb
+ M shop3d/models/penguin.glb
+ M shop3d/models/ramen.glb
+ M shop3d/models/snack.glb
+ M shop3d/paw.gdshader
+ M shop3d/puddle.gdshader
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/snow.gdshaderinc
+ M shop3d/walk.gd
+ M shop3d/weather.gd
+ M tools/build_guests.py
+?? ../ai-office/img/1797212800097_blender_ui_compare.png
+?? ../ai-office/img/1797213166680_blender_ui_game.png
+?? ../ai-office/img/1797213474746_blender_menu.png
+?? ../ai-office/img/1797214163776_penguin_beak.png
+?? ../ai-office/img/1797214163836_bags_check.png
+?? ../ai-office/img/1797214376470_raccoon_arm.png
+?? ../ai-office/img/1797215612589_sidewalk.png
+?? ../ai-office/img/1797216058318_products.png
+?? ../ai-office/img/1797216500121_order_icons.png
+?? ../ai-office/img/1797217209152_free_slots.png
+?? ../ai-office/img/1797217209208_need_shelf.png
+?? ../ai-office/img/1797250085862_regulars.png
+?? ../ai-office/img/1797251599148_variants.png
+?? ../ai-office/img/1797251599196_order_panel.png
+?? ../ai-office/img/1797251599248_research.png
+?? ../ai-office/img/1797251599296_new_items.png
+?? ../ai-office/img/1797251599344_menu_moved.png
+?? ../ai-office/img/1797251779706_research_decor.png
+?? ../ai-office/img/1797252866108_sidewalk2.png
+?? ../ai-office/img/1797253752133_queue.png
+?? ../ai-office/img/1797254352456_variants2.png
+?? ../ai-office/img/1797255724939_furniture.png
+?? ../ai-office/img/1797255724992_items2.png
+?? ../ai-office/img/1797257351112_core.png
+?? ../ai-office/img/1797258321660_merchant.png
+?? ../ai-office/img/1797258321715_expand.png
+?? ../ai-office/img/1797258652167_merchant_eagle_ref.webp
+?? ../ai-office/img/1797258652213_sportscar_ref.webp
+?? ../ai-office/q/build_claude.log
+?? ../ai-office/q/codex_blender_ui.log
+?? ../ai-office/q/codex_blender_ui.txt
+?? ../ai-office/q/codex_blender_ui2.log
+?? ../ai-office/q/codex_blender_ui2.txt
+?? ../ai-office/q/codex_blender_ui2_a.txt
+?? ../ai-office/q/codex_blender_ui_a.txt
+?? ../ai-office/q/codex_core.log
+?? ../ai-office/q/codex_core.txt
+?? ../ai-office/q/codex_core_a.txt
+?? ../ai-office/q/codex_fly.log
+?? ../ai-office/q/codex_fly.txt
+?? ../ai-office/q/codex_fly2.log
+?? ../ai-office/q/codex_fly2.txt
+?? ../ai-office/q/codex_fly2_a.txt
+?? ../ai-office/q/codex_fly_a.txt
+?? ../ai-office/q/codex_free_slots.log
+?? ../ai-office/q/codex_free_slots.txt
+?? ../ai-office/q/codex_free_slots_a.txt
+?? ../ai-office/q/codex_furniture.log
+?? ../ai-office/q/codex_furniture.txt
+?? ../ai-office/q/codex_furniture_a.txt
+?? ../ai-office/q/codex_items2.log
+?? ../ai-office/q/codex_items2.txt
+?? ../ai-office/q/codex_items2_a.txt
+?? ../ai-office/q/codex_measure.log
+?? ../ai-office/q/codex_measure.txt
+?? ../ai-office/q/codex_measure_a.txt
+?? ../ai-office/q/codex_menu_move.log
+?? ../ai-office/q/codex_menu_move.txt
+?? ../ai-office/q/codex_menu_move_a.txt
+?? ../ai-office/q/codex_menu_panel.log
+?? ../ai-office/q/codex_menu_panel.txt
+?? ../ai-office/q/codex_menu_panel_a.txt
+?? ../ai-office/q/codex_merchant.log
+?? ../ai-office/q/codex_merchant.txt
+?? ../ai-office/q/codex_merchant2.log
+?? ../ai-office/q/codex_merchant2.txt
+?? ../ai-office/q/codex_merchant2_a.txt
+?? ../ai-office/q/codex_merchant_a.txt
+?? ../ai-office/q/codex_new_items.log
+?? ../ai-office/q/codex_new_items.txt
+?? ../ai-office/q/codex_new_items_a.txt
+?? ../ai-office/q/codex_no_shop.log
+?? ../ai-office/q/codex_no_shop.txt
+?? ../ai-office/q/codex_no_shop_a.txt
+?? ../ai-office/q/codex_nowarehouse.txt
+?? ../ai-office/q/codex_order_icons.log
+?? ../ai-office/q/codex_order_icons.txt
+?? ../ai-office/q/codex_order_icons_a.txt
+?? ../ai-office/q/codex_order_panel.log
+?? ../ai-office/q/codex_order_panel.txt
+?? ../ai-office/q/codex_order_panel_a.txt
+?? ../ai-office/q/codex_penguin.log
+?? ../ai-office/q/codex_penguin.txt
+?? ../ai-office/q/codex_penguin2.log
+?? ../ai-office/q/codex_penguin2.txt
+?? ../ai-office/q/codex_penguin2_a.txt
+?? ../ai-office/q/codex_penguin_a.txt
+?? ../ai-office/q/codex_products.txt
+?? ../ai-office/q/codex_queue_fix.log
+?? ../ai-office/q/codex_queue_fix.txt
+?? ../ai-office/q/codex_queue_fix_a.txt
+?? ../ai-office/q/codex_raccoon.log
+?? ../ai-office/q/codex_raccoon.txt
+?? ../ai-office/q/codex_raccoon_a.txt
+?? ../ai-office/q/codex_regulars.log
+?? ../ai-office/q/codex_regulars.txt
+?? ../ai-office/q/codex_regulars_a.txt
+?? ../ai-office/q/codex_research.log
+?? ../ai-office/q/codex_research.txt
+?? ../ai-office/q/codex_research_a.txt
+?? ../ai-office/q/codex_rigging.txt
+?? ../ai-office/q/codex_sidewalk.log
+?? ../ai-office/q/codex_sidewalk.txt
+?? ../ai-office/q/codex_sidewalk2.log
+?? ../ai-office/q/codex_sidewalk2.txt
+?? ../ai-office/q/codex_sidewalk2_a.txt
+?? ../ai-office/q/codex_sidewalk_a.txt
+?? ../ai-office/q/codex_sound.log
+?? ../ai-office/q/codex_sound.txt
+?? ../ai-office/q/codex_sound_a.txt
+?? ../ai-office/q/codex_text_min.log
+?? ../ai-office/q/codex_text_min.txt
+?? ../ai-office/q/codex_text_min_a.txt
+?? ../ai-office/q/codex_variants.log
+?? ../ai-office/q/codex_variants.txt
+?? ../ai-office/q/codex_variants2.log
+?? ../ai-office/q/codex_variants2.txt
+?? ../ai-office/q/codex_variants2_a.txt
+?? ../ai-office/q/codex_variants_a.txt
+?? ../ai-office/q/codex_wh_prod.log
+?? ../ai-office/q/codex_wh_prod.txt
+?? ../ai-office/q/codex_wh_prod_a.txt
+?? ../ai-office/q/reply_remaining.txt
+?? ../ai-office/q/run_one.sh
+?? ../ai-office/q/run_queue.sh
+?? ../ai-office/q/run_queue2.sh
+?? ../ai-office/q/run_queue3.sh
+?? ../ai-office/todo.json
+?? art/blender_ui/
+?? art/ref3d/merchant_eagle_ref.webp
+?? art/ref3d/sportscar_ref.webp
+?? art/regulars/
+?? audio/
+?? docs/gemini_balance_2026-12-14.md
+?? docs/gemini_plan_2026-12-14.md
+?? outputs/bags_check.png
+?? outputs/bags_check.png.import
+?? outputs/blender_menu.png
+?? outputs/blender_menu.png.import
+?? outputs/blender_ui_compare.png
+?? outputs/blender_ui_compare.png.import
+?? outputs/blender_ui_game.png
+?? outputs/blender_ui_game.png.import
+?? outputs/core.png
+?? outputs/core.png.import
+?? outputs/expand.png
+?? outputs/expand.png.import
+?? outputs/fly_coin.png
+?? outputs/fly_coin.png.import
+?? outputs/free_slots.png
+?? outputs/free_slots.png.import
+?? outputs/furniture.blend
+?? outputs/furniture.png
+?? outputs/furniture.png.import
+?? outputs/items2.png
+?? outputs/items2.png.import
+?? outputs/measure.md
+?? outputs/measure_core.md
+?? outputs/menu_moved.png
+?? outputs/menu_moved.png.import
+?? outputs/merchant-web.zip
+?? outputs/merchant.png
+?? outputs/merchant.png.import
+?? outputs/need_shelf.png
+?? outputs/need_shelf.png.import
+?? outputs/new_items.png
+?? outputs/new_items.png.import
+?? outputs/order_icons.png
+?? outputs/order_icons.png.import
+?? outputs/order_panel.png
+?? outputs/order_panel.png.import
+?? outputs/penguin.blend
+?? outputs/penguin_beak.png
+?? outputs/penguin_beak.png.import
+?? outputs/penguin_before_after.png
+?? outputs/penguin_before_after.png.import
+?? outputs/products.blend
+?? outputs/products.png
+?? outputs/products.png.import
+?? outputs/products2.blend
+?? outputs/queue.png
+?? outputs/queue.png.import
+?? outputs/raccoon_arm.png
+?? outputs/raccoon_arm.png.import
+?? outputs/regulars.png
+?? outputs/regulars.png.import
+?? outputs/research.png
+?? outputs/research.png.import
+?? outputs/research_decor.png
+?? outputs/research_decor.png.import
+?? outputs/sidewalk.png
+?? outputs/sidewalk.png.import
+?? outputs/sidewalk2.png
+?? outputs/sidewalk2.png.import
+?? outputs/sidewalk2_after.png
+?? outputs/sidewalk2_after.png.import
+?? outputs/sidewalk2_before.png
+?? outputs/sidewalk2_before.png.import
+?? outputs/sound-web.zip
+?? outputs/variants.png
+?? outputs/variants.png.import
+?? outputs/variants2.png
+?? outputs/variants2.png.import
+?? shop3d/audio.gd
+?? shop3d/audio.gd.uid
+?? shop3d/guest_coat.gdshader
+?? shop3d/guest_coat.gdshader.uid
+?? shop3d/guest_variants.gd
+?? shop3d/guest_variants.gd.uid
+?? shop3d/merchant.gd
+?? shop3d/merchant.gd.uid
+?? shop3d/models/apollo.glb
+?? shop3d/models/apollo.glb.import
+?? shop3d/models/bananamilk.glb
+?? shop3d/models/bananamilk.glb.import
+?? shop3d/models/battery.glb
+?? shop3d/models/battery.glb.import
+?? shop3d/models/boardgame.glb
+?? shop3d/models/boardgame.glb.import
+?? shop3d/models/bottle.glb
+?? shop3d/models/bottle.glb.import
+?? shop3d/models/bubbles.glb
+?? shop3d/models/bubbles.glb.import
+?? shop3d/models/can.glb
+?? shop3d/models/can.glb.import
+?? shop3d/models/cardpack.glb
+?? shop3d/models/cardpack.glb.import
+?? shop3d/models/cupcoffee.glb
+?? shop3d/models/cupcoffee.glb.import
+?? shop3d/models/cupramen.glb
+?? shop3d/models/cupramen.glb.import
+?? shop3d/models/cvsnack.glb
+?? shop3d/models/cvsnack.glb.import
+?? shop3d/models/dalgona.glb
+?? shop3d/models/dalgona.glb.import
+?? shop3d/models/duck.glb
+?? shop3d/models/duck.glb.import
+?? shop3d/models/energybar.glb
+?? shop3d/models/energybar.glb.import
+?? shop3d/models/frozen.glb
+?? shop3d/models/frozen.glb.import
+?? shop3d/models/furniture/
+?? shop3d/models/gonggi.glb
+?? shop3d/models/gonggi.glb.import
+?? shop3d/models/gum.glb
+?? shop3d/models/gum.glb.import
+?? shop3d/models/hen.glb
+?? shop3d/models/hen.glb.import
+?? shop3d/models/hotbar.glb
+?? shop3d/models/hotbar.glb.import
+?? shop3d/models/jelly.glb
+?? shop3d/models/jelly.glb.import
+?? shop3d/models/jjondeugi.glb
+?? shop3d/models/jjondeugi.glb.import
+?? shop3d/models/lunchbox.glb
+?? shop3d/models/lunchbox.glb.import
+?? shop3d/models/marbles.glb
+?? shop3d/models/marbles.glb.import
+?? shop3d/models/mechpencil.glb
+?? shop3d/models/mechpencil.glb.import
+?? shop3d/models/melodica.glb
+?? shop3d/models/melodica.glb.import
+?? shop3d/models/merchant_eagle.glb
+?? shop3d/models/merchant_eagle.glb.import
+?? shop3d/models/paperdoll.glb
+?? shop3d/models/paperdoll.glb.import
+?? shop3d/models/ppopai.glb
+?? shop3d/models/ppopai.glb.import
+?? shop3d/models/pudding.glb
+?? shop3d/models/pudding.glb.import
+?? shop3d/models/rccar.glb
+?? shop3d/models/rccar.glb.import
+?? shop3d/models/recorder.glb
+?? shop3d/models/recorder.glb.import
+?? shop3d/models/riceball.glb
+?? shop3d/models/riceball.glb.import
+?? shop3d/models/sandwich.glb
+?? shop3d/models/sandwich.glb.import
+?? shop3d/models/scarlet_gt.glb
+?? shop3d/models/scarlet_gt.glb.import
+?? shop3d/models/shampoo.glb
+?? shop3d/models/shampoo.glb.import
+?? shop3d/models/soccerball.glb
+?? shop3d/models/soccerball.glb.import
+?? shop3d/models/tissue.glb
+?? shop3d/models/tissue.glb.import
+?? shop3d/models/top.glb
+?? shop3d/models/top.glb.import
+?? shop3d/models/ttakji.glb
+?? shop3d/models/ttakji.glb.import
+?? shop3d/models/umbrella.glb
+?? shop3d/models/umbrella.glb.import
+?? shop3d/models/water.glb
+?? shop3d/models/water.glb.import
+?? shop3d/models/xylophone.glb
+?? shop3d/models/xylophone.glb.import
+?? shop3d/models/yoyo.glb
+?? shop3d/models/yoyo.glb.import
+?? shop3d/regulars.gd
+?? shop3d/regulars.gd.uid
+?? slot_capture.gd
+?? slot_capture.gd.uid
+?? slot_capture.tscn
+?? tools/build_merchant.py
+?? tools/gen_sfx.js
+?? tools/measure.gd
+?? tools/measure.gd.uid
+?? tools/render_variants.gd
+?? tools/render_variants.gd.uid
+?? tools/render_variants.py
+?? tools/test_merchant.gd
+?? tools/test_merchant.gd.uid
+?? ../work/check_street.gd
+Blender 5.0
+tools\test_merchant.gd.uid
+tools\test_merchant.gd
+tools\build_merchant.py
+shop3d\merchant.gd.uid
+shop3d\merchant.gd
+shop3d\models\merchant_eagle.glb.import
+shop3d\models\merchant_eagle.glb
+shop3d\models\scarlet_gt.glb
+shop3d\models\scarlet_gt.glb.import
+outputs\merchant.png.import
+outputs\merchant.png
+outputs\merchant-web.zip
+outputs\blender_ui_game.png.import
+outputs\blender_ui_game.png
+outputs\blender_ui_compare.png.import
+outputs\blender_ui_compare.png
+outputs\blender_menu.png.import
+outputs\blender_menu.png
+art\ref3d\sportscar_ref.webp
+art\ref3d\merchant_eagle_ref.webp
+art\blender_ui\06_rating.png.import
+art\blender_ui\06_rating.png
+art\blender_ui\05_shop.png.import
+art\blender_ui\05_shop.png
+art\blender_ui\04_menu.png.import
+art\blender_ui\04_menu.png
+art\blender_ui\03_calendar.png.import
+art\blender_ui\03_calendar.png
+art\blender_ui\08_build.png.import
+art\blender_ui\08_build.png
+art\blender_ui\07_order.png.import
+art\blender_ui\07_order.png
+art\blender_ui\09_alert.png.import
+art\blender_ui\09_alert.png
+art\blender_ui\apollo.png
+art\blender_ui\apollo.png.import
+art\blender_ui\bubbles.png.import
+art\blender_ui\bubbles.png
+art\blender_ui\bottle.png.import
+art\blender_ui\bottle.png
+art\blender_ui\boardgame.png.import
+art\blender_ui\boardgame.png
+art\blender_ui\battery.png.import
+art\blender_ui\battery.png
+art\blender_ui\basket_stack.png.import
+art\blender_ui\basket_stack.png
+art\blender_ui\bananamilk.png.import
+art\blender_ui\bananamilk.png
+art\blender_ui\bakery_case.png.import
+art\blender_ui\bakery_case.png
+art\blender_ui\coffee_counter.png
+art\blender_ui\cardpack.png.import
+art\blender_ui\cardpack.png
+art\blender_ui\candy.png.import
+art\blender_ui\candy.png
+art\blender_ui\can.png.import
+art\blender_ui\can.png
+art\blender_ui\cupramen.png.import
+art\blender_ui\cupramen.png
+art\blender_ui\cupcoffee.png.import
+art\blender_ui\cupcoffee.png
+art\blender_ui\counter_deluxe.png.import
+art\blender_ui\counter_deluxe.png
+art\blender_ui\coin.png.import
+art\blender_ui\coin.png
+art\blender_ui\coffee_counter.png.import
+art\blender_ui\diamond.png
+art\blender_ui\dalgona.png.import
+art\blender_ui\dalgona.png
+art\blender_ui\cvsnack.png.import
+art\blender_ui\cvsnack.png
+art\blender_ui\drink.png.import
+art\blender_ui\drink.png
+art\blender_ui\diamond.png.import
+art\blender_ui\energybar.png
+art\blender_ui\energybar.png.import
+art\blender_ui\eraser.png
+art\blender_ui\eraser.png.import
+art\blender_ui\frame.png
+art\blender_ui\frame.png.import
+art\blender_ui\freezer_icecream.png.import
+art\blender_ui\freezer_icecream.png
+art\blender_ui\freezer_upright.png
+art\blender_ui\menu.blend
+art\blender_ui\melodica.png.import
+art\blender_ui\melodica.png
+art\blender_ui\mechpencil.png.import
+art\blender_ui\mechpencil.png
+art\blender_ui\marbles.png.import
+art\blender_ui\marbles.png
+art\blender_ui\magazine_rack.png.import
+art\blender_ui\magazine_rack.png
+art\blender_ui\lunchbox.png.import
+art\blender_ui\lunchbox.png
+art\blender_ui\jjondeugi.png.import
+art\blender_ui\jjondeugi.png
+art\blender_ui\jelly.png.import
+art\blender_ui\jelly.png
+art\blender_ui\icecream.png.import
+art\blender_ui\icecream.png
+art\blender_ui\hud.blend.import
+art\blender_ui\hud.blend
+art\blender_ui\hotbar.png.import
+art\blender_ui\hotbar.png
+art\blender_ui\gum.png.import
+art\blender_ui\gum.png
+art\blender_ui\gonggi.png.import
+art\blender_ui\gonggi.png
+art\blender_ui\frozen.png.import
+art\blender_ui\frozen.png
+art\blender_ui\fridge_triple.png.import
+art\blender_ui\fridge_triple.png
+art\blender_ui\fridge_double.png.import
+art\blender_ui\fridge_double.png
+art\blender_ui\freezer_upright.png.import
+art\blender_ui\note.png
+art\blender_ui\microwave_counter.png.import
+art\blender_ui\microwave_counter.png
+art\blender_ui\menu_staff.png.import
+art\blender_ui\menu_staff.png
+art\blender_ui\menu_shop.png.import
+art\blender_ui\menu_shop.png
+art\blender_ui\menu_setting.png.import
+art\blender_ui\menu_setting.png
+art\blender_ui\menu_row.png.import
+art\blender_ui\menu_row.png
+art\blender_ui\menu_record.png.import
+art\blender_ui\menu_record.png
+art\blender_ui\menu_panel.png.import
+art\blender_ui\menu_panel.png
+art\blender_ui\menu_guest.png.import
+art\blender_ui\menu_guest.png
+art\blender_ui\menu_decor.png.import
+art\blender_ui\menu_decor.png
+art\blender_ui\menu.blend.import
+art\blender_ui\pudding.png
+art\blender_ui\produce_stand.png.import
+art\blender_ui\produce_stand.png
+art\blender_ui\ppopai.png.import
+art\blender_ui\ppopai.png
+art\blender_ui\pen.png.import
+art\blender_ui\pen.png
+art\blender_ui\paperdoll.png.import
+art\blender_ui\paperdoll.png
+art\blender_ui\note.png.import
+art\blender_ui\recorder.png
+art\blender_ui\rccar.png.import
+art\blender_ui\rccar.png
+art\blender_ui\ramen.png.import
+art\blender_ui\ramen.png
+art\blender_ui\pudding.png.import
+art\blender_ui\recycling_station.png.import
+art\blender_ui\recycling_station.png
+art\blender_ui\recorder.png.import
+art\blender_ui\riceball.png.import
+art\blender_ui\riceball.png
+art\blender_ui\sandwich.png
+art\blender_ui\sandwich.png.import
+art\blender_ui\yoyo.png.import
+art\blender_ui\yoyo.png
+art\blender_ui\xylophone.png.import
+art\blender_ui\xylophone.png
+art\blender_ui\water.png.import
+art\blender_ui\water.png
+art\blender_ui\warmer.png.import
+art\blender_ui\warmer.png
+art\blender_ui\umbrella_stand.png.import
+art\blender_ui\umbrella_stand.png
+art\blender_ui\umbrella.png.import
+art\blender_ui\umbrella.png
+art\blender_ui\ui_test.blend.import
+art\blender_ui\ui_test.blend
+art\blender_ui\ttakji.png.import
+art\blender_ui\ttakji.png
+art\blender_ui\top.png.import
+art\blender_ui\top.png
+art\blender_ui\tissue.png.import
+art\blender_ui\tissue.png
+art\blender_ui\soccerball.png.import
+art\blender_ui\soccerball.png
+art\blender_ui\snack.png.import
+art\blender_ui\snack.png
+art\blender_ui\slush_counter.png.import
+art\blender_ui\slush_counter.png
+art\blender_ui\shelf_wall.png.import
+art\blender_ui\shelf_wall.png
+art\blender_ui\shelf_metal.png.import
+art\blender_ui\shelf_metal.png
+art\blender_ui\shelf_endcap.png.import
+art\blender_ui\shelf_endcap.png
+art\blender_ui\shelf_double.png.import
+art\blender_ui\shelf_double.png
+art\blender_ui\shelf_candy.png.import
+art\blender_ui\shelf_candy.png
+art\blender_ui\shampoo.png.import
+art\blender_ui\shampoo.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem 'C:\\Program Files\\Blender Foundation' -Name; rg --files | rg 'merchant|scarlet|sportscar'; rg -n 'merchant_eagle|scarlet_gt|capture.*merchant' shop3d/*.gd tools -g '*.py' -g '*.gd'; Get-Command python,blender,godot,magick -ErrorAction SilentlyContinue; Get-ChildItem .. -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1956ms:
+Blender 5.0
+tools\test_merchant.gd.uid
+tools\test_merchant.gd
+tools\build_merchant.py
+shop3d\merchant.gd
+shop3d\merchant.gd.uid
+outputs\merchant.png.import
+outputs\merchant.png
+outputs\merchant-web.zip
+art\ref3d\sportscar_ref.webp
+art\ref3d\merchant_eagle_ref.webp
+shop3d\models\merchant_eagle.glb.import
+shop3d\models\merchant_eagle.glb
+shop3d\models\scarlet_gt.glb.import
+shop3d\models\scarlet_gt.glb
+rg: shop3d/*.gd: 파일 이름, 디렉터리 이름 또는 볼륨 레이블 구문이 잘못되었습니다. (os error 123)
+tools\build_merchant.py:108:save("merchant_eagle")
+tools\build_merchant.py:143:save("scarlet_gt")
+tools\test_merchant.gd:63:		await capture("outputs/merchant")
+tools\test_merchant.gd:70:	await capture(".godot/merchant_menu")
+.claude
+.codex-attachments
+ai-office
+gumeong
+gumeong-iso
+outputs
+templates
+work
+.gitignore
+참고_고양이_앞옆뒤.png
+참고_물품.png
+캐릭터_앞모습.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -c \"from PIL import Image; 
+for n,f in enumerate(['art/ref3d/merchant_eagle_ref.webp','art/ref3d/sportscar_ref.webp','outputs/merchant.png']):
+ i=Image.open(f);i.thumbnail((900,600));i.save('.godot/ref%d.png'%n)\"
+Get-Content tools/build_merchant.py,tools/test_merchant.gd; rg -n 'scale|rotation|glb|position' shop3d/merchant.gd; Get-ChildItem C:\\Users\\jjh45 -Recurse -Filter 'Godot*.exe' -ErrorAction SilentlyContinue | Select-Object -First 4 FullName" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 466ms:
+"""Run with Blender --background --python tools/build_merchant.py."""
+import bpy as b
+from math import pi, sin, cos
+from pathlib import Path
+
+out = Path(__file__).resolve().parents[1] / "shop3d/models"
+ink, navy, gold, white = "101728", "233457", "ffb32a", "fff9e9"
+red, wine, glass, chrome = "ee182d", "990c26", "243451", "d5e6ee"
+materials = {}
+parts = {}
+
+def reset():
+    b.ops.wm.read_factory_settings(use_empty=True)
+    materials.clear()
+    parts.clear()
+
+def finish(color, group, bevel=0, rot=(0,0,0)):
+    obj = b.context.object
+    obj.rotation_euler = rot
+    if color not in materials:
+        mat = b.data.materials.new(color)
+        mat.diffuse_color = [((int(color[i:i+2],16)/255+.055)/1.055)**2.4 for i in (0,2,4)] + [1]
+        mat.roughness = .23 if color in (glass,red,chrome,ink) else .63
+        mat.metallic = .32 if color in (chrome,gold) else .03
+        mat.use_nodes = True
+        shader = mat.node_tree.nodes.get("Principled BSDF")
+        shader.inputs["Base Color"].default_value = mat.diffuse_color
+        shader.inputs["Roughness"].default_value = mat.roughness
+        shader.inputs["Metallic"].default_value = mat.metallic
+        materials[color] = mat
+    obj.data.materials.append(materials[color])
+    if bevel:
+        mod = obj.modifiers.new("Edge","BEVEL")
+        mod.width, mod.segments = bevel, 4
+        b.ops.object.modifier_apply(modifier=mod.name)
+    b.ops.object.shade_smooth_by_angle(angle=1.15)
+    parts.setdefault(group,[]).append(obj)
+    return obj
+
+def shape(p, size, color, bevel=0, rot=(0,0,0), group="Body"):
+    if bevel:
+        b.ops.mesh.primitive_cube_add(size=1,location=p)
+    else:
+        b.ops.mesh.primitive_uv_sphere_add(segments=28,ring_count=16,radius=.5,location=p)
+    b.context.object.scale = size
+    b.ops.object.transform_apply(location=False,rotation=False,scale=True)
+    return finish(color,group,bevel,rot)
+
+def panel(points,color,group="Body",depth=.03):
+    mesh = b.data.meshes.new("Panel")
+    mesh.from_pydata(points,[],[list(range(len(points)))])
+    ob = b.data.objects.new("Panel",mesh)
+    b.context.collection.objects.link(ob)
+    b.ops.object.select_all(action="DESELECT")
+    ob.select_set(True)
+    b.context.view_layer.objects.active = ob
+    mod = ob.modifiers.new("Thickness","SOLIDIFY")
+    mod.thickness = depth
+    mod.offset = 0
+    b.ops.object.modifier_apply(modifier=mod.name)
+    finish(color,group,.012)
+
+def save(name):
+    for key, objs in parts.items():
+        b.ops.object.select_all(action="DESELECT")
+        for obj in objs:
+            obj.select_set(True)
+        b.context.view_layer.objects.active = objs[0]
+        if len(objs)>1:
+            b.ops.object.join()
+        obj = b.context.object
+        obj.name = key
+        b.ops.object.transform_apply(location=False,rotation=True,scale=True)
+        if key=="Body":
+            b.ops.object.origin_set(type="ORIGIN_CURSOR")
+    b.ops.export_scene.gltf(filepath=str(out/(name+".glb")),export_format="GLB")
+
+reset()
+shape((0,0,.81),(1.38,1.09,1.35),navy)
+shape((0,-.02,1.84),(1.85,1.54,1.54),white)
+panel([(-.41,-.52,1.31),(.41,-.52,1.31),(0,-.59,.63)],white)
+shape((0,-.59,1.14),(.21,.12,.22),wine,.04,(0,.74,0))
+panel([(-.065,-.59,1.1),(.065,-.59,1.1),(.11,-.62,.84),(0,-.62,.73),(-.11,-.62,.84)],red)
+for s in (-1,1):
+    foot = "Left" if s<0 else "Right"
+    wing = "ArmL" if s<0 else "ArmR"
+    shape((s*.31,-.105,.18),(.52,.81,.36),ink,group=foot)
+    shape((s*.66,0,.84),(.45,.64,.93),navy,rot=(0,-s*.18,0),group=wing)
+    shape((s*.72,-.05,.5),(.37,.51,.36),ink,group=wing)
+    shape((s*.83,-.17,.66),(.09,.09,.09),gold,group=wing)
+    panel([(s*x,y,z) for x,y,z in [(.42,-.49,1.32),(.51,-.49,1.08),(.37,-.53,1.08),(.44,-.53,.98),(0,-.62,.57)]],"3b5179")
+    shape((s*.13,-.533,.56),(.08,.08,.08),gold)
+    for i in range(3):
+        shape((s*(.56+.105*i),.02,1.49+i*.1),(.35,.81,.68),white,rot=(0,-s*.46,0))
+    shape((s*.423,-.679,1.94),(.81,.18,.565),gold,.089,(0,-s*.15,-s*.38))
+    shape((s*.423,-.715,1.94),(.767,.19,.524),ink,.094,(0,-s*.15,-s*.38))
+    shape((s*.413,-.819,2.04),(.33,.025,.052),"7399b9",.012,(0,-.77,-s*.38))
+    shape((s*.785,-.23,2.02),(.092,.89,.11),ink,.04)
+    shape((s*.79,-.626,2.04),(.08,.07,.08),gold)
+shape((0,-.796,2.02),(.28,.1,.09),gold,.04)
+shape((0,-.77,1.62),(.48,.55,.24),"e77c13")
+shape((0,-.86,1.755),(.6,.804,.405),gold)
+shape((0,-1.142,1.65),(.313,.24,.37),gold,rot=(.18,0,0))
+panel([(-.035,-1.26,1.68),(-.035,-1.08,1.66),(-.035,-1.15,1.39)],gold,depth=.15)
+for s in (-1,1):
+    shape((s*.15,-1.08,1.82),(.046,.035,.04),"87421a")
+shape((.38,-.53,.91),(.22,.065,.07),red,.02,(0,-.12,0))
+save("merchant_eagle")
+
+reset()
+shape((0,0,.77),(7.44,3.36,1.03),red,.39)
+shape((0,0,.38),(7.34,3.39,.22),ink,.105)
+shape((1.96,0,1.17),(3.46,3.16,.53),red,.246,(0,.087,0))
+shape((-2.53,0,1.27),(2.37,3.33,.61),red,.27)
+shape((-.36,0,1.34),(4.81,3.09,1.81),glass)
+shape((-.49,0,2.118),(2.63,2.39,.39),red)
+shape((-3.43,0,1.746),(.5,3.32,.115),wine,.05)
+shape((3.698,0,.671),(.11,1.55,.461),ink,.054)
+shape((3.74,0,.95),(.075,.19,.17),gold,.036,(pi/4,0,0))
+for s in (-1,1):
+    shape((-3.44,s*.97,1.55),(.15,.14,.38),ink,.05)
+    group = "Door" if s==1 else "Body"
+    shape((.98,s*1.51,1.22),(.085,.09,.09),red,group=group)
+    shape((-.09,s*1.607,.954),(2.28,.185,.9),red,.085,group=group)
+    shape((-.78,s*1.71,1.223),(.4,.044,.073),chrome,.021,group=group)
+    shape((.895,s*1.79,1.545),(.37,.55,.216),wine,group=group)
+    shape((-.51,s*1.396,1.757),(.14,.15,.813),ink,.06,(s*.48,0,0),group)
+    panel([(x,s*y,z) for x,y,z in [(-1.64,1.24,1.469),(-1.16,1.08,2.075),(.48,1.08,2.075),(1.354,1.29,1.469)]],glass,group)
+    shape((.972,s*1.222,1.779),(1.27,.13,.13),red,.059,(0,.596,s*.234))
+    shape((-1.7,s*1.655,1.06),(.69,.138,.52),ink,.065,(0,.21,0))
+    shape((3.52,s*1.131,1.05),(.45,.792,.29),"fffad2",.137,(0,.32,-s*.26))
+    shape((3.64,s*1.189,.645),(.19,.581,.268),ink,.092)
+    shape((-3.69,s*1.121,1.151),(.13,.825,.25),"ff5029",.064)
+    for x in (-2.56,2.525):
+        shape((x,s*1.19,1.201),(1.99,1.104,.697),red)
+        wheel = f"Wheel{int(x+3)}{'L' if s>0 else 'R'}"
+        for y,r,d,c in [(1.522,.737,.452,ink),(1.746,.515,.074,chrome),(1.788,.444,.02,glass),(1.825,.155,.046,gold)]:
+            b.ops.mesh.primitive_cylinder_add(vertices=40,radius=r,depth=d,location=(x,s*y,.737))
+            finish(c,wheel,min(.069,d*.4),(pi/2,0,0))
+        for i in range(5):
+            a=i*pi*.4
+            shape((x+.25*sin(a),s*1.812,.737+.25*cos(a)),(.112,.045,.479),chrome,.018,(0,a,0),wheel)
+save("scarlet_gt")
+extends SceneTree
+
+var shop
+var sim
+var d
+var m
+var prefix := "res://.godot/merchant_%s_" % Time.get_ticks_usec()
+var render := DisplayServer.get_name()!="headless"
+
+func _initialize():
+	run.call_deferred()
+
+func enter():
+	shop = load("res://shop3d/shop.tscn").instantiate()
+	sim = shop.sim
+	sim.layout_path = prefix+"layout.cfg"
+	sim.decor_path = prefix+"decor.cfg"
+	root.add_child(shop)
+	sim.set_process(false)
+	d = sim.decor
+	m = sim.merchant
+	sim.weather = "sun"
+
+func capture(path: String):
+	if not render: return
+	for i in 6: await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	image.save_png("res://"+path+".png")
+	return image
+
+func run():
+	seed(314)
+	enter()
+	sim.money = 10000
+	for rate in [4,16,1]:
+		m.speed.pressed.emit()
+		assert(Engine.time_scale==rate)
+	for kind in ["shelf","shelf","fridge","freezer"]:
+		d.owned[kind] = true
+		sim._set_mode("edit")
+		shop.layout.add_fixture(kind)
+		shop.layout.confirm()
+	assert(sim.furniture.size()==5)
+	sim.members.cat = true
+	for id in ["candy","note","pen","snack","drink","icecream"]:
+		d.owned[id] = true
+		var unplaced: int = sim._put_stock(id,16)
+		assert(unplaced==0)
+	sim.money = 99999
+	d.gems = 100
+	sim._refresh_ui()
+	d.refresh()
+	sim._tick_calendar(6)
+	assert(m.trading and m.car.visible)
+	if render:
+		shop.close = true
+		shop.pan = Vector3(6.62,-1.5,17.5)
+		shop.orbit_distance = 18.3
+		shop.orbit_pitch = 28
+		shop.orbit_yaw = 33
+		shop.frame_shop()
+		shop._process(2)
+		await capture("outputs/merchant")
+	shop.focus_tap(shop.camera.unproject_position(m.eagle.position+Vector3.UP*1.65))
+	assert(m.panel.visible and m.prices.size()==3)
+	sim.money = 100000
+	sim._refresh_ui()
+	m.refresh()
+	assert(m.prices.size()==4)
+	await capture(".godot/merchant_menu")
+	var goods: String = m.offers.keys()[0]
+	var kind: String = m.offers.keys()[1]
+	for id in [goods,kind,"ticket","permit"]:
+		m.prices[id].pressed.emit()
+	assert(m.permit and m.tickets==1 and not m.expanded and m.remaining==0)
+	assert(sim.money==100000 and d.unlocked(goods) and d.unlocked(kind))
+	var balance: int = d.gems
+	shop.free()
+	enter()
+	assert(m.permit and m.tickets==1 and d.unlocked(goods) and d.unlocked(kind))
+	sim._toggle_order()
+	assert(sim.order_rows[goods].card.visible)
+	sim._toggle_order()
+	d.open_build_tab(0)
+	assert(d.buttons.has(kind))
+	await capture(".godot/permit")
+	d.modal.hide()
+	shop.orbit_yaw=30
+	shop._process(2)
+	var before = await capture(".godot/expand_before")
+	d.open_build_tab(0)
+	d.buttons.permit.pressed.emit()
+	assert(sim.money==0 and d.gems==balance-10 and not m.permit and m.remaining==480)
+	sim._tick_calendar(234)
+	assert(m.car.visible and not m.trading)
+	sim._tick_calendar(6)
+	assert(not m.car.visible and m.works.visible)
+	await capture(".godot/works")
+	d.save()
+	shop.free()
+	enter()
+	assert(m.remaining==240 and m.works.visible)
+	sim._tick_calendar(239.99)
+	assert(not m.expanded)
+	sim._tick_calendar(.02)
+	sim.weather = "sun"
+	assert(m.expanded and not m.works.visible and sim.in_room(Vector2i(3,-4)))
+	assert(sim._stock_count("candy")==16 and sim.furniture.size()==5 and sim.members.has("cat"))
+	if render:
+		shop.orbit_yaw=30
+		await create_timer(2).timeout
+		shop._process(2)
+		var after = await capture(".godot/expand_after")
+		var size: Vector2i = after.get_size()
+		var pair := Image.create_empty(size.x*2,size.y,false,after.get_format())
+		for i in 2: pair.blit_rect([before,after][i],Rect2i(Vector2i.ZERO,size),Vector2i(i*size.x,0))
+		pair.save_png("res://outputs/expand.png")
+	d.open_build_tab(0)
+	for id in m.FURNITURE:
+		assert(d.buttons.has(id))
+		var f: Dictionary = sim.make_fixture(id)
+		shop.build_fixture(f)
+		assert(f.markers.size()>=f.slots.size())
+		if f.storage=="shelf": sim._set_section(f,0,goods)
+		f.model.queue_free()
+	await capture(".godot/expanded_build")
+	d.modal.hide()
+	sim.money=4000
+	d.build("shelf_metal")
+	shop.layout.check(Vector2i(3,-4))
+	shop.layout.commit()
+	shop.layout.confirm()
+	shop.free()
+	enter()
+	assert(m.expanded and sim.furniture.back().cell==Vector2i(3,-4))
+	assert(not sim._path(sim.DOOR,Vector2i(3,-3)).is_empty())
+	for i in 10: sim._tick_calendar(240)
+	assert(m.visit==2 and sim.month==3 and m.offers.ticket>=3)
+	print("MERCHANT TEST PASS")
+	quit()
+83:	Engine.time_scale = 1.0 if Engine.time_scale>=16 else Engine.time_scale*4
+84:	speed.text = "%d×" % int(Engine.time_scale)
+87:	if speed: Engine.time_scale = 1.0
+116:	car.position = PARK + Vector3.RIGHT * travel * (-49 if arriving else 43)
+119:		var turn := smoothstep(3.8 if shop.delivery.busy else -12.0,PARK.x,car.position.x)
+120:		car.position.z += 4.0*(1.0-turn)
+121:		car.rotation.y = .30*sin(PI*turn)
+123:		car.rotation.y = 0
+125:		if part.name.begins_with("Wheel"): part.rotation.z = -car.position.x/.737
+126:	car.get_node("Door").rotation.y = -1.08*(smoothstep(3,3.55,stage)-smoothstep(4.1,4.74,stage))
+129:	var before := eagle.position
+131:	eagle.position = (PARK+Vector3(0,.1,-.77)).lerp(PARK+Vector3(-.52,0,-2.64),hop)
+132:	eagle.position.y += sin(hop*PI)*.48
+133:	eagle.position = eagle.position.lerp(STAND,smoothstep(4.14,5.4,stage))
+134:	eagle.scale = Vector3.ONE*lerpf(.44,1.16,hop)
+135:	eagle.rotation.y = lerpf(PI,0.12,smoothstep(4.76,5.4,stage)) if arriving else .18
+136:	eagle.get_node("Walk").advance(minf(before.distance_to(eagle.position),dt*5),dt)
+140:	var center: Vector2 = shop.camera.unproject_position(STAND+Vector3.UP*1.65)
+161:	close.position = Vector2(275,15)
+178:			icon.position = Vector2(-10,7)
+184:			ticket.rotation = -.13
+208:		b.get_node("Cost").position.x = 21 if sold else 34
+265:	create_tween().set_ignore_time_scale(true).set_trans(Tween.TRANS_SINE).tween_method(resize,0.0,1.0,1.65)
+271:		part.scale.z = 1.0+depth/21.6
+272:		part.position.z = -depth*.5
+273:	store.get_node("BackWall").position.z = -depth
+281:		frame.position = Vector3(side*10.5,0,-17)
+287:			frame.get_child(-1).rotation.x = .77 if i%2 else -.77
+
+2026-12-14T14:31:25.008572Z ERROR codex_core::tools::router: error=write_stdin failed: Unknown process id 0
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/walk.gd -TotalCount 70; Get-ChildItem 'C:\\Users\\jjh45\\Downloads','C:\\Users\\jjh45\\Documents\\Codex' -Recurse -Filter 'Godot*.exe' -ErrorAction SilentlyContinue | Select-Object -First 6 -ExpandProperty FullName; Get-Content shop3d/models/scarlet_gt.glb.import -TotalCount 16" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 9016ms:
+extends Node
+
+signal landed(point: Vector3, yaw: float, size: float)
+
+var stride := 1.46
+var phase := 0.0
+var weight := 0.0
+var species: String
+var torso := Node3D.new()
+var feet: Array[Node3D] = []
+var rest: Array[Vector3] = []
+var arms: Array[Node3D] = []
+var cane: Node3D
+var grip: Node3D
+var breath := 0.0
+
+func bind(actor: Node3D, kind: String) -> void:
+	name = "Walk"
+	actor.add_child(self)
+	species = kind
+	breath = float(actor.get_instance_id()%100)*0.0628
+	stride = {"turtle":1.14, "penguin":1.23, "chick":1.26, "duck":1.26, "hen":1.26, "raccoon":1.62}.get(kind,1.46)
+	torso.name = "Torso"
+	actor.add_child(torso)
+	torso.position.y = 0.58
+	for node in actor.get_children():
+		if node == self or node == torso: continue
+		match node.name:
+			&"Left", &"Right":
+				feet.append(node)
+				rest.append(node.position)
+			&"Cane": cane = node
+			&"Grip": grip = node
+			&"ArmL", &"ArmR":
+				var shoulder := Node3D.new()
+				torso.add_child(shoulder)
+				shoulder.position = Vector3(node.position.x,0.44,0.03)
+				node.reparent(shoulder,true)
+				arms.append(shoulder)
+			_: node.reparent(torso,true)
+
+# A planted foot travels backwards in local space at the exact forward speed.
+func step_at(t: float, stance: float) -> Vector2:
+	var half := stride * stance * 0.5
+	if t < stance: return Vector2(half - stride*t,0)
+	var u := (t-stance)/(1.0-stance)
+	return Vector2(lerpf(-half,half,smoothstep(0,1,u)),sin(PI*u)**2)
+
+func advance(distance: float, dt: float, sit := 0.0, seconds := 0.0) -> void:
+	var previous := phase
+	if distance > 0.00001:
+		# Each half stride starts a new stance. Interpolate across long frames.
+		var actor: Node3D = get_parent()
+		var end := previous + distance / stride
+		if actor.is_visible_in_tree() and distance < 5.0:
+			for k in range(floori(previous*2)+1, floori(end*2)+1):
+				var j := k % 2
+				if j >= feet.size(): continue
+				var offset := rest[j]
+				# The courier mesh has its boots baked relative to the body origin.
+				if is_zero_approx(offset.x):
+					offset.x = -0.29 if feet[j].name == &"Left" else 0.29
+				offset.z += stride * (0.265 - (end - k*0.5))
+				landed.emit(actor.to_global(offset), actor.rotation.y, actor.scale.x)
+		phase = fposmod(phase+distance/stride,1.0)
+		weight = move_toward(weight,1.0,dt*10)
+	else:
+		weight = move_toward(weight,0.0,dt*7)
+	var sway := sin(TAU*phase)*weight
+	var rise := sway*sway
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
+C:\Users\jjh45\Documents\Codex\2026-12-09\rlt\work\godot\Godot_v4.7.2-stable_win64.exe
+C:\Users\jjh45\Documents\Codex\2026-12-09\rlt\work\godot\Godot_v4.7.2-stable_win64_console.exe
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2-stable_win64.exe
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2-stable_win64_console.exe
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://b05nt1xxbpu4l"
+path="res://.godot/imported/scarlet_gt.glb-e9eff97335894e00d152709d79f42082.scn"
+
+[deps]
+
+source_file="res://shop3d/models/scarlet_gt.glb"
+dest_files=["res://.godot/imported/scarlet_gt.glb-e9eff97335894e00d152709d79f42082.scn"]
+
+[params]
+
+nodes/root_type=""
+
+codex
+참고 그림의 차는 길이와 폭의 비가 약 1.5대 1이고, 1.3배 늘리면 약 1.95대 1입니다. 기존 차도 거울을 제외하면 이 비율에 가까워서 게임 안 전체 길이를 유지하면서 그림보다 길게 만들겠습니다. 문과 바퀴, 팔다리의 애니메이션 기준점도 확인했습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem .godot/bin; Get-Content shop3d/merchant.gd -TotalCount 60; Get-Content shop3d/models/scarlet_gt.glb.import | Select-Object -Last 22; & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -c \"import struct,json,pathlib
+for f in ['scarlet_gt','merchant_eagle']:
+ d=open('shop3d/models/'+f+'.glb','rb').read();j=json.loads(d[20:20+struct.unpack_from('<I',d,12)[0]]);print(j['nodes'])\"" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 330ms:
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-08-17   오후 4:50      180858888 Godot_v4.7.2-stable_win64.exe                                        
+-a----        2026-08-17   오후 4:50         198152 Godot_v4.7.2-stable_win64_console.exe                                
+extends Node3D
+
+const SHOW_FAST_FORWARD := true
+const EXTRA_ROWS := 4
+const SPECIAL := ["jjondeugi","dalgona","apollo","ppopai","ttakji","marbles","gonggi","paperdoll","yoyo","bubbles","gum"]
+# ?쒖떆紐? ?ㅼ튂鍮? 蹂닿? 醫낅쪟, 吏꾩뿴 ??const FURNITURE := {
+	"shelf_metal":["泥좎젣 吏꾩뿴?",500,"shelf",40],
+	"shelf_double":["?묐㈃ 吏꾩뿴?",1000,"shelf",80],
+	"shelf_wall":["踰쎈㈃ 吏꾩뿴?",750,"shelf",60],
+	"shelf_endcap":["??吏꾩뿴?",500,"shelf",20],
+	"shelf_candy":["?ы깢 吏꾩뿴?",500,"shelf",12],
+	"fridge_double":["2臾??됱옣怨?,1000,"fridge",10],
+	"fridge_triple":["3臾??됱옣怨?,1500,"fridge",15],
+	"freezer_icecream":["?꾩씠?ㅽ겕由??됰룞怨?,1500,"freezer",20],
+	"freezer_upright":["?몃줈 ?됰룞怨?,1500,"freezer",10],
+	"bakery_case":["鍮?吏꾩뿴??,500,"shelf",20],
+	"produce_stand":["?띿궛臾?吏꾩뿴?",500,"shelf",20],
+	"warmer":["?⑥옣怨?,500,"shelf",20],
+	"basket_stack":["?λ컮援щ땲",500,"",0],
+	"coffee_counter":["而ㅽ뵾 癒몄떊",500,"",0],
+	"magazine_rack":["?≪??",500,"",0],
+	"microwave_counter":["?꾩옄?덉씤吏",500,"",0],
+	"recycling_station":["遺꾨━?섍굅??,500,"",0],
+	"slush_counter":["?щ윭??湲곌퀎",500,"",0],
+	"umbrella_stand":["?곗궛苑귥씠",500,"",0]
+}
+const PARK := Vector3(7.8,0,19.22)
+const STAND := Vector3(6.85,0,13.75)
+var shop
+var sim
+var decor
+var car: Node3D
+var eagle: Node3D
+var works := Node3D.new()
+var offers := {}
+var visit := 0
+var tickets := 0
+var permit := false
+var remaining := 0.0
+var expanded := false
+var trading := false
+var panel: ColorRect
+var prices := {}
+var speed: Button
+
+func restore(cfg: ConfigFile) -> void:
+	visit = cfg.get_value("merchant","visit",0)
+	offers = cfg.get_value("merchant","offers",{})
+	tickets = cfg.get_value("merchant","tickets",0)
+	permit = cfg.get_value("merchant","permit",false)
+	remaining = cfg.get_value("merchant","remaining",0.0)
+	expanded = cfg.get_value("merchant","expanded",false)
+
+func write(cfg: ConfigFile) -> void:
+	for key in ["visit","offers","tickets","permit","remaining","expanded"]:
+		cfg.set_value("merchant",key,get(key))
+
+func setup(game) -> void:
+	shop = game
+	sim = game.sim
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=true
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1
+[{'mesh': 0, 'name': 'Body'}, {'mesh': 1, 'name': 'Wheel0R', 'translation': [-2.559999942779541, 0.7369999885559082, 1.5219999551773071]}, {'mesh': 2, 'name': 'Wheel5R', 'translation': [2.5250000953674316, 0.7369999885559082, 1.5219999551773071]}, {'mesh': 3, 'name': 'Door', 'translation': [0.9800000190734863, 1.2200000286102295, -1.5099999904632568]}, {'mesh': 4, 'name': 'Wheel0L', 'translation': [-2.559999942779541, 0.7369999885559082, -1.5219999551773071]}, {'mesh': 5, 'name': 'Wheel5L', 'translation': [2.5250000953674316, 0.7369999885559082, -1.5219999551773071]}]
+[{'mesh': 0, 'name': 'Body'}, {'mesh': 1, 'name': 'Left', 'translation': [-0.3100000023841858, 0.18000000715255737, 0.10499999672174454]}, {'mesh': 2, 'name': 'ArmL', 'translation': [-0.6600000262260437, 0.8399999737739563, 0]}, {'mesh': 3, 'name': 'Right', 'translation': [0.3100000023841858, 0.18000000715255737, 0.10499999672174454]}, {'mesh': 4, 'name': 'ArmR', 'translation': [0.6600000262260437, 0.8399999737739563, 0]}]
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+\"\"\"Blender 5, background mode. Pass -- sheet for a studio proof.\"\"\"
+import bpy as b, bmesh, sys
+from math import *
+from mathutils import Vector as V, Euler
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+b.ops.wm.read_factory_settings(use_empty=True)
+scene=b.context.scene
+mats={}
+groups={}
+body='Body'
+g=body
+white,ivory,navy,lapel,ink,gold,yellow,brown,tie='fff9eb','fffefa','263958','364e73','10131c','ffbb42','ffbb18','774329','d52436'
+red,dark,glass,metal,rubber,led='e51a25','690e1b','29394d','ccd3dd','21212a','fffdee'
+def mat(c):
+    if c not in mats:
+        m=b.data.materials.new(c)
+        m.use_nodes=True
+        p=m.node_tree.nodes['Principled BSDF'].inputs
+        m.diffuse_color=[((int(c[i:i+2],16)/255+.055)/1.055)**2.4 for i in (0,2,4)]+[1]
+        p['Base Color'].default_value=m.diffuse_color
+        p['Roughness'].default_value=.19 if c in (red,glass,ink,metal,gold,led,'191d29') else .49
+        p['Metallic'].default_value=.72 if c in (gold,metal,'717b89') else .23 if c in (red,glass) else 0
+        if c in (led,'ff4635'):
+            p['Emission Color'].default_value=m.diffuse_color
+            p['Emission Strength'].default_value=.6
+        mats[c]=m
+    return mats[c]
+
+def mesh(v,f,c):
+    vs,fs,cs=groups.setdefault(g,([],[],[]))
+    n=len(vs)
+    vs.extend(v)
+    fs.extend([i+n for i in face] for face in f)
+    cs.extend(c if isinstance(c,list) else [c]*len(f))
+
+def loft(rows,c,closed=False,caps=True):
+    n=len(rows[0])
+    f=[]
+    for j in range(len(rows)-1+int(closed)):
+        a=j*n
+        d=(j+1)%len(rows)*n
+        for i in range(n):
+            k=(i+1)%n
+            f.append([a+i,a+k,d+k,d+i])
+    if caps and not closed:
+        f.extend([list(reversed(range(n))),list(range(n*(len(rows)-1),n*len(rows)))])
+    mesh(sum(rows,[]),f,c)
+
+def sp(x,p):
+    return copysign(abs(x)**p,x)
+def ring(n=32,p=1):
+    return [(sp(cos(t*tau/n),p),sp(sin(t*tau/n),p)) for t in range(n)]
+def oval(o,r,c,rot=(0,0,0),p=1,n=24):
+    a=Euler(rot).to_matrix()
+    rows=[]
+    for j in range(n//2+1):
+        t=(j*2/n-.5)*(pi-.003)
+        h=sp(sin(t),p)
+        w=sp(cos(t),p)
+        rows.append([V(o)+a@V((x*w*r[0],y*w*r[1],h*r[2])) for x,y in ring(n,p)])
+    loft(rows,c)
+def smooth(seq,k=4):
+    result=[]
+    for i in range(len(seq)-1):
+        a,l,r,d=[V(seq[max(0,min(j,len(seq)-1))]) for j in range(i-1,i+3)]
+        for j in range(k):
+            t=j/k
+            result.append(l+.5*t*((r-a)+t*((2*a-5*l+4*r-d)+t*(3*(l-r)+d-a))))
+    return result+[V(seq[-1])]
+def tube(path,r,c,n=12,axis=None):
+    points=list(map(V,path))
+    rows=[]
+    for i,o in enumerate(points):
+        w=(points[min(i+1,len(path)-1)]-points[max(0,i-1)]).normalized()
+        if axis is None: axis=w.orthogonal()
+        u=w.cross(V(axis)).normalized()
+        axis=u.cross(w)
+        rr=r[i] if isinstance(r,list) else r
+        rx,ry=rr if isinstance(rr,tuple) else (rr,rr)
+        rows.append([o+axis*(x*rx)+u*(y*ry) for x,y in ring(n)])
+    loft(rows,c)
+def disk(o,axis,r,h,c,n=32):
+    a=V(axis).normalized()*h/2
+    tube([V(o)+a*t for t in (-1,-.82,.82,1)],[r*.95,r,r,r*.95],c,n)
+def zform(seq,c,p=1,n=36,k=3):
+    loft([[(x*a,y*b+dy,z) for x,y in ring(n,p)] for z,a,b,dy in smooth(seq,k)],c)
+def patch(points,c,th=.017):
+    # Rolled edges around a tailored panel
+    mid=sum(map(V,points),V())/len(points)
+    loft([[mid+(V(pt)-mid)*k+V((0,dy,0)) for pt in points] for k,dy in [(.96,th),(1,0),(.97,-th*.55),(.9,-th*.72)]],c)
+def save(name,pivots):
+    objs=[]
+    for key,(vs,fs,cs) in groups.items():
+        pivot=V(pivots.get(key,(0,0,0)))
+        me=b.data.meshes.new(key)
+        me.from_pydata([V(v)-pivot for v in vs],[],fs)
+        colors=list(dict.fromkeys(cs))
+        for col in colors: me.materials.append(mat(col))
+        me.polygons.foreach_set('material_index',[colors.index(c) for c in cs])
+        bm=bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+        for e in bm.edges:
+            e.smooth=e.calc_face_angle(0)<1.03
+        for f in bm.faces: f.smooth=True
+        bm.to_mesh(me)
+        bm.free()
+        ob=b.data.objects.new(key,me)
+        scene.collection.objects.link(ob)
+        ob.location=pivot
+        ob.select_set(True)
+        objs.append(ob)
+    b.ops.export_scene.gltf(filepath=str(root/'shop3d/models'/(name+'.glb')),export_format='GLB',use_selection=True,export_cameras=False)
+    b.ops.object.select_all(action='DESELECT')
+    groups.clear()
+    return objs
+
+piv={}
+# Jacket, trousers and fan of tail feathers
+oval((0,.02,.555),(.49,.365,.29),navy)
+for i in range(-2,3):
+    oval((i*.128,.514,.49+abs(i)*.025),(.14,.345,.067),white,(-.52,0,-i*.19))
+zform([(.491,.45,.31,0),(.509,.554,.39,0),(.57,.56,.402,0),(1.06,.515,.373,0),(1.29,.505,.34,0),(1.39,.36,.286,0)],navy,.88)
+patch([(-.34,-.303,1.38),(.34,-.303,1.38),(0,-.402,.894)],ivory)
+patch([(-.051,-.394,1.23),(.051,-.394,1.23),(.085,-.41,1.022),(0,-.414,.918),(-.085,-.41,1.022)],tie)
+oval((0,-.394,1.246),(.083,.047,.071),tie,(0,.785,0),.53)
+for s in [-1,1]:
+    def flap(seq,col):
+        patch([(x*s,y,z) for x,y,z in seq],col)
+    flap([(.013,-.403,1.32),(.308,-.315,1.384),(.15,-.4,1.166)],ivory)
+    flap([(.305,-.334,1.388),(.427,-.273,1.234),(.338,-.336,1.216),(.395,-.311,1.151),(0,-.431,.857)],lapel)
+    oval((.393*s,-.326,.73),(.106,.026,.038),lapel,(0,-s*.08,s*.53),.34)
+    oval((s*.052,-.412,.753+s*.067),(.031,.014,.031),'172640')
+    foot='Left' if s<0 else 'Right'
+    arm='ArmL' if s<0 else 'ArmR'
+    piv[foot]=(s*.31,-.105,.18)
+    piv[arm]=(s*.66,0,.84)
+    g=foot
+    oval((.265*s,.0,.354),(.199,.259,.235),navy,p=.59)
+    oval((.275*s,-.062,.094),(.178,.231,.09),yellow)
+    for i in [-1,0,1]:
+        x=.303*s+i*.117
+        y=-.263+.035*abs(i)
+        oval((x,y,.067),(.078,.166,.067),yellow,(0,0,i*.27+s*.16))
+        oval((x+i*.041+s*.024,y-.146,.047),(.04,.061,.046),'69412d',(.31,0,i*.27+s*.16))
+    g=arm
+    path=smooth([(.406,.025,1.252),(.535,.018,1.192),(.697,.008,1.017),(.715,-.131,.941),(.652,-.295,.846)] if s>0 else [(-.407,0,1.24),(-.542,0,1.15),(-.642,-.043,.963),(-.69,-.127,.764)])
+    tube(path,[.124+.046*sin(pi*i/(len(path)-1)) for i in range(len(path))],navy,24)
+    w=(path[-1]-path[-2]).normalized()
+    o=path[-1]
+    disk(o,w,.13,.045,ivory)
+    oval(o+w*.12,(.111,.108,.143),brown,(.25 if s<0 else -.61,.14*s,0))
+    for i in [-1,0,1]:
+        oval(o+w*.18+V((i*.055,0,.022*abs(i))),(.051,.083,.101),brown,(-.45 if s>0 else .19,-s*.14,0))
+    oval(o+w*.1+V((-s*.085,-.053,0)),(.051,.054,.092),brown)
+    if s>0:
+        q=o+w*.047
+        disk(q,w,.133,.071,gold)
+        v=V((.36,-.62,.64)).normalized()
+        q+=v*.12
+        disk(q,v,.084,.045,gold)
+        disk(q+v*.025,v,.064,.01,ivory)
+        for a in [(.035,.018,0),(-.022,.027,.039)]:
+            tube([q+v*.033,q+v*.033+V(a)],.006,navy)
+    g=body
+
+# Rounded crown, swept tufts and overlapping cheek plumage
+oval((0,0,1.937),(.766,.68,.629),white,p=.94,n=64)
+for s in [-1,1]:
+    for j in range(5):
+        a=.29+j*.305
+        oval((s*.614*sin(a),-.535*cos(a),1.594+.053*j),(.155,.15,.212),white,(.32*cos(a),-.38*s*sin(a),0))
+    for j in range(4):
+        oval((s*(.658-.046*j),.075+.134*j,1.863),(.11,.167,.26),white,(.54,-s*.22,0))
+    for i in range(2):
+        oval((s*(.661+.014*i),-.194,1.688+i*.127),(.091,.18,.163),white,(.52,-s*.59,0))
+for i in range(-3,4):
+    oval((i*.102,-.48+.017*i*i,1.433+.012*abs(i)),(.103,.12,.125),white,(.39,-.22*i,0))
+for i in range(3):
+    oval((i*.11-.067,.03+i*.06,2.538-i*.033),(.074,.207,.061),white,(.324,-.19,-.65))
+# Upper bill continuous from broad cheeks to hooked tip, sectioned along Y
+def bill(seq,c):
+    loft([[(x*w,-d,z+y*h) for x,y in ring(36,.91)] for d,z,w,h in smooth(seq,5)],c)
+bill([(.545,1.708,.187,.094),(.692,1.71,.238,.094),(.847,1.706,.14,.06),(.966,1.716,.025,.017)],'ec8914')
+bill([(.543,1.818,.146,.13),(.673,1.829,.277,.126),(.753,1.832,.251,.14),(.855,1.826,.187,.137),(.955,1.785,.131,.111),(1.003,1.728,.089,.079),(1.015,1.661,.045,.052),(1.002,1.605,.004,.006)],yellow)
+for s in [-1,1]:
+    oval((s*.144,-.841,1.924),(.018,.009,.031),'ad590d',(-.49,0,s*.46))
+    # Wrap the frames around the cheek. The back surface clears the crown.
+    def lens(u,v,d):
+        x=.379+.328*u*(1+.087*v)
+        z=2.053+.216*v+.023*u
+        depth=.7-.476*x*x-.48*(z-1.94)**2+d
+        return (s*x,-depth,z)
+    def rim(profile,c):
+        loft([[lens(x*r,y*r,d) for x,y in ring(48,.655)] for r,d in profile],c,True)
+    rim([(1,0),(1.014,.031),(1,.063),(.967,.077),(.863,.077),(.84,.06),(.84,.006)],'101014')
+    loft([[lens(x*r,y*r,.046+.029*(1-r*r)) for x,y in ring(48,.655)] for r in [.89,.77,.59,.36,.125,.01]],'191d29')
+    for i in [0,1]:
+        tube([lens(-.57+i*.18,.14+i*.19,.069),lens(-.25+i*.12,.63,.069)],.009 if i else .014,'697585')
+    oval(lens(.839,.704,.082),(.024,.015,.012),metal)
+    tube(smooth([(s*.67,-.464,2.195),(s*.729,-.385,2.18),(s*.762,-.098,2.13),(s*.763,.163,2.09),(s*.733,.295,1.99)]),(.026,.046),'101014',16,(1,0,0))
+tube(smooth([(-.116,-.728,2.198),(0,-.734,2.173),(.116,-.728,2.198)]),.044,'101014',20)
+eagle=save('merchant_eagle',piv)
+
+'@ | Set-Content -Encoding UTF8 tools/build_merchant.py" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 183ms:
+codex
+독수리의 부리는 밑동부터 아래로 굽는 끝까지 하나의 곡면으로 만들었고, 안경테는 머리 곡률에 맞춰 감았습니다. 차는 지붕과 유리의 경계를 같은 곡면 위에 만들고, 스포일러 지지대가 트렁크에 닿도록 작업하고 있습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 8 -noaudio --python-exit-code 1 -P tools/build_merchant.py -- sheet > .godot/mstudio.log 2>&1; Get-Content .godot/mstudio.log -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2013ms:
+23:33:27 | INFO: Primitives created: 3
+23:33:27 | INFO: Extracting primitive: ArmL
+23:33:27 | INFO: Primitives created: 3
+23:33:27 | INFO: Extracting primitive: Right
+23:33:27 | INFO: Primitives created: 3
+23:33:27 | INFO: Extracting primitive: ArmR
+23:33:27 | INFO: Primitives created: 4
+23:33:27 | INFO: Finished glTF 2.0 export in 0.04544496536254883 s
+
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+
+# Coupe. A continuous shoulder and wheel cutouts share the same sections.
+piv={'Door':(.98,1.51,1.22)}
+axles=(-2.56,2.525)
+def bell(x,a,w):
+    return exp(-((x-a)/w)**2)
+def width(x):
+    return 1.636+.142*bell(x,-2.49,1.2)+.115*bell(x,2.47,1.04)-.21*(abs(x)/3.72)**10
+def deck(x):
+    return 1.432-.047*x-.24*(abs(x)/3.71)**8
+def shoulder(x):
+    return 1.454+.242*bell(x,-2.6,1.22)+.246*bell(x,2.46,1.04)-.45*(abs(x)/3.72)**10
+def bonnet(x,v):
+    return deck(x)+(shoulder(x)-deck(x))*exp(-((abs(v)-.776)/.224)**2)
+def X(x,v):
+    return x-copysign((.32 if x>0 else .21)*abs(v)**3*(abs(x)/3.72)**6,x)
+def arch(x):
+    d=min(abs(x-a) for a in axles)
+    return .737+sqrt(max(0,.811**2-d*d)) if d<=.811 else max(.295,.737-6*(d-.811))
+def section(x):
+    w=width(x)
+    h=shoulder(x)
+    z=arch(x)
+    row=[(X(x,v),v*w,bonnet(x,v)) for v in [i*.04 for i in range(-20,21)]]
+    side=[(.873,h-.026),(.933,h-.066),(.974,h-.119),(.994,h-.179)]
+    # compress the side band at the apex of each arch
+    side=[(y,max(t,z+(h-z)*a)) for (y,t),a in zip(side,[.83,.56,.29,.12])]
+    side.extend([(1,z+(side[-1][1]-z)*.66),(.998,z+(side[-1][1]-z)*.28),(.988,z+.006),(.963,z-.018),(.72,z-.016),(.69,.291)])
+    return row+[(X(x,y),y*w,t) for y,t in side]+[(X(x,y),-y*w,t) for y,t in side[::-1]]
+xs=sorted(set([i*.036 for i in range(-100,101)]+[a+.811*cos(i*pi/44) for a in axles for i in range(45)]+[a+s*.885 for a in axles for s in [-1,1]]))
+rows=[section(x) for x in xs]
+for s in [-1,1]:
+    src=rows[0 if s<0 else -1]
+    for dx,k in [(.057,.982),(.091,.931),(.107,.846),(.115,.67),(.12,.35),(.121,.07)]:
+        line=[(s*(3.6+dx)-(.32 if s>0 else .21)*(abs(y)/width(3.6))**3*k**3,y*k,.751+(z-.751)*k) for x,y,z in src]
+        if s<0: rows.insert(0,line)
+        else: rows.append(line)
+loft(rows,red)
+oval((0,0,.309),(3.42,1.285,.095),ink,p=.37,n=40)
+
+# Roof with windscreen, backlight and painted cant rails on one surface
+# (station, crown height, half width, sill height)
+spec=[(-3.11,1.559,1.13,1.327),(-2.72,1.687,1.27,1.387),(-2.29,1.879,1.345,1.379),(-1.31,2.273,1.39,1.371),(-1.165,2.312,1.394,1.364),(-.68,2.366,1.402,1.348),(-.037,2.324,1.42,1.328),(.158,2.254,1.429,1.323),(1.369,1.509,1.449,1.265),(1.625,1.353,1.426,1.234)]
+stations=smooth(spec,10)
+def roof(x,t,s,offset=0):
+    j=next((j for j in range(len(stations)-1) if stations[j+1][0]>=x),len(stations)-2)
+    a,l=stations[j:j+2]
+    _,h,w,z=a.lerp(l,(x-a[0])/(l[0]-a[0]))
+    return (x,s*(w*(1-.247*t**1.42)+offset),z+(h-z)*t)
+def crown(row):
+    x,h,w,z=row
+    top=[(x,v*w,h-.068*v*v/.566) for v in [i*.047 for i in range(-16,17)]]
+    edge=[(.787,h-.085),(.811,h-.121)]
+    edge.extend([(1-.247*t**1.42,z+(h-z)*t) for t in [.808,.72,.6,.48,.36,.24,.12,0]])
+    return top+[(x,y*w,v) for y,v in edge]+[(x,-y*w,v) for y,v in edge[::-1]]
+rows=[crown(r) for r in stations]
+colors=[]
+for i in range(len(rows)-1):
+    for j in range(len(rows[0])):
+        window=(12<=i<31 or 69<=i<82) and j<32
+        colors.append((ink if j in (0,31) or i in (12,30,69,81) else glass) if window else red)
+loft(rows,colors+[red,red])
+for s in [-1,1]:
+    # Fitted side glass, rubber gasket and rear quarter divider
+    door='Door' if s>0 else body
+    coords=[(-2.24,.262),(-2.13,.45),(-1.54,.708),(-1.12,.808),(-.5,.83),(-.048,.811),(.228,.778),(.81,.623),(1.116,.444),(1.133,.297),(.908,.21),(-.37,.135),(-1.45,.139),(-2.05,.173)]
+    outline=smooth(coords[-1:]+coords+coords[:2],4)[4:-5]
+    def surface(x,t,d):
+        return roof(x,t,s,d)
+    def pane(k,c,d):
+        # radial tessellation follows both curves of the cabin
+        loft([[surface(-.51+(x+.51)*r,.452+(t-.452)*r,d) for x,t in outline] for r in [k*(1-i/20) for i in range(20)]+[.001]],c)
+    pane(1,ink,.026)
+    pane(.929,glass,.044)
+    tube([surface(-.813+.118*t,t,.057) for t in [.15,.3,.5,.67,.813]],.036,ink)
+    # Door skin and sill
+    g=door
+    def skin(x,z,d):
+        return (x,s*(width(x)-.033*(z-.74)**2-.093*max(0,z-1.18)*3+d),z)
+    loop=[(-1.14,1.381),(-1.209,1.095),(-1.086,.625),(-.912,.419),(.815,.406),(1.04,.532),(1.218,1.144),(1.107,1.387),(.1,1.424)]
+    edge=smooth(loop[-1:]+loop+loop[:2],5)[5:-6]
+    loft([[skin(x*r,.928+(z-.928)*r,d) for x,z in edge] for r,d in [(1,-.113),(1,.008),(.982,.025),(.9,.035),(.67,.037),(.44,.037),(.17,.037),(.01,.037)]],red)
+    tube([skin(x,z,.013) for x,z in edge+[edge[0]]],.009,dark,8)
+    oval((-.849,s*1.722,1.173),(.202,.032,.063),dark)
+    oval((-.85,s*1.755,1.19),(.189,.036,.039),red)
+    tube([(.91,s*1.397,1.449),(.973,s*1.72,1.557)],.06,red)
+    oval((.937,s*1.811,1.605),(.15,.224,.119),red,(0,-.19,0))
+    oval((.813,s*1.824,1.599),(.035,.176,.086),'717b89')
+    g=body
+    oval((0,s*1.592,.309),(1.72,.107,.092),red,p=.48)
+    for a in axles:
+        disk((a,s*1.333,.737),(0,1,0),.803,.21,ink,56)
+        arc=[(a+.811*cos(t*pi/64),s*(width(a+.811*cos(t*pi/64))*.987),.737+.811*sin(t*pi/64)) for t in range(65)]
+        tube(arc,.022,red)
+        g=f\"Wheel{int(a+3)}{'L' if s>0 else 'R'}\"
+        piv[g]=(a,s*1.522,.737)
+        def wheelpart(y,r,d,c):
+            disk((a,s*y,.737),(0,1,0),r,d,c,56)
+        def wheelring(seq,c):
+            loft([[(a+r*x,s*y,.737+r*z) for x,z in ring(64)] for r,y in seq],c,True)
+        wheelring([(.491,1.289),(.662,1.29),(.72,1.334),(.737,1.4),(.737,1.683),(.72,1.753),(.675,1.795),(.565,1.807),(.503,1.79)],rubber)
+        wheelring([(.48,1.54),(.536,1.54),(.538,1.792),(.526,1.816),(.485,1.815),(.462,1.776)],metal)
+        wheelpart(1.674,.48,.057,ink)
+        wheelpart(1.713,.404,.017,'717b89')
+        oval((a-.307,s*1.739,.737),(.077,.044,.212),red,p=.5)
+        for i in range(5):
+            t=i*tau/5
+            oval((a+.301*sin(t),s*1.78,.737+.301*cos(t)),(.084,.047,.236),metal,(0,t,0),.51)
+        wheelpart(1.789,.173,.081,metal)
+        wheelpart(1.835,.081,.019,'717b89')
+        for i in range(5):
+            t=(i+.5)*tau/5
+            disk((a+.122*sin(t),s*1.836,.737+.122*cos(t)),(0,1,0),.021,.02,ink,8)
+        g=body
+
+# Front fascia, swept projector housings and lower intakes
+def inset(side,y,z,w,h,col,depth,taper=0,p=.54):
+    rows=[]
+    for k,dx in [(1,-.132),(1,0),(.957,.019),(.819,.026),(.53,.027),(.06,.028)]:
+        row=[]
+        for u,v in ring(40,p):
+            Y=y+u*w*k*(1+taper*v)
+            row.append((side*(3.72+depth+dx-(.32 if side>0 else .21)*(abs(Y)/width(3.6))**3),Y,z+v*h*k))
+        rows.append(row)
+    loft(rows,col)
+inset(1,0,.542,.677,.166,dark,.001,.135)
+inset(1,0,.542,.623,.141,ink,.013,.135)
+inset(1,0,.309,1.386,.048,ink,-.002)
+inset(-1,0,.401,1.332,.144,ink,.003)
+for s in [-1,1]:
+    inset(1,s*1.05,.594,.272,.193,ink,.001,-.096)
+    inset(1,s*1.068,.819,.264,.036,led,.007)
+    # Headlamps angled upward along the fenders
+    axis=V((.747,s*.304,.591)).normalized()
+    center=V((3.394,s*1.108,1.155))
+    for d,r,h,c in [(-.083,.295,.284,red),(.062,.264,.044,dark),(.092,.232,.033,metal),(.114,.203,.023,glass),(.131,.158,.021,led),(.148,.103,.022,metal),(.16,.07,.018,led)]:
+        disk(center+axis*d,axis,r,h,c,48)
+    tube([(X(x,v),s*v*width(x),bonnet(x,v)+.004) for x,v in [(1.499+i*.035,.584-.104*(i/57)**3) for i in range(58)]],.009,dark)
+    inset(-1,.997*s,1.096,.419,.145,dark,.007,.053)
+    inset(-1,.997*s,1.096,.371,.106,'ff4635',.021,.08)
+    inset(-1,.997*s,1.096,.313,.057,'ba0c1b',.032)
+    inset(-1,.997*s,1.099,.25,.017,'ff8a65',.038)
+    disk((-3.654,.944*s,.352),(1,0,0),.139,.238,metal)
+    disk((-3.776,.944*s,.352),(1,0,0),.109,.02,ink)
+    oval((-3.271,s*.966,1.502),(.151,.075,.207),red,(0,-.373,0),.52)
+for i in range(5):
+    x=-2.99+.098*i
+    oval((x,0,deck(x)+.024),(.031,.811,.021),dark,(0,-.29,0),.57)
+oval((-3.335,0,1.673),(.229,1.356,.072),red,(0,.119,0),.52,n=40)
+car=save('scarlet_gt',piv)
+
+'@ | Add-Content -Encoding UTF8 tools/build_merchant.py" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 193ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+
+if 'sheet' not in sys.argv: sys.exit()
+from mathutils import Matrix as M
+scene.render.engine='CYCLES'
+scene.cycles.samples=6
+scene.cycles.use_denoising=True
+scene.view_settings.view_transform='AgX'
+scene.view_settings.look='AgX - Medium High Contrast'
+scene.world=b.data.worlds.new('Studio')
+scene.world.color=(.55,.59,.66)
+def place(ob,pos):
+    scene.collection.objects.link(ob)
+    ob.location=pos
+    return ob
+cam=place(b.data.objects.new('Proof',b.data.cameras.new('Proof')),(0,-35,0))
+cam.rotation_euler.x=pi/2
+cam.data.type='ORTHO'
+cam.data.ortho_scale=16
+scene.camera=cam
+for pos,power,size,h in [((-5,-6,9),1420,10,3),((8,-7,3),840,7,2),((0,3,8),1650,12,3),((-7,-4,-3),310,5,2)]:
+    l=b.data.lights.new('Softbox','AREA')
+    l.energy=power
+    l.shape='RECTANGLE'
+    l.size=size
+    l.size_y=h
+    ob=place(b.data.objects.new('Light',l),pos)
+    ob.rotation_euler=(-V(pos)).to_track_quat('-Z','Y').to_euler()
+b.context.view_layer.update()
+for model,views,h in [(eagle, [(-6.31,3.48,0,4,1.33),(-3.08,3.48,-90,4,1.33),(.04,3.48,180,4,1.33),(3.03,3.48,0,90,1.33),(6.13,3.48,-34,14,1.33)],1.31),
+                     (car,[(-5.5,.28,-90,6,1.02),(0,.28,0,4,.79),(5.49,.28,90,6,1.02),(-3.96,-3.41,-38,21,.96),(3.95,-3.41,0,90,.92)],1.18)]:
+    for ob in model:
+        ob.hide_render=True
+        for x,z,yaw,pitch,k in views:
+            q=place(b.data.objects.new('View',ob.data),(0,0,0))
+            q.matrix_world=M.Translation((x,0,z))@M.Scale(k,4)@M.Rotation(radians(pitch),4,'X')@M.Rotation(radians(yaw),4,'Z')@M.Translation((0,0,-h))@ob.matrix_world
+scene.render.resolution_x=2400
+scene.render.resolution_y=1680
+scene.render.resolution_percentage=50 if 'draft' in sys.argv else 100
+scene.render.filepath=str(root/'outputs/merchant2.png')
+b.ops.render.render(write_still=True)
+'@ | Add-Content -Encoding UTF8 tools/build_merchant.py" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 195ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 8 -noaudio --python-exit-code 1 -P tools/build_merchant.py -- sheet draft > .godot/mstudio.log 2>&1; Get-Content .godot/mstudio.log -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 4616ms:
+23:35:00 | INFO: Extracting primitive: Door
+23:35:00 | INFO: Primitives created: 3
+23:35:00 | INFO: Extracting primitive: Wheel0L
+23:35:00 | INFO: Primitives created: 5
+23:35:00 | INFO: Extracting primitive: Wheel5L
+23:35:00 | INFO: Primitives created: 5
+23:35:00 | INFO: Finished glTF 2.0 export in 0.07299518585205078 s
+00:04.204  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\merchant2.png'
+
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools/build_merchant.py | Select-String 'inset|side\\*|3.72|src=|line=|section\\('; Get-Content shop3d/merchant.gd -Encoding UTF8 | Select-Object -Skip 59 -First 24; Get-ChildItem .godot -Filter '*merchant*'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 274ms:
+
+    return 1.636+.142*bell(x,-2.49,1.2)+.115*bell(x,2.47,1.04)-.21*(abs(x)/3.72)**10
+    return 1.454+.242*bell(x,-2.6,1.22)+.246*bell(x,2.46,1.04)-.45*(abs(x)/3.72)**10
+    return x-copysign((.32 if x>0 else .21)*abs(v)**3*(abs(x)/3.72)**6,x)
+def section(x):
+rows=[section(x) for x in xs]
+    src=rows[0 if s<0 else -1]
+        line=[(s*(3.6+dx)-(.32 if s>0 else .21)*(abs(y)/width(3.6))**3*k**3,y*k,.751+(z-.751)*k) for x,y,z in src]
+    outline=smooth(coords[-1:]+coords+coords[:2],4)[4:-5]
+def inset(side,y,z,w,h,col,depth,taper=0,p=.54):
+            row.append((side*(3.72+depth+dx-(.32 if side>0 else .21)*(abs(Y)/width(3.6))**3),Y,z+v*h*k))
+inset(1,0,.542,.677,.166,dark,.001,.135)
+inset(1,0,.542,.623,.141,ink,.013,.135)
+inset(1,0,.309,1.386,.048,ink,-.002)
+inset(-1,0,.401,1.332,.144,ink,.003)
+    inset(1,s*1.05,.594,.272,.193,ink,.001,-.096)
+    inset(1,s*1.068,.819,.264,.036,led,.007)
+    inset(-1,.997*s,1.096,.419,.145,dark,.007,.053)
+    inset(-1,.997*s,1.096,.371,.106,'ff4635',.021,.08)
+    inset(-1,.997*s,1.096,.313,.057,'ba0c1b',.032)
+    inset(-1,.997*s,1.099,.25,.017,'ff8a65',.038)
+	shop = game
+	sim = game.sim
+	decor = sim.decor
+	car = shop.model("scarlet_gt",self)
+	eagle = shop.model("merchant_eagle",self)
+	preload("res://shop3d/walk.gd").new().bind(eagle,"eagle")
+	add_child(works)
+	scaffold()
+	works.visible = remaining>0
+	resize(1.0 if expanded else 0.0)
+	panel = ColorRect.new()
+	panel.theme = decor.modal.theme
+	panel.size = decor.modal.size
+	panel.color = decor.modal.color
+	panel.hide()
+	decor.modal.get_parent().add_child(panel)
+	if SHOW_FAST_FORWARD:
+		speed = decor.action_button(sim.hud_root,Rect2(246,sim.SAFE,49,33),"1×")
+		speed.pressed.connect(cycle_speed)
+	new_month()
+	pose(0)
+
+func cycle_speed() -> void:
+	Engine.time_scale = 1.0 if Engine.time_scale>=16 else Engine.time_scale*4
+
+PSPath            : Microsoft.PowerShell.Core\FileSystem::C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong
+                    -iso\.godot\merchant_env
+PSParentPath      : Microsoft.PowerShell.Core\FileSystem::C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong
+                    -iso\.godot
+PSChildName       : merchant_env
+PSDrive           : C
+PSProvider        : Microsoft.PowerShell.Core\FileSystem
+PSIsContainer     : True
+Name              : merchant_env
+FullName          : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\merchant_env
+Parent            : .godot
+Exists            : True
+Root              : C:\
+Extension         : 
+CreationTime      : 2026-12-14 오후 11:20:22
+CreationTimeUtc   : 2026-12-14 오후 2:20:22
+LastAccessTime    : 2026-12-14 오후 11:20:22
+LastAccessTimeUtc : 2026-12-14 오후 2:20:22
+LastWriteTime     : 2026-12-14 오후 11:20:22
+LastWriteTimeUtc  : 2026-12-14 오후 2:20:22
+Attributes        : Directory
+Mode              : d-----
+BaseName          : merchant_env
+Target            : {}
+LinkType          : 
+
+
+LastWriteTime : 2026-12-14 오후 11:15:20
+Length        : 1913
+Name          : merchant_259632_decor.cfg
+
+
+LastWriteTime : 2026-12-14 오후 11:15:19
+Length        : 214
+Name          : merchant_259632_layout.cfg
+
+
+LastWriteTime : 2026-12-14 오후 11:20:38
+Length        : 1926
+Name          : merchant_260927_decor.cfg
+
+
+LastWriteTime : 2026-12-14 오후 11:20:37
+Length        : 214
+Name          : merchant_260927_layout.cfg
+
+
+LastWriteTime : 2026-12-14 오후 11:15:07
+Length        : 955
+Name          : merchant_261319_decor.cfg
+
+
+LastWriteTime : 2026-12-14 오후 11:15:07
+Length        : 114
+Name          : merchant_261319_layout.cfg
+
+
+LastWriteTime : 2026-12-14 오후 11:20:35
+Length        : 240562
+Name          : merchant_export.log
+
+
+LastWriteTime : 2026-12-14 오후 11:19:05
+Length        : 234306
+Name          : merchant_menu.png
+
+
+LastWriteTime : 2026-12-14 오후 11:20:21
+Length        : 1429
+Name          : verify_merchant.cjs
+
+
+
+
+codex
+첫 다각도 렌더에서 후미등이 차체에 가려지고 휠 안쪽 부품이 타이어보다 아래로 튀어나온 걸 확인했습니다. 두 부분을 고치고, 독수리 턱 깃도 참고 그림처럼 부드럽게 이어지도록 다듬겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('tools/build_merchant.py')
+s=p.read_text(encoding='utf-8-sig')
+assert \"s*(3.6+dx)-\" in s
+s=s.replace(\"s*(3.6+dx)-\",\"s*(3.6+dx)-s*\")
+assert \"disk((a,s*1.333,.737),(0,1,0),.803\" in s
+s=s.replace(\"disk((a,s*1.333,.737),(0,1,0),.803\",\"disk((a,s*1.333,.81),(0,1,0),.727\")
+assert \"(.787,h-.085),(.811,h-.121)\" in s
+s=s.replace(\"(.787,h-.085),(.811,h-.121)\",\"(.787,h-.077),(.813,h-.096)\")
+assert \"h-.068*v*v/.566\" in s
+s=s.replace(\"h-.068*v*v/.566\",\"h-.062*v*v/.566\")
+assert \".808,.72,.6,.48,.36,.24,.12,0\" in s
+s=s.replace(\".808,.72,.6,.48,.36,.24,.12,0\",\".84,.72,.6,.48,.36,.24,.12,0\")
+assert \".247*t**1.42\" in s
+s=s.replace(\".247*t**1.42\",\".203*t**1.42\")
+assert \".121,.07\" in s
+s=s.replace(\".121,.07\",\".121,.07\")
+assert \"# Rounded crown\" in s
+s=s.replace(\"# Rounded crown\",\"g='Plumage'\\n# Rounded crown\")
+assert \"# Upper bill\" in s
+s=s.replace(\"# Upper bill\",\"# Fuse the feather roots, then retain a soft scalloped edge.\\nvs,fs,cs=groups.pop(g)\\nhead=b.data.meshes.new('Feathers')\\nhead.from_pydata(vs,[],fs)\\ntemp=b.data.objects.new('Feathers',head)\\nscene.collection.objects.link(temp)\\nb.context.view_layer.objects.active=temp\\ntemp.select_set(True)\\nhead.remesh_voxel_size=.014\\nb.ops.object.voxel_remesh()\\nfor kind,amount in [('SMOOTH',8),('DECIMATE',.17)]:\\n    mod=temp.modifiers.new(kind,kind)\\n    if kind=='SMOOTH':\\n        mod.iterations=amount\\n        mod.factor=.88\\n    else: mod.ratio=amount\\n    b.ops.object.modifier_apply(modifier=kind)\\ng=body\\nmesh([v.co.copy() for v in temp.data.vertices],[list(f.vertices) for f in temp.data.polygons],white)\\nb.data.objects.remove(temp,do_unlink=True)\\n# Upper bill\")
+assert \".614*sin(a),-.535*cos(a),1.594\" in s
+s=s.replace(\".614*sin(a),-.535*cos(a),1.594\",\".593*sin(a),-.502*cos(a),1.613\")
+assert \".48+.017*i*i,1.433\" in s
+s=s.replace(\".48+.017*i*i,1.433\",\".443+.017*i*i,1.456\")
+assert \".091,.18,.163\" in s
+s=s.replace(\".091,.18,.163\",\".088,.166,.151\")
+assert \"1.002,1.605\" in s
+s=s.replace(\"1.002,1.605\",\"1.003,1.575\")
+assert \"1.015,1.661\" in s
+s=s.replace(\"1.015,1.661\",\"1.025,1.648\")
+assert \"(.543,1.818\" in s
+s=s.replace(\"(.543,1.818\",\"(.543,1.818\")
+assert \".673,1.829,.277\" in s
+s=s.replace(\".673,1.829,.277\",\".673,1.829,.299\")
+assert \".753,1.832,.251\" in s
+s=s.replace(\".753,1.832,.251\",\".753,1.832,.266\")
+assert \".062,.264\" in s
+s=s.replace(\".062,.264\",\".062,.264\")
+assert \"3.394,s*1.108,1.155\" in s
+s=s.replace(\"3.394,s*1.108,1.155\",\"3.377,s*1.108,1.192\")
+assert \".074,.207,.061\" in s
+s=s.replace(\".074,.207,.061\",\".077,.221,.074\")
+assert \"(-7,-4,-3),310\" in s
+s=s.replace(\"(-7,-4,-3),310\",\"(-7,-4,-3),600\")
+
+p.write_text(s,encoding='utf8')
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 255ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 8 -noaudio --python-exit-code 1 -P tools/build_merchant.py -- sheet draft > .godot/mstudio.log 2>&1; Get-Content .godot/mstudio.log -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 4950ms:
+23:35:43 | INFO: Extracting primitive: Door
+23:35:43 | INFO: Primitives created: 3
+23:35:43 | INFO: Extracting primitive: Wheel0L
+23:35:43 | INFO: Primitives created: 5
+23:35:43 | INFO: Extracting primitive: Wheel5L
+23:35:43 | INFO: Primitives created: 5
+23:35:43 | INFO: Finished glTF 2.0 export in 0.07050752639770508 s
+00:04.547  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\merchant2.png'
+
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$src=Get-Content tools/test_merchant.gd -Raw -Encoding utf8
+$src=$src.Substring(0,$src.IndexOf('"'await capture(\"outputs/merchant\")')) + 'await capture(\"outputs/merchant2_game\")
+		shop.orbit_distance = 13.8
+		shop.orbit_pitch = 19
+		shop.orbit_yaw = 42
+		shop.frame_shop()
+		shop._process(2)
+		await capture(\".godot/m2detail\")
+	quit()
+'
+[IO.File]::WriteAllText((Join-Path (Get-Location) '.godot/m2capture.gd'),"'$src)
+$env:APPDATA=(Resolve-Path .godot/merchant_env).Path
+$godot='"'.\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe'
+& "'$godot --headless --import --path . --log-file .godot/m2import.log > .godot/m2stdout.log 2>&1
+Get-Content .godot/m2stdout.log -Tail 7
+& $godot --path . --rendering-method gl_compatibility --log-file .godot/m2game.log --quit-after 160 --script res://.godot/m2capture.gd' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 9798ms:
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started 편집기를 불러오는 중 (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | 편집기 레이아웃을 불러오는 중...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | 독을 불러오는 중...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Item outputs/merchant2_game.png,.godot/m2detail.png; Get-Content .godot/m2game.log -Tail 16; git status --short -- tools/build_merchant.py shop3d/models/*merchant* shop3d/models/*scarlet* outputs/merchant2*' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 251ms:
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-14  오후 11:36         140440 merchant2_game.png                                                   
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-14  오후 11:36         135336 m2detail.png                                                         
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+?? outputs/merchant2.png
+?? outputs/merchant2.png.import
+?? outputs/merchant2_game.png
+?? shop3d/models/merchant_eagle.glb
+?? shop3d/models/merchant_eagle.glb.import
+?? shop3d/models/scarlet_gt.glb
+?? shop3d/models/scarlet_gt.glb.import
+?? tools/build_merchant.py
+
+
+
+codex
+已
+codex
+Godot에서 두 모델이 함께 보이는 장면을 캡처했습니다. 게임 화면에서도 안경테와 부리가 구분되고, 지붕 위 원반은 사라졌습니다. 마지막으로 작은 화면에서 동심원처럼 보이는 전조등과 앞유리 모서리를 다듬고 다시 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'func model|roughness|metallic|material_override' shop3d/shop.gd; Get-Content tools/build_merchant.py | Select-String 'roof\\(|crown\\(|edge=|top=|vent|deck\\(x\\)\\+'; Get-ChildItem shop3d/models/*merchant*.glb,shop3d/models/*scarlet*.glb | Select-Object Name,Length" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 254ms:
+46:			part.material_override = fur
+94:	sidewalk.get_child(0).material_override=finishes["B5A998"]
+96:	sidewalk.get_child(1).material_override=finishes["F8EBD4"]
+156:func model(guest_id: String, parent: Node = self) -> Node3D:
+
+    return deck(x)+(shoulder(x)-deck(x))*exp(-((abs(v)-.776)/.224)**2)
+def roof(x,t,s,offset=0):
+def crown(row):
+    top=[(x,v*w,h-.062*v*v/.566) for v in [i*.047 for i in range(-16,17)]]
+    edge=[(.787,h-.077),(.813,h-.096)]
+rows=[crown(r) for r in stations]
+        return roof(x,t,s,d)
+    edge=smooth(loop[-1:]+loop+loop[:2],5)[5:-6]
+    oval((x,0,deck(x)+.024),(.031,.811,.021),dark,(0,-.29,0),.57)
+
+Name   : merchant_eagle.glb
+Length : 969976
+
+
+Name   : scarlet_gt.glb
+Length : 2437928
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content project.godot | Select-String 'window|stretch|msaa'; Get-Content shop3d/shop.gd | Select-Object -Skip 155 -First 24; Get-Content tools/build_merchant.py | Select-String 'axis=V|\\.062,\\.264|\\.718|\\.131,\\.158'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 246ms:
+
+window/size/viewport_width=360
+window/size/viewport_height=640
+window/size/window_width_override=360
+window/size/window_height_override=640
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep_width"
+window/handheld/orientation=1
+func model(guest_id: String, parent: Node = self) -> Node3D:
+	var id := Variants.model_id(guest_id)
+	if not cache.has(id):
+		cache[id] = load("res://shop3d/models/" + id + ".glb")
+	var instance: Node3D = cache[id].instantiate()
+	Variants.dress(instance, guest_id)
+	parent.add_child(instance)
+	if instance.has_node("Tail"):
+		preload("res://shop3d/tail_motion.gd").new().attach(instance, id)
+	return instance
+
+func block(parent: Node, pos: Vector3, size: Vector3, color: String) -> void:
+	var part := MeshInstance3D.new()
+	var cube := BoxMesh.new()
+	cube.size = size
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(color)
+	cube.material = mat
+	part.mesh = cube
+	part.position = pos
+	parent.add_child(part)
+
+func build_fridge(f) -> void:
+	f.goods=[]
+    axis=V((.747,s*.304,.591)).normalized()
+    for d,r,h,c in [(-.083,.295,.284,red),(.062,.264,.044,dark),(.092,.232,.033,metal),(.114,.203,.023,glass),(.131,.15
+8,.021,led),(.148,.103,.022,metal),(.16,.07,.018,led)]:
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('tools/build_merchant.py')
+s=p.read_text(encoding='utf-8-sig')
+assert \"top=[(x,v*w,h-.062*v*v/.566) for v in [i*.047 for i in range(-16,17)]]\" in s
+s=s.replace(\"top=[(x,v*w,h-.062*v*v/.566) for v in [i*.047 for i in range(-16,17)]]\",\"# Sweep the windshield foot forward and round the upper corners.\\n    bend=.16*bell(x,1.38,.55)+.087*bell(x,.101,.32)-.121*bell(x,-2.62,.65)-.083*bell(x,-1.26,.4)\\n    drop=min(.065,.079*(h-z))\\n    top=[(x+bend*(1-(v/.752)**4),v*w,h-drop*v*v/.566) for v in [i*.047 for i in range(-16,17)]]\")
+assert \"edge=[(.787,h-.077),(.813,h-.096)]\" in s
+s=s.replace(\"edge=[(.787,h-.077),(.813,h-.096)]\",\"edge=[(.787,h-drop*1.18),(.813,h-drop*1.52)]\")
+assert \"(.062,.264,.044,dark),(.092,.232,.033,metal),(.114,.203,.023,glass),(.131,.158,.021,led),(.148,.103,.022,metal),(.16,.07,.018,led)\" in s
+s=s.replace(\"(.062,.264,.044,dark),(.092,.232,.033,metal),(.114,.203,.023,glass),(.131,.158,.021,led),(.148,.103,.022,metal),(.16,.07,.018,led)\",\"(.062,.272,.041,ink),(.084,.245,.033,metal),(.106,.206,.023,glass),(.119,.164,.019,led)\")
+assert \"disk(center+axis*d,axis,r,h,c,48)\" in s
+s=s.replace(\"disk(center+axis*d,axis,r,h,c,48)\",\"disk(center+axis*d,axis,r,h,c,48)\\n    oval(center+axis*.119,(.162,.162,.052),led,(0,.92,s*.386),n=32)\")
+assert \"x=-2.99+.098*i\" in s
+s=s.replace(\"x=-2.99+.098*i\",\"x=-3.046+.084*i\")
+assert \"deck(x)+.024),(.031,.811,.021),dark,(0,-.29,0),.57)\" in s
+s=s.replace(\"deck(x)+.024),(.031,.811,.021),dark,(0,-.29,0),.57)\",\"roof(x,1,1)[2]+.001),(.023,.783,.016),dark,(0,-.34,0),.57)\")
+assert \".734,2.173\" in s
+s=s.replace(\".734,2.173\",\".718,2.173\")
+assert \".7-.476*x*x-.48*(z-1.94)**2+d\" in s
+s=s.replace(\".7-.476*x*x-.48*(z-1.94)**2+d\",\".704-.476*x*x-.48*(z-1.94)**2-.044*(x/.71)**6+d\")
+assert \".67,-.464,2.195\" in s
+s=s.replace(\".67,-.464,2.195\",\".67,-.432,2.195\")
+assert \".729,-.385,2.18\" in s
+s=s.replace(\".729,-.385,2.18\",\".721,-.334,2.18\")
+assert \"scene.cycles.samples=6\" in s
+s=s.replace(\"scene.cycles.samples=6\",\"scene.cycles.samples=6 if 'draft' in sys.argv else 16\")
+assert \"((0,3,8),1650,12,3)\" in s
+s=s.replace(\"((0,3,8),1650,12,3)\",\"((0,3,8),1650,12,3),((6,-5,-6),550,6,2)\")
+
+p.write_text(s,encoding='utf8')
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 303ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 8 -noaudio --python-exit-code 1 -P tools/build_merchant.py -- sheet draft > .godot/mstudio.log 2>&1; Get-Content .godot/mstudio.log -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 5759ms:
+23:37:00 | INFO: Extracting primitive: Door
+23:37:00 | INFO: Primitives created: 3
+23:37:00 | INFO: Extracting primitive: Wheel0L
+23:37:00 | INFO: Primitives created: 5
+23:37:00 | INFO: Extracting primitive: Wheel5L
+23:37:00 | INFO: Primitives created: 5
+23:37:00 | INFO: Finished glTF 2.0 export in 0.07850313186645508 s
+00:05.328  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\merchant2.png'
+
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('tools/build_merchant.py')
+s=p.read_text(encoding='utf-8-sig')
+assert \"h-drop*v*v/.566\" in s
+s=s.replace(\"h-drop*v*v/.566\",\"h-drop*v*v/.566+bend*(1-(v/.752)**4)*(.36 if x<-.7 else -.526)*min(1,abs(x+.58))\")
+assert \".087*bell(x,.101,.32)\" in s
+s=s.replace(\".087*bell(x,.101,.32)\",\".042*bell(x,.101,.32)\")
+assert \"-.083*bell(x,-1.26,.4)\" in s
+s=s.replace(\"-.083*bell(x,-1.26,.4)\",\"-.045*bell(x,-1.26,.4)\")
+assert \"3.377,s*1.108,1.192\" in s
+s=s.replace(\"3.377,s*1.108,1.192\",\"3.435,s*1.111,1.211\")
+assert \"for i in range(5):\\n    x=-3.046+.084*i\\n    oval((x,0,roof(x,1,1)[2]+.001),(.023,.783,.016),dark,(0,-.34,0),.57)\" in s
+s=s.replace(\"for i in range(5):\\n    x=-3.046+.084*i\\n    oval((x,0,roof(x,1,1)[2]+.001),(.023,.783,.016),dark,(0,-.34,0),.57)\",\"\")
+assert \"if 'sheet' not in sys.argv: sys.exit()\" in s
+s=s.replace(\"if 'sheet' not in sys.argv: sys.exit()\",\"if 'sheet' not in sys.argv:\\n    print('Both models exported.')\\n    sys.exit(0)\")
+
+p.write_text(s,encoding='utf8')
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 295ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 8 -noaudio --python-exit-code 1 -P tools/build_merchant.py -- sheet > .godot/mstudio.log 2>&1; Get-Content .godot/mstudio.log -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA=(Resolve-Path .godot/merchant_env).Path
+$godot='"'.\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe'
+& "'$godot --headless --import --path . --log-file .godot/m2import.log > .godot/m2stdout.log 2>&1
+Get-Content .godot/m2stdout.log -Tail 7
+& $godot --path . --resolution 720x1280 --rendering-method gl_compatibility --log-file .godot/m2game.log --quit-after 160 --script res://.godot/m2capture.gd' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 22185ms:
+23:37:20 | INFO: Extracting primitive: Door
+23:37:20 | INFO: Primitives created: 3
+23:37:20 | INFO: Extracting primitive: Wheel0L
+23:37:20 | INFO: Primitives created: 5
+23:37:20 | INFO: Extracting primitive: Wheel5L
+23:37:20 | INFO: Primitives created: 5
+23:37:20 | INFO: Finished glTF 2.0 export in 0.07750296592712402 s
+00:21.718  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\merchant2.png'
+
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+ succeeded in 7718ms:
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started 편집기를 불러오는 중 (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | 편집기 레이아웃을 불러오는 중...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | 독을 불러오는 중...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -c \"from PIL import Image
+import json,struct
+for name in ['merchant2','merchant2_game']:
+ i=Image.open('outputs/'+name+'.png');print(i.size);i.thumbnail((1320,924));i.save('.godot/check'+name+'.png')
+for name in ['scarlet_gt','merchant_eagle']:
+ d=open('shop3d/models/'+name+'.glb','rb').read();j=json.loads(d[20:20+struct.unpack_from('<I',d,12)[0]])
+ for n in j['nodes']:
+  print(n['name'],[round(x,4) for x in n.get('translation',[0]*3)])
+ for k in range(3):
+  a=[(j['accessors'][p['attributes']['POSITION']],n.get('translation',[0]*3)[k]) for n in j['nodes'] for p in j['meshes'][n['mesh']]['primitives']]
+  print(min(v['min'][k]+o for v,o in a),max(v['max'][k]+o for v,o in a))\"" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 367ms:
+(2400, 1680)
+(596, 1061)
+Body.001 [0, 0, 0]
+Wheel0R [-2.56, 0.737, 1.522]
+Wheel5R [2.525, 0.737, 1.522]
+Door [0.98, 1.22, -1.51]
+Wheel0L [-2.56, 0.737, -1.522]
+Wheel5L [2.525, 0.737, -1.522]
+-3.7860000133514404 3.760999917984009
+0.0 2.366284132003784
+-2.0350000858306885 2.0350000858306885
+Body [0, 0, 0]
+Left [-0.31, 0.18, 0.105]
+ArmL [-0.66, 0.84, 0]
+Right [0.31, 0.18, 0.105]
+ArmR [0.66, 0.84, 0]
+-0.8305717706680298 0.8852712512016296
+-0.00023674964904785156 2.632847547531128
+-0.8133976459503174 1.024999976158142
+
+codex
+최종 GLB를 열어 보니 Blender가 차체 노드 이름에 자동으로 `.001`을 붙였습니다. 기존 이름인 `Body`로 바로잡고, 두 모델의 노드 이름과 기준점이 원본과 일치하는지 다시 대조하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('tools/build_merchant.py')
+s=p.read_text(encoding='utf-8-sig')
+assert \"eagle=save('merchant_eagle',piv)\" in s
+s=s.replace(\"eagle=save('merchant_eagle',piv)\",\"eagle=save('merchant_eagle',piv)\\n# Release Blender's unique IDs so both exported scenes have a Body node.\\nfor ob in eagle:\\n    ob.name='Eagle_'+ob.name\\n    ob.data.name=ob.name\")
+assert \"ob=b.data.objects.new(key,me)\" in s
+s=s.replace(\"ob=b.data.objects.new(key,me)\",\"ob=b.data.objects.new(key,me)\\n        assert ob.name==key\")
+assert \"me.from_pydata([V(v)-pivot for v in vs],[],fs)\" in s
+s=s.replace(\"me.from_pydata([V(v)-pivot for v in vs],[],fs)\",\"# Match the original standing heights without moving rig pivots.\\n        height=2.61/2.63285 if name=='merchant_eagle' else 2.313/2.36628\\n        me.from_pydata([V((x,y,z*height if not key.startswith('Wheel') else z))-pivot for x,y,z in vs],[],fs)\")
+assert \".737+sqrt(max(0,.811**2-d*d))\" in s
+s=s.replace(\".737+sqrt(max(0,.811**2-d*d))\",\".755+sqrt(max(0,.811**2-d*d))\")
+assert \".737+.811*sin(t*pi/64)\" in s
+s=s.replace(\".737+.811*sin(t*pi/64)\",\".755+.811*sin(t*pi/64)\")
+
+p.write_text(s,encoding='utf8')
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 256ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 8 -noaudio --python-exit-code 1 -P tools/build_merchant.py -- sheet > .godot/mstudio.log 2>&1; Get-Content .godot/mstudio.log -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 17908ms:
+23:38:19 | INFO: Extracting primitive: Door
+23:38:19 | INFO: Primitives created: 3
+23:38:19 | INFO: Extracting primitive: Wheel0L
+23:38:19 | INFO: Primitives created: 5
+23:38:19 | INFO: Extracting primitive: Wheel5L
+23:38:19 | INFO: Primitives created: 5
+23:38:19 | INFO: Finished glTF 2.0 export in 0.07118821144104004 s
+00:17.469  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\merchant2.png'
+
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -c \"import json,struct
+for name,ref in [('merchant_eagle',dict(Body=[0]*3,Left=[-.31,.18,.105],Right=[.31,.18,.105],ArmL=[-.66,.84,0],ArmR=[.66,.84,0])),('scarlet_gt',dict(Body=[0]*3,Door=[.98,1.22,-1.51],Wheel0R=[-2.56,.737,1.522],Wheel5R=[2.525,.737,1.522],Wheel0L=[-2.56,.737,-1.522],Wheel5L=[2.525,.737,-1.522]))]:
+ d=open('shop3d/models/'+name+'.glb','rb').read();j=json.loads(d[20:20+struct.unpack_from('<I',d,12)[0]])
+ actual={n['name']:[round(x,5) for x in n.get('translation',[0]*3)] for n in j['nodes']}
+ assert actual==ref,actual
+ print(name,'PASS',actual)
+from PIL import Image
+i=Image.open('outputs/merchant2.png');i.thumbnail((950,700));i.save('.godot/m2last.png')\"
+"'$env:APPDATA=(Resolve-Path .godot/merchant_env).Path
+$godot='"'.\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe'
+& "'$godot --headless --import --path . --log-file .godot/m2import.log > .godot/m2stdout.log 2>&1
+Get-Content .godot/m2stdout.log -Tail 7
+& $godot --path . --resolution 540x960 --rendering-method gl_compatibility --log-file .godot/m2game.log --quit-after 160 --script res://.godot/m2capture.gd' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 6529ms:
+merchant_eagle PASS {'Body': [0, 0, 0], 'Left': [-0.31, 0.18, 0.105], 'ArmL': [-0.66, 0.84, 0], 'Right': [0.31, 0.18, 0.105], 'ArmR': [0.66, 0.84, 0]}
+scarlet_gt PASS {'Body': [0, 0, 0], 'Wheel0R': [-2.56, 0.737, 1.522], 'Wheel5R': [2.525, 0.737, 1.522], 'Door': [0.98, 1.22, -1.51], 'Wheel0L': [-2.56, 0.737, -1.522], 'Wheel5L': [2.525, 0.737, -1.522]}
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started 편집기를 불러오는 중 (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | 편집기 레이아웃을 불러오는 중...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | 독을 불러오는 중...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+
+codex
+독수리와 스포츠카 모두 블렌더에서 새로 제작해 기존 GLB 파일에 덮어썼습니다.
+
+**다각도 렌더**
+
+![독수리와 스포츠카 다각도 렌더](./outputs/merchant2.png)
+
+**실제 게임 화면**
+
+![게임 내 장사꾼과 스포츠카](./outputs/merchant2_game.png)
+
+독수리는 얼굴 곡면에 맞춘 선글라스, 굵은 갈고리 부리, 남색 정장과 금시계로 다시 만들었습니다. 스포츠카는 참고 그림보다 길게 제작하고 지붕 원반을 제거했으며, 스포일러와 휠, 전후면 램프를 다시 설계했습니다. 브랜드 로고는 넣지 않았습니다.
+
+기존 노드 이름과 애니메이션 기준점은 모두 일치하는 것을 확인했습니다. 게임 코드 수정과 웹 빌드는 하지 않았습니다.
+
+다만 참고 그림과 완전히 동일한 수준은 아닙니다. 특히 자동차 도장의 반사광은 블렌더 렌더보다 실제 게임 조명에서 약하게 표현됩니다.
+tokens used
+65,898
+독수리와 스포츠카 모두 블렌더에서 새로 제작해 기존 GLB 파일에 덮어썼습니다.
+
+**다각도 렌더**
+
+![독수리와 스포츠카 다각도 렌더](./outputs/merchant2.png)
+
+**실제 게임 화면**
+
+![게임 내 장사꾼과 스포츠카](./outputs/merchant2_game.png)
+
+독수리는 얼굴 곡면에 맞춘 선글라스, 굵은 갈고리 부리, 남색 정장과 금시계로 다시 만들었습니다. 스포츠카는 참고 그림보다 길게 제작하고 지붕 원반을 제거했으며, 스포일러와 휠, 전후면 램프를 다시 설계했습니다. 브랜드 로고는 넣지 않았습니다.
+
+기존 노드 이름과 애니메이션 기준점은 모두 일치하는 것을 확인했습니다. 게임 코드 수정과 웹 빌드는 하지 않았습니다.
+
+다만 참고 그림과 완전히 동일한 수준은 아닙니다. 특히 자동차 도장의 반사광은 블렌더 렌더보다 실제 게임 조명에서 약하게 표현됩니다.

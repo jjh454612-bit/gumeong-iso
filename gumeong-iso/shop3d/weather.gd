@@ -46,7 +46,7 @@ class Pool:
 	func contains(p: Vector2) -> bool:
 		var q := p/axes
 		var a := q.angle()
-		return q.length() < 0.8+0.10*sin(3*a+seed)+0.065*cos(5*a-seed)+0.03*sin(8*a)
+		return q.length() < 0.8+0.13*sin(3*a+seed)+0.085*cos(5*a-seed)+0.045*sin(8*a+seed*1.7)
 
 static func material(shader: Shader, priority: int) -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
@@ -68,16 +68,19 @@ func setup(game, yard: Node3D, env: Environment, light: DirectionalLight3D) -> v
 	grass.set_shader_parameter("lawn",true)
 	for part in yard.find_children("*","MeshInstance3D",true,false):
 		part.material_overlay = grass if part.name == &"Lawn" else caps
+	for part in yard.get_node("LeftSidewalk").get_children():
+		part.material_overlay = grass
 	stamp.size = Vector2(0.76,0.89)
 	flakes = precipitation(true)
 	drops = precipitation(false)
 	update_light()
-	for point in [Vector2(-15,14),Vector2(-8,14.6),Vector2(-2,15.2),
-			Vector2(4.8,14.1),Vector2(11,15),Vector2(17,13.6),Vector2(1.5,19),
-			Vector2(-13.6,3.8),Vector2(14,-4.4),Vector2(18,6.7)]:
+	for point in [Vector2(-15,14),Vector2(-2,15.2),Vector2(11,15),
+			Vector2(1.5,19),Vector2(-13.6,3.8),Vector2(18,6.7)]:
 		add_pool(point)
-	for x in range(-45,46,8):
-		for z in range(-45,46,7):
+	# 바깥쪽은 촘촘한 격자 대신 넓은 간격으로 배치해 비 오는 날에도
+	# 웅덩이가 화면을 덮지 않게 한다.
+	for x in range(-45,46,18):
+		for z in range(-45,46,18):
 			if abs(x)<21 and z>-13 and z<23: continue
 			add_pool(Vector2(x+rng.randf_range(-1,1),z+rng.randf_range(-1,1)))
 
@@ -102,7 +105,8 @@ func precipitation(is_snow: bool) -> MultiMeshInstance3D:
 func add_pool(center: Vector2) -> void:
 	var pool := Pool.new()
 	pool.seed = rng.randf()*TAU
-	pool.full_size = Vector2(rng.randf_range(2.1,3.25),rng.randf_range(1.26,1.87))
+	# 웅덩이마다 길이·폭·방향을 다르게 해서 같은 타원 도장이 반복되지 않게 한다.
+	pool.full_size = Vector2(rng.randf_range(1.75,3.55),rng.randf_range(0.95,2.05))
 	pool.rings.resize(16)
 	pool.rings.fill(Vector3(0,0,2))
 	var plane := PlaneMesh.new()
@@ -113,6 +117,7 @@ func add_pool(center: Vector2) -> void:
 	surface.material_override.set_shader_parameter("seed",pool.seed)
 	surface.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	surface.position = Vector3(center.x,0.003,center.y)
+	surface.rotation.y = rng.randf_range(-0.62,0.62)
 	surface.visible = false
 	add_child(surface)
 	pools.append(pool)

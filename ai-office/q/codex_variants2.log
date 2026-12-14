@@ -1,0 +1,2988 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a274b0-441f-7d53-9295-01c16c048fff
+--------
+user
+대표님 지시: 동물마다 모습을 늘리기. "우리 게임은 다다익선".
+지금 손님 50칸(shop3d/regulars.gd NAMES): 강아지·고양이 5가지, 사자 3가지, 대부분 2가지, 닭·흰 오리·청둥오리 1가지.
+할 일: 모든 동물을 최소 4가지 모습으로 늘리기 (이미 5가지인 강아지·고양이는 6가지 이상으로 더).
+지난번 규칙 그대로 (대표님 말씀 인용): "색이 다양한 애들이면 색을 다양하게 하고 그럴 수 없능 애들이면 옷을 바꿔라 ... 크기도 좀 조절 ... 색 바꿨다고 옷 안 바꾸지말고."
+- 실제로 있는 털색만 (초록 사자 금지). 색이 정해진 동물은 옷만. 모든 변형은 옷도 다르게. 크기 조금씩.
+- 닭: 흰 닭·갈색 닭 등 실제 색, 오리·청둥오리는 옷으로.
+- 변형마다 도감 한 칸, 귀여운 한국어 이름 따로(겹치지 않게), 도감 얼굴 사진도 그 모습으로.
+- 모델 파일 늘리지 말고 재질 색·옷 조각 바꾸기 위주. 기존 모양 규칙(병아리 배낭 등) 유지, 뼈대 없음.
+지시에 없는 변경 금지. 끝나면 전체 손님 모습 한눈에 보는 렌더 outputs/variants2.png, 단골 도감 칸 수 보고, 웹 빌드(프리셋 Web → web/index.html).
+
+codex
+먼저 손님 목록과 모델·도감이 연결되는 방식을 확인한 뒤, 기존 모양 규칙을 유지하면서 변형을 추가하겠습니다. 전체 렌더와 웹 빌드까지 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; Get-Content shop3d/regulars.gd -Encoding UTF8 | Select-Object -First 100; rg -l 'variant|Regulars' -g '*.gd'; Get-Command godot*; Get-ChildItem -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1962ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/index.html
+ M ../ai-office/log.jsonl
+ M ../ai-office/office.js
+ M ../ai-office/server.js
+ M ../ai-office/status.json
+ M export_presets.cfg
+ M main.gd
+ M shop3d/art_button.gd
+ M shop3d/blanket.gdshader
+ M shop3d/courier.glb
+ M shop3d/decor.gd
+ M shop3d/delivery.gd
+ M shop3d/layout.gd
+ M shop3d/models/bear.glb
+ M shop3d/models/candy.glb
+ M shop3d/models/drink.glb
+ M shop3d/models/eraser.glb
+ M shop3d/models/icecream.glb
+ M shop3d/models/note.glb
+ M shop3d/models/pen.glb
+ M shop3d/models/penguin.glb
+ M shop3d/models/ramen.glb
+ M shop3d/models/snack.glb
+ M shop3d/paw.gdshader
+ M shop3d/puddle.gdshader
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/snow.gdshaderinc
+ M shop3d/walk.gd
+ M shop3d/weather.gd
+ M tools/build_guests.py
+?? ../ai-office/img/1797212800097_blender_ui_compare.png
+?? ../ai-office/img/1797213166680_blender_ui_game.png
+?? ../ai-office/img/1797213474746_blender_menu.png
+?? ../ai-office/img/1797214163776_penguin_beak.png
+?? ../ai-office/img/1797214163836_bags_check.png
+?? ../ai-office/img/1797214376470_raccoon_arm.png
+?? ../ai-office/img/1797215612589_sidewalk.png
+?? ../ai-office/img/1797216058318_products.png
+?? ../ai-office/img/1797216500121_order_icons.png
+?? ../ai-office/img/1797217209152_free_slots.png
+?? ../ai-office/img/1797217209208_need_shelf.png
+?? ../ai-office/img/1797250085862_regulars.png
+?? ../ai-office/img/1797251599148_variants.png
+?? ../ai-office/img/1797251599196_order_panel.png
+?? ../ai-office/img/1797251599248_research.png
+?? ../ai-office/img/1797251599296_new_items.png
+?? ../ai-office/img/1797251599344_menu_moved.png
+?? ../ai-office/img/1797251779706_research_decor.png
+?? ../ai-office/img/1797252866108_sidewalk2.png
+?? ../ai-office/img/1797253752133_queue.png
+?? ../ai-office/q/codex_blender_ui.log
+?? ../ai-office/q/codex_blender_ui.txt
+?? ../ai-office/q/codex_blender_ui2.log
+?? ../ai-office/q/codex_blender_ui2.txt
+?? ../ai-office/q/codex_blender_ui2_a.txt
+?? ../ai-office/q/codex_blender_ui_a.txt
+?? ../ai-office/q/codex_fly.log
+?? ../ai-office/q/codex_fly.txt
+?? ../ai-office/q/codex_fly2.log
+?? ../ai-office/q/codex_fly2.txt
+?? ../ai-office/q/codex_fly2_a.txt
+?? ../ai-office/q/codex_fly_a.txt
+?? ../ai-office/q/codex_free_slots.log
+?? ../ai-office/q/codex_free_slots.txt
+?? ../ai-office/q/codex_free_slots_a.txt
+?? ../ai-office/q/codex_measure.log
+?? ../ai-office/q/codex_measure.txt
+?? ../ai-office/q/codex_measure_a.txt
+?? ../ai-office/q/codex_menu_move.log
+?? ../ai-office/q/codex_menu_move.txt
+?? ../ai-office/q/codex_menu_move_a.txt
+?? ../ai-office/q/codex_menu_panel.log
+?? ../ai-office/q/codex_menu_panel.txt
+?? ../ai-office/q/codex_menu_panel_a.txt
+?? ../ai-office/q/codex_new_items.log
+?? ../ai-office/q/codex_new_items.txt
+?? ../ai-office/q/codex_new_items_a.txt
+?? ../ai-office/q/codex_no_shop.log
+?? ../ai-office/q/codex_no_shop.txt
+?? ../ai-office/q/codex_no_shop_a.txt
+?? ../ai-office/q/codex_nowarehouse.txt
+?? ../ai-office/q/codex_order_icons.log
+?? ../ai-office/q/codex_order_icons.txt
+?? ../ai-office/q/codex_order_icons_a.txt
+?? ../ai-office/q/codex_order_panel.log
+?? ../ai-office/q/codex_order_panel.txt
+?? ../ai-office/q/codex_order_panel_a.txt
+?? ../ai-office/q/codex_penguin.log
+?? ../ai-office/q/codex_penguin.txt
+?? ../ai-office/q/codex_penguin2.log
+?? ../ai-office/q/codex_penguin2.txt
+?? ../ai-office/q/codex_penguin2_a.txt
+?? ../ai-office/q/codex_penguin_a.txt
+?? ../ai-office/q/codex_products.txt
+?? ../ai-office/q/codex_queue_fix.log
+?? ../ai-office/q/codex_queue_fix.txt
+?? ../ai-office/q/codex_queue_fix_a.txt
+?? ../ai-office/q/codex_raccoon.log
+?? ../ai-office/q/codex_raccoon.txt
+?? ../ai-office/q/codex_raccoon_a.txt
+?? ../ai-office/q/codex_regulars.log
+?? ../ai-office/q/codex_regulars.txt
+?? ../ai-office/q/codex_regulars_a.txt
+?? ../ai-office/q/codex_research.log
+?? ../ai-office/q/codex_research.txt
+?? ../ai-office/q/codex_research_a.txt
+?? ../ai-office/q/codex_rigging.txt
+?? ../ai-office/q/codex_sidewalk.log
+?? ../ai-office/q/codex_sidewalk.txt
+?? ../ai-office/q/codex_sidewalk2.log
+?? ../ai-office/q/codex_sidewalk2.txt
+?? ../ai-office/q/codex_sidewalk2_a.txt
+?? ../ai-office/q/codex_sidewalk_a.txt
+?? ../ai-office/q/codex_text_min.log
+?? ../ai-office/q/codex_text_min.txt
+?? ../ai-office/q/codex_text_min_a.txt
+?? ../ai-office/q/codex_variants.log
+?? ../ai-office/q/codex_variants.txt
+?? ../ai-office/q/codex_variants2.log
+?? ../ai-office/q/codex_variants2.txt
+?? ../ai-office/q/codex_variants2_a.txt
+?? ../ai-office/q/codex_variants_a.txt
+?? ../ai-office/q/codex_wh_prod.log
+?? ../ai-office/q/codex_wh_prod.txt
+?? ../ai-office/q/codex_wh_prod_a.txt
+?? ../ai-office/q/run_one.sh
+?? ../ai-office/q/run_queue.sh
+?? ../ai-office/q/run_queue2.sh
+?? ../ai-office/q/run_queue3.sh
+?? ../ai-office/todo.json
+?? art/blender_ui/
+?? art/regulars/
+?? docs/gemini_plan_2026-12-14.md
+?? outputs/bags_check.png
+?? outputs/bags_check.png.import
+?? outputs/blender_menu.png
+?? outputs/blender_menu.png.import
+?? outputs/blender_ui_compare.png
+?? outputs/blender_ui_compare.png.import
+?? outputs/blender_ui_game.png
+?? outputs/blender_ui_game.png.import
+?? outputs/fly_coin.png
+?? outputs/fly_coin.png.import
+?? outputs/free_slots.png
+?? outputs/free_slots.png.import
+?? outputs/measure.md
+?? outputs/menu_moved.png
+?? outputs/menu_moved.png.import
+?? outputs/need_shelf.png
+?? outputs/need_shelf.png.import
+?? outputs/new_items.png
+?? outputs/new_items.png.import
+?? outputs/order_icons.png
+?? outputs/order_icons.png.import
+?? outputs/order_panel.png
+?? outputs/order_panel.png.import
+?? outputs/penguin.blend
+?? outputs/penguin_beak.png
+?? outputs/penguin_beak.png.import
+?? outputs/penguin_before_after.png
+?? outputs/penguin_before_after.png.import
+?? outputs/products.blend
+?? outputs/products.png
+?? outputs/products.png.import
+?? outputs/queue.png
+?? outputs/raccoon_arm.png
+?? outputs/raccoon_arm.png.import
+?? outputs/regulars.png
+?? outputs/regulars.png.import
+?? outputs/research.png
+?? outputs/research.png.import
+?? outputs/research_decor.png
+?? outputs/sidewalk.png
+?? outputs/sidewalk.png.import
+?? outputs/sidewalk2.png
+?? outputs/sidewalk2_after.png
+?? outputs/sidewalk2_before.png
+?? outputs/variants.png
+?? outputs/variants.png.import
+?? shop3d/guest_coat.gdshader
+?? shop3d/guest_coat.gdshader.uid
+?? shop3d/guest_variants.gd
+?? shop3d/guest_variants.gd.uid
+?? shop3d/models/boardgame.glb
+?? shop3d/models/boardgame.glb.import
+?? shop3d/models/cardpack.glb
+?? shop3d/models/cardpack.glb.import
+?? shop3d/models/duck.glb
+?? shop3d/models/duck.glb.import
+?? shop3d/models/hen.glb
+?? shop3d/models/hen.glb.import
+?? shop3d/models/mechpencil.glb
+?? shop3d/models/mechpencil.glb.import
+?? shop3d/models/melodica.glb
+?? shop3d/models/melodica.glb.import
+?? shop3d/models/rccar.glb
+?? shop3d/models/rccar.glb.import
+?? shop3d/models/recorder.glb
+?? shop3d/models/recorder.glb.import
+?? shop3d/models/soccerball.glb
+?? shop3d/models/soccerball.glb.import
+?? shop3d/models/top.glb
+?? shop3d/models/top.glb.import
+?? shop3d/models/xylophone.glb
+?? shop3d/models/xylophone.glb.import
+?? shop3d/regulars.gd
+?? shop3d/regulars.gd.uid
+?? slot_capture.gd
+?? slot_capture.gd.uid
+?? slot_capture.tscn
+?? tools/measure.gd
+?? tools/measure.gd.uid
+?? tools/render_variants.gd
+?? tools/render_variants.gd.uid
+?? tools/render_variants.py
+?? ../work/check_street.gd
+extends ColorRect
+
+const NAMES := {
+	"rabbit":"토리", "bear":"곰돌", "penguin":"팽이", "turtle":"꼬북",
+	"chick":"삐약이", "dog":"초코", "gcat":"보리", "hamster":"콩알",
+	"wdog":"두부", "wcat":"설이", "sheep":"몽실", "deer":"밤비",
+	"tiger":"호야", "lion":"갈기", "elephant":"코코", "cheetah":"점박이",
+	"horse":"말랑", "otter":"수리", "seaotter":"해리", "fennec":"모래",
+	"arcticfox":"눈송이", "pig":"꿀이",
+	"hen":"꼬꼬", "duck":"꽥이", "mallard":"청이",
+	"spotdog":"바둑이", "blackdog":"까망이", "blackcat":"깜냥",
+	"ginger":"치즈", "creamcat":"귤떡", "lion_sky":"하늘", "lion_mint":"풀잎",
+	"rabbit_ash":"솜이", "rabbit_cocoa":"밤톨", "bear_trip":"도토리",
+	"penguin_snow":"빙수", "turtle_tea":"녹차", "chick_trip":"쫑이",
+	"hamster_milk":"크림", "sheep_mocha":"모카", "deer_plum":"자두",
+	"tiger_trip":"범이", "elephant_sun":"햇살", "cheetah_run":"번개",
+	"horse_ash":"은별", "otter_sea":"파도", "seaotter_rose":"꽃비",
+	"fennec_trip":"노을", "arcticfox_berry":"딸기", "pig_ink":"먹물"
+}
+
+var total: Label
+var scroll := ScrollContainer.new()
+var grid := GridContainer.new()
+
+func setup(sim) -> void:
+	hide()
+	theme = sim.mode_btn.theme
+	color = Color("31203580")
+	size = Vector2(360, sim.SH)
+	var height := minf(462, sim.SH - sim.SAFE - 24)
+	var board: TextureRect = sim._art(self, "menu_panel", Rect2(13, maxf(sim.SAFE, (sim.SH-height)/2), 334, height))
+	total = sim._caption(board, "", Rect2(0, 18, 334, 36), 19)
+	var close := Button.new()
+	close.flat = true
+	close.position = Vector2(278, 18)
+	close.size = Vector2(38, 38)
+	sim._icon(close, "close", 4, 4, 30)
+	close.pressed.connect(hide)
+	board.add_child(close)
+
+	scroll.position = Vector2(20, 59)
+	scroll.size = Vector2(296, height - 86)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var bar := scroll.get_v_scroll_bar()
+	var track: StyleBoxFlat = sim._sbox("efdbb7", "efdbb7", 0, 4)
+	track.set_content_margin_all(3)
+	bar.add_theme_stylebox_override("scroll", track)
+	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		var style: StyleBoxFlat = sim._sbox("c68b57", "c68b57", 0, 4)
+		style.set_content_margin_all(4)
+		bar.add_theme_stylebox_override(state, style)
+	board.add_child(scroll)
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 7)
+	grid.add_theme_constant_override("v_separation", 10)
+	scroll.add_child(grid)
+
+func open(sim) -> void:
+	refresh(sim)
+	scroll.scroll_vertical = 0
+	show()
+
+func refresh(sim) -> void:
+	var count := 0
+	for i in sim.GUESTS.size():
+		var id: String = sim.GUESTS[i]
+		var known: bool = sim.purchases.get(id, 0) >= sim.REGULAR_AT
+		if known: count += 1
+		if i == grid.get_child_count():
+			grid.add_child(_card(sim, id, known))
+		elif known and not grid.get_child(i).get_meta("known"):
+			var locked := grid.get_child(i)
+			locked.replace_by(_card(sim, id, true))
+			locked.queue_free()
+	total.text = "단골 %d / %d" % [count, sim.GUESTS.size()]
+
+func _card(sim, id: String, known: bool) -> Panel:
+	var frame := Panel.new()
+	frame.set_meta("known", known)
+	frame.custom_minimum_size = Vector2(90, 116)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_theme_stylebox_override("panel", sim._soft("fffaf0","daa66b",10))
+	var photo := Panel.new()
+	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	photo.position = Vector2(3,3)
+	photo.size = Vector2(84,84)
+	photo.add_theme_stylebox_override("panel", sim._sbox("ffe6ae" if known else "f1dfc3","e6c699",1,8))
+	frame.add_child(photo)
+	if known:
+		var face := TextureRect.new()
+		face.texture = load("res://art/regulars/"+id+".png")
+		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		face.position = Vector2(2,3)
+		face.size = Vector2(80,80)
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		photo.add_child(face)
+	else:
+		var mark: Label = sim._caption(photo, "?", Rect2(0,0,84,84), 36)
+		mark.add_theme_color_override("font_color", Color("ba9166"))
+		mark.add_theme_color_override("font_outline_color", Color("ba9166"))
+.godot
+art
+docs
+fonts
+gumeong-iso
+outputs
+shop3d
+tools
+web
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+slot_capture.gd
+slot_capture.gd.uid
+slot_capture.tscn
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/regulars.gd -Encoding UTF8 -TotalCount 12; Get-ChildItem tools -Name; Get-ChildItem shop3d -Filter *.gd | Select-String 'lion_sky|GUESTS :=|VARIANTS'; Get-Content ../ai-office/q/codex_variants_a.txt -Encoding UTF8 -Tail 10; Get-ChildItem C:\\Users\\jjh45\\Downloads -Filter '*godot*' -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 289ms:
+extends ColorRect
+
+const NAMES := {
+	"rabbit":"토리", "bear":"곰돌", "penguin":"팽이", "turtle":"꼬북",
+	"chick":"삐약이", "dog":"초코", "gcat":"보리", "hamster":"콩알",
+	"wdog":"두부", "wcat":"설이", "sheep":"몽실", "deer":"밤비",
+	"tiger":"호야", "lion":"갈기", "elephant":"코코", "cheetah":"점박이",
+	"horse":"말랑", "otter":"수리", "seaotter":"해리", "fennec":"모래",
+	"arcticfox":"눈송이", "pig":"꿀이",
+	"hen":"꼬꼬", "duck":"꽥이", "mallard":"청이",
+	"spotdog":"바둑이", "blackdog":"까망이", "blackcat":"깜냥",
+	"ginger":"치즈", "creamcat":"귤떡", "lion_sky":"하늘", "lion_mint":"풀잎",
+bottom_bar_fix.png
+bottom_bar_fix.png.import
+build_guests.py
+build_yard.py
+cap.gd
+cap.gd.uid
+cap_gemini.gd
+cap_gemini.gd.uid
+cap_menu.gd
+cap_menu.gd.uid
+cap_order.gd
+cap_order.gd.uid
+cap_stock.gd
+cap_stock.gd.uid
+cap_street.gd
+cap_street.gd.uid
+cap_yard.gd
+cap_yard.gd.uid
+cut.gd
+cut.gd.uid
+cut_hud.py
+cut_out.py
+cut_road.py
+measure.gd
+measure.gd.uid
+order_title_fix.png
+order_title_fix.png.import
+prepare_gemini.gd
+prepare_gemini.gd.uid
+preview.png
+preview.png.import
+preview_hud.png
+preview_hud.png.import
+preview_out.png
+preview_out.png.import
+preview_road.png
+preview_road.png.import
+preview_small.png
+preview_small.png.import
+preview_stock.png
+preview_stock.png.import
+preview_stock2.png
+preview_stock2.png.import
+preview_ui.png
+preview_ui.png.import
+render_products.gd
+render_products.gd.uid
+render_variants.gd
+render_variants.gd.uid
+render_variants.py
+run.log
+serve_web.js
+street_view.png
+street_view.png.import
+sz_menu.gd
+sz_menu.gd.uid
+test_day.gd
+test_day.gd.uid
+test_decor.gd
+test_decor.gd.uid
+test_editcam.gd
+test_editcam.gd.uid
+test_layout_nav.gd
+test_layout_nav.gd.uid
+test_weather.gd
+test_weather.gd.uid
+top_menu_fix.png
+top_menu_fix.png.import
+
+shop3d\guest_variants.gd:13:	"lion_sky":["lion",0.76,"cap",{"B73849":"3176AC","F17852":"9DE1E0"},"327FC0"],
+shop3d\regulars.gd:12:	"ginger":"치즈", "creamcat":"귤떡", "lion_sky":"하늘", "lion_mint":"풀잎",
+shop3d\shop.gd:137:const Variants = preload("res://shop3d/guest_variants.gd")
+shop3d\shop.gd:140:	var id := Variants.model_id(guest_id)
+shop3d\shop.gd:144:	Variants.dress(instance, guest_id)
+shop3d\shop.gd:412:			preload("res://shop3d/walk.gd").new().bind(actors[id],Variants.model_id(cu.animal))
+shop3d\shop.gd:414:			actors[id].scale = Vector3.ONE * Variants.size_for(cu.animal)
+shop3d\simulation.gd:3:var GUESTS := preload("res://shop3d/regulars.gd").NAMES.keys()
+shop3d\simulation.gd:187:	var species := preload("res://shop3d/guest_variants.gd").model_id(cu.animal)
+- 강아지 4종, 고양이 5종을 포함해 현실적인 털색과 다양한 의상, 크기 차이를 적용했습니다.
+- 사자·호랑이·펭귄은 기존 털색을 유지하고 의상을 변경했습니다.
+- 닭, 흰 오리, 청둥오리를 추가했습니다. 기존과 동일하게 뼈대 없이 조각별로 움직입니다.
+- 모든 손님에게 개별 이름, 도감 사진, 구매 기록을 적용했습니다. 새 모델 파일은 2개만 추가했습니다.
+
+![동물 변형 비교 렌더](outputs/variants.png)
+
+[비교 렌더 원본](outputs/variants.png) · [웹 빌드](web/index.html)
+
+50명 전원의 움직임, 단골 등록, 저장·복원 테스트와 Web 프리셋 빌드를 완료했습니다. 다만 Chrome 그래픽 프로세스 실행 제한으로 실제 브라우저 플레이까지는 확인하지 못했습니다.
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64.exe.zip
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/guest_variants.gd,tools/render_variants.gd,tools/render_variants.py -Encoding UTF8; Get-Content export_presets.cfg -TotalCount 18; Get-Command python' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1800ms:
+extends RefCounted
+
+# Keys are permanent purchase IDs. The model's material names are sRGB hex codes.
+const LOOKS := {
+	"hen":["hen",0.84,"",{}],
+	"duck":["duck",0.76,"",{}],
+	"mallard":["duck",0.82,"cap",{"FFFEF6":"166856","FFF9ED":"89482F","FFF7E2":"A39683","FFEAC3":"374D95","FFF2DC":"313237","FFAB28":"FFCA37","335C9C":"9C5036","ED4C3C":"E6A030"},"C28A49"],
+	"spotdog":["dog",0.78,"bib",{"3368B3":"E7A438","E9AD69":"FFFAED","A55B36":"38343D"},"307C86"],
+	"blackdog":["wdog",0.87,"scarf",{"304776":"397D80","203056":"E0AA45","FFFAEA":"393740","E5C9B1":"272531"},"FF7854"],
+	"blackcat":["wcat",0.77,"bow",{"FFF4E6":"3B3944","BD3635":"7E64B2","AE202A":"AE8AD0"},"FFC446"],
+	"ginger":["gcat",0.8,"beret",{"A1A3AE":"F6A144","535565":"BB5524","E983A4":"249689","FFC2D6":"94DDC2","B93868":"186260","C53268":"FFBF45","FFABBF":"FFEA94"},"197D77"],
+	"creamcat":["wcat",0.86,"scarf",{"FFF4E6":"F49A42","BD3635":"4169A5","AE202A":"87B6DE"},"ED6060"],
+	"lion_sky":["lion",0.76,"cap",{"B73849":"3176AC","F17852":"9DE1E0"},"327FC0"],
+	"lion_mint":["lion",0.87,"bib",{"B73849":"F9DA81","F17852":"FEFBDE"},"208676"],
+	"rabbit_ash":["rabbit",0.75,"bow",{"FFF4EA":"ADA7A5","DE6159":"5997BD"},"EF6380"],
+	"rabbit_cocoa":["rabbit",0.86,"bib",{"FFF4EA":"B37B57","DE6159":"FFCC62"},"914963"],
+	"bear_trip":["bear",0.88,"cap",{"78C6F3":"4A9569","BB3347":"F59135","9F283B":"C36029"},"F5AE37"],
+	"penguin_snow":["penguin",0.77,"scarf",{},"DB394B"],
+	"turtle_tea":["turtle",0.79,"beret",{"D4AF78":"538D87","9A6841":"275D63"},"864B39"],
+	"chick_trip":["chick",0.72,"scarf",{"BE2238":"285795","F44338":"5DB5D8","E32A31":"4388CC"},"31928A"],
+	"hamster_milk":["hamster",0.71,"cap",{"DF9245":"F5DFB5","309457":"D46348","338451":"AC3426"},"B03F33"],
+	"sheep_mocha":["sheep",0.78,"bow",{"FFF7E7":"78503E","CE6895":"507BA0","FFBACA":"A7DAED","B12C66":"284B75"},"F9B64D"],
+	"deer_plum":["deer",0.76,"scarf",{"317B61":"85467B","91CC94":"E698B7"},"F9C965"],
+	"tiger_trip":["tiger",0.88,"cap",{"235594":"35765B","72C4EF":"9BCE79"},"368866"],
+	"elephant_sun":["elephant",0.77,"beret",{"347FA7":"D56843","69C9CD":"FFBC5B","225983":"AB3A2E"},"E8A239"],
+	"cheetah_run":["cheetah",0.79,"cap",{"168C87":"B33751","FF774B":"FFCF78"},"AC335C"],
+	"horse_ash":["horse",0.88,"scarf",{"D99154":"D6D2CE","693929":"524752","75402C":"70616A","854B32":"726674","477CA6":"33554C","FFCC46":"719989","86B3D1":"66967B"},"C94342"],
+	"otter_sea":["otter",0.76,"beret",{"263D6B":"2C8A8B","204577":"216868","375683":"59B3AC"},"276880"],
+	"seaotter_rose":["seaotter",0.88,"bow",{"476F99":"A95772","63BDAF":"ED9D9C","709AC2":"E88B89"},"993D69"],
+	"fennec_trip":["fennec",0.78,"scarf",{"C8B37A":"658791","9C804A":"3B6674","DECA93":"97BABD","EDD39A":"ABCED3"},"D75C36"],
+	"arcticfox_berry":["arcticfox",0.86,"beret",{"539CD9":"CE5261","81C4F4":"EF9895","2C456C":"753051","415E85":"932E54"},"A93650"],
+	"pig_ink":["pig",0.77,"cap",{"FFACA9":"51444A","FF9397":"57454A","D84249":"395C98","E66459":"64AFB2","FF7570":"739CD6"},"368B97"]
+}
+
+static func model_id(id: String) -> String:
+	return LOOKS[id][0] if LOOKS.has(id) else id
+
+static func size_for(id: String) -> float:
+	if LOOKS.has(id): return LOOKS[id][1]
+	return 0.67 if id in ["chick","hamster"] else 0.83
+
+static func dress(actor: Node3D, id: String) -> void:
+	if not LOOKS.has(id): return
+	var look: Array = LOOKS[id]
+	var colors: Dictionary = look[3]
+	for part in actor.get_children():
+		if not part is MeshInstance3D: continue
+		for i in part.mesh.get_surface_count():
+			var source: Material = part.mesh.surface_get_material(i)
+			var key := source.resource_name
+			if not colors.has(key): continue
+			if part.name == &"Body" and ((id == "spotdog" and key == "E9AD69") or (id == "creamcat" and key == "FFF4E6")):
+				var coat := ShaderMaterial.new()
+				coat.shader = preload("res://shop3d/guest_coat.gdshader")
+				coat.set_shader_parameter("base",Color(colors[key]))
+				coat.set_shader_parameter("spotted",id == "spotdog")
+				coat.set_shader_parameter("patch_color",Color("393640" if id == "spotdog" else "FFF9ED"))
+				part.set_surface_override_material(i,coat)
+			else:
+				var mat: StandardMaterial3D = source.duplicate()
+				mat.albedo_color = Color(colors[key])
+				part.set_surface_override_material(i,mat)
+	if look[2] != "":
+		accessory(actor,look[2],look[4],look[0])
+
+static func piece(parent: Node3D, color: String, pos: Vector3, radii: Vector3, tilt := 0.0) -> void:
+	var node := MeshInstance3D.new()
+	var mesh := SphereMesh.new()
+	mesh.radial_segments = 24
+	mesh.rings = 12
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(color)
+	mesh.material = mat
+	node.mesh = mesh
+	node.position = pos
+	node.rotation.z = tilt
+	node.scale = radii * 2
+	parent.add_child(node)
+
+static func accessory(actor: Node3D, style: String, color: String, kind: String) -> void:
+	var item := Node3D.new()
+	item.name = style
+	actor.add_child(item)
+	match style:
+		"cap","beret":
+			item.position = Vector3(-0.13,3.12 if kind=="lion" else 2.77,0.13)
+			item.rotation.z = 0.15
+			piece(item,color,Vector3.ZERO,Vector3(.585,.255,.535))
+			piece(item,color,Vector3(0,.257,0),Vector3(.084,.078,.084))
+			if style == "cap":
+				piece(item,color,Vector3(0,-.096,.408),Vector3(.535,.057,.422))
+				piece(item,"FFF2C2",Vector3(0,.044,.519),Vector3(.114,.099,.029))
+		"scarf":
+			piece(item,color,Vector3(0,1.015,0),Vector3(.693,.15,.619))
+			piece(item,color,Vector3(.235,.761,.54),Vector3(.125,.304,.068),.28)
+			piece(item,"FFE9AE",Vector3(.297,.585,.574),Vector3(.116,.032,.042),.28)
+		"bow":
+			item.position = Vector3(.43,2.75,.75) if kind == "sheep" else Vector3(.54,2.623,.472)
+			item.rotation.z = -.32
+			for s in [-1,1]:
+				piece(item,color,Vector3(s*.168,0,0),Vector3(.179,.16,.104),s*.32)
+			piece(item,"FFE0A0",Vector3(0,0,.063),Vector3(.098,.104,.086))
+		"bib":
+			piece(item,color,Vector3(0,.56,0),Vector3(.63,.35,.565))
+			for s in [-1,1]:
+				piece(item,color,Vector3(s*.272,.923,.461),Vector3(.075,.302,.061),-s*.28)
+				piece(item,"FFCA59",Vector3(s*.24,.835,.546),Vector3(.05,.05,.03))
+			piece(item,color,Vector3(0,.65,.505),Vector3(.362,.292,.076))
+			piece(item,"FFE7AC",Vector3(0,.629,.578),Vector3(.178,.105,.03))
+extends SceneTree
+const Looks = preload("res://shop3d/guest_variants.gd")
+const Names = preload("res://shop3d/regulars.gd").NAMES
+
+func _initialize():
+	if 'sheet' in OS.get_cmdline_user_args():
+		compose()
+	else:
+		run.call_deferred()
+
+func run():
+	var data := {}
+	var names := {}
+	for id in Names:
+		assert(not names.has(Names[id]))
+		names[Names[id]] = true
+		var kind := Looks.model_id(id)
+		var a: Node3D = load("res://shop3d/models/"+kind+".glb").instantiate()
+		Looks.dress(a,id)
+		root.add_child(a)
+		var colors := {}
+		var pieces := []
+		for m in a.find_children("*","MeshInstance3D",true,false):
+			if m.mesh is SphereMesh:
+				var t: Transform3D = m.global_transform
+				var r := t.basis.get_scale()*.5
+				pieces.append([m.mesh.material.albedo_color.to_html(false), t.origin.x,-t.origin.z,t.origin.y,r.x,r.z,r.y,atan2(t.basis.x.y,t.basis.x.x)])
+			else:
+				for i in m.mesh.get_surface_count():
+					var mat = m.get_surface_override_material(i)
+					if mat:
+						var key = m.mesh.surface_get_material(i).resource_name
+						colors[key] = Looks.LOOKS[id][3][key]
+		if Looks.LOOKS.has(id):
+			assert(colors.size()==Looks.LOOKS[id][3].size(),id)
+		data[id] = [kind,Looks.size_for(id),colors,pieces]
+		if a.has_node("Tail"):
+			preload("res://shop3d/tail_motion.gd").new().attach(a,kind)
+		var walk := preload("res://shop3d/walk.gd").new()
+		walk.bind(a,kind)
+		walk.advance(.24,.1)
+		assert(walk.feet.size()==2)
+		if kind in ["hen","duck"]:
+			assert(walk.arms.size()==2 and walk.torso.has_node("TailPivot/Tail"))
+			assert(walk.arms[0].rotation.x != 0 and walk.feet[0].position != walk.rest[0])
+		a.free()
+	var out := FileAccess.open("res://.godot/looks.json",FileAccess.WRITE)
+	out.store_string(JSON.stringify(data))
+	print("Checked ",names.size()," guests")
+	quit()
+
+func compose():
+	var sheet := Image.create_empty(1600,1280,false,Image.FORMAT_RGBA8)
+	var rows = JSON.parse_string(FileAccess.get_file_as_string("res://.godot/rows.json"))
+	for row in rows.size():
+		sheet.fill_rect(Rect2i(0,row*320,1600,320),Color(["FFEDD3","E0F2EE","FFE0D6","DAEBF8"][row]))
+		for col in rows[row].size():
+			var pic = Image.load_from_file("res://.godot/"+rows[row][col]+".png")
+			sheet.blend_rect(pic,Rect2i(0,0,320,320),Vector2i((5-rows[row].size())*160+col*320,row*320))
+	sheet.save_png("res://outputs/variants.png")
+	quit()
+
+import bpy as b, os
+from mathutils import Vector
+b.ops.wm.read_factory_settings(use_empty=True)
+s=b.context.scene
+s.render.engine='CYCLES'
+s.cycles.samples=14
+s.cycles.use_denoising=True
+s.render.resolution_x=s.render.resolution_y=256
+s.render.resolution_percentage=100
+s.render.film_transparent=True
+s.render.image_settings.color_mode='RGBA'
+s.view_settings.view_transform='Standard'
+s.world=b.data.worlds.new('fill')
+s.world.color=(.48,.46,.45)
+b.ops.object.camera_add()
+cam=s.camera=b.context.object
+cam.data.type='ORTHO'
+cam.rotation_euler=(1.570796,0,0)
+for pos,power,size,color in [((-3,-4,6),410,4,(1,.94,.86)),((3,-3,3),135,4,(.88,.94,1)),((0,3,5),360,3,(1,.89,.72))]:
+ b.ops.object.light_add(type='AREA',location=pos)
+ l=b.context.object
+ l.rotation_euler=(Vector((0,0,1.5))-l.location).to_track_quat('-Z','Y').to_euler()
+ l.data.energy=power
+ l.data.size=size
+ l.data.color=color
+
+# Run tools/render_variants.gd in Godot first to get the in-game material overrides
+# and accessory transforms, then Blender -b -P tools/render_variants.py.
+import json,sys
+from pathlib import Path
+data=json.loads(Path('.godot/looks.json').read_text())
+rows=[['spotdog','dog','wdog','blackdog'],['blackcat','wcat','ginger','creamcat','gcat'],
+      ['lion','lion_sky','lion_mint'],['chick','hen','duck','mallard']]
+def rgb(c):
+ return [((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(c)]+[1]
+
+def paint(m,c,pattern=None):
+ m.use_nodes=True
+ tree=m.node_tree
+ socket=tree.nodes.get('Principled BSDF').inputs['Base Color']
+ socket.default_value=rgb(c)
+ if not pattern:return
+ # Mirror guest_coat.gdshader in Blender object space (X, -Z, Y).
+ def op(operation,*args):
+  node=tree.nodes.new('ShaderNodeMath')
+  node.operation=operation
+  for i,v in enumerate(args):
+   if isinstance(v,(float,int)):node.inputs[i].default_value=v
+   else:tree.links.new(v,node.inputs[i])
+  return node.outputs[0]
+ split=tree.nodes.new('ShaderNodeSeparateXYZ')
+ tree.links.new(tree.nodes.new('ShaderNodeTexCoord').outputs['Object'],split.inputs[0])
+ x,z,y=split.outputs
+ if pattern=='spotdog':
+  def sq(v,center,r):return op('POWER',op('ABSOLUTE',op('DIVIDE',op('SUBTRACT',v,center),r)),2)
+  def spot(a,h,w,r):return op('LESS_THAN',op('ADD',sq(x,a,w),sq(y,h,r)),1)
+  mask=op('MAXIMUM',spot(-.46,2.04,.43,.46),spot(.91,2.47,.42,.49))
+  patch='393640'
+ else:
+  t=op('MINIMUM',1,op('MAXIMUM',0,op('DIVIDE',op('SUBTRACT',-.35,z),.37)))
+  f=op('MULTIPLY',op('MULTIPLY',t,t),op('SUBTRACT',3,op('MULTIPLY',2,t)))
+  a=op('MULTIPLY',op('ADD',x,.04),3.7)
+  blaze=op('MULTIPLY',.69,op('EXPONENT',op('MULTIPLY',-1,op('MULTIPLY',a,a))))
+  mask=op('LESS_THAN',y,op('ADD',1.62,op('MULTIPLY',blaze,f)))
+  patch='FFF9ED'
+ mix=tree.nodes.new('ShaderNodeMixRGB')
+ tree.links.new(mask,mix.inputs[0])
+ mix.inputs[1].default_value=rgb(c)
+ mix.inputs[2].default_value=rgb(patch)
+ tree.links.new(mix.outputs[0],socket)
+
+for id,(kind,size,colors,pieces) in data.items():
+ compare=any(id in row for row in rows)
+ if kind==id and not compare:continue
+ if '--' in sys.argv and id not in sys.argv[sys.argv.index('--')+1:]:continue
+ b.ops.import_scene.gltf(filepath=os.path.abspath('shop3d/models/'+kind+'.glb'))
+ objs=list(b.context.selected_objects)
+ body=next(o for o in objs if o.name.startswith('Body'))
+ for o in objs:
+  if o.type!='MESH':continue
+  for slot in o.material_slots:
+   key=slot.material.name.split('.')[0]
+   if key in colors:
+    pattern=id if o==body and (id,key) in [('spotdog','E9AD69'),('creamcat','FFF4E6')] else None
+    slot.material=slot.material.copy()
+    paint(slot.material,colors[key],pattern)
+ for c,x,y,z,w,d,h,tilt in pieces:
+  b.ops.mesh.primitive_uv_sphere_add(segments=24,ring_count=14,location=(x,y,z))
+  o=b.context.object
+  o.scale=(w,d,h)
+  o.rotation_euler.y=-tilt
+  b.ops.object.shade_smooth()
+  m=b.data.materials.new('cloth')
+  paint(m,c)
+  o.data.materials.append(m)
+  objs.append(o)
+ b.context.view_layer.update()
+ if id!=kind or id in ['hen','duck']:
+  pts=[o.matrix_world@v.co for o in [body]+(objs[-len(pieces):] if pieces else []) for v in o.data.vertices]
+  top=max(p.z for p in pts)
+  scale=max(max(abs(p.x) for p in pts)*2.16, (top-.79)*1.06)
+  cam.location=(0,-8,top-scale*.46)
+  cam.rotation_euler=(1.570796,0,0)
+  cam.data.ortho_scale=scale
+  s.render.resolution_x=s.render.resolution_y=256
+  s.render.filepath=os.path.abspath('art/regulars/'+id+'.png')
+  b.ops.render.render(write_still=True)
+ if compare:
+  target=Vector((0,0,1.41/size))
+  cam.location=target+Vector((-1.65,-10,1.5))
+  cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
+  cam.data.ortho_scale=3.26/size
+  s.render.resolution_x=s.render.resolution_y=320
+  s.render.filepath=os.path.abspath('.godot/'+id+'.png')
+  b.ops.render.render(write_still=True)
+ for o in objs:b.data.objects.remove(o,do_unlink=True)
+Path('.godot/rows.json').write_text(json.dumps(rows))
+[preset.0]
+
+name="Web"
+platform="Web"
+runnable=true
+dedicated_server=false
+custom_features=""
+export_filter="all_resources"
+include_filter="fonts/*.txt"
+exclude_filter="art/blender_ui/*.blend,outputs/*,tools/*,docs/*,web/*,art/opening/concept.png"
+export_path="web/index.html"
+patch_list=Array[Dictionary]([])
+
+[preset.0.options]
+
+custom_template/debug=""
+custom_template/release=""
+variant/extensions_support=false
+Get-Command : 'python' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다
+음 다시 시도하십시오.
+위치 줄:2 문자:151
++ ... F8; Get-Content export_presets.cfg -TotalCount 18; Get-Command python
++                                                        ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem 'C:\\Program Files\\Blender Foundation' -Recurse -Filter blender.exe | Select-Object FullName; Select-String -Path tools/build_guests.py -Pattern 'def (hen|duck|bear|dog|rabbit|hamster|sheep|horse|pig)|penguin|FFFEF6|335C9C' ; Get-Content shop3d/simulation.gd -Encoding UTF8 | Select-Object -Skip 182 -First 19; Get-ChildItem art/regulars -Filter *.png | Measure-Object; Get-ChildItem .godot -Filter *.png | Measure-Object; Get-ChildItem C:\\Users\\jjh45\\Downloads -Filter '*blend*' -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 492ms:
+
+FullName                                                   
+--------                                                   
+C:\Program Files\Blender Foundation\Blender 5.0\blender.exe
+                                                           
+                                                           
+const MIDDLE := 13.75
+const LANE_WIDTH := 5.9 / 3.0
+
+func _base_pace(cu: Dictionary) -> float:
+	var species := preload("res://shop3d/guest_variants.gd").model_id(cu.animal)
+	return 0.30 if species == "turtle" else (0.46 if species in ["chick","hamster","penguin","duck","hen"] else 0.57)
+
+func street_route(cu: Dictionary, arriving: bool) -> Array:
+	var rightward: bool = cu.end > DOOR.x
+	var left_branch := rightward == arriving
+	var z := MIDDLE + (LANE_WIDTH if rightward else -LANE_WIDTH)
+	var points := [Vector2(0 if arriving else (2.4 if rightward else -1.65),z)]
+	# Leave room for the sign and pots along the storefront.
+	var clear_z := z
+	var obstruction := decor.built.has("Flowerpot") or decor.built.has("SandwichBoard" if left_branch else "Mailbox")
+	if not rightward and obstruction:
+		clear_z = 13.45
+		if left_branch:
+			if decor.built.has("SandwichBoard"):
+                                                           
+                                                           
+blender-5.0.1-windows-x64.msi
+opening_dark.blend
+opening_dark.blend1
+opening_scene.blend
+opening_scene.blend1
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-ChildItem art/regulars -Filter *.png).Count; Get-Content tools/build_guests.py -Encoding UTF8 -TotalCount 85; & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -c \"import json,pathlib;[print(p.stem,' '.join(m['name'] for m in json.loads(p.read_bytes()[20:20+int.from_bytes(p.read_bytes()[12:16],'little')])['materials'])) for p in pathlib.Path('shop3d/models').glob('*.glb') if pathlib.Path('art/regulars/'+p.stem+'.png').exists()]\"" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 303ms:
+50
+"""Blender -b -t 6 -P tools/build_guests.py [-- preview]"""
+import bpy as b
+from math import sin, cos, pi, tau, sqrt, exp
+from mathutils import Vector
+from pathlib import Path
+import sys, json, struct
+
+root = Path(__file__).resolve().parents[1]
+folder = root/'shop3d/models'
+b.ops.wm.read_factory_settings(use_empty=True)
+ink, milk, blush, gold = '38212A','FFF3D9','FD9292','FFB432'
+fur = dict(sheep='FFF7E7', deer='CF834D', tiger='FF9B32',
+           lion='FFC462', elephant='95B8D3', cheetah='FFCB56')
+cloth = dict(sheep=('CE6895','FFBACA'), deer=('317B61','91CC94'),
+             tiger=('235594','72C4EF'), lion=('B73849','F17852'),
+             elephant=('347FA7','69C9CD'), cheetah=('168C87','FF774B'))
+signs=(-1,1)
+
+def material(c):
+    if c not in b.data.materials:
+        m=b.data.materials.new(c)
+        m.diffuse_color=[((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(c)]+[1]
+        m.roughness=.8
+        m.use_nodes=True
+        bs=m.node_tree.nodes.get("Principled BSDF")
+        bs.inputs["Base Color"].default_value=m.diffuse_color
+        bs.inputs["Roughness"].default_value=.8
+    return b.data.materials[c]
+
+# Coordinates in design space are right, forward, up.
+def grid(c,n,m,fn,wrap=True,poles=False):
+    verts,faces,colors=parts[group]
+    prev=[]
+    for j in range(m+1):
+        row=[]
+        for i in range(n+int(not wrap)):
+            if i and ((poles and j==0) or (poles is True and j==m)):
+                row.append(row[0])
+            else:
+                row.append(len(verts))
+                x,y,z=fn(i/n,j/m)
+                verts.append((x,-y,z))
+        if j:
+            for i in range(n):
+                k=(i+1)%len(row)
+                face=tuple(dict.fromkeys((prev[i],prev[k],row[k],row[i])))
+                if len(face)>2:
+                    faces.append(face)
+                    colors.append(c((i+.5)/n,(j-.5)/m) if callable(c) else c)
+        prev=row
+
+def ball(c,x,y,z,a,bh=None,h=None,tilt=0,n=16,yaw=0):
+    def fn(u,v):
+        t,r=tau*u,pi*(v-.5)
+        X,Y,Z=a*sin(t)*cos(r),(bh or a)*cos(t)*cos(r),(h or a)*sin(r)
+        X,Z=X*cos(tilt)+Z*sin(tilt),Z*cos(tilt)-X*sin(tilt)
+        return x+X*cos(yaw)+Y*sin(yaw),y+Y*cos(yaw)-X*sin(yaw),z+Z
+    grid(c,n,n//2,fn,poles=True)
+
+def tube(c,pts,r,n=10):
+    path=list(map(Vector,pts))
+    frames=[]
+    for i,p in enumerate(path):
+        t=(path[min(i+1,len(path)-1)]-path[max(i-1,0)]).normalized()
+        if not i:
+            a=Vector((0,1,0)) if abs(t.y)<.9 else Vector((1,0,0))
+        a=(a-t*t.dot(a)).normalized()
+        frames.append((a,a.cross(t)))
+    def fn(u,v):
+        i=round(v*(len(path)-1))
+        a,d=frames[i]
+        return path[i]+(a*cos(tau*u)+d*sin(tau*u))*(r[i] if isinstance(r,list) else r)
+    grid(c,n,len(path)-1,fn)
+
+def patch(c,fn,x,z,w,h,angle=0,n=12):
+    def point(u,v):
+        a,d=w*sin(tau*u)*v,h*cos(tau*u)*v
+        return fn(x+a*cos(angle)+d*sin(angle),z+d*cos(angle)-a*sin(angle))
+    grid(c,n,3,point,poles='center')
+
+def head(t,z,off=0):
+    k=(z-1.93)/.91
+    r=sqrt(max(0,1-k*k))*(1-.095*k)+off
+    return W*sin(t)*r,D*cos(t)*r,z
+
+arcticfox FCFDFF FFF3D9 F8BBC1 38212A FFFFFF FFAC99 CBD6E8 FFF9E9 B88065 2C456C 539CD9 81C4F4 EFFAFF 415E85
+bear 78C6F3 FFFBEE 9F283B BB3347 24212A 373543 F8B943 AC653F 673529 FFF0D8 38212A FFFFFF FD9292
+cheetah FFCB56 FFF3D9 38212A FFFFFF FFF9EC AC7763 41272A F5967D FF774B 168C87 FFDB96
+chick FFE057 BE2238 F44338 E32A31 F8B943 38212A FFFFFF FD9292 FF9523 FFB432
+deer CF834D FFE3B6 38212A FFFFFF FD9292 FFF3D9 AC7763 8A462B FFC993 F4D096 91CC94 317B61 A72D45 FFB432 795044
+dog 3368B3 E9AD69 A55B36 FFF0D8 38212A FFFFFF FD9292 FFB432
+duck FFFEF6 38212A FFFFFF FD9292 E27D20 FFAB28 C47222 FFF9ED FFF3D9 335C9C ED4C3C FFB432 FFF7E2 FFEAC3 F69426 FF9824 FFF2DC
+elephant 95B8D3 38212A FFFFFF FD9292 FFF2D6 587891 7EA1BD C8CCDF 69C9CD 347FA7 225983 FFB432 FFF3D9 587991 D6E2ED
+fennec FFF3D9 F7C47A FFA78A 38212A FFFFFF FFAC99 FFF9E9 B88065 8B5233 C8B37A 9C804A 734A32 DECA93 EDD39A B77B4A
+gcat E983A4 FFC2D6 B93868 FFF0D8 C53268 FFABBF A1A3AE 535565 FD9292 38212A FFFFFF
+hamster 309457 FFFBEE F8B943 338451 DF9245 FFF0D8 FD9292 38212A FFFFFF
+hen FFFBF3 E44338 DC3933 38212A FFFFFF FD9292 E27D20 FFAB28 C47222 FFF9ED FFF3D9 CB4853 FFC541 FFB432 FFF4D9 FFF7E2 F69426 FF9824 FFF2DC
+horse D99154 FFE5BE 693929 75402C FFF3D9 FFA78A 38212A FFFFFF FFAC99 FFDBB3 A16044 7C3A37 477CA6 FFCC46 FFF3CA 86B3D1 FFB432 854B32 65382C
+lion FFC462 38212A FFFFFF FD9292 FFF3D9 FFF9EC AC7763 AE592B BB632D FFCD8F F5967D F17852 B73849 FFB432 954525 FFDB96
+otter FFF3D9 986044 71463A 38212A FFFFFF FFAC99 DEC8A9 FFF9E9 593736 B88065 263D6B FFF9EA 204577 DF3A44 FB504A 375683
+penguin FFF0D8 303243 38212A FFFFFF FD9292 F88721 FF9E27 24212A 3E3B4C 272432 F8B943 A56427 FFB432
+pig FFACA9 38212A FFFFFF FF9294 D87877 FF8188 B74859 7C3A37 D84249 FFF0D9 E66459 FF7570 FFB432 FF9397 A85050
+rabbit DE6159 FFF4EA FD9292 38212A FFFFFF FFF0D8 FFB432
+seaotter FFF3D9 A68B7B 71463A 38212A FFFFFF FFAC99 FFF9E9 593736 B88065 476F99 63BDAF FFF3D7 F28D87 FFBCAB FFD1B8 FFAA9A 709AC2
+sheep FFDAB4 38212A FFFFFF FD9292 FFE4C5 905446 AC7763 FFF7E7 F4AE90 EFC68C D5A469 FFBACA CE6895 FFF3D9 B12C66 FFB432 BB9271
+tiger FF9B32 FFF3D9 38212A FFFFFF FFF9EC AC7763 613529 F5967D 72C4EF 235594 FFDB96
+turtle D4AF78 FFFBEE F8B943 9A6841 86BC47 3C762D AED34C FFFAF1 38212A FFFFFF B5D55C 744125
+wcat BD3635 F8B943 AE202A FFF0D8 FFF4E6 FD9292 38212A FFFFFF
+wdog 304776 FFFBEE F8B943 203056 FFFAEA E5C9B1 FFF0D8 38212A FFFFFF FD9292
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String tools/build_guests.py -Pattern 'hen|duck|fff9ed|cb4853|fff4d9' ; Get-Content shop3d/walk.gd -Encoding UTF8 -TotalCount 52; & 'C:\\Users\\jjh45\\Downloads\\Godot_v4.7.2-stable_win64.exe' --headless --path . --script tools/render_variants.gd --log-file .godot/looktest.log" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 303ms:
+
+tools\build_guests.py:272:    # Rounded hems, then a fitted bodice. The front gap reveals the bib.
+tools\build_guests.py:341:    hen = kind == 'hen'
+tools\build_guests.py:342:    W,D = (1.04,.85) if hen else (1.085,.89)
+tools\build_guests.py:344:    if hen:
+tools\build_guests.py:356:    w=.199 if hen else .329
+tools\build_guests.py:358:    ball('FFAB28',0,D+.098,1.733,w,.236 if hen else .299,.128 if hen else .105,n=24)
+tools\build_guests.py:360:        ball('C47222',s*.077,D+.201,1.846 if hen else 1.826,.019,.03,.011,n=10)
+tools\build_guests.py:361:    ball('FFF9ED',0,0,.811,.581,.496,.593,n=28)
+tools\build_guests.py:367:        if hen: r+=(.47+.039*cos(t*14))*(1-v)**2
+tools\build_guests.py:369:    base='CB4853' if hen else '335C9C'
+tools\build_guests.py:370:    grid(lambda u,v:milk if v<.09 or (not hen and .16<v<.21) else base,56,24,coat)
+tools\build_guests.py:374:        ball('FFC541' if hen else 'ED4C3C',s*.101,.571,.905,.124,.074,.093,s*.29)
+tools\build_guests.py:376:    if hen:
+tools\build_guests.py:379:            ball('FFF4D9',*coat(i/12,.25),.045,.045,.048,n=10)
+tools\build_guests.py:384:            ball('FFF7E2' if hen else 'FFEAC3',s*(.772+.04*j),.184-.117*j,.663,.094,.108,.193
+,-s*.3)
+tools\build_guests.py:392:        ball('FFF2DC',j*.127,-.656,.727,.123,.319,.223 if hen else .146,j*.47,yaw=-j*.34)
+tools\build_guests.py:395:for kind,skin in (dict(hen='FFFBF3',duck='FFFEF6') if birds else fur).items():
+extends Node
+
+signal landed(point: Vector3, yaw: float, size: float)
+
+var stride := 1.46
+var phase := 0.0
+var weight := 0.0
+var species: String
+var torso := Node3D.new()
+var feet: Array[Node3D] = []
+var rest: Array[Vector3] = []
+var arms: Array[Node3D] = []
+var cane: Node3D
+var grip: Node3D
+var breath := 0.0
+
+func bind(actor: Node3D, kind: String) -> void:
+	name = "Walk"
+	actor.add_child(self)
+	species = kind
+	breath = float(actor.get_instance_id()%100)*0.0628
+	stride = {"turtle":1.14, "penguin":1.23, "chick":1.26, "duck":1.26, "hen":1.26, "raccoon":1.62}.get(kind,1.46)
+	torso.name = "Torso"
+	actor.add_child(torso)
+	torso.position.y = 0.58
+	for node in actor.get_children():
+		if node == self or node == torso: continue
+		match node.name:
+			&"Left", &"Right":
+				feet.append(node)
+				rest.append(node.position)
+			&"Cane": cane = node
+			&"Grip": grip = node
+			&"ArmL", &"ArmR":
+				var shoulder := Node3D.new()
+				torso.add_child(shoulder)
+				shoulder.position = Vector3(node.position.x,0.44,0.03)
+				node.reparent(shoulder,true)
+				arms.append(shoulder)
+			_: node.reparent(torso,true)
+
+# A planted foot travels backwards in local space at the exact forward speed.
+func step_at(t: float, stance: float) -> Vector2:
+	var half := stride * stance * 0.5
+	if t < stance: return Vector2(half - stride*t,0)
+	var u := (t-stance)/(1.0-stance)
+	return Vector2(lerpf(-half,half,smoothstep(0,1,u)),sin(PI*u)**2)
+
+func advance(distance: float, dt: float, sit := 0.0, seconds := 0.0) -> void:
+	var previous := phase
+	if distance > 0.00001:
+		# Each half stride starts a new stance. Interpolate across long frames.
+& : 'C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이
+름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다음 다시 시도하십시오.
+위치 줄:2 문자:140
++ ... Count 52; & 'C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe'  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\jjh45\...table_win64.exe:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*\\*.exe; Get-Content tools/build_guests.py | Select-Object -Skip 379 -First 6; Get-Content .godot/looktest.log -ErrorAction SilentlyContinue" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 290ms:
+
+
+    디렉터리: C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-02   오후 6:59         198152 Godot_v4.7.2-stable_win64_console.exe                                
+    for s in signs:
+        group='ArmL' if s<0 else 'ArmR'
+        ball('FFF7E2',s*.698,.063,.827,.193,.248,.359,-s*.39,n=20)
+        for j in range(3):
+            ball('FFF7E2' if hen else 'FFEAC3',s*(.772+.04*j),.184-.117*j,.663,.094,.108,.193,-s*.3)
+        group='Left' if s<0 else 'Right'
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Users\\jjh45\\Downloads\\Godot_v4.7.2-stable_win64.exe\\Godot_v4.7.2-stable_win64_console.exe' --headless --path . --script tools/render_variants.gd --log-file .godot/looktest.log; Get-ChildItem -Name .godot/*looks*; Get-ChildItem -Path C:\\Users\\jjh45 -Filter 'Godot*win64.exe' -Recurse -File -ErrorAction SilentlyContinue | Select-Object FullName" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 277ms:
+Main executable C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe not found.
+looks.json
+packlooks.gd
+packlooks.json
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem 'C:\\Users\\jjh45\\Downloads\\Godot_v4.7.2-stable_win64.exe' -Force; Select-String ../ai-office/q/codex_variants.log -Pattern 'win64.exe|Godot.exe' | Select-Object -Last 4 | ForEach-Object {"'$_.Line.Substring(0,[Math]::Min(450,$_.Line.Length))}; Get-Content .godot/packlooks.gd -TotalCount 15; Get-ChildItem C:'"\\Users\\jjh45\\Downloads -Filter 'Godot*zip' | Select-Object Length" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 297ms:
+
+
+    디렉터리: C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-02   오후 6:59         198152 Godot_v4.7.2-stable_win64_console.exe                                
+FullName : C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe.zip
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Expand-Archive -LiteralPath "$HOME'"\\Downloads\\Godot_v4.7.2-stable_win64.exe.zip\" -DestinationPath \""'$env:TEMP'"\\guestgodot47\"; & \""'$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --log-file \""'$pwd'"\\outputs\\variant.log\"  --headless --version" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64.exe
+extends SceneTree
+const Looks = preload("res://shop3d/guest_variants.gd")
+const Names = preload("res://shop3d/regulars.gd").NAMES
+
+func _initialize():
+	if 'sheet' in OS.get_cmdline_user_args():
+		compose()
+	else:
+		run.call_deferred()
+
+func run():
+	var data := {}
+	var names := {}
+	for id in Names:
+		assert(not names.has(Names[id]))
+
+Length : 86013866
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'if (!(Test-Path "$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\")) {Expand-Archive -LiteralPath \""'$HOME'"\\Downloads\\Godot_v4.7.2-stable_win64.exe.zip\" -DestinationPath \""'$env:TEMP'"\\guestgodot47\"}; & \""'$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --headless --path . --log-file \""'$pwd'"\\.godot\\guest2.log\" --script tools/render_variants.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 788ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Checked 50 guests
+
+codex
+기존 50칸을 세어 보니 강아지는 4가지, 고양이는 5가지였습니다. 강아지 2가지와 고양이 1가지를 더하고 나머지 21종을 각각 4가지로 맞추면 총 96칸입니다. 기존 구매 기록과 연결되는 ID는 그대로 두겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -c \"import json;print(list(json.load(open('.godot/looks.json'))))\"; Get-Content shop3d/regulars.gd -Encoding UTF8 -Tail 10; Get-ChildItem .godot -Filter '*test*' -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 263ms:
+['arcticfox', 'arcticfox_berry', 'bear', 'bear_trip', 'blackcat', 'blackdog', 'cheetah', 'cheetah_run', 'chick', 'chick_trip', 'creamcat', 'deer', 'deer_plum', 'dog', 'duck', 'elephant', 'elephant_sun', 'fennec', 'fennec_trip', 'gcat', 'ginger', 'hamster', 'hamster_milk', 'hen', 'horse', 'horse_ash', 'lion', 'lion_mint', 'lion_sky', 'mallard', 'otter', 'otter_sea', 'penguin', 'penguin_snow', 'pig', 'pig_ink', 'rabbit', 'rabbit_ash', 'rabbit_cocoa', 'seaotter', 'seaotter_rose', 'sheep', 'sheep_mocha', 'spotdog', 'tiger', 'tiger_trip', 'turtle', 'turtle_tea', 'wcat', 'wdog']
+		face.size = Vector2(80,80)
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		photo.add_child(face)
+	else:
+		var mark: Label = sim._caption(photo, "?", Rect2(0,0,84,84), 36)
+		mark.add_theme_color_override("font_color", Color("ba9166"))
+		mark.add_theme_color_override("font_outline_color", Color("ba9166"))
+	var label: Label = sim._caption(frame, NAMES[id] if known else "???", Rect2(0,87,90,26), 14)
+	if not known: label.modulate.a = 0.65
+	return frame
+pedestrian-test
+testdata
+yard-test
+all-test.gd
+captest.gd
+captest.log
+captest5396decor.cfg
+coin2-test.log
+coin2_test.gd
+fixture_test.gd
+fly-test.log
+fly_test.gd
+menu_test.gd
+menu_test.log
+pack_test.txt
+regtest.gd
+regtest.txt
+research_test.gd
+s2-test.cfg
+s2-test.gd
+slots_test.gd
+slottest.log
+stock_test.gd
+street_test.cfg
+street_test_11040.cfg
+street_test_13188.cfg
+street_test_13748.cfg
+street_test_14980.cfg
+street_test_19848.cfg
+street_test_37972.cfg
+street_test_7856.cfg
+test_decor_1028350.cfg
+test_decor_1797183064873.cfg
+test_decor_1797183264530.cfg
+test_decor_1797183431920.cfg
+test_decor_1797183446795.cfg
+test_decor_1797183484000.cfg
+test_decor_1797183500962.cfg
+test_decor_1797184226754.cfg
+test_decor_1797184335563.cfg
+test_decor_24192.cfg
+test_decor_30504.cfg
+test_decor_34452.cfg
+test_decor_45048.cfg
+test_decor_45992.cfg
+test_decor_48900.cfg
+test_layout_1797183064873.cfg
+test_layout_1797183264530.cfg
+test_layout_1797183431920.cfg
+test_layout_1797183446795.cfg
+test_layout_1797183484000.cfg
+test_layout_1797183500962.cfg
+test_layout_1797184226754.cfg
+test_layout_1797184335563.cfg
+test_orders.gd
+test_orders_448476stock.cfg
+test_orders_458373stock.cfg
+variant_test.gd
+walk-test.gd
+walk-test2.cfg
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\regulars.gd
+diff --git a/gumeong-iso/shop3d/regulars.gd b/gumeong-iso/shop3d/regulars.gd
+index 3e9a4e1ba65d1ad7e3d5583df4b64ee726f4f035..ded57604bb1d93bfcae10c4e5c1408bfcf3c757f
+--- a/gumeong-iso/shop3d/regulars.gd
++++ b/gumeong-iso/shop3d/regulars.gd
+@@ -15,7 +15,23 @@
+ 	"hamster_milk":"크림", "sheep_mocha":"모카", "deer_plum":"자두",
+ 	"tiger_trip":"범이", "elephant_sun":"햇살", "cheetah_run":"번개",
+ 	"horse_ash":"은별", "otter_sea":"파도", "seaotter_rose":"꽃비",
+-	"fennec_trip":"노을", "arcticfox_berry":"딸기", "pig_ink":"먹물"
++	"fennec_trip":"노을", "arcticfox_berry":"딸기", "pig_ink":"먹물",
++	"dog_chestnut":"밤송이", "dog_honey":"꿀떡", "cat_brown":"호두",
++	"rabbit_ink":"까미", "bear_snow":"눈곰", "bear_coal":"숯이",
++	"penguin_lemon":"레몬", "penguin_peach":"복숭아", "turtle_sky":"소라",
++	"turtle_rose":"봉봉", "chick_leaf":"새싹", "chick_grape":"포도",
++	"hamster_ash":"깨알", "hamster_snow":"쌀알", "sheep_ash":"구름",
++	"sheep_ink":"흑임자", "deer_leaf":"단풍", "deer_blue":"이슬",
++	"tiger_sun":"한결", "tiger_star":"별이", "lion_berry":"앵두",
++	"elephant_leaf":"잎새", "elephant_lilac":"라일락", "cheetah_blue":"바람",
++	"cheetah_lime":"라임", "horse_coal":"까꿍", "horse_milk":"밀키",
++	"otter_berry":"산딸기", "otter_sun":"살구", "seaotter_leaf":"미역",
++	"seaotter_night":"달이", "fennec_berry":"홍시", "fennec_leaf":"솔잎",
++	"arcticfox_gold":"유자", "arcticfox_lilac":"보라", "pig_cocoa":"약과",
++	"pig_milk":"찹쌀", "hen_brown":"계피", "hen_black":"오골이",
++	"hen_buff":"인절미", "duck_rose":"장미", "duck_leaf":"연잎",
++	"duck_lavender":"꽃잎", "mallard_sky":"물결", "mallard_rose":"동백",
++	"mallard_grape":"머루"
+ }
+ 
+ var total: Label
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\guest_variants.gd
+diff --git a/gumeong-iso/shop3d/guest_variants.gd b/gumeong-iso/shop3d/guest_variants.gd
+index 82f5819e8ee344c6bb2c6d53730e1f0a20014948..2490281f9950a2bc5b3497c5dff8d9abb401b2b6
+--- a/gumeong-iso/shop3d/guest_variants.gd
++++ b/gumeong-iso/shop3d/guest_variants.gd
+@@ -29,7 +29,53 @@
+ 	"seaotter_rose":["seaotter",0.88,"bow",{"476F99":"A95772","63BDAF":"ED9D9C","709AC2":"E88B89"},"993D69"],
+ 	"fennec_trip":["fennec",0.78,"scarf",{"C8B37A":"658791","9C804A":"3B6674","DECA93":"97BABD","EDD39A":"ABCED3"},"D75C36"],
+ 	"arcticfox_berry":["arcticfox",0.86,"beret",{"539CD9":"CE5261","81C4F4":"EF9895","2C456C":"753051","415E85":"932E54"},"A93650"],
+-	"pig_ink":["pig",0.77,"cap",{"FFACA9":"51444A","FF9397":"57454A","D84249":"395C98","E66459":"64AFB2","FF7570":"739CD6"},"368B97"]
++	"pig_ink":["pig",0.77,"cap",{"FFACA9":"51444A","FF9397":"57454A","D84249":"395C98","E66459":"64AFB2","FF7570":"739CD6"},"368B97"],
++	"dog_chestnut":["dog",0.81,"cap",{"3368B3":"359987","E9AD69":"995336","A55B36":"60372A"},"246D63"],
++	"dog_honey":["wdog",0.89,"bow",{"203056":"B95430","304776":"F2A33B","FFFAEA":"F3CD91","E5C9B1":"CE873E"},"D83E64"],
++	"cat_brown":["gcat",0.74,"cap",{"535565":"543630","A1A3AE":"AD8062","E983A4":"9163BF","FFC2D6":"DEB7EF","B93868":"634294","C53268":"F9AE41","FFABBF":"FFF3AE"},"854789"],
++	"rabbit_ink":["rabbit",0.80,"scarf",{"FFF4EA":"4C4750","DE6159":"247B74"},"25AC99"],
++	"bear_snow":["bear",0.76,"scarf",{"673529":"DFCEBC","AC653F":"FFFBEB","78C6F3":"B397E4","BB3347":"5C578F","9F283B":"403463"},"9354A9"],
++	"bear_coal":["bear",0.81,"bow",{"673529":"302527","AC653F":"443937","78C6F3":"F7C55B","BB3347":"27898A","9F283B":"16666A"},"EF697D"],
++	"penguin_lemon":["penguin",0.86,"cap",{},"EAAA2D"],
++	"penguin_peach":["penguin",0.80,"bow",{},"F26C91"],
++	"turtle_sky":["turtle",0.75,"cap",{"D4AF78":"6CB9DB","9A6841":"365A97"},"336BAB"],
++	"turtle_rose":["turtle",0.87,"scarf",{"D4AF78":"EE9287","9A6841":"AA3F51"},"E15665"],
++	"chick_leaf":["chick",0.64,"bow",{"BE2238":"246D47","F44338":"9BC85E","E32A31":"60A754"},"48A064"],
++	"chick_grape":["chick",0.70,"beret",{"BE2238":"603B90","F44338":"C5A0E8","E32A31":"9569CD"},"8360B8"],
++	"hamster_ash":["hamster",0.65,"scarf",{"309457":"4C91C4","338451":"2F6192","DF9245":"A59D99"},"EDA429"],
++	"hamster_snow":["hamster",0.74,"bow",{"309457":"F491A1","338451":"B23C62","DF9245":"FFFBF3"},"E54F70"],
++	"sheep_ash":["sheep",0.86,"scarf",{"FFF7E7":"ADA4A1","CE6895":"53ADA2","FFBACA":"B0E5CF","B12C66":"256C67"},"318677"],
++	"sheep_ink":["sheep",0.81,"bib",{"FFF7E7":"494047","CE6895":"E98F41","FFBACA":"FFE182","B12C66":"A53D2E"},"DB7346"],
++	"deer_leaf":["deer",0.88,"bow",{"317B61":"AE392D","91CC94":"FFB254"},"D54B37"],
++	"deer_blue":["deer",0.80,"bib",{"317B61":"4261A6","91CC94":"88C3DE"},"3472AC"],
++	"tiger_sun":["tiger",0.76,"scarf",{"235594":"AA3D3F","72C4EF":"F5864E"},"E08C32"],
++	"tiger_star":["tiger",0.81,"bow",{"235594":"75569E","72C4EF":"C09AD9"},"FFCE46"],
++	"lion_berry":["lion",0.81,"scarf",{"B73849":"784489","F17852":"E197CB"},"D94065"],
++	"elephant_leaf":["elephant",0.87,"bow",{"225983":"205D58","347FA7":"268974","69C9CD":"8BD7AB"},"FFC34E"],
++	"elephant_lilac":["elephant",0.80,"cap",{"225983":"5F4683","347FA7":"9268BE","69C9CD":"D6AAEE"},"7054AD"],
++	"cheetah_blue":["cheetah",0.87,"scarf",{"168C87":"3F80BE","FF774B":"8DE5E4"},"2D6CAA"],
++	"cheetah_lime":["cheetah",0.75,"bow",{"168C87":"7BA43E","FF774B":"FFE87A"},"339355"],
++	"horse_coal":["horse",0.76,"beret",{"693929":"282630","D99154":"433C40","75402C":"262432","854B32":"322B33","477CA6":"BB3954","FFCC46":"FFD87A","86B3D1":"F58B86"},"BF4051"],
++	"horse_milk":["horse",0.81,"bow",{"693929":"D7B994","D99154":"FFF9E8","75402C":"E9CDA9","854B32":"D2AB87","477CA6":"378D89","FFCC46":"FFE69F","86B3D1":"7DD1BC"},"25897E"],
++	"otter_berry":["otter",0.88,"scarf",{"204577":"8F3349","375683":"E58276","263D6B":"B44A54"},"C64955"],
++	"otter_sun":["otter",0.80,"bow",{"204577":"A95434","375683":"FFD077","263D6B":"E7A344"},"F39A36"],
++	"seaotter_leaf":["seaotter",0.76,"cap",{"476F99":"438461","63BDAF":"B7D376","709AC2":"8EBC78"},"438461"],
++	"seaotter_night":["seaotter",0.80,"scarf",{"476F99":"6953A1","63BDAF":"FDCB68","709AC2":"AF8ED8"},"815CBB"],
++	"fennec_berry":["fennec",0.87,"bow",{"C8B37A":"C95561","9C804A":"95354C","DECA93":"F98886","EDD39A":"FFB297"},"E94459"],
++	"fennec_leaf":["fennec",0.81,"bib",{"C8B37A":"61A98E","9C804A":"296C60","DECA93":"9FDAAC","EDD39A":"B5E8B8"},"2C877D"],
++	"arcticfox_gold":["arcticfox",0.76,"scarf",{"539CD9":"EEA340","81C4F4":"FFDC88","2C456C":"90452D","415E85":"BC6332"},"E38536"],
++	"arcticfox_lilac":["arcticfox",0.80,"bow",{"539CD9":"9D77C7","81C4F4":"DDB7F1","2C456C":"543D80","415E85":"75559D"},"9657B6"],
++	"pig_cocoa":["pig",0.87,"scarf",{"FFACA9":"B27251","FF9397":"975333","D84249":"257965","E66459":"8DCD98","FF7570":"5BAB79"},"289079"],
++	"pig_milk":["pig",0.80,"bow",{"FFACA9":"FFE3CD","FF9397":"F5BAAF","D84249":"9050A2","E66459":"E89BD4","FF7570":"C17ACB"},"F5942E"],
++	"hen_brown":["hen",0.76,"bow",{"FFFBF3":"B86232","FFF9ED":"B86232","FFF7E2":"964424","FFF2DC":"713321","CB4853":"328375","FFC541":"FFCF6B"},"FFC345"],
++	"hen_black":["hen",0.88,"scarf",{"FFFBF3":"403D48","FFF9ED":"403D48","FFF7E2":"34323F","FFF2DC":"292734","CB4853":"E39D31","FFC541":"AA373B"},"EF8354"],
++	"hen_buff":["hen",0.81,"bib",{"FFFBF3":"EFB363","FFF9ED":"EFB363","FFF7E2":"D48B3F","FFF2DC":"AF6029","CB4853":"749CDA","FFC541":"FF8158"},"436DAD"],
++	"duck_rose":["duck",0.85,"bow",{"335C9C":"E8799B","ED4C3C":"B52D55"},"DC4273"],
++	"duck_leaf":["duck",0.80,"beret",{"335C9C":"409974","ED4C3C":"FFBC45"},"318664"],
++	"duck_lavender":["duck",0.88,"scarf",{"335C9C":"976FCA","ED4C3C":"FFD369"},"8657B7"],
++	"mallard_sky":["duck",0.76,"scarf",MALLARD.merged({"335C9C":"4075AF","ED4C3C":"91DCF1"}),"3A88CA"],
++	"mallard_rose":["duck",0.86,"bow",MALLARD.merged({"335C9C":"AF3451","ED4C3C":"FFAD88"}),"EF5673"],
++	"mallard_grape":["duck",0.79,"beret",MALLARD.merged({"335C9C":"69419C","ED4C3C":"D7ACEC"}),"885EBD"]
+ }
+ 
+ static func model_id(id: String) -> String:
+diff --git a/gumeong-iso/shop3d/regulars.gd b/gumeong-iso/shop3d/regulars.gd
+index 3e9a4e1ba65d1ad7e3d5583df4b64ee726f4f035..ded57604bb1d93bfcae10c4e5c1408bfcf3c757f
+--- a/gumeong-iso/shop3d/regulars.gd
++++ b/gumeong-iso/shop3d/regulars.gd
+@@ -15,7 +15,23 @@
+ 	"hamster_milk":"크림", "sheep_mocha":"모카", "deer_plum":"자두",
+ 	"tiger_trip":"범이", "elephant_sun":"햇살", "cheetah_run":"번개",
+ 	"horse_ash":"은별", "otter_sea":"파도", "seaotter_rose":"꽃비",
+-	"fennec_trip":"노을", "arcticfox_berry":"딸기", "pig_ink":"먹물"
++	"fennec_trip":"노을", "arcticfox_berry":"딸기", "pig_ink":"먹물",
++	"dog_chestnut":"밤송이", "dog_honey":"꿀떡", "cat_brown":"호두",
++	"rabbit_ink":"까미", "bear_snow":"눈곰", "bear_coal":"숯이",
++	"penguin_lemon":"레몬", "penguin_peach":"복숭아", "turtle_sky":"소라",
++	"turtle_rose":"봉봉", "chick_leaf":"새싹", "chick_grape":"포도",
++	"hamster_ash":"깨알", "hamster_snow":"쌀알", "sheep_ash":"구름",
++	"sheep_ink":"흑임자", "deer_leaf":"단풍", "deer_blue":"이슬",
++	"tiger_sun":"한결", "tiger_star":"별이", "lion_berry":"앵두",
++	"elephant_leaf":"잎새", "elephant_lilac":"라일락", "cheetah_blue":"바람",
++	"cheetah_lime":"라임", "horse_coal":"까꿍", "horse_milk":"밀키",
++	"otter_berry":"산딸기", "otter_sun":"살구", "seaotter_leaf":"미역",
++	"seaotter_night":"달이", "fennec_berry":"홍시", "fennec_leaf":"솔잎",
++	"arcticfox_gold":"유자", "arcticfox_lilac":"보라", "pig_cocoa":"약과",
++	"pig_milk":"찹쌀", "hen_brown":"계피", "hen_black":"오골이",
++	"hen_buff":"인절미", "duck_rose":"장미", "duck_leaf":"연잎",
++	"duck_lavender":"꽃잎", "mallard_sky":"물결", "mallard_rose":"동백",
++	"mallard_grape":"머루"
+ }
+ 
+ var total: Label
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -c \"from pathlib import Path;p=Path('shop3d/guest_variants.gd');s=p.read_text('utf8').replace('MALLARD.merged({','{').replace('}),','},').replace('var colors: Dictionary = look[3]','var colors: Dictionary = look[3]\\n\\tif id.begins_with(\\'mallard_\\'):\\n\\t\\tcolors = LOOKS[\\'mallard\\'][3].merged(colors,true)');p.write_text(s,'utf8')\"; Get-Content .godot/variant_test.gd -Encoding UTF8 -TotalCount 65" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 260ms:
+extends SceneTree
+func _initialize(): run.call_deferred()
+var path := "res://.godot/reg_%s" % Time.get_ticks_usec()
+func game():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	shop.sim.layout_path = path+"layout.cfg"
+	shop.sim.decor_path = path+"stock.cfg"
+	root.add_child(shop)
+	shop.sim.set_process(false)
+	return shop
+func buy(s,id):
+	s._spawn_customer()
+	var c = s.customers.back()
+	c.animal=id
+	c.path=[]
+	c.state="pay"
+	c.wait=0.1
+	c.cell=Vector2i(3,4)
+	c.item=s._item("candy")
+	s._update_customer(c,0.2)
+	assert(c.state=="exit")
+	s.customers.erase(c)
+	c.node.free()
+func run():
+	var shop=game()
+	var s=shop.sim
+	s._menu_pick("손님")
+	assert(s.regulars.total.text=="단골 0 / 50" and s.regulars.grid.get_child_count()==50)
+	s.regulars.hide()
+	for i in 4: buy(s,"rabbit")
+	assert(not s.menu_alert.visible and s.purchases.rabbit==4)
+	shop.free()
+	shop=game()
+	s=shop.sim
+	buy(s,"rabbit")
+	assert(s.regular_unread and s.menu_alert.visible and s.guest_alert.visible)
+	shop.free()
+	shop=game()
+	s=shop.sim
+	assert(s.regular_unread and s.purchases.rabbit==5)
+	s._menu_pick("손님")
+	assert(s.regulars.total.text=="단골 1 / 50" and not s.guest_alert.visible)
+	s.regulars.hide()
+	buy(s,"rabbit")
+	assert(not s.regular_unread and s.purchases.rabbit==6)
+	s._menu_pick("손님")
+	for id in s.GUESTS.slice(1):
+		s.purchases[id]=4
+		buy(s,id)
+	assert(s.regulars.total.text=="단골 50 / 50")
+	await process_frame
+	await process_frame
+	s.regulars.scroll.scroll_vertical=999
+	assert(s.regulars.scroll.scroll_vertical>0)
+	shop.free()
+	shop=game()
+	s=shop.sim
+	s._menu_pick("손님")
+	assert(s.regulars.total.text=="단골 50 / 50")
+	for id in s.GUESTS:
+		assert(s.purchases[id]>=5)
+		assert(load("res://art/regulars/"+id+".png") is Texture2D)
+	print("REGULARS PASS")
+	quit()
+
+codex
+새 이름과 의상 46개를 추가했습니다. 청둥오리는 기존 깃털색을 공유하게 했고, 병아리는 배낭을 유지한 채 색과 소품을 바꿨습니다. 이제 게임에서 적용한 재질과 소품 위치를 읽어 도감 사진과 전체 비교 이미지를 렌더링하겠습니다.
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\guest_variants.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\render_variants.gd
+diff --git a/gumeong-iso/shop3d/guest_variants.gd b/gumeong-iso/shop3d/guest_variants.gd
+index 82f5819e8ee344c6bb2c6d53730e1f0a20014948..a1a1b09bcba4ee432382205a42b55c137b00a08f
+--- a/gumeong-iso/shop3d/guest_variants.gd
++++ b/gumeong-iso/shop3d/guest_variants.gd
+@@ -29,7 +29,53 @@
+ 	"seaotter_rose":["seaotter",0.88,"bow",{"476F99":"A95772","63BDAF":"ED9D9C","709AC2":"E88B89"},"993D69"],
+ 	"fennec_trip":["fennec",0.78,"scarf",{"C8B37A":"658791","9C804A":"3B6674","DECA93":"97BABD","EDD39A":"ABCED3"},"D75C36"],
+ 	"arcticfox_berry":["arcticfox",0.86,"beret",{"539CD9":"CE5261","81C4F4":"EF9895","2C456C":"753051","415E85":"932E54"},"A93650"],
+-	"pig_ink":["pig",0.77,"cap",{"FFACA9":"51444A","FF9397":"57454A","D84249":"395C98","E66459":"64AFB2","FF7570":"739CD6"},"368B97"]
++	"pig_ink":["pig",0.77,"cap",{"FFACA9":"51444A","FF9397":"57454A","D84249":"395C98","E66459":"64AFB2","FF7570":"739CD6"},"368B97"],
++	"dog_chestnut":["dog",0.81,"cap",{"3368B3":"359987","E9AD69":"995336","A55B36":"60372A"},"246D63"],
++	"dog_honey":["wdog",0.89,"bow",{"203056":"B95430","304776":"F2A33B","FFFAEA":"F3CD91","E5C9B1":"CE873E"},"D83E64"],
++	"cat_brown":["gcat",0.74,"cap",{"535565":"543630","A1A3AE":"AD8062","E983A4":"9163BF","FFC2D6":"DEB7EF","B93868":"634294","C53268":"F9AE41","FFABBF":"FFF3AE"},"854789"],
++	"rabbit_ink":["rabbit",0.80,"scarf",{"FFF4EA":"4C4750","DE6159":"247B74"},"25AC99"],
++	"bear_snow":["bear",0.76,"scarf",{"673529":"DFCEBC","AC653F":"FFFBEB","78C6F3":"B397E4","BB3347":"5C578F","9F283B":"403463"},"9354A9"],
++	"bear_coal":["bear",0.81,"bow",{"673529":"302527","AC653F":"443937","78C6F3":"F7C55B","BB3347":"27898A","9F283B":"16666A"},"EF697D"],
++	"penguin_lemon":["penguin",0.86,"cap",{},"EAAA2D"],
++	"penguin_peach":["penguin",0.80,"bow",{},"F26C91"],
++	"turtle_sky":["turtle",0.75,"cap",{"D4AF78":"6CB9DB","9A6841":"365A97"},"336BAB"],
++	"turtle_rose":["turtle",0.87,"scarf",{"D4AF78":"EE9287","9A6841":"AA3F51"},"E15665"],
++	"chick_leaf":["chick",0.64,"bow",{"BE2238":"246D47","F44338":"9BC85E","E32A31":"60A754"},"48A064"],
++	"chick_grape":["chick",0.70,"beret",{"BE2238":"603B90","F44338":"C5A0E8","E32A31":"9569CD"},"8360B8"],
++	"hamster_ash":["hamster",0.65,"scarf",{"309457":"4C91C4","338451":"2F6192","DF9245":"A59D99"},"EDA429"],
++	"hamster_snow":["hamster",0.74,"bow",{"309457":"F491A1","338451":"B23C62","DF9245":"FFFBF3"},"E54F70"],
++	"sheep_ash":["sheep",0.86,"scarf",{"FFF7E7":"ADA4A1","CE6895":"53ADA2","FFBACA":"B0E5CF","B12C66":"256C67"},"318677"],
++	"sheep_ink":["sheep",0.81,"bib",{"FFF7E7":"494047","CE6895":"E98F41","FFBACA":"FFE182","B12C66":"A53D2E"},"DB7346"],
++	"deer_leaf":["deer",0.88,"bow",{"317B61":"AE392D","91CC94":"FFB254"},"D54B37"],
++	"deer_blue":["deer",0.80,"bib",{"317B61":"4261A6","91CC94":"88C3DE"},"3472AC"],
++	"tiger_sun":["tiger",0.76,"scarf",{"235594":"AA3D3F","72C4EF":"F5864E"},"E08C32"],
++	"tiger_star":["tiger",0.81,"bow",{"235594":"75569E","72C4EF":"C09AD9"},"FFCE46"],
++	"lion_berry":["lion",0.81,"scarf",{"B73849":"784489","F17852":"E197CB"},"D94065"],
++	"elephant_leaf":["elephant",0.87,"bow",{"225983":"205D58","347FA7":"268974","69C9CD":"8BD7AB"},"FFC34E"],
++	"elephant_lilac":["elephant",0.80,"cap",{"225983":"5F4683","347FA7":"9268BE","69C9CD":"D6AAEE"},"7054AD"],
++	"cheetah_blue":["cheetah",0.87,"scarf",{"168C87":"3F80BE","FF774B":"8DE5E4"},"2D6CAA"],
++	"cheetah_lime":["cheetah",0.75,"bow",{"168C87":"7BA43E","FF774B":"FFE87A"},"339355"],
++	"horse_coal":["horse",0.76,"beret",{"693929":"282630","D99154":"433C40","75402C":"262432","854B32":"322B33","477CA6":"BB3954","FFCC46":"FFD87A","86B3D1":"F58B86"},"BF4051"],
++	"horse_milk":["horse",0.81,"bow",{"693929":"D7B994","D99154":"FFF9E8","75402C":"E9CDA9","854B32":"D2AB87","477CA6":"378D89","FFCC46":"FFE69F","86B3D1":"7DD1BC"},"25897E"],
++	"otter_berry":["otter",0.88,"scarf",{"204577":"8F3349","375683":"E58276","263D6B":"B44A54"},"C64955"],
++	"otter_sun":["otter",0.80,"bow",{"204577":"A95434","375683":"FFD077","263D6B":"E7A344"},"F39A36"],
++	"seaotter_leaf":["seaotter",0.76,"cap",{"476F99":"438461","63BDAF":"B7D376","709AC2":"8EBC78"},"438461"],
++	"seaotter_night":["seaotter",0.80,"scarf",{"476F99":"6953A1","63BDAF":"FDCB68","709AC2":"AF8ED8"},"815CBB"],
++	"fennec_berry":["fennec",0.87,"bow",{"C8B37A":"C95561","9C804A":"95354C","DECA93":"F98886","EDD39A":"FFB297"},"E94459"],
++	"fennec_leaf":["fennec",0.81,"bib",{"C8B37A":"61A98E","9C804A":"296C60","DECA93":"9FDAAC","EDD39A":"B5E8B8"},"2C877D"],
++	"arcticfox_gold":["arcticfox",0.76,"scarf",{"539CD9":"EEA340","81C4F4":"FFDC88","2C456C":"90452D","415E85":"BC6332"},"E38536"],
++	"arcticfox_lilac":["arcticfox",0.80,"bow",{"539CD9":"9D77C7","81C4F4":"DDB7F1","2C456C":"543D80","415E85":"75559D"},"9657B6"],
++	"pig_cocoa":["pig",0.87,"scarf",{"FFACA9":"B27251","FF9397":"975333","D84249":"257965","E66459":"8DCD98","FF7570":"5BAB79"},"289079"],
++	"pig_milk":["pig",0.80,"bow",{"FFACA9":"FFE3CD","FF9397":"F5BAAF","D84249":"9050A2","E66459":"E89BD4","FF7570":"C17ACB"},"F5942E"],
++	"hen_brown":["hen",0.76,"bow",{"FFFBF3":"B86232","FFF9ED":"B86232","FFF7E2":"964424","FFF2DC":"713321","CB4853":"328375","FFC541":"FFCF6B"},"FFC345"],
++	"hen_black":["hen",0.88,"scarf",{"FFFBF3":"403D48","FFF9ED":"403D48","FFF7E2":"34323F","FFF2DC":"292734","CB4853":"E39D31","FFC541":"AA373B"},"EF8354"],
++	"hen_buff":["hen",0.81,"bib",{"FFFBF3":"EFB363","FFF9ED":"EFB363","FFF7E2":"D48B3F","FFF2DC":"AF6029","CB4853":"749CDA","FFC541":"FF8158"},"436DAD"],
++	"duck_rose":["duck",0.85,"bow",{"335C9C":"E8799B","ED4C3C":"B52D55"},"DC4273"],
++	"duck_leaf":["duck",0.80,"beret",{"335C9C":"409974","ED4C3C":"FFBC45"},"318664"],
++	"duck_lavender":["duck",0.88,"scarf",{"335C9C":"976FCA","ED4C3C":"FFD369"},"8657B7"],
++	"mallard_sky":["duck",0.76,"scarf",{"335C9C":"4075AF","ED4C3C":"91DCF1"},"3A88CA"],
++	"mallard_rose":["duck",0.86,"bow",{"335C9C":"AF3451","ED4C3C":"FFAD88"},"EF5673"],
++	"mallard_grape":["duck",0.79,"beret",{"335C9C":"69419C","ED4C3C":"D7ACEC"},"885EBD"]
+ }
+ 
+ static func model_id(id: String) -> String:
+@@ -39,10 +85,16 @@
+ 	if LOOKS.has(id): return LOOKS[id][1]
+ 	return 0.67 if id in ["chick","hamster"] else 0.83
+ 
++static func colors_for(id: String) -> Dictionary:
++	var colors: Dictionary = LOOKS[id][3]
++	if id.begins_with("mallard_"):
++		return LOOKS["mallard"][3].merged(colors,true)
++	return colors
++
+ static func dress(actor: Node3D, id: String) -> void:
+ 	if not LOOKS.has(id): return
+ 	var look: Array = LOOKS[id]
+-	var colors: Dictionary = look[3]
++	var colors := colors_for(id)
+ 	for part in actor.get_children():
+ 		if not part is MeshInstance3D: continue
+ 		for i in part.mesh.get_surface_count():
+diff --git a/gumeong-iso/shop3d/regulars.gd b/gumeong-iso/shop3d/regulars.gd
+index 3e9a4e1ba65d1ad7e3d5583df4b64ee726f4f035..ded57604bb1d93bfcae10c4e5c1408bfcf3c757f
+--- a/gumeong-iso/shop3d/regulars.gd
++++ b/gumeong-iso/shop3d/regulars.gd
+@@ -15,7 +15,23 @@
+ 	"hamster_milk":"크림", "sheep_mocha":"모카", "deer_plum":"자두",
+ 	"tiger_trip":"범이", "elephant_sun":"햇살", "cheetah_run":"번개",
+ 	"horse_ash":"은별", "otter_sea":"파도", "seaotter_rose":"꽃비",
+-	"fennec_trip":"노을", "arcticfox_berry":"딸기", "pig_ink":"먹물"
++	"fennec_trip":"노을", "arcticfox_berry":"딸기", "pig_ink":"먹물",
++	"dog_chestnut":"밤송이", "dog_honey":"꿀떡", "cat_brown":"호두",
++	"rabbit_ink":"까미", "bear_snow":"눈곰", "bear_coal":"숯이",
++	"penguin_lemon":"레몬", "penguin_peach":"복숭아", "turtle_sky":"소라",
++	"turtle_rose":"봉봉", "chick_leaf":"새싹", "chick_grape":"포도",
++	"hamster_ash":"깨알", "hamster_snow":"쌀알", "sheep_ash":"구름",
++	"sheep_ink":"흑임자", "deer_leaf":"단풍", "deer_blue":"이슬",
++	"tiger_sun":"한결", "tiger_star":"별이", "lion_berry":"앵두",
++	"elephant_leaf":"잎새", "elephant_lilac":"라일락", "cheetah_blue":"바람",
++	"cheetah_lime":"라임", "horse_coal":"까꿍", "horse_milk":"밀키",
++	"otter_berry":"산딸기", "otter_sun":"살구", "seaotter_leaf":"미역",
++	"seaotter_night":"달이", "fennec_berry":"홍시", "fennec_leaf":"솔잎",
++	"arcticfox_gold":"유자", "arcticfox_lilac":"보라", "pig_cocoa":"약과",
++	"pig_milk":"찹쌀", "hen_brown":"계피", "hen_black":"오골이",
++	"hen_buff":"인절미", "duck_rose":"장미", "duck_leaf":"연잎",
++	"duck_lavender":"꽃잎", "mallard_sky":"물결", "mallard_rose":"동백",
++	"mallard_grape":"머루"
+ }
+ 
+ var total: Label
+diff --git a/gumeong-iso/tools/render_variants.gd b/gumeong-iso/tools/render_variants.gd
+index 6b450df5e9501cf9c83939757d1d70866a21eb2f..5636b2630220602e94bd09413a3119ad7bd000a6
+--- a/gumeong-iso/tools/render_variants.gd
++++ b/gumeong-iso/tools/render_variants.gd
+@@ -30,9 +30,9 @@
+ 					var mat = m.get_surface_override_material(i)
+ 					if mat:
+ 						var key = m.mesh.surface_get_material(i).resource_name
+-						colors[key] = Looks.LOOKS[id][3][key]
++						colors[key] = Looks.colors_for(id)[key]
+ 		if Looks.LOOKS.has(id):
+-			assert(colors.size()==Looks.LOOKS[id][3].size(),id)
++			assert(colors == Looks.colors_for(id),id)
+ 		data[id] = [kind,Looks.size_for(id),colors,pieces]
+ 		if a.has_node("Tail"):
+ 			preload("res://shop3d/tail_motion.gd").new().attach(a,kind)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '& "$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --headless --path . --log-file \""'$pwd'"\\.godot\\guest2.log\" --script tools/render_variants.gd --quit-after 4; Get-CimInstance Win32_Processor | Select-Object NumberOfLogicalProcessors" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1407ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Checked 96 guests
+Get-CimInstance : 액세스가 거부되었습니다. 
+위치 줄:2 문자:172
++ ... r_variants.gd --quit-after 4; Get-CimInstance Win32_Processor | Selec ...
++                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (root\cimv2:Win32_Processor:String) [Get-CimInstance], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand
+ 
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\render_variants.py
+diff --git a/gumeong-iso/shop3d/guest_variants.gd b/gumeong-iso/shop3d/guest_variants.gd
+index 82f5819e8ee344c6bb2c6d53730e1f0a20014948..a1a1b09bcba4ee432382205a42b55c137b00a08f
+--- a/gumeong-iso/shop3d/guest_variants.gd
++++ b/gumeong-iso/shop3d/guest_variants.gd
+@@ -29,7 +29,53 @@
+ 	"seaotter_rose":["seaotter",0.88,"bow",{"476F99":"A95772","63BDAF":"ED9D9C","709AC2":"E88B89"},"993D69"],
+ 	"fennec_trip":["fennec",0.78,"scarf",{"C8B37A":"658791","9C804A":"3B6674","DECA93":"97BABD","EDD39A":"ABCED3"},"D75C36"],
+ 	"arcticfox_berry":["arcticfox",0.86,"beret",{"539CD9":"CE5261","81C4F4":"EF9895","2C456C":"753051","415E85":"932E54"},"A93650"],
+-	"pig_ink":["pig",0.77,"cap",{"FFACA9":"51444A","FF9397":"57454A","D84249":"395C98","E66459":"64AFB2","FF7570":"739CD6"},"368B97"]
++	"pig_ink":["pig",0.77,"cap",{"FFACA9":"51444A","FF9397":"57454A","D84249":"395C98","E66459":"64AFB2","FF7570":"739CD6"},"368B97"],
++	"dog_chestnut":["dog",0.81,"cap",{"3368B3":"359987","E9AD69":"995336","A55B36":"60372A"},"246D63"],
++	"dog_honey":["wdog",0.89,"bow",{"203056":"B95430","304776":"F2A33B","FFFAEA":"F3CD91","E5C9B1":"CE873E"},"D83E64"],
++	"cat_brown":["gcat",0.74,"cap",{"535565":"543630","A1A3AE":"AD8062","E983A4":"9163BF","FFC2D6":"DEB7EF","B93868":"634294","C53268":"F9AE41","FFABBF":"FFF3AE"},"854789"],
++	"rabbit_ink":["rabbit",0.80,"scarf",{"FFF4EA":"4C4750","DE6159":"247B74"},"25AC99"],
++	"bear_snow":["bear",0.76,"scarf",{"673529":"DFCEBC","AC653F":"FFFBEB","78C6F3":"B397E4","BB3347":"5C578F","9F283B":"403463"},"9354A9"],
++	"bear_coal":["bear",0.81,"bow",{"673529":"302527","AC653F":"443937","78C6F3":"F7C55B","BB3347":"27898A","9F283B":"16666A"},"EF697D"],
++	"penguin_lemon":["penguin",0.86,"cap",{},"EAAA2D"],
++	"penguin_peach":["penguin",0.80,"bow",{},"F26C91"],
++	"turtle_sky":["turtle",0.75,"cap",{"D4AF78":"6CB9DB","9A6841":"365A97"},"336BAB"],
++	"turtle_rose":["turtle",0.87,"scarf",{"D4AF78":"EE9287","9A6841":"AA3F51"},"E15665"],
++	"chick_leaf":["chick",0.64,"bow",{"BE2238":"246D47","F44338":"9BC85E","E32A31":"60A754"},"48A064"],
++	"chick_grape":["chick",0.70,"beret",{"BE2238":"603B90","F44338":"C5A0E8","E32A31":"9569CD"},"8360B8"],
++	"hamster_ash":["hamster",0.65,"scarf",{"309457":"4C91C4","338451":"2F6192","DF9245":"A59D99"},"EDA429"],
++	"hamster_snow":["hamster",0.74,"bow",{"309457":"F491A1","338451":"B23C62","DF9245":"FFFBF3"},"E54F70"],
++	"sheep_ash":["sheep",0.86,"scarf",{"FFF7E7":"ADA4A1","CE6895":"53ADA2","FFBACA":"B0E5CF","B12C66":"256C67"},"318677"],
++	"sheep_ink":["sheep",0.81,"bib",{"FFF7E7":"494047","CE6895":"E98F41","FFBACA":"FFE182","B12C66":"A53D2E"},"DB7346"],
++	"deer_leaf":["deer",0.88,"bow",{"317B61":"AE392D","91CC94":"FFB254"},"D54B37"],
++	"deer_blue":["deer",0.80,"bib",{"317B61":"4261A6","91CC94":"88C3DE"},"3472AC"],
++	"tiger_sun":["tiger",0.76,"scarf",{"235594":"AA3D3F","72C4EF":"F5864E"},"E08C32"],
++	"tiger_star":["tiger",0.81,"bow",{"235594":"75569E","72C4EF":"C09AD9"},"FFCE46"],
++	"lion_berry":["lion",0.81,"scarf",{"B73849":"784489","F17852":"E197CB"},"D94065"],
++	"elephant_leaf":["elephant",0.87,"bow",{"225983":"205D58","347FA7":"268974","69C9CD":"8BD7AB"},"FFC34E"],
++	"elephant_lilac":["elephant",0.80,"cap",{"225983":"5F4683","347FA7":"9268BE","69C9CD":"D6AAEE"},"7054AD"],
++	"cheetah_blue":["cheetah",0.87,"scarf",{"168C87":"3F80BE","FF774B":"8DE5E4"},"2D6CAA"],
++	"cheetah_lime":["cheetah",0.75,"bow",{"168C87":"7BA43E","FF774B":"FFE87A"},"339355"],
++	"horse_coal":["horse",0.76,"beret",{"693929":"282630","D99154":"433C40","75402C":"262432","854B32":"322B33","477CA6":"BB3954","FFCC46":"FFD87A","86B3D1":"F58B86"},"BF4051"],
++	"horse_milk":["horse",0.81,"bow",{"693929":"D7B994","D99154":"FFF9E8","75402C":"E9CDA9","854B32":"D2AB87","477CA6":"378D89","FFCC46":"FFE69F","86B3D1":"7DD1BC"},"25897E"],
++	"otter_berry":["otter",0.88,"scarf",{"204577":"8F3349","375683":"E58276","263D6B":"B44A54"},"C64955"],
++	"otter_sun":["otter",0.80,"bow",{"204577":"A95434","375683":"FFD077","263D6B":"E7A344"},"F39A36"],
++	"seaotter_leaf":["seaotter",0.76,"cap",{"476F99":"438461","63BDAF":"B7D376","709AC2":"8EBC78"},"438461"],
++	"seaotter_night":["seaotter",0.80,"scarf",{"476F99":"6953A1","63BDAF":"FDCB68","709AC2":"AF8ED8"},"815CBB"],
++	"fennec_berry":["fennec",0.87,"bow",{"C8B37A":"C95561","9C804A":"95354C","DECA93":"F98886","EDD39A":"FFB297"},"E94459"],
++	"fennec_leaf":["fennec",0.81,"bib",{"C8B37A":"61A98E","9C804A":"296C60","DECA93":"9FDAAC","EDD39A":"B5E8B8"},"2C877D"],
++	"arcticfox_gold":["arcticfox",0.76,"scarf",{"539CD9":"EEA340","81C4F4":"FFDC88","2C456C":"90452D","415E85":"BC6332"},"E38536"],
++	"arcticfox_lilac":["arcticfox",0.80,"bow",{"539CD9":"9D77C7","81C4F4":"DDB7F1","2C456C":"543D80","415E85":"75559D"},"9657B6"],
++	"pig_cocoa":["pig",0.87,"scarf",{"FFACA9":"B27251","FF9397":"975333","D84249":"257965","E66459":"8DCD98","FF7570":"5BAB79"},"289079"],
++	"pig_milk":["pig",0.80,"bow",{"FFACA9":"FFE3CD","FF9397":"F5BAAF","D84249":"9050A2","E66459":"E89BD4","FF7570":"C17ACB"},"F5942E"],
++	"hen_brown":["hen",0.76,"bow",{"FFFBF3":"B86232","FFF9ED":"B86232","FFF7E2":"964424","FFF2DC":"713321","CB4853":"328375","FFC541":"FFCF6B"},"FFC345"],
++	"hen_black":["hen",0.88,"scarf",{"FFFBF3":"403D48","FFF9ED":"403D48","FFF7E2":"34323F","FFF2DC":"292734","CB4853":"E39D31","FFC541":"AA373B"},"EF8354"],
++	"hen_buff":["hen",0.81,"bib",{"FFFBF3":"EFB363","FFF9ED":"EFB363","FFF7E2":"D48B3F","FFF2DC":"AF6029","CB4853":"749CDA","FFC541":"FF8158"},"436DAD"],
++	"duck_rose":["duck",0.85,"bow",{"335C9C":"E8799B","ED4C3C":"B52D55"},"DC4273"],
++	"duck_leaf":["duck",0.80,"beret",{"335C9C":"409974","ED4C3C":"FFBC45"},"318664"],
++	"duck_lavender":["duck",0.88,"scarf",{"335C9C":"976FCA","ED4C3C":"FFD369"},"8657B7"],
++	"mallard_sky":["duck",0.76,"scarf",{"335C9C":"4075AF","ED4C3C":"91DCF1"},"3A88CA"],
++	"mallard_rose":["duck",0.86,"bow",{"335C9C":"AF3451","ED4C3C":"FFAD88"},"EF5673"],
++	"mallard_grape":["duck",0.79,"beret",{"335C9C":"69419C","ED4C3C":"D7ACEC"},"885EBD"]
+ }
+ 
+ static func model_id(id: String) -> String:
+@@ -39,10 +85,16 @@
+ 	if LOOKS.has(id): return LOOKS[id][1]
+ 	return 0.67 if id in ["chick","hamster"] else 0.83
+ 
++static func colors_for(id: String) -> Dictionary:
++	var colors: Dictionary = LOOKS[id][3]
++	if id.begins_with("mallard_"):
++		return LOOKS["mallard"][3].merged(colors,true)
++	return colors
++
+ static func dress(actor: Node3D, id: String) -> void:
+ 	if not LOOKS.has(id): return
+ 	var look: Array = LOOKS[id]
+-	var colors: Dictionary = look[3]
++	var colors := colors_for(id)
+ 	for part in actor.get_children():
+ 		if not part is MeshInstance3D: continue
+ 		for i in part.mesh.get_surface_count():
+diff --git a/gumeong-iso/shop3d/regulars.gd b/gumeong-iso/shop3d/regulars.gd
+index 3e9a4e1ba65d1ad7e3d5583df4b64ee726f4f035..ded57604bb1d93bfcae10c4e5c1408bfcf3c757f
+--- a/gumeong-iso/shop3d/regulars.gd
++++ b/gumeong-iso/shop3d/regulars.gd
+@@ -15,7 +15,23 @@
+ 	"hamster_milk":"크림", "sheep_mocha":"모카", "deer_plum":"자두",
+ 	"tiger_trip":"범이", "elephant_sun":"햇살", "cheetah_run":"번개",
+ 	"horse_ash":"은별", "otter_sea":"파도", "seaotter_rose":"꽃비",
+-	"fennec_trip":"노을", "arcticfox_berry":"딸기", "pig_ink":"먹물"
++	"fennec_trip":"노을", "arcticfox_berry":"딸기", "pig_ink":"먹물",
++	"dog_chestnut":"밤송이", "dog_honey":"꿀떡", "cat_brown":"호두",
++	"rabbit_ink":"까미", "bear_snow":"눈곰", "bear_coal":"숯이",
++	"penguin_lemon":"레몬", "penguin_peach":"복숭아", "turtle_sky":"소라",
++	"turtle_rose":"봉봉", "chick_leaf":"새싹", "chick_grape":"포도",
++	"hamster_ash":"깨알", "hamster_snow":"쌀알", "sheep_ash":"구름",
++	"sheep_ink":"흑임자", "deer_leaf":"단풍", "deer_blue":"이슬",
++	"tiger_sun":"한결", "tiger_star":"별이", "lion_berry":"앵두",
++	"elephant_leaf":"잎새", "elephant_lilac":"라일락", "cheetah_blue":"바람",
++	"cheetah_lime":"라임", "horse_coal":"까꿍", "horse_milk":"밀키",
++	"otter_berry":"산딸기", "otter_sun":"살구", "seaotter_leaf":"미역",
++	"seaotter_night":"달이", "fennec_berry":"홍시", "fennec_leaf":"솔잎",
++	"arcticfox_gold":"유자", "arcticfox_lilac":"보라", "pig_cocoa":"약과",
++	"pig_milk":"찹쌀", "hen_brown":"계피", "hen_black":"오골이",
++	"hen_buff":"인절미", "duck_rose":"장미", "duck_leaf":"연잎",
++	"duck_lavender":"꽃잎", "mallard_sky":"물결", "mallard_rose":"동백",
++	"mallard_grape":"머루"
+ }
+ 
+ var total: Label
+diff --git a/gumeong-iso/tools/render_variants.gd b/gumeong-iso/tools/render_variants.gd
+index 6b450df5e9501cf9c83939757d1d70866a21eb2f..5636b2630220602e94bd09413a3119ad7bd000a6
+--- a/gumeong-iso/tools/render_variants.gd
++++ b/gumeong-iso/tools/render_variants.gd
+@@ -30,9 +30,9 @@
+ 					var mat = m.get_surface_override_material(i)
+ 					if mat:
+ 						var key = m.mesh.surface_get_material(i).resource_name
+-						colors[key] = Looks.LOOKS[id][3][key]
++						colors[key] = Looks.colors_for(id)[key]
+ 		if Looks.LOOKS.has(id):
+-			assert(colors.size()==Looks.LOOKS[id][3].size(),id)
++			assert(colors == Looks.colors_for(id),id)
+ 		data[id] = [kind,Looks.size_for(id),colors,pieces]
+ 		if a.has_node("Tail"):
+ 			preload("res://shop3d/tail_motion.gd").new().attach(a,kind)
+diff --git a/gumeong-iso/tools/render_variants.py b/gumeong-iso/tools/render_variants.py
+index a3a82f7c811f111dfcab884912c9472315ddf976..0555af17e17fb9382b9039b997e84798ecb27524
+--- a/gumeong-iso/tools/render_variants.py
++++ b/gumeong-iso/tools/render_variants.py
+@@ -29,8 +29,13 @@
+ import json,sys
+ from pathlib import Path
+ data=json.loads(Path('.godot/looks.json').read_text())
+-rows=[['spotdog','dog','wdog','blackdog'],['blackcat','wcat','ginger','creamcat','gcat'],
+-      ['lion','lion_sky','lion_mint'],['chick','hen','duck','mallard']]
++groups=[['dog','wdog','spotdog','blackdog','dog_chestnut','dog_honey'],
++        ['gcat','wcat','blackcat','ginger','creamcat','cat_brown']]
++for species in 'rabbit bear hamster sheep deer horse lion tiger cheetah elephant turtle pig otter seaotter penguin fennec arcticfox chick hen duck mallard'.split():
++ groups.append([id for id in data if id==species or id.startswith(species+'_')])
++order=sum(groups,[])
++assert sorted(order)==sorted(data)
++rows=[order[i:i+12] for i in range(0,len(order),12)]
+ def rgb(c):
+  return [((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(c)]+[1]
+ 
+@@ -69,9 +74,8 @@
+  mix.inputs[2].default_value=rgb(patch)
+  tree.links.new(mix.outputs[0],socket)
+ 
+-for id,(kind,size,colors,pieces) in data.items():
+- compare=any(id in row for row in rows)
+- if kind==id and not compare:continue
++for id in order:
++ kind,size,colors,pieces=data[id]
+  if '--' in sys.argv and id not in sys.argv[sys.argv.index('--')+1:]:continue
+  b.ops.import_scene.gltf(filepath=os.path.abspath('shop3d/models/'+kind+'.glb'))
+  objs=list(b.context.selected_objects)
+@@ -95,7 +99,7 @@
+   o.data.materials.append(m)
+   objs.append(o)
+  b.context.view_layer.update()
+- if id!=kind or id in ['hen','duck']:
++ if not Path('art/regulars/'+id+'.png').exists() or '--' in sys.argv:
+   pts=[o.matrix_world@v.co for o in [body]+(objs[-len(pieces):] if pieces else []) for v in o.data.vertices]
+   top=max(p.z for p in pts)
+   scale=max(max(abs(p.x) for p in pts)*2.16, (top-.79)*1.06)
+@@ -105,11 +109,11 @@
+   s.render.resolution_x=s.render.resolution_y=256
+   s.render.filepath=os.path.abspath('art/regulars/'+id+'.png')
+   b.ops.render.render(write_still=True)
+- if compare:
++ if True:
+   target=Vector((0,0,1.41/size))
+   cam.location=target+Vector((-1.65,-10,1.5))
+   cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
+-  cam.data.ortho_scale=3.26/size
++  cam.data.ortho_scale=3.48/size
+   s.render.resolution_x=s.render.resolution_y=320
+   s.render.filepath=os.path.abspath('.godot/'+id+'.png')
+   b.ops.render.render(write_still=True)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 8 --python-exit-code 1 -P tools/render_variants.py > .godot/blend2.log 2>&1; Get-Content .godot/blend2.log -Tail 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content .godot/blend2.log -Tail 10; (Get-ChildItem art/regulars -Filter *.png).Count; Get-Content .godot/looks.json -TotalCount 1 | ForEach-Object {$_.Substring(0,180)}; Get-Content tools/render_variants.gd -Tail 14; git diff --stat -- shop3d/guest_variants.gd shop3d/regulars.gd tools/render_variants*' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 319ms:
+22:17:23 | INFO: glTF import finished in 0.03s
+00:18.078  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\cheetah.png'
+22:17:23 | INFO: Data are loaded, start creating Blender stuff
+22:17:23 | INFO: Blender create Mesh node Body.005
+22:17:24 | INFO: Blender create Mesh node ArmL.005
+22:17:24 | INFO: Blender create Mesh node Left.005
+22:17:24 | INFO: Blender create Mesh node ArmR.005
+22:17:24 | INFO: Blender create Mesh node Right.005
+22:17:24 | INFO: Blender create Mesh node Tail
+22:17:24 | INFO: glTF import finished in 0.02s
+67
+{"arcticfox":["arcticfox",0.83,{},[]],"arcticfox_berry":["arcticfox",0.86,{"2C456C":"753051","415E85":"932E54","539CD9":"CE5261","81C4F4":"EF9895"},[["a93650",-0.129999995231628,-0
+	print("Checked ",names.size()," guests")
+	quit()
+
+func compose():
+	var sheet := Image.create_empty(1600,1280,false,Image.FORMAT_RGBA8)
+	var rows = JSON.parse_string(FileAccess.get_file_as_string("res://.godot/rows.json"))
+	for row in rows.size():
+		sheet.fill_rect(Rect2i(0,row*320,1600,320),Color(["FFEDD3","E0F2EE","FFE0D6","DAEBF8"][row]))
+		for col in rows[row].size():
+			var pic = Image.load_from_file("res://.godot/"+rows[row][col]+".png")
+			sheet.blend_rect(pic,Rect2i(0,0,320,320),Vector2i((5-rows[row].size())*160+col*320,row*320))
+	sheet.save_png("res://outputs/variants.png")
+	quit()
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\render_variants.gd
+diff --git a/gumeong-iso/shop3d/guest_variants.gd b/gumeong-iso/shop3d/guest_variants.gd
+index 82f5819e8ee344c6bb2c6d53730e1f0a20014948..a1a1b09bcba4ee432382205a42b55c137b00a08f
+--- a/gumeong-iso/shop3d/guest_variants.gd
++++ b/gumeong-iso/shop3d/guest_variants.gd
+@@ -29,7 +29,53 @@
+ 	"seaotter_rose":["seaotter",0.88,"bow",{"476F99":"A95772","63BDAF":"ED9D9C","709AC2":"E88B89"},"993D69"],
+ 	"fennec_trip":["fennec",0.78,"scarf",{"C8B37A":"658791","9C804A":"3B6674","DECA93":"97BABD","EDD39A":"ABCED3"},"D75C36"],
+ 	"arcticfox_berry":["arcticfox",0.86,"beret",{"539CD9":"CE5261","81C4F4":"EF9895","2C456C":"753051","415E85":"932E54"},"A93650"],
+-	"pig_ink":["pig",0.77,"cap",{"FFACA9":"51444A","FF9397":"57454A","D84249":"395C98","E66459":"64AFB2","FF7570":"739CD6"},"368B97"]
++	"pig_ink":["pig",0.77,"cap",{"FFACA9":"51444A","FF9397":"57454A","D84249":"395C98","E66459":"64AFB2","FF7570":"739CD6"},"368B97"],
++	"dog_chestnut":["dog",0.81,"cap",{"3368B3":"359987","E9AD69":"995336","A55B36":"60372A"},"246D63"],
++	"dog_honey":["wdog",0.89,"bow",{"203056":"B95430","304776":"F2A33B","FFFAEA":"F3CD91","E5C9B1":"CE873E"},"D83E64"],
++	"cat_brown":["gcat",0.74,"cap",{"535565":"543630","A1A3AE":"AD8062","E983A4":"9163BF","FFC2D6":"DEB7EF","B93868":"634294","C53268":"F9AE41","FFABBF":"FFF3AE"},"854789"],
++	"rabbit_ink":["rabbit",0.80,"scarf",{"FFF4EA":"4C4750","DE6159":"247B74"},"25AC99"],
++	"bear_snow":["bear",0.76,"scarf",{"673529":"DFCEBC","AC653F":"FFFBEB","78C6F3":"B397E4","BB3347":"5C578F","9F283B":"403463"},"9354A9"],
++	"bear_coal":["bear",0.81,"bow",{"673529":"302527","AC653F":"443937","78C6F3":"F7C55B","BB3347":"27898A","9F283B":"16666A"},"EF697D"],
++	"penguin_lemon":["penguin",0.86,"cap",{},"EAAA2D"],
++	"penguin_peach":["penguin",0.80,"bow",{},"F26C91"],
++	"turtle_sky":["turtle",0.75,"cap",{"D4AF78":"6CB9DB","9A6841":"365A97"},"336BAB"],
++	"turtle_rose":["turtle",0.87,"scarf",{"D4AF78":"EE9287","9A6841":"AA3F51"},"E15665"],
++	"chick_leaf":["chick",0.64,"bow",{"BE2238":"246D47","F44338":"9BC85E","E32A31":"60A754"},"48A064"],
++	"chick_grape":["chick",0.70,"beret",{"BE2238":"603B90","F44338":"C5A0E8","E32A31":"9569CD"},"8360B8"],
++	"hamster_ash":["hamster",0.65,"scarf",{"309457":"4C91C4","338451":"2F6192","DF9245":"A59D99"},"EDA429"],
++	"hamster_snow":["hamster",0.74,"bow",{"309457":"F491A1","338451":"B23C62","DF9245":"FFFBF3"},"E54F70"],
++	"sheep_ash":["sheep",0.86,"scarf",{"FFF7E7":"ADA4A1","CE6895":"53ADA2","FFBACA":"B0E5CF","B12C66":"256C67"},"318677"],
++	"sheep_ink":["sheep",0.81,"bib",{"FFF7E7":"494047","CE6895":"E98F41","FFBACA":"FFE182","B12C66":"A53D2E"},"DB7346"],
++	"deer_leaf":["deer",0.88,"bow",{"317B61":"AE392D","91CC94":"FFB254"},"D54B37"],
++	"deer_blue":["deer",0.80,"bib",{"317B61":"4261A6","91CC94":"88C3DE"},"3472AC"],
++	"tiger_sun":["tiger",0.76,"scarf",{"235594":"AA3D3F","72C4EF":"F5864E"},"E08C32"],
++	"tiger_star":["tiger",0.81,"bow",{"235594":"75569E","72C4EF":"C09AD9"},"FFCE46"],
++	"lion_berry":["lion",0.81,"scarf",{"B73849":"784489","F17852":"E197CB"},"D94065"],
++	"elephant_leaf":["elephant",0.87,"bow",{"225983":"205D58","347FA7":"268974","69C9CD":"8BD7AB"},"FFC34E"],
++	"elephant_lilac":["elephant",0.80,"cap",{"225983":"5F4683","347FA7":"9268BE","69C9CD":"D6AAEE"},"7054AD"],
++	"cheetah_blue":["cheetah",0.87,"scarf",{"168C87":"3F80BE","FF774B":"8DE5E4"},"2D6CAA"],
++	"cheetah_lime":["cheetah",0.75,"bow",{"168C87":"7BA43E","FF774B":"FFE87A"},"339355"],
++	"horse_coal":["horse",0.76,"beret",{"693929":"282630","D99154":"433C40","75402C":"262432","854B32":"322B33","477CA6":"BB3954","FFCC46":"FFD87A","86B3D1":"F58B86"},"BF4051"],
++	"horse_milk":["horse",0.81,"bow",{"693929":"D7B994","D99154":"FFF9E8","75402C":"E9CDA9","854B32":"D2AB87","477CA6":"378D89","FFCC46":"FFE69F","86B3D1":"7DD1BC"},"25897E"],
++	"otter_berry":["otter",0.88,"scarf",{"204577":"8F3349","375683":"E58276","263D6B":"B44A54"},"C64955"],
++	"otter_sun":["otter",0.80,"bow",{"204577":"A95434","375683":"FFD077","263D6B":"E7A344"},"F39A36"],
++	"seaotter_leaf":["seaotter",0.76,"cap",{"476F99":"438461","63BDAF":"B7D376","709AC2":"8EBC78"},"438461"],
++	"seaotter_night":["seaotter",0.80,"scarf",{"476F99":"6953A1","63BDAF":"FDCB68","709AC2":"AF8ED8"},"815CBB"],
++	"fennec_berry":["fennec",0.87,"bow",{"C8B37A":"C95561","9C804A":"95354C","DECA93":"F98886","EDD39A":"FFB297"},"E94459"],
++	"fennec_leaf":["fennec",0.81,"bib",{"C8B37A":"61A98E","9C804A":"296C60","DECA93":"9FDAAC","EDD39A":"B5E8B8"},"2C877D"],
++	"arcticfox_gold":["arcticfox",0.76,"scarf",{"539CD9":"EEA340","81C4F4":"FFDC88","2C456C":"90452D","415E85":"BC6332"},"E38536"],
++	"arcticfox_lilac":["arcticfox",0.80,"bow",{"539CD9":"9D77C7","81C4F4":"DDB7F1","2C456C":"543D80","415E85":"75559D"},"9657B6"],
++	"pig_cocoa":["pig",0.87,"scarf",{"FFACA9":"B27251","FF9397":"975333","D84249":"257965","E66459":"8DCD98","FF7570":"5BAB79"},"289079"],
++	"pig_milk":["pig",0.80,"bow",{"FFACA9":"FFE3CD","FF9397":"F5BAAF","D84249":"9050A2","E66459":"E89BD4","FF7570":"C17ACB"},"F5942E"],
++	"hen_brown":["hen",0.76,"bow",{"FFFBF3":"B86232","FFF9ED":"B86232","FFF7E2":"964424","FFF2DC":"713321","CB4853":"328375","FFC541":"FFCF6B"},"FFC345"],
++	"hen_black":["hen",0.88,"scarf",{"FFFBF3":"403D48","FFF9ED":"403D48","FFF7E2":"34323F","FFF2DC":"292734","CB4853":"E39D31","FFC541":"AA373B"},"EF8354"],
++	"hen_buff":["hen",0.81,"bib",{"FFFBF3":"EFB363","FFF9ED":"EFB363","FFF7E2":"D48B3F","FFF2DC":"AF6029","CB4853":"749CDA","FFC541":"FF8158"},"436DAD"],
++	"duck_rose":["duck",0.85,"bow",{"335C9C":"E8799B","ED4C3C":"B52D55"},"DC4273"],
++	"duck_leaf":["duck",0.80,"beret",{"335C9C":"409974","ED4C3C":"FFBC45"},"318664"],
++	"duck_lavender":["duck",0.88,"scarf",{"335C9C":"976FCA","ED4C3C":"FFD369"},"8657B7"],
++	"mallard_sky":["duck",0.76,"scarf",{"335C9C":"4075AF","ED4C3C":"91DCF1"},"3A88CA"],
++	"mallard_rose":["duck",0.86,"bow",{"335C9C":"AF3451","ED4C3C":"FFAD88"},"EF5673"],
++	"mallard_grape":["duck",0.79,"beret",{"335C9C":"69419C","ED4C3C":"D7ACEC"},"885EBD"]
+ }
+ 
+ static func model_id(id: String) -> String:
+@@ -39,10 +85,16 @@
+ 	if LOOKS.has(id): return LOOKS[id][1]
+ 	return 0.67 if id in ["chick","hamster"] else 0.83
+ 
++static func colors_for(id: String) -> Dictionary:
++	var colors: Dictionary = LOOKS[id][3]
++	if id.begins_with("mallard_"):
++		return LOOKS["mallard"][3].merged(colors,true)
++	return colors
++
+ static func dress(actor: Node3D, id: String) -> void:
+ 	if not LOOKS.has(id): return
+ 	var look: Array = LOOKS[id]
+-	var colors: Dictionary = look[3]
++	var colors := colors_for(id)
+ 	for part in actor.get_children():
+ 		if not part is MeshInstance3D: continue
+ 		for i in part.mesh.get_surface_count():
+diff --git a/gumeong-iso/shop3d/regulars.gd b/gumeong-iso/shop3d/regulars.gd
+index 3e9a4e1ba65d1ad7e3d5583df4b64ee726f4f035..ded57604bb1d93bfcae10c4e5c1408bfcf3c757f
+--- a/gumeong-iso/shop3d/regulars.gd
++++ b/gumeong-iso/shop3d/regulars.gd
+@@ -15,7 +15,23 @@
+ 	"hamster_milk":"크림", "sheep_mocha":"모카", "deer_plum":"자두",
+ 	"tiger_trip":"범이", "elephant_sun":"햇살", "cheetah_run":"번개",
+ 	"horse_ash":"은별", "otter_sea":"파도", "seaotter_rose":"꽃비",
+-	"fennec_trip":"노을", "arcticfox_berry":"딸기", "pig_ink":"먹물"
++	"fennec_trip":"노을", "arcticfox_berry":"딸기", "pig_ink":"먹물",
++	"dog_chestnut":"밤송이", "dog_honey":"꿀떡", "cat_brown":"호두",
++	"rabbit_ink":"까미", "bear_snow":"눈곰", "bear_coal":"숯이",
++	"penguin_lemon":"레몬", "penguin_peach":"복숭아", "turtle_sky":"소라",
++	"turtle_rose":"봉봉", "chick_leaf":"새싹", "chick_grape":"포도",
++	"hamster_ash":"깨알", "hamster_snow":"쌀알", "sheep_ash":"구름",
++	"sheep_ink":"흑임자", "deer_leaf":"단풍", "deer_blue":"이슬",
++	"tiger_sun":"한결", "tiger_star":"별이", "lion_berry":"앵두",
++	"elephant_leaf":"잎새", "elephant_lilac":"라일락", "cheetah_blue":"바람",
++	"cheetah_lime":"라임", "horse_coal":"까꿍", "horse_milk":"밀키",
++	"otter_berry":"산딸기", "otter_sun":"살구", "seaotter_leaf":"미역",
++	"seaotter_night":"달이", "fennec_berry":"홍시", "fennec_leaf":"솔잎",
++	"arcticfox_gold":"유자", "arcticfox_lilac":"보라", "pig_cocoa":"약과",
++	"pig_milk":"찹쌀", "hen_brown":"계피", "hen_black":"오골이",
++	"hen_buff":"인절미", "duck_rose":"장미", "duck_leaf":"연잎",
++	"duck_lavender":"꽃잎", "mallard_sky":"물결", "mallard_rose":"동백",
++	"mallard_grape":"머루"
+ }
+ 
+ var total: Label
+diff --git a/gumeong-iso/tools/render_variants.gd b/gumeong-iso/tools/render_variants.gd
+index 6b450df5e9501cf9c83939757d1d70866a21eb2f..9b31552e4015b4d63a2b33c1531286ab736d5ef8
+--- a/gumeong-iso/tools/render_variants.gd
++++ b/gumeong-iso/tools/render_variants.gd
+@@ -30,9 +30,9 @@
+ 					var mat = m.get_surface_override_material(i)
+ 					if mat:
+ 						var key = m.mesh.surface_get_material(i).resource_name
+-						colors[key] = Looks.LOOKS[id][3][key]
++						colors[key] = Looks.colors_for(id)[key]
+ 		if Looks.LOOKS.has(id):
+-			assert(colors.size()==Looks.LOOKS[id][3].size(),id)
++			assert(colors == Looks.colors_for(id),id)
+ 		data[id] = [kind,Looks.size_for(id),colors,pieces]
+ 		if a.has_node("Tail"):
+ 			preload("res://shop3d/tail_motion.gd").new().attach(a,kind)
+@@ -50,13 +50,17 @@
+ 	quit()
+ 
+ func compose():
+-	var sheet := Image.create_empty(1600,1280,false,Image.FORMAT_RGBA8)
+ 	var rows = JSON.parse_string(FileAccess.get_file_as_string("res://.godot/rows.json"))
++	var sheet := Image.create_empty(320*12,320*rows.size(),false,Image.FORMAT_RGBA8)
++	var palette := ["FFEDD3","E0F2EE","FFE0D6","DAEBF8"]
+ 	for row in rows.size():
+-		sheet.fill_rect(Rect2i(0,row*320,1600,320),Color(["FFEDD3","E0F2EE","FFE0D6","DAEBF8"][row]))
++		var group_size := 6 if row == 0 else 4
+ 		for col in rows[row].size():
++			var pos := Vector2i(col*320,row*320)
++			var group := floori(float(col)/group_size)
++			sheet.fill_rect(Rect2i(pos,Vector2i(320,320)),Color(palette[(row*2+group)%4]))
+ 			var pic = Image.load_from_file("res://.godot/"+rows[row][col]+".png")
+-			sheet.blend_rect(pic,Rect2i(0,0,320,320),Vector2i((5-rows[row].size())*160+col*320,row*320))
+-	sheet.save_png("res://outputs/variants.png")
++			sheet.blend_rect(pic,Rect2i(0,0,320,320),pos)
++	sheet.save_png("res://outputs/variants2.png")
+ 	quit()
+ 
+diff --git a/gumeong-iso/tools/render_variants.py b/gumeong-iso/tools/render_variants.py
+index a3a82f7c811f111dfcab884912c9472315ddf976..0555af17e17fb9382b9039b997e84798ecb27524
+--- a/gumeong-iso/tools/render_variants.py
++++ b/gumeong-iso/tools/render_variants.py
+@@ -29,8 +29,13 @@
+ import json,sys
+ from pathlib import Path
+ data=json.loads(Path('.godot/looks.json').read_text())
+-rows=[['spotdog','dog','wdog','blackdog'],['blackcat','wcat','ginger','creamcat','gcat'],
+-      ['lion','lion_sky','lion_mint'],['chick','hen','duck','mallard']]
++groups=[['dog','wdog','spotdog','blackdog','dog_chestnut','dog_honey'],
++        ['gcat','wcat','blackcat','ginger','creamcat','cat_brown']]
++for species in 'rabbit bear hamster sheep deer horse lion tiger cheetah elephant turtle pig otter seaotter penguin fennec arcticfox chick hen duck mallard'.split():
++ groups.append([id for id in data if id==species or id.startswith(species+'_')])
++order=sum(groups,[])
++assert sorted(order)==sorted(data)
++rows=[order[i:i+12] for i in range(0,len(order),12)]
+ def rgb(c):
+  return [((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(c)]+[1]
+ 
+@@ -69,9 +74,8 @@
+  mix.inputs[2].default_value=rgb(patch)
+  tree.links.new(mix.outputs[0],socket)
+ 
+-for id,(kind,size,colors,pieces) in data.items():
+- compare=any(id in row for row in rows)
+- if kind==id and not compare:continue
++for id in order:
++ kind,size,colors,pieces=data[id]
+  if '--' in sys.argv and id not in sys.argv[sys.argv.index('--')+1:]:continue
+  b.ops.import_scene.gltf(filepath=os.path.abspath('shop3d/models/'+kind+'.glb'))
+  objs=list(b.context.selected_objects)
+@@ -95,7 +99,7 @@
+   o.data.materials.append(m)
+   objs.append(o)
+  b.context.view_layer.update()
+- if id!=kind or id in ['hen','duck']:
++ if not Path('art/regulars/'+id+'.png').exists() or '--' in sys.argv:
+   pts=[o.matrix_world@v.co for o in [body]+(objs[-len(pieces):] if pieces else []) for v in o.data.vertices]
+   top=max(p.z for p in pts)
+   scale=max(max(abs(p.x) for p in pts)*2.16, (top-.79)*1.06)
+@@ -105,11 +109,11 @@
+   s.render.resolution_x=s.render.resolution_y=256
+   s.render.filepath=os.path.abspath('art/regulars/'+id+'.png')
+   b.ops.render.render(write_still=True)
+- if compare:
++ if True:
+   target=Vector((0,0,1.41/size))
+   cam.location=target+Vector((-1.65,-10,1.5))
+   cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
+-  cam.data.ortho_scale=3.26/size
++  cam.data.ortho_scale=3.48/size
+   s.render.resolution_x=s.render.resolution_y=320
+   s.render.filepath=os.path.abspath('.godot/'+id+'.png')
+   b.ops.render.render(write_still=True)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -c \"from pathlib import Path;p=Path('tools/render_variants.py');s=p.read_text();a,b=s.split(' if True:\\n  target=');b,c=b.split(' for o in objs:b.data.objects.remove');p.write_text(a+' target='+b.replace('\\n  ','\\n ')+' for o in objs:b.data.objects.remove'+c);Path('.godot/variant2_test.gd').write_text(Path('.godot/variant_test.gd').read_text('utf8').replace('50','96'),'utf8')\"; Get-Content .godot/blend2.log -Tail 4; Get-Content tools/render_variants.py -Tail 14; (Get-ChildItem art/regulars -Filter *.png).Count" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 366ms:
+00:36.203  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\art\regulars\hen_buff.png'
+00:36.453  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\hen_buff.png'
+22:17:42 | INFO: Data are loaded, start creating Blender stuff
+22:17:42 | INFO: Blender create Mesh node Body.001
+  cam.rotation_euler=(1.570796,0,0)
+  cam.data.ortho_scale=scale
+  s.render.resolution_x=s.render.resolution_y=256
+  s.render.filepath=os.path.abspath('art/regulars/'+id+'.png')
+  b.ops.render.render(write_still=True)
+ target=Vector((0,0,1.41/size))
+ cam.location=target+Vector((-1.65,-10,1.5))
+ cam.rotation_euler=(target-cam.location).to_track_quat('-Z','Y').to_euler()
+ cam.data.ortho_scale=3.48/size
+ s.render.resolution_x=s.render.resolution_y=320
+ s.render.filepath=os.path.abspath('.godot/'+id+'.png')
+ b.ops.render.render(write_still=True)
+ for o in objs:b.data.objects.remove(o,do_unlink=True)
+Path('.godot/rows.json').write_text(json.dumps(rows))
+90
+
+ succeeded in 40880ms:
+22:17:45 | INFO: Blender create Mesh node Right.001
+22:17:45 | INFO: Blender create Mesh node Tail.001
+22:17:45 | INFO: glTF import finished in 0.04s
+00:40.141  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\art\regulars\mallard_sky.png'
+00:40.360  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\mallard_sky.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content .godot/blend2.log -Tail 4; & "$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --headless --path . --log-file \""'$pwd'"\\.godot\\guest2.log\" --script tools/render_variants.gd -- sheet; & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -c \"from PIL import Image;i=Image.open('outputs/variants2.png');i.thumbnail((1440,960));i.save('.godot/preview2.png')\"; & \""'$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --headless --path . --log-file \""'$pwd'"\\.godot\\guest2.log\" --import > .godot/import2.log 2>&1" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 4809ms:
+00:40.360  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\mallard_sky.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content .godot/import2.log -Tail 6; & "$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --headless --path . --log-file \""'$pwd'"\\.godot\\guest2.log\" --script .godot/variant2_test.gd --quit-after 20" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2622ms:
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+   at: save (scene/resources/resource_format_text.cpp:1768)
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+   at: save (editor/settings/editor_settings.cpp:1525)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: No loader found for resource: res://art/regulars/dog_chestnut.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/dog_honey.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/cat_brown.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/rabbit_ink.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/bear_snow.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/bear_coal.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/penguin_lemon.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/penguin_peach.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/turtle_sky.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/turtle_rose.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/chick_leaf.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/chick_grape.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/hamster_ash.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/hamster_snow.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/sheep_ash.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/sheep_ink.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/deer_leaf.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/deer_blue.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/tiger_sun.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/tiger_star.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/lion_berry.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/elephant_leaf.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/elephant_lilac.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/cheetah_blue.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/cheetah_lime.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/horse_coal.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/horse_milk.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/otter_berry.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/otter_sun.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/seaotter_leaf.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/seaotter_night.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/fennec_berry.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/fennec_leaf.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/arcticfox_gold.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/arcticfox_lilac.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/pig_cocoa.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/pig_milk.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/hen_brown.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/hen_black.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/hen_buff.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/duck_rose.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/duck_leaf.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/duck_lavender.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/mallard_sky.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/mallard_rose.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/mallard_grape.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:89)
+       [2] _update_customer (res://shop3d/simulation.gd:549)
+       [3] buy (res://.godot/variant2_test.gd:20)
+       [4] run (res://.godot/variant2_test.gd:49)
+ERROR: No loader found for resource: res://art/regulars/dog_chestnut.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/dog_honey.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/cat_brown.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/rabbit_ink.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/bear_snow.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/bear_coal.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/penguin_lemon.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/penguin_peach.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/turtle_sky.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/turtle_rose.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/chick_leaf.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/chick_grape.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/hamster_ash.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/hamster_snow.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/sheep_ash.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/sheep_ink.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/deer_leaf.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/deer_blue.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/tiger_sun.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/tiger_star.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/lion_berry.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/elephant_leaf.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/elephant_lilac.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/cheetah_blue.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/cheetah_lime.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/horse_coal.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/horse_milk.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/otter_berry.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/otter_sun.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/seaotter_leaf.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/seaotter_night.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/fennec_berry.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/fennec_leaf.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/arcticfox_gold.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/arcticfox_lilac.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/pig_cocoa.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/pig_milk.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/hen_brown.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/hen_black.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/hen_buff.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/duck_rose.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/duck_leaf.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/duck_lavender.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/mallard_sky.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/mallard_rose.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/mallard_grape.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] _card (res://shop3d/regulars.gd:107)
+       [1] refresh (res://shop3d/regulars.gd:86)
+       [2] open (res://shop3d/regulars.gd:75)
+       [3] _menu_pick (res://shop3d/simulation.gd:817)
+       [4] run (res://.godot/variant2_test.gd:58)
+ERROR: No loader found for resource: res://art/regulars/dog_chestnut.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:332)
+   GDScript backtrace (most recent call first):
+       [0] run (res://.godot/variant2_test.gd:62)
+SCRIPT ERROR: Assertion failed.
+   at: run (res://.godot/variant2_test.gd:62)
+   GDScript backtrace (most recent call first):
+       [0] run (res://.godot/variant2_test.gd:62)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Get-ChildItem art/regulars -Filter *.import).Count; Get-Content .godot/import2.log -First 28; Get-ChildItem art/regulars -Force -Name | Select-Object -First 12; Get-Content .godot/packlooks.gd -Tail 23; Get-ChildItem "$env:APPDATA'"\\Godot\\export_templates\" -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 245ms:
+50
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64_console.exe : ERROR: Failed to read the root certificate store.
+위치 줄:2 문자:419
++ ... ew2.png')"; & "$env:TEMP\guestgodot47\Godot_v4.7.2-stable_win64_conso ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started 프로젝트 초기화 (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | 파일 구조 스캔 중...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | 전역 클래스 이름을 불러오는 중...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | GDExtensions 검증 중...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | 오토로드 스크립트를 만드는 중...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | 플러그인을 초기화 중...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | 파일 스캔 시작 중...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started 전역 클래스를 등록하는 중... (8 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  11% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  22% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  44% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  55% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  66% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  77% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+arcticfox.png
+arcticfox.png.import
+arcticfox_berry.png
+arcticfox_berry.png.import
+arcticfox_gold.png
+arcticfox_lilac.png
+bear.png
+bear.png.import
+bear_coal.png
+bear_snow.png
+bear_trip.png
+bear_trip.png.import
+		walk.advance(.24,.1)
+		assert(walk.feet.size()==2)
+		if kind in ["hen","duck"]:
+			assert(walk.arms.size()==2 and walk.torso.has_node("TailPivot/Tail"))
+			assert(walk.arms[0].rotation.x != 0 and walk.feet[0].position != walk.rest[0])
+		a.free()
+	var out := FileAccess.open("C:/Users/jjh45/Documents/Codex/2026-12-13/gumeong-iso/gumeong-iso/.godot/packlooks.json",FileAccess.WRITE)
+	out.store_string(JSON.stringify(data))
+	print("Checked ",names.size()," guests")
+	quit()
+
+func compose():
+	var sheet := Image.create_empty(1600,1280,false,Image.FORMAT_RGBA8)
+	var rows = JSON.parse_string(FileAccess.get_file_as_string("res://.godot/rows.json"))
+	for row in rows.size():
+		sheet.fill_rect(Rect2i(0,row*320,1600,320),Color(["FFEDD3","E0F2EE","FFE0D6","DAEBF8"][row]))
+		for col in rows[row].size():
+			var pic = Image.load_from_file("res://.godot/"+rows[row][col]+".png")
+			sheet.blend_rect(pic,Rect2i(0,0,320,320),Vector2i((5-rows[row].size())*160+col*320,row*320))
+	sheet.save_png("res://outputs/variants.png")
+	quit()
+
+
+4.7.2.stable
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String .godot/import2.log -Pattern 'ERROR|regulars' | Select-Object -First 12; Get-ChildItem -Force art -Filter .*; Get-Content art/regulars/dog.png.import; Get-ChildItem -Force .godot -Filter '*import*' -Name; Select-String ../ai-office/q/codex_variants.log -Pattern 'import.*regulars|regulars.*import' | Select-Object -Last 5 | ForEach-Object {"'$_.Line.Substring(0,[Math]::Min(300,$_.Line.Length))}' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 282ms:
+
+.godot\import2.log:3:Godot_v4.7.2-stable_win64_console.exe : ERROR: Failed to read the root certificate store.
+.godot\import2.log:7:    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteE
+xception
+.godot\import2.log:8:    + FullyQualifiedErrorId : NativeCommandError
+.godot\import2.log:95:ERROR: Blender path is invalid or not set, check your Editor Settings. Cannot configure blender p
+ath in headless mode.
+.godot\import2.log:102:ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+.godot\import2.log:104:ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.
+tres
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://cggr0te2mp4wu"
+path="res://.godot/imported/dog.png-7dc73d3a294df6817aa6d8d533bfa196.ctex"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+source_file="res://art/regulars/dog.png"
+dest_files=["res://.godot/imported/dog.png-7dc73d3a294df6817aa6d8d533bfa196.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=false
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1
+imported
+bags_check.png.import
+fly_coin.png.import
+hudimport.log
+icons_import.log
+import-c.txt
+import2.log
+import2.txt
+menu_import.log
+penguin_beak.png.import
+penguin_before_after.png.import
+prod-import.txt
+prod-import2.txt
+prod-import3.txt
+prod-import4.txt
+products.png.import
+raccoon_arm.png.import
+regimport.txt
+regimport2.txt
+regimport3.txt
+sidewalk.png.import
+WARNING: Loaded resource as image file, this will not work on export: 'res://art/regulars/fennec.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+WARNING: Loaded resource as image file, this will not work on export: 'res://art/regulars/arcticfox.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+WARNING: Loaded resource as image file, this will not work on export: 'res://art/regulars/pig.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+?? outputs/regulars.png.import
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Command node -ErrorAction SilentlyContinue; Test-Path 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'; & \""'$HOME'"\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe\" -c \"imp
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String ../ai-office/q/codex_variants.log -Pattern 'override.cfg|blender/enabled|\\.gdignore|--import' | Select-Object -Last 8 | ForEach-Object {"'$_.Line.Substring(0,[Math]::Min(480,$_.Line.Length))}; Get-ChildItem art -Recurse -Filter *.blend | Select-Object FullName; Test-Path override.cfg' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 264ms:
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '& "$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --log-file \""'$pwd'"\\outputs\\variant.log\"  --headless --import 2>&1 | Set-Content outputs/importlog.txt; Get-Content outputs/importlog.txt -Tail 10" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'purchases|regular|next_guest' shop3d/simulation.gd; Get-ChildItem -Recurse -Filter *.blend | Select-Object Name; Get-Content shop3d/models/dog.glb.import -First 15; Get-Content ../.gitignore -First 50; Get-ChildItem -Force outputs -Filter .gdignore" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$original=[IO.File]::ReadAllBytes("$pwd/project.godot"); try {Add-Content project.godot "`n[filesystem]`nimport/blender/enabled=false" -Encoding ASCII; & "$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --log-file \""'$pwd'"\\outputs\\variant.log\"  --headless --import 2>&1 | Set-Content outputs/importlog.txt; Get-Content outputs/importlog.txt -Tail 10 } finally {[IO.File]::WriteAllB
+"'$original=[IO.File]::ReadAllBytes("$pwd/project.godot"); try {Add-Content project.godot "`n[filesystem]`nimport/blender/enabled=false" -Encoding ASCII; & "$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --log-file \""'$pwd'"\\outputs\\variant.log\"  --headless --import 2>&1 | Set-Content outputs/importlog.txt; Get-Content outputs/importlog.txt -Tail 10 } finally {[IO.File]::WriteAllBytes(\""'$pwd/project.godot",$original)}
+$original=[IO.File]::ReadAllBytes("$pwd/project.godot"); try {Add-Content project.godot "`n[filesystem]`nimport/blender/enabled=false" -Encoding ASCII; & "$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --log-file \""'$pwd'"\\.godot\\variant.log\"  --headless --export-release \"Web\" web/index.html *> .godot/variants_export.log; \"exit "'$LASTEXITCODE" } finally {[IO.File]::WriteAllBytes("$pwd/project.godot",$original)}; Select-String -Path .godot/variants_
+
+FullName                                                                                      
+--------                                                                                      
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\art\blender_ui\hud.blend    
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\art\blender_ui\menu.blend   
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\art\blender_ui\ui_test.blend
+False
+
+
+
+codex
+96명 전체 렌더를 확인했습니다. 첫 도감 테스트에서는 Godot이 기존 Blender 원본 파일을 처리하다가 새 사진 46장을 불러오지 못했습니다. 이전 빌드와 같은 방식으로 원본 자동 가져오기를 잠시 끄고, 사진 등록과 구매 기록 복원까지 다시 검사하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$original=[IO.File]::ReadAllBytes("$pwd/project.godot"); try {Add-Content project.godot "`n[filesystem]`nimport/blender/enabled=false" -Encoding ASCII; & "$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --headless --path . --log-file \""'$pwd'"\\.godot\\guest2.log\" --import *> .godot/import2b.log; (Get-ChildItem art/regulars -Filter *.import).Count; & \""'$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --headless --path . --log-file \""'$pwd'"\\.godot\\guest2.log\" --script .godot/variant2_test.gd --quit-after 30 *> .godot/reg2.log; if(Select-String .godot/reg2.log -Pattern 'REGULARS PASS' -Quiet){'PASS';& \""'$env:TEMP'"\\guestgodot47\\Godot_v4.7.2-stable_win64_console.exe\" --headless --path . --log-file \""'$pwd'"\\.godot\\guest2.log\" --export-release \"Web\" web/index.html *> .godot/web2.log; \"exit "'$LASTEXITCODE"} } finally {[IO.File]::WriteAllBytes("$pwd/project.godot",$original)}; Get-Content .godot/reg2.log -Tail 9; Select-String .godot/web2.log -Pattern '"'error:' | Select-Object -Last 6" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 10883ms:
+96
+PASS
+exit 0
+Godot_v4.7.2-stable_win64_console.exe : ERROR: Failed to read the root certificate store.
+위치 줄:2 문자:360
++ ... ort).Count; & "$env:TEMP\guestgodot47\Godot_v4.7.2-stable_win64_conso ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+REGULARS PASS
+
+.godot\web2.log:3:Godot_v4.7.2-stable_win64_console.exe : ERROR: Failed to read the root certificate store.
+.godot\web2.log:7:    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteExce
+ption
+.godot\web2.log:904:ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+.godot\web2.log:906:ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tre
+s
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-ChildItem web/index.html,web/index.pck,outputs/variants2.png | Select-Object Name,Length,LastWriteTime; git status --short -- . | Where-Object {$_ -notmatch '"'art/regulars|outputs/|web/|\\.glb|\\.gd"'$|'"\\.gdshader'} | Select-Object -First 15; & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -c \"from pathlib import Path;import json,hashlib;d=json.load(open('.godot/looks.json'));p=Path('web/index.pck').read_bytes();print(len({hashlib.sha256(Path('art/regulars/'+i+'.png').read_bytes()).digest() for i in d}),sum(('art/regulars/'+i+'.png.import').encode() in p for i in d));print([len(r) for r in json.load(open('.godot/rows.json'))])\"" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 765ms:
+
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+96 96
+[12, 12, 12, 12, 12, 12, 12, 12]
+Name            Length LastWriteTime         
+----            ------ -------------         
+index.html        5475 2026-12-14 오후 10:18:46
+index.pck     43336552 2026-12-14 오후 10:18:45
+variants2.png  4567821 2026-12-14 오후 10:17:49
+ M export_presets.cfg
+ M tools/build_guests.py
+?? art/blender_ui/
+?? docs/gemini_plan_2026-12-14.md
+?? shop3d/guest_variants.gd.uid
+?? shop3d/regulars.gd.uid
+?? slot_capture.gd.uid
+?? slot_capture.tscn
+?? tools/measure.gd.uid
+?? tools/render_variants.gd.uid
+?? tools/render_variants.py
+
+
+
+codex
+**단골 도감을 50칸에서 96칸으로 확장했습니다.**
+
+- 강아지와 고양이는 각각 6가지, 나머지 21종은 각각 4가지 모습입니다.
+- 실제 털색을 적용하고 의상과 크기를 다르게 구성했습니다. 기존 병아리 배낭도 유지했습니다.
+- 96명 모두 고유한 한국어 이름과 도감 사진을 갖습니다.
+- 모델 파일과 뼈대는 추가하지 않았습니다.
+
+![전체 손님 96명 비교 렌더](outputs/variants2.png)
+
+[전체 렌더 원본](outputs/variants2.png) · [웹 빌드](web/index.html)
+
+96명 전원의 움직임, 단골 등록, 구매 기록 저장·복원 테스트를 통과했습니다. Web 프리셋 빌드와 도감 사진 96장 포함 여부도 확인했습니다. 실제 브라우저 플레이는 확인하지 않았습니다.
+tokens used
+37,993
+**단골 도감을 50칸에서 96칸으로 확장했습니다.**
+
+- 강아지와 고양이는 각각 6가지, 나머지 21종은 각각 4가지 모습입니다.
+- 실제 털색을 적용하고 의상과 크기를 다르게 구성했습니다. 기존 병아리 배낭도 유지했습니다.
+- 96명 모두 고유한 한국어 이름과 도감 사진을 갖습니다.
+- 모델 파일과 뼈대는 추가하지 않았습니다.
+
+![전체 손님 96명 비교 렌더](outputs/variants2.png)
+
+[전체 렌더 원본](outputs/variants2.png) · [웹 빌드](web/index.html)
+
+96명 전원의 움직임, 단골 등록, 구매 기록 저장·복원 테스트를 통과했습니다. Web 프리셋 빌드와 도감 사진 96장 포함 여부도 확인했습니다. 실제 브라우저 플레이는 확인하지 않았습니다.

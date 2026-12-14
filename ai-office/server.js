@@ -57,11 +57,41 @@ http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
     return res.end(JSON.stringify(out));
   }
+  if (url.pathname === "/todo") {
+    // 할 일 목록 (클로드가 todo.json 에 적음)
+    const f = path.join(ROOT, "todo.json");
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+    let list = [];
+    try { list = JSON.parse(fs.readFileSync(f, "utf8")); } catch {}
+    // 코덱스 요청서(q 폴더)가 붙은 항목은 파일을 보고 상태를 저절로 맞춤
+    for (const t of list) {
+      if (!t.q) continue;
+      const a = path.join(ROOT, "q", t.q + "_a.txt"), l = path.join(ROOT, "q", t.q + ".log");
+      if (fs.existsSync(a) && fs.statSync(a).size > 0) t.state = "done";
+      else if (fs.existsSync(l)) t.state = "doing";
+    }
+    return res.end(JSON.stringify(list));
+  }
   if (url.pathname === "/status") {
     // 훅이 적어 두는 지금 하는 일 (책상 상태만, 회의록 아님)
     const f = path.join(ROOT, "status.json");
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
     return res.end(fs.existsSync(f) ? fs.readFileSync(f) : "{}");
+  }
+  if (url.pathname === "/upload") {
+    // 제미나이 그림 저장용 (내 컴퓨터 브라우저에서만): ?name=파일이름.png, 몸통 = 그림 바이트
+    const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Private-Network": "true" };
+    if (req.method === "OPTIONS") { res.writeHead(204, cors); return res.end(); }
+    const name = path.basename(String(url.searchParams.get("name") || "")).replace(/[^\w.\-가-힣]/g, "_");
+    if (req.method !== "POST" || !/\.(png|jpg|jpeg|webp)$/i.test(name)) { res.writeHead(400, cors); return res.end("bad"); }
+    const chunks = []; let size = 0;
+    req.on("data", d => { size += d.length; if (size > 30e6) req.destroy(); else chunks.push(d); });
+    req.on("end", () => {
+      const dir = path.join(ROOT, "..", "gumeong-iso", "art", "ref3d");
+      fs.writeFileSync(path.join(dir, name), Buffer.concat(chunks));
+      res.writeHead(200, cors); res.end("ok " + size);
+    });
+    return;
   }
   if (url.pathname === "/say" && req.method === "POST") {
     // 사무실 채팅창에서 대표님이 친 말 → 기록에 남김 (from: office 표시, 클로드 감시기가 이걸 보고 깨어남)

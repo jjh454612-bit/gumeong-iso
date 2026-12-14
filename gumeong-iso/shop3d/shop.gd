@@ -7,14 +7,19 @@ const CENTER := Vector2i(3, 3)
 @onready var camera: Camera3D = $Camera
 var sim := preload("res://shop3d/simulation.gd").new()
 var weather_fx := preload("res://shop3d/weather.gd").new()
+var front := preload("res://shop3d/front.gd").new()
 var delivery := preload("res://shop3d/delivery.gd").new()
 var layout := preload("res://shop3d/layout.gd").new()
 var clerk: Node3D
 var actors := {}
 var cache := {}
 var pan := Vector3.ZERO
+var free_pan := Vector3.ZERO   # 한 손가락으로 끌어 옆·앞뒤로 옮긴 만큼 (대표님)
+var twist_angle := 0.0
+const PAN_LIMIT := 30.0
 var press := Vector2.ZERO
 var moved := false
+var extension := 0.0
 var elapsed := 0.0
 var close := false
 var orbit_yaw := 45.0
@@ -25,6 +30,7 @@ var pinch_distance := 0.0
 var orbiting := false
 var previous_view := Vector3.ZERO
 var orbit_start := Vector2.ZERO
+var panning := false
 
 func _ready() -> void:
 	preload("res://shop3d/tail_motion.gd").new().attach(courier, "raccoon")
@@ -47,7 +53,12 @@ void fragment() {
 	# Keep the way to the chairs and the view of the platform clear.
 	$Yard/Flowerpot_001.position = Vector3(13.85,0,11.75)
 	$Yard/Streetlamp_001.position = Vector3(18.1,0,11.85)
+	build_left_sidewalk()
 	add_child(sim)
+	if "--rain-preview" in OS.get_cmdline_args():
+		sim.weather = "rain"
+	elif "--snow-preview" in OS.get_cmdline_args():
+		sim.weather = "snow"
 	$HUD.layer = 0
 	$HUD/Hint.hide()
 	$HUD/Controls.offset_top = -151
@@ -58,18 +69,65 @@ void fragment() {
 	for f in sim.furniture:
 		build_fixture(f)
 	clerk = model("cat")
+	preload("res://shop3d/walk.gd").new().bind(clerk,"cat")
+	clerk.get_node("Walk").landed.connect(weather_fx.footfall)
 	add_child(layout)
 	layout.setup(self)
 	add_child(delivery)
 	delivery.setup(self)
 	add_child(weather_fx)
 	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
+	add_child(sim.merchant)
+	sim.merchant.setup(self)
+	front.setup(self)
 	courier.get_node("Walk").landed.connect(weather_fx.footfall)
 	get_viewport().size_changed.connect(frame_shop)
 	frame_shop()
 
-func build_fixture(f: Dictionary) -> void:
-	f.model = model(f.kind)
+func build_left_sidewalk() -> void:
+	# Continue the three courses of Yard/Lawn around the corner.
+	for prop in $Yard.get_children():
+		if prop.position.x < -11 and (prop.name.begins_with("Tree") or prop.name.begins_with("Bush")):
+			prop.position.x -= 6.7
+	$Yard/Streetlamp.position.x = -18.0
+	var sidewalk := Node3D.new()
+	sidewalk.name = "LeftSidewalk"
+	$Yard.add_child(sidewalk)
+	var lawn: Mesh = $Yard/Lawn.mesh
+	var finishes := {}
+	for i in lawn.get_surface_count():
+		var finish := lawn.surface_get_material(i)
+		finishes[finish.resource_name] = finish
+	block(sidewalk,Vector3(-13.75,-0.106,-34.2),Vector3(5.9,0.2,90),"b5a998")
+	sidewalk.get_child(0).material_override=finishes["B5A998"]
+	block(sidewalk,Vector3(-16.9,-0.1,-34.2),Vector3(0.4,0.2,90),"f8ebd4")
+	sidewalk.get_child(1).material_override=finishes["F8EBD4"]
+	for shade in 3:
+		var tiles := MultiMesh.new()
+		tiles.transform_format = MultiMesh.TRANSFORM_3D
+		var slab := BoxMesh.new()
+		slab.size = Vector3(5.9/3-0.045,0.1,2.455)
+		slab.material = finishes[["E6D7BE","EADCC5","E5D6C0"][shade]]
+		tiles.mesh = slab
+		tiles.instance_count = 36
+		for i in 36:
+			var x := -10.8-5.9/3*((i+shade)%3+0.5)
+			tiles.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(x,-0.052,9.55-2.5*i)))
+		var paving := MultiMeshInstance3D.new()
+		paving.multimesh = tiles
+		sidewalk.add_child(paving)
+
+func build_fixture(f: Dictionary, parent: Node = self) -> void:
+	var deluxe: bool = f.kind=="counter" and is_same(f,sim._counter()) and sim.decor.built.has("counter_deluxe")
+	if f.kind in sim.merchant.FURNITURE:
+		f.model = model("furniture/"+f.kind,parent)
+		f.goods = []
+		f.goods.resize(f.slots.size())
+		f.markers = f.model.find_children("*_Slot_*","Node3D",true,false)
+		for start in range(0,f.slots.size(),sim.PER_PRODUCT):
+			if f.want[start]!="": fill_section(f,start)
+		return
+	f.model = model("furniture/counter_deluxe" if deluxe else f.kind,parent)
 	if f.kind=="fridge":
 		build_fridge(f)
 	if f.kind == "shelf":
@@ -87,19 +145,28 @@ func build_fixture(f: Dictionary) -> void:
 			f.goods.append(item)
 
 func fill_section(f: Dictionary,start: int) -> void:
-	for j in range(start,start+sim.PER_PRODUCT):
+	for j in range(start,mini(f.slots.size(),start+sim.PER_PRODUCT)):
 		var cell := floori(j/2.0)
 		var row := floori(cell/7.0)
 		var n := 6 if row==2 else 7
 		var item := model(f.want[j],f.model)
 		item.position=Vector3((cell%7-(n-1)*0.5)*2.48/n,0.26+row*0.871,0.35-0.42*(j%2))
+		if f.has("markers"):
+			var marker: Node3D = f.markers[j]
+			item.position = f.model.global_transform.affine_inverse()*marker.global_position
+			item.rotation = marker.rotation
+			if f.storage=="freezer": item.scale*=.72
 		item.visible=f.slots[j]!=""
 		f.goods[j]=item
 
-func model(id: String, parent: Node = self) -> Node3D:
+const Variants = preload("res://shop3d/guest_variants.gd")
+
+func model(guest_id: String, parent: Node = self) -> Node3D:
+	var id := Variants.model_id(guest_id)
 	if not cache.has(id):
 		cache[id] = load("res://shop3d/models/" + id + ".glb")
 	var instance: Node3D = cache[id].instantiate()
+	Variants.dress(instance, guest_id)
 	parent.add_child(instance)
 	if instance.has_node("Tail"):
 		preload("res://shop3d/tail_motion.gd").new().attach(instance, id)
@@ -165,11 +232,15 @@ func furniture_position(kind:String,c:Vector2i,turn:int) -> Vector3:
 	return p
 
 func frame_shop() -> void:
-	camera.size = orbit_distance
+	if sim.edit_mode and layout.visible:
+		layout.fit_shop()
+		return
+	camera.size = orbit_distance + extension*1.27*smoothstep(31,59,orbit_distance)
 
 func toggle_zoom() -> void:
 	close = not close
 	pan = Vector3.ZERO
+	free_pan = Vector3.ZERO
 	orbit_distance = 22.0 if close else 59.0
 	frame_shop()
 
@@ -183,7 +254,7 @@ func floor_hit(point: Vector2) -> Vector3:
 	return Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
 
 func _unhandled_input(event: InputEvent) -> void:
-	if sim.order_panel.visible or sim.decor.modal.visible: return
+	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
 	if sim.edit_mode:
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			layout.zoom_edit(-2.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 2.0)
@@ -194,17 +265,23 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
 			orbit_distance = clampf(orbit_distance-2.2,18.0,62.0)
 			close = orbit_distance < 31.0
-			camera.size = orbit_distance
+			frame_shop()
 			return
 		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
 			orbit_distance = clampf(orbit_distance+2.2,18.0,62.0)
 			close = orbit_distance < 31.0
-			camera.size = orbit_distance
+			frame_shop()
 			return
 		if event.button_index == MOUSE_BUTTON_MIDDLE:
 			orbiting = event.pressed
 			orbit_start = event.position
 			return
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		panning = event.pressed
+		return
+	if event is InputEventMouseMotion and panning:
+		pan_camera(event.relative)
+		return
 	if event is InputEventMouseMotion and orbiting:
 		orbit_camera(event.relative)
 		return
@@ -216,6 +293,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if touch_points.size()==2:
 				var ps=touch_points.values()
 				pinch_distance=ps[0].distance_to(ps[1])
+				twist_angle=(ps[1]-ps[0]).angle()
 			return
 		touch_points.erase(event.index)
 		if touch_points.is_empty() and not moved and press.distance_to(event.position)<7:
@@ -230,13 +308,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			if pinch_distance>0:
 				orbit_distance=clampf(orbit_distance-(d-pinch_distance)*0.055,18.0,62.0)
 				close=orbit_distance<31.0
-				camera.size=orbit_distance
+				frame_shop()
 			pinch_distance=d
+			# 두 손가락 비틀기: 회전
+			var a:float=(ps[1]-ps[0]).angle()
+			orbit_yaw=wrapf(orbit_yaw+rad_to_deg(angle_difference(twist_angle,a)),-180,180)
+			twist_angle=a
 			return
-		orbit_camera(event.relative)
+		# 한 손가락 끌기: 옆·앞뒤로 이동
+		pan_camera(event.relative)
 		return
 
 func focus_tap(point: Vector2) -> void:
+	if sim.staff.hit(point): return
+	if sim.merchant.hit(point): return
 	if previous_view.z>0:
 		orbit_yaw = previous_view.x
 		orbit_pitch = previous_view.y
@@ -244,6 +329,7 @@ func focus_tap(point: Vector2) -> void:
 		previous_view = Vector3.ZERO
 		close = orbit_distance<31
 		pan = Vector3.ZERO
+		free_pan = Vector3.ZERO
 		frame_shop()
 		return
 	for id in ["Platform","ParasolSet"]:
@@ -253,6 +339,7 @@ func focus_tap(point: Vector2) -> void:
 		if camera.unproject_position(center).distance_to(point)<get_viewport().get_visible_rect().size.y*3.2/camera.size:
 			close = true
 			previous_view = Vector3(orbit_yaw,orbit_pitch,orbit_distance)
+			free_pan = Vector3.ZERO
 			var chair: bool = id=="ParasolSet"
 			pan = prop.position + (Vector3(0,-0.55,0) if chair else Vector3(0.85,-0.8,0))
 			orbit_distance = 13.6 if chair else 10.4
@@ -260,10 +347,64 @@ func focus_tap(point: Vector2) -> void:
 			orbit_pitch = 18 if chair else 30
 			frame_shop()
 			return
+	# 앞쪽 벽: 바깥 빈 바닥을 누르면 솟고, 가게 안을 누르면 내려감 (대표님)
+	var tapped := floor_hit(point)
+	front.tap_floor(sim.in_room(Vector2i(roundi(tapped.x/CELL)+3,roundi(tapped.z/CELL)+3)))
 	if close:
 		var hit := floor_hit(point)
 		var cell := Vector2i(roundi(hit.x/CELL)+3,roundi(hit.z/CELL)+3)
-		if sim.in_room(cell): pan = cell_position(cell)
+		if sim.in_room(cell):
+			pan = cell_position(cell)
+			free_pan = Vector3.ZERO
+
+func fly_reward(cell: Vector2, counter: Label, amount: int, color: Color, arrived: Callable = Callable(), level_up := false) -> void:
+	var target: TextureRect = counter.get_parent().get_node("Icon")
+	var origin := camera.unproject_position(world_point(cell) + Vector3.UP * 3.3)
+	if counter == sim.gem_label: origin.y -= 30
+	var row := Control.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sim.hud_root.add_child(row)
+	var icon: TextureRect = target.duplicate()
+	icon.size = Vector2(25, 25)
+	icon.position = Vector2.ZERO
+	row.add_child(icon)
+	if level_up:
+		icon.pivot_offset = icon.size * 0.5
+		var flash := icon.create_tween()
+		flash.tween_property(icon,"self_modulate",Color(1.6,1.5,1.2),0.12)
+		flash.parallel().tween_property(icon,"scale",Vector2.ONE*1.22,0.12)
+		flash.tween_property(icon,"self_modulate",Color.WHITE,0.22)
+		flash.parallel().tween_property(icon,"scale",Vector2.ONE,0.22)
+	var label := Label.new()
+	label.text = "+" + sim._comma(amount)
+	label.add_theme_font_override("font", preload("res://fonts/NanumGothicBold.ttf"))
+	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color("33211a"))
+	label.add_theme_constant_override("outline_size", 4)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.position.x = 25
+	label.size.y = 25
+	row.add_child(label)
+	row.global_position = origin - Vector2(25 + label.get_minimum_size().x, 25) * 0.5
+	var rise := row.create_tween()
+	rise.tween_property(row, "position:y", row.position.y - 36, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	rise.parallel().tween_property(row, "modulate:a", 0.0, 0.38).set_delay(0.52)
+	rise.tween_callback(row.queue_free)
+	if arrived.is_null():
+		return
+
+	var flyer: TextureRect = icon.duplicate()
+	sim.hud_root.add_child(flyer)
+	var start := icon.global_position
+	var flight := flyer.create_tween()
+	flight.tween_method(func(t: float):
+		var end := target.get_global_rect().get_center() - flyer.size * 0.5
+		var arc := Vector2(52 if start.x < 180 else -52, -18)
+		flyer.global_position = start.lerp(end, t) + arc * (4.0 * t * (1.0 - t))
+	, 0.0, 1.0, 0.62).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	flight.tween_callback(arrived)
+	flight.tween_callback(flyer.queue_free)
 
 func popup(t: String, cell: Vector2i, color: Color) -> void:
 	var label := Label.new()
@@ -284,15 +425,20 @@ func popup(t: String, cell: Vector2i, color: Color) -> void:
 func _process(delta: float) -> void:
 	elapsed += delta
 	$HUD/Controls.visible = false
-	clerk.position = cell_position(sim._owner_cell())
-	clerk.rotation.y = sim._counter().turn*PI/2 + 0.22
+	if not delivery.stocker.owner_away():
+		clerk.position = cell_position(sim._owner_cell())
+		clerk.rotation.y = sim._counter().turn*PI/2 + 0.22
+		var walk = clerk.get_node("Walk")
+		walk.advance(0,delta)
+		if not sim.checkout.is_empty() and sim.checkout[0].state=="pay":
+			for arm in walk.arms: arm.rotation.x = -0.85+sin(elapsed*13)*0.23
 	var board_x := -3.08
 	var left_clear := true
 	var right_clear := true
 	for f in sim.furniture:
 		f.model.position = furniture_position(f.kind,f.cell,f.turn)
 		f.model.rotation.y = f.turn*PI/2
-		if f==layout.selected: layout.preview()
+		if is_same(f,layout.selected): layout.preview()
 		if f.kind == "freezer":
 			var p: Vector3 = f.model.position
 			if p.z>10:
@@ -320,9 +466,12 @@ func _process(delta: float) -> void:
 		if not actors.has(id):
 			actors[id] = model(cu.animal)
 			actors[id].position = pos
-			preload("res://shop3d/walk.gd").new().bind(actors[id],cu.animal)
+			if not cu.path.is_empty():
+				var dir := world_point(cu.path[0])-pos
+				actors[id].rotation.y = atan2(dir.x,dir.z)
+			preload("res://shop3d/walk.gd").new().bind(actors[id],Variants.model_id(cu.animal))
 			actors[id].get_node("Walk").landed.connect(weather_fx.footfall)
-			actors[id].scale = Vector3.ONE * (0.67 if cu.animal in ["chick","hamster"] else 0.83)
+			actors[id].scale = Vector3.ONE * Variants.size_for(cu.animal)
 		var actor: Node3D = actors[id]
 		var heading := pos - actor.position
 		heading.y = 0
@@ -338,26 +487,41 @@ func _process(delta: float) -> void:
 		var walking := travel > 0.00001
 		if not walking:
 			if cu.state == "pick": heading = cell_position(cu.shelf.cell) - pos
-			if cu.state == "pay": heading = cell_position(sim.counter_cell) - pos
+			if cu.state == "pay": heading = cell_position(cu.get("register",sim._counter()).cell) - pos
+			if cu.state == "topay" and cu.path.is_empty() and cu.get("rank",0)>0:
+				heading = cell_position(sim.places[cu.rank-1]) - pos
 		if heading.length_squared() > 0.000001:
-			actor.rotation.y = lerp_angle(actor.rotation.y,atan2(heading.x,heading.z),1.0-exp(-17*delta))
+			var turn_rate := 8.0 if cu.state in ["pass","away","enter","to_seat","return_walk"] else 17.0
+			actor.rotation.y = lerp_angle(actor.rotation.y,atan2(heading.x,heading.z),1.0-exp(-turn_rate*delta))
 		actor.position = pos
-		actor.visible = not sim.edit_mode and absf(pos.x)<37.0
+		actor.visible = not sim.edit_mode and maxf(absf(pos.x),absf(pos.z))<37.0
 		actor.get_node("Walk").advance(travel/actor.scale.x,delta,sit,cu.get("rest_time",0.0))
 	for id in actors.keys():
 		if not active.has(id):
 			actors[id].queue_free()
 			actors.erase(id)
 	if sim.edit_mode: return
-	var focus := Vector3(0,0.55,0)
+	var focus := Vector3(0,0.55,-extension*.5)
 	if close:
 		focus = (delivery.focus() if pan.is_zero_approx() and not sim.edit_mode else pan) + Vector3.UP*1.5
 	var yaw:=deg_to_rad(orbit_yaw)
 	var pitch:=deg_to_rad(clampf(orbit_pitch,16 if previous_view.z>0 else 28,62))
-	var target:=focus+Vector3.UP*1.2
+	var target:=focus+free_pan+Vector3.UP*1.2
 	var desired:=target+Vector3(cos(pitch)*sin(yaw),sin(pitch),cos(pitch)*cos(yaw))*orbit_distance
 	camera.position=camera.position.lerp(desired,1.0-exp(-7*delta))
 	camera.look_at(target)
+
+# 화면을 끈 만큼 땅이 따라 움직이게 (직교 카메라라 화면 1픽셀 = camera.size/화면높이)
+func pan_camera(delta: Vector2) -> void:
+	var per_pixel: float = camera.size / get_viewport().get_visible_rect().size.y
+	var right := camera.global_transform.basis.x
+	var forward := -camera.global_transform.basis.z
+	right.y = 0
+	forward.y = 0
+	var move := (-right.normalized()*delta.x + forward.normalized()*delta.y/maxf(sin(deg_to_rad(orbit_pitch)),0.3)) * per_pixel
+	free_pan += move
+	free_pan = free_pan.limit_length(PAN_LIMIT)
+	camera.position += move
 
 func orbit_camera(delta: Vector2) -> void:
 	orbit_yaw=wrapf(orbit_yaw-delta.x*0.32,-180,180)

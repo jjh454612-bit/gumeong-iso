@@ -1,0 +1,1855 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27597-927c-7f01-b97e-0e154088a3ae
+--------
+user
+가게 앞쪽 벽 토글 + 유리문 만들기. 대표님 말씀(그대로 인용): "바깥부분 누르면 벽이 생기고 안쪽 누르면 벽이 사라지는 그런거 ... 지금 있는 벽은 무조건 고정이고, 일부로 볼려고 안 해둔곳이 가게 바깥을 터치하면 벽이 생기고 안을 터치하면 사라지는" / "ㅇㅇ그렇게 하고 문 열리고 닫히는거 해줬으면 좋겠고, 그리고 개쩔게 해달라 그래."
+1) 뒤쪽 두 벽은 지금처럼 고정. 일부러 터 둔 앞쪽 두 면(카메라 쪽)에 벽을 새로 만듦: 뒤 벽과 같은 재질·몰딩에 가게 입구 유리문(창문은 만들지 말 것), 간판·차양 같은 디테일로 "개쩔게" — 진짜 동네 구멍가게 정면처럼 아기자기하고 고급스럽게.
+2) 가게 바깥 빈 바닥(길·인도·마당)을 누르면 앞쪽 벽이 부드럽게 솟아오름(아래에서 위로 쑥 + 살짝 튕기는 느낌, 먼지/반짝 작은 효과). 가게 안을 누르면 다시 부드럽게 내려가 사라짐. 손님·장사꾼·박스·평상·직원·버튼 등 다른 걸 누른 건 제외(빈 바닥만).
+3) 유리문: 문틀+거의 투명한 유리+손잡이. 손님(직원·지원자 포함)이 드나들 때 문이 열렸다 닫힘(경첩 회전, 부드럽게), 열릴 때 종 딸랑 소리(shop3d/audio 방식, 기존 효과음 있으면 재사용). 벽이 내려가 있어도 문틀·문은 보이게(문은 항상 있음).
+4) 벽이 올라와 있을 때 밤에는 유리문으로 안쪽 따뜻한 불빛이 새어 나오게. 대표님 말씀(그대로 인용): "창문 없는데 창문으로 어케 불이 나와 유리문으로 나오겠지" → 창문 없음, 불빛은 유리문으로만.
+5) 배치·건설·면접 결과 등 가게 안을 봐야 하는 화면에 들어가면 자동으로 벽 내려감. 편의점 확장(7×11) 시 벽·문 위치도 같이 맞게.
+6) 벽 상태 저장. 화면 위 흰 글씨 금지.
+여러 각도·낮/밤 렌더로 스스로 확인하고 어색한 곳 고친 뒤 끝내기. 웹 빌드, 캡처 outputs/walls_up.png, outputs/walls_down.png, outputs/door.png.
+
+[역할 변경 — 대표님 말씀(그대로 인용): "클로드야 근데 너도 코드 좀 치잖아. 근데 왜 개발도 코덱스한테 맡겨. 너도 좀 해봐 코덱스 지금 3d작업하고 이러면 사용량 부족해"]
+→ 코덱스는 3D 모델만: 앞쪽 벽 두 면(구멍가게 7×7용, 편의점 7×11용 길이), 유리문(문틀·문짝 분리, 문짝 경첩 기준점이 회전축에 오게), 간판·차양 등 장식을 glb로 shop3d/models/front/ 에 저장. 각 glb 노드 이름·크기·기준점과 가게 안 어디에 놓아야 하는지(좌표)를 결과에 적어 줄 것.
+→ 벽 솟기/내려가기 터치, 문 열고 닫기, 소리, 밤 불빛, 자동 내림, 저장 같은 게임 코드는 클로드가 함. 코드(gd 파일)는 건드리지 말 것. 웹 빌드도 하지 말 것.
+→ 블렌더 렌더로 벽 세운 모습·문 열린/닫힌 모습 outputs/walls_models.png.
+
+codex
+모델 작업만 진행하겠습니다. 기존 벽의 재질과 몰딩, 출입 동선, 확장 좌표를 먼저 확인하고 두 매장 크기에 맞는 GLB와 블렌더 렌더를 만들겠습니다. `.gd` 파일과 웹 빌드는 건드리지 않겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -Name; Get-ChildItem shop3d -Name; Get-ChildItem shop3d/models -Name; Get-Command blender; Get-ChildItem 'C:\\Program Files\\Blender Foundation'; rg -l 'wall|WALL' shop3d -g '*.gd' -g '*.py'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1842ms:
+.godot
+art
+audio
+docs
+fonts
+gumeong-iso
+outputs
+shop3d
+tools
+web
+AGENTS.md
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+slot_capture.gd
+slot_capture.gd.uid
+slot_capture.tscn
+staff_probe.gd
+staff_probe.gd.uid
+staff_probe.tscn
+models
+art_button.gd
+art_button.gd.uid
+audio.gd
+audio.gd.uid
+blanket.gdshader
+blanket.gdshader.uid
+contest.gd
+contest.gd.uid
+contest_window.gd
+contest_window.gd.uid
+courier.glb
+courier.glb.import
+decor.gd
+decor.gd.uid
+delivery.gd
+delivery.gd.uid
+guest_coat.gdshader
+guest_coat.gdshader.uid
+guest_variants.gd
+guest_variants.gd.uid
+layout.gd
+layout.gd.uid
+lighting.gd
+lighting.gd.uid
+merchant.gd
+merchant.gd.uid
+opening.gd
+opening.gd.uid
+opening.tscn
+paw.gdshader
+paw.gdshader.uid
+precipitation.gdshader
+precipitation.gdshader.uid
+puddle.gdshader
+puddle.gdshader.uid
+regulars.gd
+regulars.gd.uid
+shop.gd
+shop.gd.uid
+shop.tscn
+simulation.gd
+simulation.gd.uid
+snow.gdshaderinc
+snow.gdshaderinc.uid
+staff.gd
+staff.gd.uid
+staff_view.gd
+staff_view.gd.uid
+stocker.gd
+stocker.gd.uid
+store.glb
+store.glb.import
+tail_motion.gd
+tail_motion.gd.uid
+walk.gd
+walk.gd.uid
+weather.gd
+weather.gd.uid
+aprons
+furniture
+apollo.glb
+apollo.glb.import
+arcticfox.glb
+arcticfox.glb.import
+bananamilk.glb
+bananamilk.glb.import
+battery.glb
+battery.glb.import
+bear.glb
+bear.glb.import
+boardgame.glb
+boardgame.glb.import
+bottle.glb
+bottle.glb.import
+bubbles.glb
+bubbles.glb.import
+can.glb
+can.glb.import
+candy.glb
+candy.glb.import
+cardpack.glb
+cardpack.glb.import
+cat.glb
+cat.glb.import
+cheetah.glb
+cheetah.glb.import
+chick.glb
+chick.glb.import
+counter.glb
+counter.glb.import
+cupcoffee.glb
+cupcoffee.glb.import
+cupramen.glb
+cupramen.glb.import
+cvsnack.glb
+cvsnack.glb.import
+dalgona.glb
+dalgona.glb.import
+deer.glb
+deer.glb.import
+delivery_van.glb
+delivery_van.glb.import
+dog.glb
+dog.glb.import
+drink.glb
+drink.glb.import
+duck.glb
+duck.glb.import
+elephant.glb
+elephant.glb.import
+energybar.glb
+energybar.glb.import
+eraser.glb
+eraser.glb.import
+fennec.glb
+fennec.glb.import
+freezer.glb
+freezer.glb.import
+fridge.glb
+fridge.glb.import
+frozen.glb
+frozen.glb.import
+gcat.glb
+gcat.glb.import
+gibbon.glb
+gibbon.glb.import
+giraffe.glb
+giraffe.glb.import
+gonggi.glb
+gonggi.glb.import
+gum.glb
+gum.glb.import
+hamster.glb
+hamster.glb.import
+hen.glb
+hen.glb.import
+horse.glb
+horse.glb.import
+hotbar.glb
+hotbar.glb.import
+icecream.glb
+icecream.glb.import
+jelly.glb
+jelly.glb.import
+jjondeugi.glb
+jjondeugi.glb.import
+lion.glb
+lion.glb.import
+lunchbox.glb
+lunchbox.glb.import
+marbles.glb
+marbles.glb.import
+mechpencil.glb
+mechpencil.glb.import
+melodica.glb
+melodica.glb.import
+merchant_eagle.glb
+merchant_eagle.glb.import
+note.glb
+note.glb.import
+otter.glb
+otter.glb.import
+paperdoll.glb
+paperdoll.glb.import
+pen.glb
+pen.glb.import
+penguin.glb
+penguin.glb.import
+pig.glb
+pig.glb.import
+ppopai.glb
+ppopai.glb.import
+pudding.glb
+pudding.glb.import
+rabbit.glb
+rabbit.glb.import
+ramen.glb
+ramen.glb.import
+rccar.glb
+rccar.glb.import
+recorder.glb
+recorder.glb.import
+rhino.glb
+rhino.glb.import
+riceball.glb
+riceball.glb.import
+sandwich.glb
+sandwich.glb.import
+scarlet_gt.glb
+scarlet_gt.glb.import
+seaotter.glb
+seaotter.glb.import
+shampoo.glb
+shampoo.glb.import
+sheep.glb
+sheep.glb.import
+shelf.glb
+shelf.glb.import
+snack.glb
+snack.glb.import
+soccerball.glb
+soccerball.glb.import
+squirrel.glb
+squirrel.glb.import
+tiger.glb
+tiger.glb.import
+tissue.glb
+tissue.glb.import
+top.glb
+top.glb.import
+ttakji.glb
+ttakji.glb.import
+turtle.glb
+turtle.glb.import
+umbrella.glb
+umbrella.glb.import
+van_tire.glb
+van_tire.glb.import
+water.glb
+water.glb.import
+wcat.glb
+wcat.glb.import
+wdog.glb
+wdog.glb.import
+xylophone.glb
+xylophone.glb.import
+yard.glb
+yard.glb.import
+yoyo.glb
+yoyo.glb.import
+Get-Command : 'blender' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 
+다음 다시 시도하십시오.
+위치 줄:2 문자:85
++ ... -Name; Get-ChildItem shop3d/models -Name; Get-Command blender; Get-Ch ...
++                                               ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (blender:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+
+
+    디렉터리: C:\Program Files\Blender Foundation
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2026-03-13   오후 5:40                Blender 5.0                                                          
+shop3d\decor.gd
+shop3d\lighting.gd
+shop3d\merchant.gd
+shop3d\simulation.gd
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n -i 'wall|door|entrance|expand|store.glb|camera.position' shop3d/shop.gd shop3d/layout.gd shop3d/simulation.gd shop3d/decor.gd; rg -l -i 'wall|store.glb' tools -g '*.py'; Get-ChildItem fonts -Name; Get-ChildItem outputs -Name | Select-Object -Last 20" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 312ms:
+shop3d/simulation.gd:238:const WALL_GAP := 0.6
+shop3d/simulation.gd:240:	return lane + (WALL_GAP if lane < MIDDLE else 0.0)
+shop3d/simulation.gd:247:	var rightward: bool = cu.end > DOOR.x
+shop3d/simulation.gd:309:	var sign_x := signf(cu.end-DOOR.x)
+shop3d/simulation.gd:341:		# Door, corner or a join from the seating area.
+shop3d/simulation.gd:399:# Keep the entrance and every fixture accessible even with a full line.
+shop3d/simulation.gd:410:			if not in_room(cell) or cell==DOOR-Vector2i.DOWN or cell in fronts or astar.is_point_solid(cell): break
+shop3d/simulation.gd:412:			if _path(DOOR,head).is_empty() or fronts.any(func(p): return _path(DOOR,p).is_empty()):
+shop3d/simulation.gd:574:		var entering: bool = cu.state=="enter" and absf(cu.pos.x-DOOR.x)<0.4
+shop3d/simulation.gd:575:		var exiting: bool = cu.state=="exit" and cu.pos.y>=DOOR.y
+shop3d/simulation.gd:576:		if cu.state=="exit" and target==Vector2(DOOR) and cu.pos.y<=6.14 and cu.get("door_wait",0.0)<1.5:
+shop3d/simulation.gd:577:			# Wait inside the doorway until there is a gap in the near lane.
+shop3d/simulation.gd:581:					cu.door_wait = cu.get("door_wait",0.0)+dt
+shop3d/simulation.gd:623:		_route_around_line(cu,DOOR)
+shop3d/simulation.gd:629:		_route_around_line(cu,DOOR if cu.state=="exit" else _stand_cell(cu.shelf))
+shop3d/simulation.gd:633:	var cap := 200.0 if merchant.expanded else 100.0
+shop3d/simulation.gd:640:		decor.give_gems(cu.pos,randi_range(1,2) if merchant.expanded else 1)
+shop3d/simulation.gd:730:	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+shop3d/simulation.gd:790:	if f.kind=="freezer" and f.cell.y==ROWS: return DOOR
+shop3d/simulation.gd:803:		if c==DOOR or c==DOOR-Vector2i.DOWN: return "입구는 비워 주세요"
+shop3d/simulation.gd:809:		if not in_room(clerk) or used.has(clerk) or clerk==DOOR-Vector2i.DOWN:
+shop3d/simulation.gd:827:		if used.get(front,false) or front==DOOR:
+shop3d/simulation.gd:834:			if not _path(DOOR,_stand_cell(f)).is_empty(): continue
+shop3d/simulation.gd:907:				cu.pos=Vector2(DOOR)
+shop3d/simulation.gd:910:			if not in_room(cu.cell) or astar.is_point_solid(cu.cell) or _path(DOOR,cu.cell).is_empty():
+shop3d/simulation.gd:911:				cu.cell=DOOR
+shop3d/decor.gd:9:	["Doormat","발매트","출입구 장식",5],
+shop3d/decor.gd:50:		if sim.merchant.expanded: sim.first_row = -sim.merchant.EXTRA_ROWS
+shop3d/decor.gd:64:		sim.money = cfg.get_value("wallet", "money", sim.money)
+shop3d/decor.gd:66:		gems = maxi(0,cfg.get_value("wallet","gems",START_GEMS))
+shop3d/decor.gd:198:func open_research(outdoor := false) -> void:
+shop3d/decor.gd:213:		if outdoor == (i == 1):
+shop3d/decor.gd:220:	if not outdoor and sim.research_unread:
+shop3d/decor.gd:224:	var count: int = ITEMS.size() if outdoor else available.size()
+shop3d/decor.gd:235:		var id: String = ITEMS[i][0] if outdoor else available[i]
+shop3d/decor.gd:239:		if outdoor or id in sim.EQUIPMENT:
+shop3d/decor.gd:240:			title = ITEMS[i][1] if outdoor else sim.NAMES[id]
+shop3d/decor.gd:243:			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+shop3d/decor.gd:246:			var icon_width := 56 if id == "Doormat" else 84
+shop3d/decor.gd:321:		icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+shop3d/decor.gd:425:	cfg.set_value("wallet","gems",gems)
+shop3d/decor.gd:432:	cfg.set_value("wallet", "money", sim.money)
+shop3d/decor.gd:454:	if sim.merchant.expanded and id in sim.merchant.FURNITURE: return true
+shop3d/shop.gd:192:	f.doors=[]
+shop3d/shop.gd:197:		f.doors.append(hinge)
+shop3d/shop.gd:430:			f.doors[0].rotation.y=-1.44*smoothstep(0,1,f.openness)
+shop3d/shop.gd:431:			f.doors[1].rotation.y=-f.doors[0].rotation.y
+shop3d/shop.gd:485:	camera.position=camera.position.lerp(desired,1.0-exp(-7*delta))
+shop3d/layout.gd:224:	for j in grid.size(): grid[j].visible=j<49 or (j>=56 and sim.merchant.expanded)
+LICENSE.txt
+Nanum-OFL.txt
+NanumGothicBold.ttf
+NanumGothicBold.ttf.import
+NeoDunggeunmoPro-Regular.ttf
+NeoDunggeunmoPro-Regular.ttf.import
+weather_pool.png
+weather_pool.png.import
+weather_rain.png
+weather_rain.png.import
+weather_snow.png
+weather_snow.png.import
+weather_tracks.png
+weather_tracks.png.import
+web_game_C.jpg
+web_game_C.jpg.import
+web_game_C2.jpg
+web_game_C2.jpg.import
+yard-build.log
+yard-import.log
+yard-render.log
+yard-run.log
+yard.png
+yard.png.import
+yard_street.png
+yard_street.png.import
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'Wall|wall|DOOR :=|store.glb|func world|func _world|Vector3\\(.*3.*3\\)|EXTRA_ROWS' main.gd shop3d/merchant.gd shop3d/shop.gd | Select-Object -First 70; Get-ChildItem tools -Name | Select-Object -First 40; Get-Content outputs/yard-build.log -TotalCount 6; Get-Command python" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1790ms:
+shop3d/shop.gd:243:func world_point(p: Vector2) -> Vector3:
+main.gd:13:const DOOR := Vector2i(3, 7)   # 가게 입구 바로 밖 인도 칸 (안쪽은 (3, 6))
+main.gd:58:	"floor": Vector2(32, 16), "wall_left": Vector2(16, 88), "wall_right": Vector2(16, 88),
+main.gd:59:	"wall_door": Vector2(16, 88), "shelf": Vector2(22, 45), "counter": Vector2(21, 35), "fridge": Vector2(28, 101),
+main.gd:153:	for k in ["floor", "wall_left", "wall_right", "wall_door", "fridge"]:
+main.gd:194:	var walls := Node2D.new(); walls.z_index = -5; add_child(walls)
+main.gd:196:		_sprite("wall_left", cell_pos(Vector2i(0, r)) + Vector2(-TW * 0.25, -TH * 0.25), walls)
+main.gd:198:		_sprite("wall_right", cell_pos(Vector2i(c, 0)) + Vector2(TW * 0.25, -TH * 0.25), walls)
+shop3d/merchant.gd:4:const EXTRA_ROWS := 4
+shop3d/merchant.gd:10:	"shelf_wall":["벽면 진열대",750,"shelf",60],
+shop3d/merchant.gd:268:	sim.first_row = -EXTRA_ROWS
+shop3d/merchant.gd:275:	var depth: float = amount*EXTRA_ROWS*shop.CELL
+shop3d/merchant.gd:277:	for part in [store.get_node("Floor"),store.get_node("LeftWall")]:
+shop3d/merchant.gd:280:	store.get_node("BackWall").position.z = -depth
+shop3d/merchant.gd:292:			shop.block(frame,Vector3(0,.57,z),Vector3(.21,.44,3),"ffb631")
+shop3d/merchant.gd:296:			shop.block(frame,Vector3(0,3.53,-6+i*3),Vector3(.21,7.06,.21),"d1dce2")
+shop3d/merchant.gd:300:		shop.block(works,Vector3((i-3)*3,1.85,-23),Vector3(2.96,3.7,.2),"60c4bc" if i%2 else "49aca9")
+__pycache__
+animals4.py
+apron_sheet.py
+bottom_bar_fix.png
+bottom_bar_fix.png.import
+build_aprons.py
+build_guests.py
+build_merchant.py
+build_seaotter.py
+build_yard.py
+cap.gd
+cap.gd.uid
+cap_gemini.gd
+cap_gemini.gd.uid
+cap_headlight.gd
+cap_headlight.gd.uid
+cap_menu.gd
+cap_menu.gd.uid
+cap_order.gd
+cap_order.gd.uid
+cap_stock.gd
+cap_stock.gd.uid
+cap_street.gd
+cap_street.gd.uid
+cap_yard.gd
+cap_yard.gd.uid
+cut.gd
+cut.gd.uid
+cut_hud.py
+cut_out.py
+cut_road.py
+gen_sfx.js
+measure.gd
+measure.gd.uid
+order_title_fix.png
+order_title_fix.png.import
+prepare_gemini.gd
+prepare_gemini.gd.uid
+preview.png
+preview.png.import
+blender.exe : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\build_yard.py:24: DeprecationWarn
+ing: 'Material.use_nodes' is expected to be removed in Blender 6.0
+위치 줄:2 문자:1
++ & 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -P ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\jjh45\... in Blender 6.0:String) [], RemoteException
+Get-Command : 'python' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다
+음 다시 시도하십시오.
+위치 줄:2 문자:261
++ ...  Get-Content outputs/yard-build.log -TotalCount 6; Get-Command python
++                                                        ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/shop.gd | Select-Object -Index (0..44 + 243..246 + 478..485); Get-Content shop3d/merchant.gd | Select-Object -Index (274..281); Get-Content shop3d/shop.tscn -TotalCount 30; Get-Content tools/build_yard.py -TotalCount 30; Get-ChildItem .. -Name' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 282ms:
+extends Node3D
+
+const GRID := 7
+const CELL := 21.6 / GRID
+const CENTER := Vector2i(3, 3)
+@onready var courier: Node3D = $Courier
+@onready var camera: Camera3D = $Camera
+var sim := preload("res://shop3d/simulation.gd").new()
+var weather_fx := preload("res://shop3d/weather.gd").new()
+var delivery := preload("res://shop3d/delivery.gd").new()
+var layout := preload("res://shop3d/layout.gd").new()
+var clerk: Node3D
+var actors := {}
+var cache := {}
+var pan := Vector3.ZERO
+var press := Vector2.ZERO
+var moved := false
+var extension := 0.0
+var elapsed := 0.0
+var close := false
+var orbit_yaw := 45.0
+var orbit_pitch := 38.0
+var orbit_distance := 59.0
+var touch_points := {}
+var pinch_distance := 0.0
+var orbiting := false
+var previous_view := Vector3.ZERO
+var orbit_start := Vector2.ZERO
+
+func _ready() -> void:
+	preload("res://shop3d/tail_motion.gd").new().attach(courier, "raccoon")
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+	for part in $Store.find_children("*", "MeshInstance3D"):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for part in courier.find_children("*", "MeshInstance3D"):
+		if part.name == "Head":
+			var fur := ShaderMaterial.new()
+			fur.shader = Shader.new()
+			fur.shader.code = """
+shader_type spatial;
+void fragment() {
+	ALBEDO = OUTPUT_IS_SRGB ? pow(COLOR.rgb, vec3(0.454545)) : COLOR.rgb;
+	ROUGHNESS = 0.9;
+}
+"""
+	return Vector3(p.x - CENTER.x, 0, p.y - CENTER.y) * CELL
+
+func floor_hit(point: Vector2) -> Vector3:
+	return Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+	if close:
+		focus = (delivery.focus() if pan.is_zero_approx() and not sim.edit_mode else pan) + Vector3.UP*1.5
+	var yaw:=deg_to_rad(orbit_yaw)
+	var pitch:=deg_to_rad(clampf(orbit_pitch,16 if previous_view.z>0 else 28,62))
+	var target:=focus+Vector3.UP*1.2
+	var desired:=target+Vector3(cos(pitch)*sin(yaw),sin(pitch),cos(pitch)*cos(yaw))*orbit_distance
+	camera.position=camera.position.lerp(desired,1.0-exp(-7*delta))
+	camera.look_at(target)
+	var store: Node3D = shop.get_node("Store")
+	for part in [store.get_node("Floor"),store.get_node("LeftWall")]:
+		part.scale.z = 1.0+depth/21.6
+		part.position.z = -depth*.5
+	store.get_node("BackWall").position.z = -depth
+	shop.extension = depth
+	if not shop.close and not sim.edit_mode: shop.frame_shop()
+
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shop3d/shop.gd" id="1"]
+[ext_resource type="PackedScene" path="res://shop3d/store.glb" id="2"]
+[ext_resource type="PackedScene" path="res://shop3d/courier.glb" id="3"]
+
+[ext_resource type="PackedScene" path="res://shop3d/models/yard.glb" id="4"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.52, 0.69, 0.67, 1)
+ambient_light_source = 3
+ambient_light_color = Color(1, 0.96, 0.91, 1)
+ambient_light_energy = 0.42
+
+[node name="Shop3D" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Store" parent="." instance=ExtResource("2")]
+
+[node name="Yard" parent="." instance=ExtResource("4")]
+
+[node name="Courier" parent="." instance=ExtResource("3")]
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-54, 34, 0)
+light_color = Color(1, 0.98, 0.97, 1)
+"""Run from project root with Blender -b -P tools/build_yard.py."""
+import sys
+import bpy as b
+from math import sin, cos, pi, tau
+from mathutils import Vector
+from pathlib import Path
+from random import Random
+
+b.ops.wm.read_factory_settings(use_empty=True)
+root = Path(__file__).resolve().parents[1]
+out = root / 'outputs/yard'
+scene = b.context.scene
+rng = Random(48)
+assets = {}
+parts = []
+mesh = b.ops.mesh
+
+def paint(color, bevel=0):
+    o = b.context.object
+    mat = b.data.materials.get(color)
+    if not mat:
+        mat = b.data.materials.new(color)
+        mat.diffuse_color = [((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(color)] + [1]
+        mat.roughness = .72
+        mat.use_nodes = True
+        shader = mat.node_tree.nodes.get("Principled BSDF")
+        shader.inputs["Base Color"].default_value = mat.diffuse_color
+        shader.inputs["Roughness"].default_value = .72
+    o.data.materials.append(mat)
+    if bevel:
+.claude
+.codex-attachments
+ai-office
+gumeong
+gumeong-iso
+outputs
+templates
+work
+.gitignore
+README.md
+참고_고양이_앞옆뒤.png
+참고_물품.png
+캐릭터_앞모습.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import bpy as b
+from mathutils import Vector
+b.ops.wm.read_factory_settings(use_empty=True)
+b.ops.import_scene.gltf(filepath='shop3d/store.glb')
+for o in b.context.scene.objects:
+ if o.type"'!='"'MESH':continue
+ print(o.name,tuple(round(x,3) for x in o.location),tuple(round(x,3) for x in o.dimensions))
+ if o.name=='BackWall':
+  for i,m in enumerate(o.data.materials):
+   pts=[o.matrix_world@o.data.vertices[v].co for p in o.data.polygons if p.material_index==i for v in p.vertices]
+   print(m.name,tuple(round(x,3) for x in m.diffuse_color),[(round(min(t),3),round(max(t),3)) for t in zip(*pts)])
+'@ | Set-Content outputs/front.py -Encoding utf8
+& 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 8 --python-exit-code 1 -P outputs/front.py | Select-Object -Last 40; rg -n 'Doormat|10\\.8|11\\.\\d|12\\.\\d' tools/build_yard.py | Select-Object -First 20" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1939ms:
+Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppData\\Roaming\\Blender Foundation\\Blender\\5.0\\extensions\\.cache').
+02:27:15 | INFO: Data are loaded, start creating Blender stuff
+02:27:15 | INFO: Blender create Mesh node 큐브.037
+02:27:15 | INFO: Blender create Mesh node 큐브.504
+02:27:15 | INFO: Blender create Mesh node 큐브.509
+02:27:15 | INFO: glTF import finished in 0.07s
+Floor (0.0, 0.0, 0.0) (21.92, 21.92, 0.39)
+LeftWall (0.0, 0.0, 0.0) (0.407, 21.68, 6.125)
+BackWall (0.0, 0.0, 0.0) (21.872, 0.475, 6.135)
+Vanilla (1.0, 0.807, 0.503, 1.0) [(-10.8, 10.8), (10.8, 11.032), (0.0, 6.0)]
+Maple (0.591, 0.231, 0.08, 1.0) [(-10.84, 10.84), (10.67, 11.077), (0.305, 6.1)]
+Cherry (0.352, 0.109, 0.045, 1.0) [(-11.032, 10.8), (10.602, 11.057), (-0.025, 6.11)]
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+87:strip(-80,10.8,'A6CB70')
+88:strip(10.8,16.7,'B5A998')
+91:        box(((i-31.5)*2.5,-10.8-(row+.5)*5.9/3,-.052),
+117:finish('SandwichBoard',-3.08,-11.92,.32)
+123:finish('Doormat',0,-11.72)
+149:finish('Mailbox',11.98,-11.83,.34)
+169:finish('Streetlamp',-11.93,-10.4,.45)
+229:finish('Bush',-12.84,-8)
+230:for x,y,s in [(-14.61,-9,.77),(-13,1,1.1),(12.74,5,.84),(15,5.36,.72),(17.23,-6.6,.9),(17.73,-4.66,.64),(-13,9,1)]:
+246:finish('Flowerpot',-9.4,-11.83)
+247:copy('Flowerpot',10.05,-11.83,.88,.36).name='RightPot'
+248:copy('Flowerpot',12.14,-3.24,.94)
+299:                 ('ParasolSet',5.3,3),('SandwichBoard',-6,-3),('Doormat',-5,-5.25),
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import bmesh
+for n in ['LeftWall','BackWall']:
+ bm=bmesh.new();bm.from_mesh(b.data.objects[n].data)
+ rest=set(bm.verts)
+ while rest:
+  a={rest.pop()};q=list(a)
+  while q:
+   v=q.pop()
+   for e in v.link_edges:
+    w=e.other_vert(v)
+    if w in rest:rest.remove(w);a.add(w);q.append(w)
+  print(n,v.link_faces[0].material_index,[(round(min(t),3),round(max(t),3)) for t in zip(*(v.co for v in a))])
+'@ | Add-Content outputs/front.py
+& 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 8 --python-exit-code 1 -P outputs/front.py | Select-String 'Wall '; Get-Content tools/build_yard.py | Select-Object -Index (117..123); rg '가게|슈퍼' shop3d/simulation.gd | Select-Object -First 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2297ms:
+
+LeftWall (0.0, 0.0, 0.0) (0.407, 21.68, 6.125)
+BackWall (0.0, 0.0, 0.0) (21.872, 0.475, 6.135)
+LeftWall 0 [(-11.032, -10.8), (-10.8, 10.8), (0.0, 6.0)]
+LeftWall 2 [(-10.812, -10.708), (-10.8, 10.8), (0.0, 0.31)]
+LeftWall 1 [(-11.077, -10.743), (-10.84, 10.84), (5.94, 6.1)]
+LeftWall 2 [(-10.708, -10.708), (-10.782, 10.782), (0.018, 0.292)]
+LeftWall 1 [(-11.077, -11.077), (-10.805, 10.805), (5.975, 6.065)]
+LeftWall 2 [(-10.795, -10.726), (-10.782, 10.782), (0.31, 0.31)]
+LeftWall 2 [(-10.795, -10.726), (-10.782, 10.782), (0.0, 0.0)]
+LeftWall 2 [(-11.057, -10.707), (-10.829, -10.671), (-0.025, 6.025)]
+LeftWall 2 [(-11.022, -10.742), (-10.829, -10.829), (0.01, 5.99)]
+LeftWall 2 [(-11.057, -11.057), (-10.794, -10.706), (0.01, 5.99)]
+LeftWall 1 [(-10.743, -10.743), (-10.805, 10.805), (5.975, 6.065)]
+LeftWall 2 [(-11.022, -10.742), (-10.671, -10.671), (0.01, 5.99)]
+LeftWall 2 [(-10.707, -10.707), (-10.794, -10.706), (0.01, 5.99)]
+LeftWall 1 [(-10.802, -10.688), (-10.782, 10.782), (0.305, 0.305)]
+LeftWall 1 [(-10.82, -10.67), (-10.8, 10.8), (0.305, 0.375)]
+LeftWall 1 [(-10.802, -10.688), (-10.782, 10.782), (0.375, 0.375)]
+LeftWall 0 [(-11.032, -11.032), (-10.782, 10.782), (0.018, 5.982)]
+LeftWall 0 [(-10.8, -10.8), (-10.782, 10.782), (0.018, 5.982)]
+BackWall 1 [(-10.84, 10.84), (10.743, 11.077), (5.94, 6.1)]
+BackWall 1 [(-10.805, 10.805), (10.778, 11.042), (6.1, 6.1)]
+BackWall 1 [(10.84, 10.84), (10.778, 11.042), (5.975, 6.065)]
+BackWall 2 [(-10.8, 10.8), (10.708, 10.812), (0.0, 0.31)]
+BackWall 2 [(-10.782, 10.782), (10.726, 10.795), (0.0, 0.0)]
+BackWall 2 [(-10.782, 10.782), (10.726, 10.795), (0.31, 0.31)]
+BackWall 1 [(-10.8, 10.8), (10.67, 10.82), (0.305, 0.375)]
+BackWall 1 [(-10.8, -10.8), (10.688, 10.802), (0.323, 0.357)]
+BackWall 1 [(-10.782, 10.782), (10.82, 10.82), (0.323, 0.357)]
+BackWall 2 [(-10.829, -10.671), (10.707, 11.057), (-0.025, 6.025)]
+BackWall 2 [(-10.794, -10.706), (10.707, 10.707), (0.01, 5.99)]
+BackWall 2 [(-10.829, -10.829), (10.742, 11.022), (0.01, 5.99)]
+BackWall 1 [(10.8, 10.8), (10.688, 10.802), (0.323, 0.357)]
+BackWall 2 [(-10.794, -10.706), (11.057, 11.057), (0.01, 5.99)]
+BackWall 2 [(-10.671, -10.671), (10.742, 11.022), (0.01, 5.99)]
+BackWall 2 [(-11.032, -10.602), (10.602, 11.032), (-0.01, 6.11)]
+BackWall 2 [(-10.992, -10.642), (10.602, 10.602), (0.03, 6.07)]
+BackWall 2 [(-11.032, -11.032), (10.642, 10.992), (0.03, 6.07)]
+BackWall 0 [(-10.8, 10.8), (10.8, 11.032), (0.0, 6.0)]
+BackWall 0 [(-10.782, 10.782), (10.8, 10.8), (0.018, 5.982)]
+BackWall 0 [(-10.8, -10.8), (10.818, 11.014), (0.018, 5.982)]
+BackWall 2 [(-10.992, -10.642), (11.032, 11.032), (0.03, 6.07)]
+BackWall 0 [(-10.782, 10.782), (11.032, 11.032), (0.018, 5.982)]
+BackWall 2 [(-10.602, -10.602), (10.642, 10.992), (0.03, 6.07)]
+BackWall 0 [(10.8, 10.8), (10.818, 11.014), (0.018, 5.982)]
+BackWall 1 [(-10.84, -10.84), (10.778, 11.042), (5.975, 6.065)]
+
+for z,w,h,c in [(.012,3,1.61,dark),(.036,2.84,1.46,'F6C374'),(.055,2.68,1.30,'B95632')]:
+    box((0,0,z),(w,h,.032),c,.014)
+for i in range(-9,10):
+    box((i*.137,0,.076),(.072,1.14,.019),'D67743',.008)
+finish('Doormat',0,-11.72)
+
+# 왼쪽 인도 안쪽 칸은 가게 벽에서 조금 떨어져 걷기 (머리가 벽 안으로 들어가 보임, 대표님)
+
+
+
+codex
+기존 벽은 `Vanilla`, `Maple`, `Cherry` 세 재질을 씁니다. 새 벽에도 이 재질을 가져오고, 확장 시 뒤쪽으로만 늘어나는 구조에 맞춰 정면과 문은 공용으로, 오른쪽 벽은 두 길이로 만들겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools/build_yard.py | Select-Object -Index (53..77 + 123..144); rg 'scale|height' shop3d/shop.gd | Select-Object -First 18; Test-Path 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe'; Get-ChildItem 'C:\\Windows\\Fonts' -Name | Select-String 'malgun|gulim'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 335ms:
+def oval(p,s,c):
+    mesh.primitive_ico_sphere_add(subdivisions=2,radius=1,location=p)
+    o=paint(c)
+    o.scale=s
+    return o
+
+def finish(name,x,y,angle=0):
+    b.ops.object.select_all(action='DESELECT')
+    for o in parts: o.select_set(True)
+    b.context.view_layer.objects.active=parts[0]
+    if len(parts)>1: b.ops.object.join()
+    b.ops.object.transform_apply(location=True,rotation=True,scale=True)
+    o=b.context.object
+    o.name=o.data.name=name
+    o.location=(x,y,0)
+    o.rotation_euler.z=angle
+    assets[name]=o
+    parts.clear()
+
+def copy(name,x,y,s=1,a=0):
+    o=assets[name].copy()
+    scene.collection.objects.link(o)
+    o.location=(x,y,0)
+    o.scale=(s,)*3
+    o.rotation_euler.z=a
+
+for i in (-1,1):
+    for j in (-1,1):
+        box((i*2.38,j*1.52,.56),(.44,.44,1.12),dark,.05)
+        box((i*2.38,j*1.52,.17),(.46,.46,.14),wood)
+    box((0,i*1.55,.92),(5.27,.24,.46),wood)
+    box((i*2.46,0,.92),(.24,3.28,.46),wood)
+for j in range(9):
+    y=(j-4)*.435
+    box((0,y,1.23),(5.7,.426,.22),['DE9654','E9A660','E29C57'][j%3],.038)
+    for x in (-2.38,2.38): post(1.34,.009,.049,dark,x=x,y=y,n=8)
+finish('Platform',13.35,-7.15,pi/2)
+
+red='DF4835'
+box((0,0,.115),(1.42,1.27,.23),'943731',.08)
+post(.21,.66,.32,red)
+box((0,0,1.71),(1.72,1.33,1.92),red,.09)
+rod((0,-.668,2.56),(0,.668,2.56),.852,red,n=32)
+box((0,-.683,1.49),(1.28,.08,1.1),'A6342C')
+box((0,-.74,1.49),(1.19,.07,1.01),'F35A40')
+box((0,-.79,1.51),(.77,.04,.49),cream)
+for i in (-1,1): rod((i*.367,-.819,1.7),(0,-.819,1.46),.025,red)
+		f.model.scale=Vector3((CELL-0.015)/2.894,1,1.38)
+			item.scale*=0.72
+			if f.storage=="freezer": item.scale*=.72
+			bottle.scale.y=0.91
+		flash.parallel().tween_property(icon,"scale",Vector2.ONE*1.22,0.12)
+		flash.parallel().tween_property(icon,"scale",Vector2.ONE,0.22)
+			actors[id].scale = Vector3.ONE * Variants.size_for(cu.animal)
+			var target_seat: Vector3 = cu.goal-Vector3.UP*0.36*actor.scale.x
+		actor.get_node("Walk").advance(travel/actor.scale.x,delta,sit,cu.get("rest_time",0.0))
+True
+
+gulim.ttc
+malgun.ttf
+malgunbd.ttf
+malgunsl.ttf
+NGULIM.TTF
+
+
+
+codex
+정면에는 줄무늬 차양과 고양이 간판을, 옆면에는 옛날 동네 가게에서 볼 법한 음료·아이스바 광고판을 배치하고 있습니다. 문을 바깥쪽으로 열었을 때 차양과 발매트에 걸리지 않도록 높이도 맞추고 있습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import bpy as b, math, os
+from math import pi,sin,cos
+from mathutils import Vector
+from pathlib import Path
+b.ops.wm.read_factory_settings(use_empty=True)
+s=b.context.scene
+dest=Path('shop3d/models/front')
+dest.mkdir(exist_ok=True)
+def imp(f):
+ before=set(s.objects)
+ b.ops.import_scene.gltf(filepath=str(Path(f).resolve()))
+ return list(set(s.objects)-before)
+store=imp('shop3d/store.glb')
+mesh=b.ops.mesh
+parts=[]
+font=b.data.fonts.load(str(Path('fonts/NanumGothicBold.ttf').resolve()))
+V,M,C='Vanilla','Maple','Cherry'
+jade='167870';green='114549';mint='46BCA0';milk='FFF1C4';red='E34D35';gold='FFBB41';brass='D88932';dark='492A28';pink='FF9890'
+def mat(c):
+ m=b.data.materials.get(c)
+ if m:return m
+ m=b.data.materials.new(c);m.use_nodes=True
+ sh=m.node_tree.nodes.get('Principled BSDF')
+ a=.145 if c=='Glass' else 1
+ val=[((v/255+.055)/1.055)**2.4 for v in bytes.fromhex('79E1EA' if a<1 else c)]+[a]
+ m.diffuse_color=val;sh.inputs['Base Color'].default_value=val
+ sh.inputs['Roughness'].default_value=.16 if a<1 else .58
+ if a<1:
+  m.surface_render_method='BLENDED';sh.inputs['Alpha'].default_value=a
+ if c in [brass,gold]:sh.inputs['Metallic'].default_value=.34
+ return m
+def add(c,be=0):
+ o=b.context.object;o.data.materials.append(mat(c));parts.append(o)
+ if be:
+  mod=o.modifiers.new('Soft','BEVEL');mod.width=be;mod.segments=3;mod.harden_normals=True
+ return o
+def box(x,d,z,w,t,h,c,r=0,rot=0):
+ mesh.primitive_cube_add(size=1,location=(x,-d,z))
+ o=b.context.object
+ for v in o.data.vertices:v.co=Vector((v.co.x*w,v.co.y*t,v.co.z*h))
+ o.rotation_euler.y=rot
+ return add(c,r)
+def oval(x,d,z,w,t,h,c):
+ mesh.primitive_uv_sphere_add(segments=16,ring_count=10,radius=1,location=(x,-d,z))
+ o=add(c);o.scale=(w,t,h)
+ for p in o.data.polygons:p.use_smooth=True
+def pin(x,d,z,r,h,c,face=False):
+ mesh.primitive_cylinder_add(vertices=20,radius=r,depth=h,location=(x,-d,z),rotation=(pi/2 if face else 0,0,0))
+ add(c,min(r*.14,h*.2))
+def label(x,d,z,txt,w,h,c):
+ b.ops.object.text_add(location=(x,-d,z),rotation=(pi/2,0,0))
+ o=b.context.object;f=o.data;f.font=font;f.body=txt;f.align_x='CENTER';f.align_y='CENTER';f.space_character=1.08;f.extrude=.018;f.bevel_depth=.005;f.bevel_resolution=1;f.resolution_u=4
+ b.ops.object.convert(target='MESH')
+ mid=sum((Vector(p) for p in o.bound_box),Vector())/8
+ for v in o.data.vertices:v.co-=mid
+ o.dimensions=(w,h,.048);add(c)
+def finish(name,loc,side=False):
+ b.ops.object.select_all(action='DESELECT')
+ for o in parts:o.select_set(True)
+ b.context.view_layer.objects.active=parts[0]
+ b.ops.object.convert(target='MESH')
+ b.ops.object.join();o=b.context.object
+ b.ops.object.transform_apply(location=True,rotation=True,scale=True)
+ if side:
+  o.rotation_euler.z=pi/2;b.ops.object.transform_apply(location=False,rotation=True,scale=False)
+ o.name=o.data.name=name
+ print('BOUNDS',name,[(round(min(k),4),round(max(k),4)) for k in zip(*o.bound_box)],flush=True)
+ b.ops.export_scene.gltf(filepath=str((dest/(name+'.glb')).resolve()),use_selection=True,export_format='GLB',export_animations=False,export_cameras=False,export_lights=False)
+ o.location=loc;parts.clear();return o
+def panel(x,d,z,w,h,c,r=.12,t=.1):
+ # rounded enamel plate
+ mesh.primitive_cube_add(size=1,location=(x,-d,z))
+ o=b.context.object
+ for v in o.data.vertices:v.co=Vector((v.co.x*w,v.co.y*h,v.co.z*h))
+ o.scale.y=t/h
+ add(c,r)
+def cat(x,d,z,k):
+ for a in [-1,1]:
+  box(x+a*.39*k,d,z+.32*k,.43*k,.13,.43*k,milk,.07,a*.2)
+ oval(x,d,z,.64*k,.12,.49*k,milk)
+ for a in [-1,1]:
+  oval(x+a*.235*k,d+.115,z+.04*k,.052*k,.022,.083*k,dark)
+  oval(x+a*.38*k,d+.10,z-.11*k,.104*k,.022,.054*k,pink)
+ oval(x,d+.124,z-.066*k,.069*k,.028,.05*k,red)
+ for a in [-1,1]:box(x+a*.066*k,d+.125,z-.16*k,.17*k,.03,.039*k,dark,.012,-a*.49)
+def poster(x,i):
+ c=[red,jade,'3285AF'][i]
+ panel(x,.196,3.18,2.12,2.86,C,.15)
+ panel(x,.26,3.18,2.04,2.78,milk,.14)
+ panel(x,.32,3.18,1.88,2.62,c,.12)
+ label(x,.4,2.29,['딸기바','우 유','소 다'][i],1.35,.39,milk)
+ if i==0:
+  panel(x,.4,3.07,.19,.75,gold,.085)
+  panel(x,.46,3.62,.91,1.31,pink,.4)
+  for a in [-1,1]:panel(x+a*.16,.525,3.62,.09,.79,red,.044)
+ elif i==1:
+  panel(x,.4,3.33,.91,1.17,milk,.09)
+  panel(x,.4,3.96,.58,.54,milk,.07)
+  panel(x,.46,4.19,.69,.19,red,.07)
+  panel(x,.47,3.37,.91,.62,'51ACC6',.04)
+  pin(x,.55,3.37,.19,.05,milk,True)
+ else:
+  panel(x,.4,3.36,.72,1.16,'74E5B8',.22)
+  panel(x,.4,3.96,.32,.57,'74E5B8',.08)
+  panel(x,.46,4.2,.46,.14,gold,.05)
+  panel(x,.46,3.34,.73,.48,milk,.03)
+  pin(x,.53,3.34,.15,.04,red,True)
+ for a in (-1,1):
+  box(x+a*.68,.415,3.86,.06,.05,.32,milk,.02)
+  box(x+a*.68,.416,3.86,.22,.05,.06,milk,.02)
+def wall(l,u):
+ mid=(l+u)/2;w=u-l
+ for d,z,t,h,c in [(0,3,.232,6,V),(-.14,.155,.115,.31,C),(-.17,.34,.15,.07,M),(.034,.16,.38,.32,C),(.04,1.38,.38,.12,M)]:
+  if z==1.38:d=.18;t=.14
+  box(mid,d,z,w,t,h,c,.018)
+ n=round(w/.54)
+ for i in range(n):box(l+(i+.5)*w/n,.142,.82,w/n-.009,.071,1.06,[M,'C47944','D58A4D'][i%3],.015)
+ box(mid,.184,.355,w,.1,.09,brass,.014)
+def cap(l,u):
+ box((l+u)/2,0,6.02,u-l,.334,.16,M,.035)
+ box((l+u)/2,.14,5.78,u-l,.12,.26,C,.02)
+def lamp(x):
+ box(x,.23,4.29,.48,.23,.68,green,.07)
+ box(x,.52,4.52,.09,.55,.1,dark,.03)
+ oval(x,.75,4.04,.34,.34,.39,'FFDA79')
+ pin(x,.75,4.36,.43,.12,jade)
+ pin(x,.75,4.47,.21,.17,green)
+ pin(x,.75,3.68,.12,.1,brass)
+for a in [-1,1]:
+ wall(*sorted([2*a,10.8*a]))
+ box(a*10.916,0,3.05,.41,.43,6.1,C,.039)
+ lamp(a*3.17)
+ for i in [5,9.95]:box(a*i,.17,3.5,.18,.1,4.37,M,.022)
+cap(-10.8,10.8)
+box(0,0,5.68,4,.232,.59,V,.014)
+for i in range(3):poster(5.52+i*1.73,i) if False else None
+poster(6.31,0);poster(8.64,1)
+panel(-7.5,.245,3.32,4.26,2.46,C,.28)
+panel(-7.5,.32,3.32,4.1,2.32,red,.23)
+label(-7.5,.414,3.57,'아이스',3.38,.94,milk)
+label(-7.5,.414,2.72,'시원한  여름',2.75,.4,milk)
+front=finish('FrontWall',(0,-10.916,0))
+for n in (7,11):
+ end=21.6*n/7
+ wall(0,end);cap(0,end)
+ box(end,.0,3,.26,.38,6,C,.026)
+ for j in range(n+1):
+  x=j*21.6/7
+  box(x,.16,3.49,.14,.12,4.2,M,.023)
+  if j%3==0 and j<n:lamp(x+1.5)
+ for j,i in [(1,2),(2,0),(4,1)]+([(7,0),(8,2)] if n==11 else []):poster((j+.5)*21.6/7,i)
+ for j in [5]+([9] if n==11 else []):
+  x=(j+.5)*21.6/7
+  pin(x,.23,3.28,1.27,.16,C,True);pin(x,.34,3.28,1.17,.1,jade,True);cat(x,.44,3.31,1.32)
+ finish('RightWall7x'+str(n),(10.916,-10.8,0),True)
+
+# sign and canvas
+for a in [-1,1]:
+ box(a*3,.02,6.55,.2,.2,1.64,C,.035)
+ box(a*4.38,.94,5.41,.105,1.68,.105,brass,.025)
+panel(0,.16,7.02,9.36,1.99,C,.44,.42)
+panel(0,.4,7.02,9.19,1.86,gold,.39,.13)
+panel(0,.49,7.02,9,1.7,green,.34,.12)
+label(.78,.6,7.04,'구멍가게',6.34,1.13,milk)
+pin(-3.35,.62,7.03,.746,.11,red,True);cat(-3.35,.72,7.03,.96)
+for i in range(17):
+ x=(i-8)*.56;c=jade if i%2==0 else milk
+ o=box(x,1.01,5.99,.561,2.06,.1,c,.022);o.rotation_euler.x=.31
+ panel(x,1.973,5.47,.561,.48,c,.236,.1)
+ box(x,1.966,5.6,.561,.095,.21,c,.015)
+box(0,2,5.7,9.59,.115,.088,gold,.026)
+finish('ShopSign',(0,-10.916,0))
+for a in [-1,1]:
+ box(a*1.871,0,2.59,.258,.44,5.18,C,.035)
+ box(a*1.88,.21,2.59,.194,.085,5.18,jade,.026)
+ box(a*1.87,0,.26,.31,.48,.52,green,.034)
+ box(a*1.87,0,.53,.32,.49,.07,gold,.014)
+box(0,0,5.237,4.06,.45,.306,C,.042)
+box(0,.21,5.243,4.04,.105,.198,jade,.025)
+box(0,0,.043,3.52,.43,.086,brass,.02)
+for z in [.96,3.97]:pin(-1.717,.096,z,.071,.49,brass)
+finish('DoorFrame',(0,-10.916,0))
+for x in [.09,3.34]:
+ box(x,0,2.586,.165,.158,4.9,green,.026)
+ box(x,.08,2.58,.094,.022,4.78,jade,.009)
+for z,h in [(.34,.41),(4.942,.19)]:
+ box(1.715,0,z,3.17,.154,h,green,.02)
+ box(1.715,.08,z,3.13,.025,h*.44,brass,.01)
+box(1.715,0,2.69,3.11,.035,4.35,'Glass')
+for a in (-1,1):
+ for z in [1.63,2.63]:box(3.009,.14*a,z,.124,.265,.116,brass,.029)
+ pin(3.009,.26*a,2.13,.077,1.22,gold)
+for i in range(3):box(.62+.22*i,.03,4.2,.058,.016,.68-i*.13,'C4ECE4',.007,.55)
+for i in range(7):pin(.43+i*.42,.032,1.59,.045,.016,milk,True)
+for a in [-1,1]:box(1.715+a*.215,.048,4.176,.024,.027,.74,brass,0,-a*.64)
+panel(1.715,.085,3.733,1.32,.55,milk,.09)
+panel(1.715,.145,3.733,1.245,.48,red,.07)
+label(1.715,.2,3.733,'영업중',1,.304,milk)
+pin(.4,.146,4.91,.047,.39,brass)
+mesh.primitive_cone_add(vertices=20,radius1=.158,radius2=.073,depth=.209,location=(.4,-.146,4.68));add(gold,.017)
+oval(.4,.146,4.56,.06,.06,.06,C)
+finish('DoorLeaf',(-1.715,-10.916,0))
+
+'@ | Set-Content outputs/front.py -Encoding utf8
+& 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 8 --python-exit-code 1 -P outputs/front.py *> outputs/front.log; Get-Content outputs/front.log -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 4663ms:
+02:29:02 | INFO: Primitives created: 5
+02:29:02 | INFO: Finished glTF 2.0 export in 0.008506298065185547 s
+
+BOUNDS DoorLeaf [(0.0075, 3.4225), (-0.337, 0.337), (0.135, 5.105)]
+02:29:02 | INFO: Starting glTF 2.0 export
+02:29:02 | INFO: Extracting primitive: DoorLeaf
+02:29:02 | INFO: Primitives created: 9
+02:29:02 | INFO: Finished glTF 2.0 export in 0.020015954971313477 s
+
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String BOUNDS outputs/front.log; Get-ChildItem shop3d/models/front; Get-Content tools/build_yard.py | Select-Object -Index (251..269); & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -c \"import PIL\"" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 322ms:
+
+outputs\front.log:16:BOUNDS FrontWall [(-11.121, 11.121), (-1.18, 0.245), (0.0, 6.1)]
+outputs\front.log:23:BOUNDS RightWall7x7 [(-0.245, 1.18), (-0.07, 21.73), (0.0, 6.1)]
+outputs\front.log:29:BOUNDS RightWall7x11 [(-0.245, 1.18), (-0.07, 34.0729), (0.0, 6.1)]
+outputs\front.log:35:BOUNDS ShopSign [(-4.795, 4.795), (-2.0575, 0.08), (5.23, 8.015)]
+outputs\front.log:41:BOUNDS DoorFrame [(-2.03, 2.03), (-0.2625, 0.245), (0.0, 5.39)]
+outputs\front.log:47:BOUNDS DoorLeaf [(0.0075, 3.4225), (-0.337, 0.337), (0.135, 5.105)]
+
+LastWriteTime : 2026-12-15 오전 2:29:02
+Length        : 154036
+Name          : DoorFrame.glb
+
+
+LastWriteTime : 2026-12-15 오전 2:29:02
+Length        : 640428
+Name          : DoorLeaf.glb
+
+
+LastWriteTime : 2026-12-15 오전 2:29:01
+Length        : 1900980
+Name          : FrontWall.glb
+
+
+LastWriteTime : 2026-12-15 오전 2:29:02
+Length        : 2909632
+Name          : RightWall7x11.glb
+
+
+LastWriteTime : 2026-12-15 오전 2:29:01
+Length        : 1827556
+Name          : RightWall7x7.glb
+
+
+LastWriteTime : 2026-12-15 오전 2:29:02
+Length        : 975220
+Name          : ShopSign.glb
+
+if '--model-only' in sys.argv:
+    raise SystemExit(0)
+
+scene.render.engine='CYCLES'
+scene.cycles.samples=5
+scene.cycles.use_denoising=True
+scene.render.resolution_x=1400
+scene.render.resolution_y=1000
+scene.view_settings.view_transform='Standard'
+scene.world=b.data.worlds.new('Day')
+scene.world.color=(.84,.9,1.0)
+b.ops.object.light_add(type='SUN',rotation=(.49,-.55,-.1))
+sun=b.context.object
+sun.data.energy=2
+sun.data.angle=.2
+b.ops.object.camera_add()
+cam=b.context.object
+scene.camera=cam
+cam.data.type='ORTHO'
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import bpy as b, math, os
+from math import pi,sin,cos
+from mathutils import Vector
+from pathlib import Path
+b.ops.wm.read_factory_settings(use_empty=True)
+s=b.context.scene
+dest=Path('shop3d/models/front')
+dest.mkdir(exist_ok=True)
+def imp(f):
+ before=set(s.objects)
+ b.ops.import_scene.gltf(filepath=str(Path(f).resolve()))
+ return list(set(s.objects)-before)
+store=imp('shop3d/store.glb')
+mesh=b.ops.mesh
+parts=[]
+font=b.data.fonts.load(str(Path('fonts/NanumGothicBold.ttf').resolve()))
+V,M,C='Vanilla','Maple','Cherry'
+jade='167870';green='114549';mint='46BCA0';milk='FFF1C4';red='E34D35';gold='FFBB41';brass='D88932';dark='492A28';pink='FF9890'
+def mat(c):
+ m=b.data.materials.get(c)
+ if m:return m
+ m=b.data.materials.new(c);m.use_nodes=True
+ sh=m.node_tree.nodes.get('Principled BSDF')
+ a=.145 if c=='Glass' else 1
+ val=[((v/255+.055)/1.055)**2.4 for v in bytes.fromhex('79E1EA' if a<1 else c)]+[a]
+ m.diffuse_color=val;sh.inputs['Base Color'].default_value=val
+ sh.inputs['Roughness'].default_value=.16 if a<1 else .58
+ if a<1:
+  m.surface_render_method='BLENDED';sh.inputs['Alpha'].default_value=a
+ if c in [brass,gold]:sh.inputs['Metallic'].default_value=.34
+ return m
+def add(c,be=0):
+ o=b.context.object;o.data.materials.append(mat(c));parts.append(o)
+ if be:
+  mod=o.modifiers.new('Soft','BEVEL');mod.width=be;mod.segments=3;mod.harden_normals=True
+ return o
+def box(x,d,z,w,t,h,c,r=0,rot=0):
+ mesh.primitive_cube_add(size=1,location=(x,-d,z))
+ o=b.context.object
+ for v in o.data.vertices:v.co=Vector((v.co.x*w,v.co.y*t,v.co.z*h))
+ o.rotation_euler.y=rot
+ return add(c,r)
+def oval(x,d,z,w,t,h,c):
+ mesh.primitive_uv_sphere_add(segments=16,ring_count=10,radius=1,location=(x,-d,z))
+ o=add(c);o.scale=(w,t,h)
+ for p in o.data.polygons:p.use_smooth=True
+def pin(x,d,z,r,h,c,face=False):
+ mesh.primitive_cylinder_add(vertices=20,radius=r,depth=h,location=(x,-d,z),rotation=(pi/2 if face else 0,0,0))
+ add(c,min(r*.14,h*.2))
+def label(x,d,z,txt,w,h,c):
+ b.ops.object.text_add(location=(x,-d,z),rotation=(pi/2,0,0))
+ o=b.context.object;f=o.data;f.font=font;f.body=txt;f.align_x='CENTER';f.align_y='CENTER';f.space_character=1.08;f.extrude=.018;f.bevel_depth=0;f.bevel_resolution=1;f.resolution_u=4
+ b.ops.object.convert(target='MESH')
+ mid=sum((Vector(p) for p in o.bound_box),Vector())/8
+ for v in o.data.vertices:v.co-=mid
+ o.dimensions=(w,h,.048);add(c)
+def finish(name,loc,side=False):
+ b.ops.object.select_all(action='DESELECT')
+ for o in parts:o.select_set(True)
+ b.context.view_layer.objects.active=parts[0]
+ b.ops.object.convert(target='MESH')
+ b.ops.object.join();o=b.context.object
+ b.ops.object.transform_apply(location=True,rotation=True,scale=True)
+ if side:
+  o.rotation_euler.z=pi/2;b.ops.object.transform_apply(location=False,rotation=True,scale=False)
+ o.name=o.data.name=name
+ print('BOUNDS',name,[(round(min(k),4),round(max(k),4)) for k in zip(*o.bound_box)],flush=True)
+ b.ops.export_scene.gltf(filepath=str((dest/(name+'.glb')).resolve()),use_selection=True,export_format='GLB',export_animations=False,export_cameras=False,export_lights=False)
+ o.location=loc;parts.clear();return o
+def panel(x,d,z,w,h,c,r=.12,t=.1):
+ # rounded enamel plate
+ mesh.primitive_cube_add(size=1,location=(x,-d,z))
+ o=b.context.object
+ for v in o.data.vertices:v.co=Vector((v.co.x*w,v.co.y*h,v.co.z*h))
+ o.scale.y=t/h
+ add(c,r)
+def cat(x,d,z,k):
+ for a in [-1,1]:
+  box(x+a*.39*k,d,z+.32*k,.43*k,.13,.43*k,milk,.07,a*.2)
+ oval(x,d,z,.64*k,.12,.49*k,milk)
+ for a in [-1,1]:
+  oval(x+a*.235*k,d+.115,z+.04*k,.052*k,.022,.083*k,dark)
+  oval(x+a*.38*k,d+.10,z-.11*k,.104*k,.022,.054*k,pink)
+ oval(x,d+.124,z-.066*k,.069*k,.028,.05*k,red)
+ for a in [-1,1]:box(x+a*.066*k,d+.125,z-.16*k,.17*k,.03,.039*k,dark,.012,-a*.49)
+def poster(x,i):
+ c=[red,jade,'3285AF'][i]
+ panel(x,.196,3.18,2.12,2.86,C,.15)
+ panel(x,.26,3.18,2.04,2.78,milk,.14)
+ panel(x,.32,3.18,1.88,2.62,c,.12)
+ label(x,.4,2.29,['딸기바','우 유','소 다'][i],1.35,.39,milk)
+ if i==0:
+  panel(x,.4,3.07,.19,.75,gold,.085)
+  panel(x,.46,3.62,.91,1.31,pink,.4)
+  for a in [-1,1]:panel(x+a*.16,.525,3.62,.09,.79,red,.044)
+ elif i==1:
+  panel(x,.4,3.33,.91,1.17,milk,.09)
+  panel(x,.4,3.96,.58,.54,milk,.07)
+  panel(x,.46,4.19,.69,.19,red,.07)
+  panel(x,.47,3.37,.91,.62,'51ACC6',.04)
+  pin(x,.55,3.37,.19,.05,milk,True)
+ else:
+  panel(x,.4,3.36,.72,1.16,'74E5B8',.22)
+  panel(x,.4,3.96,.32,.57,'74E5B8',.08)
+  panel(x,.46,4.2,.46,.14,gold,.05)
+  panel(x,.46,3.34,.73,.48,milk,.03)
+  pin(x,.53,3.34,.15,.04,red,True)
+ for a in (-1,1):
+  box(x+a*.68,.415,3.86,.06,.05,.32,milk,.02)
+  box(x+a*.68,.416,3.86,.22,.05,.06,milk,.02)
+def wall(l,u):
+ mid=(l+u)/2;w=u-l
+ for d,z,t,h,c in [(0,3,.232,6,V),(-.14,.155,.115,.31,C),(-.17,.34,.15,.07,M),(.034,.16,.38,.32,C),(.04,1.38,.38,.12,M)]:
+  if z==1.38:d=.18;t=.14
+  box(mid,d,z,w,t,h,c,.018)
+ n=round(w/.54)
+ for i in range(n):box(l+(i+.5)*w/n,.142,.82,w/n-.009,.071,1.06,[M,'C47944','D58A4D'][i%3],.015)
+ box(mid,.184,.355,w,.1,.09,brass,.014)
+def cap(l,u):
+ box((l+u)/2,0,6.02,u-l,.334,.16,M,.035)
+ box((l+u)/2,.14,5.78,u-l,.12,.26,C,.02)
+def lamp(x):
+ box(x,.23,4.29,.48,.23,.68,green,.07)
+ box(x,.52,4.52,.09,.55,.1,dark,.03)
+ oval(x,.75,4.04,.34,.34,.39,'FFDA79')
+ pin(x,.75,4.36,.43,.12,jade)
+ pin(x,.75,4.47,.21,.17,green)
+ pin(x,.75,3.68,.12,.1,brass)
+for a in [-1,1]:
+ wall(*sorted([2*a,10.8*a]))
+ box(a*10.916,0,3.05,.41,.43,6.1,C,.039)
+ lamp(a*3.17)
+ for i in [5,9.95]:box(a*i,.17,3.5,.18,.1,4.37,M,.022)
+cap(-10.8,10.8)
+box(0,0,5.68,4,.232,.59,V,.014)
+poster(6.31,0);poster(8.64,1)
+panel(-7.5,.245,3.32,4.26,2.46,C,.28)
+panel(-7.5,.32,3.32,4.1,2.32,red,.23)
+label(-7.5,.414,3.57,'아이스',3.38,.94,milk)
+label(-7.5,.414,2.72,'시원한  여름',2.75,.4,milk)
+front=finish('FrontWall',(0,-10.916,0))
+for n in (7,11):
+ end=21.6*n/7
+ wall(0,end);cap(0,end)
+ box(end,.0,3,.26,.38,6,C,.026)
+ for j in range(n+1):
+  x=j*21.6/7
+  box(x,.16,3.49,.14,.12,4.2,M,.023)
+  if j%3==0 and j<n:lamp(x+1.5)
+ for j,i in [(1,2),(2,0),(4,1)]+([(7,0),(8,2)] if n==11 else []):poster((j+.5)*21.6/7,i)
+ for j in [5]+([9] if n==11 else []):
+  x=(j+.5)*21.6/7
+  pin(x,.23,3.28,1.27,.16,C,True);pin(x,.34,3.28,1.17,.1,jade,True);cat(x,.44,3.31,1.32)
+ finish('RightWall7x'+str(n),(10.916,-10.8,0),True)
+
+# sign and canvas
+for a in [-1,1]:
+ box(a*3,.02,6.55,.2,.2,1.64,C,.035)
+ box(a*4.38,.94,5.41,.105,1.68,.105,brass,.025)
+panel(0,.16,7.02,9.36,1.99,C,.44,.42)
+panel(0,.4,7.02,9.19,1.86,gold,.39,.13)
+panel(0,.49,7.02,9,1.7,green,.34,.12)
+label(.78,.6,7.04,'구멍가게',6.34,1.13,milk)
+pin(-3.35,.62,7.03,.746,.11,red,True);cat(-3.35,.72,7.03,.96)
+for i in range(17):
+ x=(i-8)*.56;c=jade if i%2==0 else milk
+ o=box(x,1.01,5.99,.561,2.06,.1,c,.022);o.rotation_euler.x=.31
+ panel(x,1.973,5.47,.561,.48,c,.236,.1)
+ box(x,1.966,5.6,.561,.095,.21,c,.015)
+box(0,2,5.7,9.59,.115,.088,gold,.026)
+finish('ShopSign',(0,-10.916,0))
+for a in [-1,1]:
+ box(a*1.871,0,2.59,.258,.44,5.18,C,.035)
+ box(a*1.88,.21,2.59,.194,.085,5.18,jade,.026)
+ box(a*1.87,0,.26,.31,.48,.52,green,.034)
+ box(a*1.87,0,.53,.32,.49,.07,gold,.014)
+box(0,0,5.237,4.06,.45,.306,C,.042)
+box(0,.21,5.243,4.04,.105,.198,jade,.025)
+box(0,0,.043,3.52,.43,.086,brass,.02)
+for z in [.96,3.97]:pin(-1.717,.096,z,.071,.49,brass)
+finish('DoorFrame',(0,-10.916,0))
+for x in [.09,3.34]:
+ box(x,0,2.586,.165,.158,4.9,green,.026)
+ box(x,.08,2.58,.094,.022,4.78,jade,.009)
+for z,h in [(.34,.41),(4.942,.19)]:
+ box(1.715,0,z,3.17,.154,h,green,.02)
+ box(1.715,.08,z,3.13,.025,h*.44,brass,.01)
+box(1.715,0,2.69,3.11,.035,4.35,'Glass')
+for a in (-1,1):
+ for z in [1.63,2.63]:box(3.009,.14*a,z,.124,.265,.116,brass,.029)
+ pin(3.009,.26*a,2.13,.077,1.22,gold)
+for i in range(3):box(.62+.22*i,.03,4.2,.058,.016,.68-i*.13,'C4ECE4',.007,.55)
+for i in range(7):pin(.43+i*.42,.032,1.59,.045,.016,milk,True)
+for a in [-1,1]:box(1.715+a*.215,.048,4.176,.024,.027,.74,brass,0,-a*.64)
+panel(1.715,.085,3.733,1.32,.55,milk,.09)
+panel(1.715,.145,3.733,1.245,.48,red,.07)
+label(1.715,.2,3.733,'영업중',1,.304,milk)
+pin(.4,.146,4.87,.047,.31,brass)
+mesh.primitive_cone_add(vertices=20,radius1=.158,radius2=.073,depth=.209,location=(.4,-.146,4.68));add(gold,.017)
+oval(.4,.146,4.56,.06,.06,.06,C)
+for o in parts:o.location.y+=.09
+finish('DoorLeaf',(-1.715,-11.006,0))
+import bpy as b,math
+from mathutils import Vector
+from pathlib import Path
+b.ops.wm.read_factory_settings(use_empty=True)
+s=b.context.scene
+def imp(f):
+ before=set(s.objects)
+ b.ops.import_scene.gltf(filepath=str(Path(f).resolve()))
+ return list(set(s.objects)-before)
+imp('shop3d/store.glb')
+yard=imp('shop3d/models/yard.glb')
+for o in yard:
+ if o.name in ['ParasolSet','Streetlamp','Platform']:o.hide_render=True
+for f in Path('shop3d/models/front').glob('*.glb'):
+ o,=imp(f)
+ o.location=(10.916,-10.8,0) if 'Right' in f.stem else ((-1.715,-11.006,0) if 'Leaf' in f.stem else (0,-10.916,0))
+O=b.data.objects
+O['RightWall7x11'].hide_render=True
+s.render.engine='CYCLES';s.cycles.samples=4;s.cycles.use_denoising=True
+s.view_settings.view_transform='Standard'
+s.world=b.data.worlds.new('Sky');s.world.color=(.68,.76,.88)
+b.ops.object.light_add(type='SUN',rotation=(.52,.51,-.25))
+sun=b.context.object;sun.data.energy=2.15;sun.data.angle=.24
+b.ops.object.camera_add();cam=s.camera=b.context.object;cam.data.type='ORTHO'
+def shot(num,target,delta,w,h,scale):
+ cam.location=Vector(target)+Vector(delta);cam.rotation_euler=(-Vector(delta)).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale
+ s.render.resolution_x=w;s.render.resolution_y=h;s.render.filepath=str(Path('outputs/m%d.png'%num).resolve());b.ops.render.render(write_still=True)
+shot(1,(0,0,2),(26,-39,23),960,660,37)
+shot(2,(0,-11,3.83),(-3,-30,5),600,510,11.2)
+O['DoorLeaf'].rotation_euler.z=-1.46
+O['RightWall7x11'].hide_render=False;O['RightWall7x7'].hide_render=True
+for k in ['Floor','LeftWall']:
+ O[k].scale.y=11/7;O[k].location.y=43.2/7
+O['BackWall'].location.y=86.4/7
+shot(3,(1,5,2),(44,-29,18),960,480,46)
+s.world.color=(.125,.165,.3);sun.data.energy=.28
+for x,y,z,e in [(0,-8.8,3,550),(-3.17,-12.12,3.9,42),(3.17,-12.12,3.9,42),(0,-14,7.9,100)]:
+ b.ops.object.light_add(type='POINT',location=(x,y,z));l=b.context.object.data;l.energy=e;l.color=(1,.53,.19);l.shadow_soft_size=.65
+shot(4,(0,-11.5,3.75),(13,-29,7),600,630,11.8)
+
+'@ | Set-Content outputs/front.py -Encoding utf8
+& 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 8 --python-exit-code 1 -P outputs/front.py *> outputs/front.log; Get-Content outputs/front.log -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 9564ms:
+02:29:33 | INFO: Blender create Mesh node RightWall7x7
+02:29:33 | INFO: glTF import finished in 0.03s
+02:29:33 | INFO: Data are loaded, start creating Blender stuff
+02:29:33 | INFO: Blender create Mesh node ShopSign
+02:29:33 | INFO: glTF import finished in 0.02s
+00:05.750  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m1.png'
+00:06.672  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m2.png'
+00:07.890  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m3.png'
+00:09.109  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m4.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Resolve-Path outputs/m1.png).Path' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 213ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m1.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Resolve-Path outputs/m2.png).Path' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 212ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m2.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Resolve-Path outputs/m4.png).Path' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 213ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m4.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Resolve-Path outputs/m3.png).Path' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 213ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m3.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String BOUNDS outputs/front.log; Get-ChildItem shop3d/models/front | Format-Table Name,Length; rg 'Platform|Streetlamp' tools/build_yard.py" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 292ms:
+
+outputs\front.log:16:BOUNDS FrontWall [(-11.121, 11.121), (-1.18, 0.245), (0.0, 6.1)]
+outputs\front.log:23:BOUNDS RightWall7x7 [(-0.245, 1.18), (-0.07, 21.73), (0.0, 6.1)]
+outputs\front.log:29:BOUNDS RightWall7x11 [(-0.245, 1.18), (-0.07, 34.0729), (0.0, 6.1)]
+outputs\front.log:35:BOUNDS ShopSign [(-4.795, 4.795), (-2.0575, 0.08), (5.23, 8.015)]
+outputs\front.log:41:BOUNDS DoorFrame [(-2.03, 2.03), (-0.2625, 0.245), (0.0, 5.39)]
+outputs\front.log:47:BOUNDS DoorLeaf [(0.0075, 3.4225), (-0.247, 0.427), (0.135, 5.037)]
+
+
+
+Name               Length
+----               ------
+DoorFrame.glb      154036
+DoorLeaf.glb       513804
+FrontWall.glb     1461856
+RightWall7x11.glb 2553728
+RightWall7x7.glb  1617104
+ShopSign.glb       879392
+
+
+finish('Platform',13.35,-7.15,pi/2)
+finish('Streetlamp',-11.93,-10.4,.45)
+copy('Streetlamp',16.8,-9.65,1,2.6)
+for name,x,y in [('Lawn',0,0),('Tree',-7,3),('Bush',-4,2),('Streetlamp',-.2,3),
+                 ('Mailbox',-2.8,-3),('Platform',2,-3),('Flowerpot',6.55,-3)]:
+    o.rotation_euler.z=.07 if name=='Platform' else .34
+
+codex
+첫 렌더에서 두 매장 크기 모두 벽이 맞물리는 걸 확인했습니다. 다만 열린 문 컷에도 문이 닫혀 있어, GLB를 다시 불러온 뒤 회전이 적용되는 방식과 경첩 위치를 점검하고 있습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import bpy as b,math
+from mathutils import Vector
+from pathlib import Path
+b.ops.wm.read_factory_settings(use_empty=True)
+s=b.context.scene
+def imp(f):
+ before=set(s.objects)
+ b.ops.import_scene.gltf(filepath=str(Path(f).resolve()))
+ return list(set(s.objects)-before)
+imp('shop3d/store.glb')
+yard=imp('shop3d/models/yard.glb')
+for o in yard:
+ if o.name in ['ParasolSet','Streetlamp']:o.hide_render=True
+for f in Path('shop3d/models/front').glob('*.glb'):
+ o,=imp(f)
+ o.location=(10.916,-10.8,0) if 'Right' in f.stem else ((-1.715,-11.006,0) if 'Leaf' in f.stem else (0,-10.916,0))
+O=b.data.objects
+O['RightWall7x11'].hide_render=True
+s.render.engine='CYCLES';s.cycles.samples=4;s.cycles.use_denoising=True
+s.view_settings.view_transform='Standard'
+s.world=b.data.worlds.new('Sky');s.world.color=(.68,.76,.88)
+b.ops.object.light_add(type='SUN',rotation=(.52,.51,-.25))
+sun=b.context.object;sun.data.energy=2.15;sun.data.angle=.24
+b.ops.object.camera_add();cam=s.camera=b.context.object;cam.data.type='ORTHO'
+def shot(num,target,delta,w,h,scale):
+ cam.location=Vector(target)+Vector(delta);cam.rotation_euler=(-Vector(delta)).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale
+ s.render.resolution_x=w;s.render.resolution_y=h;s.render.filepath=str(Path('outputs/m%d.png'%num).resolve());b.ops.render.render(write_still=True)
+shot(1,(0,0,2),(26,-39,23),960,660,37)
+shot(2,(0,-11,3.83),(-3,-30,5),600,510,11.2)
+O['DoorLeaf'].rotation_mode='XYZ';O['DoorLeaf'].rotation_euler.z=-1.49
+O['RightWall7x11'].hide_render=False;O['RightWall7x7'].hide_render=True
+for k in ['Floor','LeftWall']:
+ O[k].scale.y=11/7;O[k].location.y=43.2/7
+O['BackWall'].location.y=86.4/7
+shot(3,(1,5,2),(44,-29,18),960,480,46)
+s.world.color=(.135,.185,.38);sun.data.energy=.28
+for x,y,z,e in [(0,-9.1,3,850),(0,-14,7.9,100)]:
+ b.ops.object.light_add(type='POINT',location=(x,y,z));l=b.context.object.data;l.energy=e;l.color=(1,.53,.19);l.shadow_soft_size=.65
+shot(4,(-.35,-11.9,3.75),(17,-29,8),600,630,11.8)
+
+'@ | Set-Content outputs/front.py -Encoding utf8
+& 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 8 --python-exit-code 1 -P outputs/front.py *> outputs/front.log; Get-Content outputs/front.log -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 7195ms:
+02:30:03 | INFO: Blender create Mesh node RightWall7x7
+02:30:03 | INFO: glTF import finished in 0.03s
+02:30:03 | INFO: Data are loaded, start creating Blender stuff
+02:30:03 | INFO: Blender create Mesh node ShopSign
+02:30:03 | INFO: glTF import finished in 0.02s
+00:03.437  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m1.png'
+00:04.359  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m2.png'
+00:05.578  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m3.png'
+00:06.734  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m4.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Resolve-Path outputs/m4.png).Path' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 196ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m4.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Resolve-Path outputs/m1.png).Path' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 198ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m1.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import bpy as b, math, os
+from math import pi,sin,cos
+from mathutils import Vector
+from pathlib import Path
+b.ops.wm.read_factory_settings(use_empty=True)
+s=b.context.scene
+dest=Path('shop3d/models/front')
+dest.mkdir(exist_ok=True)
+def imp(f):
+ before=set(s.objects)
+ b.ops.import_scene.gltf(filepath=str(Path(f).resolve()))
+ return list(set(s.objects)-before)
+store=imp('shop3d/store.glb')
+mesh=b.ops.mesh
+parts=[]
+font=b.data.fonts.load(str(Path('fonts/NanumGothicBold.ttf').resolve()))
+V,M,C='Vanilla','Maple','Cherry'
+jade='167870';green='114549';mint='46BCA0';milk='FFF1C4';red='E34D35';gold='FFBB41';brass='D88932';dark='492A28';pink='FF9890'
+def mat(c):
+ m=b.data.materials.get(c)
+ if m:return m
+ m=b.data.materials.new(c);m.use_nodes=True
+ sh=m.node_tree.nodes.get('Principled BSDF')
+ a=.145 if c=='Glass' else 1
+ val=[((v/255+.055)/1.055)**2.4 for v in bytes.fromhex('79E1EA' if a<1 else c)]+[a]
+ m.diffuse_color=val;sh.inputs['Base Color'].default_value=val
+ sh.inputs['Roughness'].default_value=.16 if a<1 else .58
+ if a<1:
+  m.surface_render_method='BLENDED';sh.inputs['Alpha'].default_value=a
+ if c in [brass,gold]:sh.inputs['Metallic'].default_value=.34
+ return m
+def add(c,be=0):
+ o=b.context.object;o.data.materials.append(mat(c));parts.append(o)
+ if be:
+  mod=o.modifiers.new('Soft','BEVEL');mod.width=be;mod.segments=2;mod.harden_normals=True
+ return o
+def box(x,d,z,w,t,h,c,r=0,rot=0):
+ mesh.primitive_cube_add(size=1,location=(x,-d,z))
+ o=b.context.object
+ for v in o.data.vertices:v.co=Vector((v.co.x*w,v.co.y*t,v.co.z*h))
+ o.rotation_euler.y=rot
+ return add(c,r)
+def oval(x,d,z,w,t,h,c):
+ mesh.primitive_uv_sphere_add(segments=14,ring_count=8,radius=1,location=(x,-d,z))
+ o=add(c);o.scale=(w,t,h)
+ for p in o.data.polygons:p.use_smooth=True
+def pin(x,d,z,r,h,c,face=False):
+ mesh.primitive_cylinder_add(vertices=20,radius=r,depth=h,location=(x,-d,z),rotation=(pi/2 if face else 0,0,0))
+ add(c,min(r*.14,h*.2))
+def label(x,d,z,txt,w,h,c):
+ b.ops.object.text_add(location=(x,-d,z),rotation=(pi/2,0,0))
+ o=b.context.object;f=o.data;f.font=font;f.body=txt;f.align_x='CENTER';f.align_y='CENTER';f.space_character=1.08;f.extrude=.018;f.bevel_depth=0;f.bevel_resolution=1;f.resolution_u=3
+ b.ops.object.convert(target='MESH')
+ mid=sum((Vector(p) for p in o.bound_box),Vector())/8
+ for v in o.data.vertices:v.co-=mid
+ o.dimensions=(w,h,.048);add(c)
+def finish(name,loc,side=False):
+ b.ops.object.select_all(action='DESELECT')
+ for o in parts:o.select_set(True)
+ b.context.view_layer.objects.active=parts[0]
+ b.ops.object.convert(target='MESH')
+ b.ops.object.join();o=b.context.object
+ b.ops.object.transform_apply(location=True,rotation=True,scale=True)
+ if side:
+  o.rotation_euler.z=pi/2;b.ops.object.transform_apply(location=False,rotation=True,scale=False)
+ o.name=o.data.name=name
+ print('BOUNDS',name,[(round(min(k),4),round(max(k),4)) for k in zip(*o.bound_box)],flush=True)
+ b.ops.export_scene.gltf(filepath=str((dest/(name+'.glb')).resolve()),use_selection=True,export_format='GLB',export_animations=False,export_cameras=False,export_lights=False)
+ o.location=loc;parts.clear();return o
+def panel(x,d,z,w,h,c,r=.12,t=.1):
+ # rounded enamel plate
+ mesh.primitive_cube_add(size=1,location=(x,-d,z))
+ o=b.context.object
+ for v in o.data.vertices:v.co=Vector((v.co.x*w,v.co.y*h,v.co.z*h))
+ o.scale.y=t/h
+ add(c,r)
+def cat(x,d,z,k):
+ for a in [-1,1]:
+  box(x+a*.39*k,d,z+.32*k,.43*k,.13,.43*k,milk,.07,a*.2)
+ oval(x,d,z,.64*k,.12,.49*k,milk)
+ for a in [-1,1]:
+  oval(x+a*.235*k,d+.115,z+.04*k,.052*k,.022,.083*k,dark)
+  oval(x+a*.38*k,d+.10,z-.11*k,.104*k,.022,.054*k,pink)
+ oval(x,d+.124,z-.066*k,.069*k,.028,.05*k,red)
+ for a in [-1,1]:box(x+a*.066*k,d+.125,z-.16*k,.17*k,.03,.039*k,dark,.012,-a*.49)
+def poster(x,i):
+ c=[red,jade,'3285AF'][i]
+ panel(x,.196,3.18,2.12,2.86,C,.15)
+ panel(x,.26,3.18,2.04,2.78,milk,.14)
+ panel(x,.32,3.18,1.88,2.62,c,.12)
+ label(x,.4,2.29,['딸기바','우 유','소 다'][i],1.35,.39,milk)
+ if i==0:
+  panel(x,.4,3.07,.19,.75,gold,.085)
+  panel(x,.46,3.62,.91,1.31,pink,.4)
+  for a in [-1,1]:panel(x+a*.16,.525,3.62,.09,.79,red,.044)
+ elif i==1:
+  panel(x,.4,3.33,.91,1.17,milk,.09)
+  panel(x,.4,3.96,.58,.54,milk,.07)
+  panel(x,.46,4.19,.69,.19,red,.07)
+  panel(x,.47,3.37,.91,.62,'51ACC6',.04)
+  pin(x,.55,3.37,.19,.05,milk,True)
+ else:
+  panel(x,.4,3.36,.72,1.16,'74E5B8',.22)
+  panel(x,.4,3.96,.32,.57,'74E5B8',.08)
+  panel(x,.46,4.2,.46,.14,gold,.05)
+  panel(x,.46,3.34,.73,.48,milk,.03)
+  pin(x,.53,3.34,.15,.04,red,True)
+ for a in (-1,1):
+  box(x+a*.68,.415,3.86,.06,.05,.32,milk,.02)
+  box(x+a*.68,.416,3.86,.22,.05,.06,milk,.02)
+def wall(l,u):
+ mid=(l+u)/2;w=u-l
+ for d,z,t,h,c in [(0,3,.232,6,V),(-.14,.155,.115,.31,C),(-.17,.34,.15,.07,M),(.034,.16,.38,.32,C),(.04,1.38,.38,.12,M)]:
+  if z==1.38:d=.18;t=.14
+  box(mid,d,z,w,t,h,c,.018)
+ n=round(w/.54)
+ for i in range(n):box(l+(i+.5)*w/n,.142,.82,w/n-.009,.071,1.06,[M,'C47944','D58A4D'][i%3],.015)
+ box(mid,.184,.355,w,.1,.09,brass,.014)
+def cap(l,u):
+ box((l+u)/2,0,6.02,u-l,.334,.16,M,.035)
+ box((l+u)/2,.14,5.78,u-l,.12,.26,C,.02)
+def lamp(x):
+ box(x,.23,4.29,.48,.23,.68,green,.07)
+ box(x,.52,4.52,.09,.55,.1,dark,.03)
+ oval(x,.75,4.04,.34,.34,.39,'FFDA79')
+ pin(x,.75,4.36,.43,.12,jade)
+ pin(x,.75,4.47,.21,.17,green)
+ pin(x,.75,3.68,.12,.1,brass)
+for a in [-1,1]:
+ wall(*sorted([2*a,10.8*a]))
+ box(a*10.916,0,3.05,.41,.43,6.1,C,.039)
+ lamp(a*3.17)
+ for i in [5,9.95]:box(a*i,.17,3.5,.18,.1,4.37,M,.022)
+cap(-10.8,10.8)
+box(0,0,5.68,4,.232,.59,V,.014)
+poster(6.31,0);poster(8.64,1)
+panel(-7.5,.245,3.32,4.26,2.46,C,.28)
+panel(-7.5,.32,3.32,4.1,2.32,red,.23)
+label(-7.5,.414,3.57,'아이스',3.38,.94,milk)
+label(-7.5,.414,2.72,'시원한  여름',2.75,.4,milk)
+front=finish('FrontWall',(0,-10.916,0))
+for n in (7,11):
+ end=21.6*n/7
+ wall(0,end);cap(0,end)
+ box(end,.0,3,.26,.38,6,C,.026)
+ for j in range(n+1):
+  x=j*21.6/7
+  box(x,.16,3.49,.14,.12,4.2,M,.023)
+  if j%3==0 and j<n:lamp(x+1.5)
+ for j,i in [(1,2),(2,0),(4,1)]+([(7,0),(8,2)] if n==11 else []):poster((j+.5)*21.6/7,i)
+ for j in [5]+([9] if n==11 else []):
+  x=(j+.5)*21.6/7
+  pin(x,.23,3.28,1.27,.16,C,True);pin(x,.34,3.28,1.17,.1,jade,True);cat(x,.44,3.31,1.32)
+ finish('RightWall7x'+str(n),(10.916,-10.8,0),True)
+
+# sign and canvas
+for a in [-1,1]:
+ box(a*3,.02,6.55,.2,.2,1.64,C,.035)
+ box(a*4.38,.94,5.41,.105,1.68,.105,brass,.025)
+panel(0,.16,7.02,9.36,1.99,C,.44,.42)
+panel(0,.4,7.02,9.19,1.86,gold,.39,.13)
+panel(0,.49,7.02,9,1.7,green,.34,.12)
+label(.78,.6,7.04,'구멍가게',6.34,1.13,milk)
+pin(-3.35,.62,7.03,.746,.11,red,True);cat(-3.35,.72,7.03,.96)
+for i in range(17):
+ x=(i-8)*.56;c=jade if i%2==0 else milk
+ o=box(x,1.01,5.99,.561,2.06,.1,c,.022);o.rotation_euler.x=.31
+ panel(x,1.973,5.47,.561,.48,c,.236,.1)
+ box(x,1.966,5.6,.561,.095,.21,c,.015)
+box(0,2,5.7,9.59,.115,.088,gold,.026)
+finish('ShopSign',(0,-10.916,0))
+for a in [-1,1]:
+ box(a*1.871,0,2.59,.258,.44,5.18,C,.035)
+ box(a*1.88,.21,2.59,.194,.085,5.18,jade,.026)
+ box(a*1.87,0,.26,.31,.48,.52,green,.034)
+ box(a*1.87,0,.53,.32,.49,.07,gold,.014)
+box(0,0,5.237,4.06,.45,.306,C,.042)
+box(0,.21,5.243,4.04,.105,.198,jade,.025)
+box(0,0,.043,3.52,.43,.086,brass,.02)
+for z in [.96,3.97]:pin(-1.715,.09,z,.071,.49,brass)
+finish('DoorFrame',(0,-10.916,0))
+for x in [.09,3.34]:
+ box(x,0,2.586,.165,.158,4.9,green,.026)
+ box(x,.08,2.58,.094,.022,4.78,jade,.009)
+for z,h in [(.34,.41),(4.942,.19)]:
+ box(1.715,0,z,3.17,.154,h,green,.02)
+ box(1.715,.08,z,3.13,.025,h*.44,brass,.01)
+box(1.715,0,2.69,3.11,.035,4.35,'Glass')
+for a in (-1,1):
+ for z in [1.63,2.63]:box(3.009,.14*a,z,.124,.265,.116,brass,.029)
+ pin(3.009,.26*a,2.13,.077,1.22,gold)
+for i in range(3):box(.62+.22*i,.03,4.2,.058,.016,.68-i*.13,'C4ECE4',.007,.55)
+for i in range(7):pin(.43+i*.42,.032,1.59,.045,.016,milk,True)
+for a in [-1,1]:box(1.715+a*.215,.048,4.176,.024,.027,.74,brass,0,-a*.64)
+panel(1.715,.085,3.733,1.32,.55,milk,.09)
+panel(1.715,.145,3.733,1.245,.48,red,.07)
+label(1.715,.2,3.733,'영업중',1,.304,milk)
+pin(.4,.146,4.87,.047,.31,brass)
+mesh.primitive_cone_add(vertices=20,radius1=.158,radius2=.073,depth=.209,location=(.4,-.146,4.68));add(gold,.017)
+oval(.4,.146,4.56,.06,.06,.06,C)
+for o in parts:o.location.y+=.09
+finish('DoorLeaf',(-1.715,-11.006,0))
+import bpy as b,math
+from mathutils import Vector
+from pathlib import Path
+b.ops.wm.read_factory_settings(use_empty=True)
+s=b.context.scene
+def imp(f):
+ before=set(s.objects)
+ b.ops.import_scene.gltf(filepath=str(Path(f).resolve()))
+ return list(set(s.objects)-before)
+imp('shop3d/store.glb')
+yard=imp('shop3d/models/yard.glb')
+for o in yard:
+ if o.name in ['ParasolSet','Streetlamp']:o.hide_render=True
+for f in Path('shop3d/models/front').glob('*.glb'):
+ o,=imp(f)
+ o.location=(10.916,-10.8,0) if 'Right' in f.stem else ((-1.715,-11.006,0) if 'Leaf' in f.stem else (0,-10.916,0))
+O=b.data.objects
+O['RightWall7x11'].hide_render=True
+s.render.engine='CYCLES';s.cycles.samples=10;s.cycles.use_denoising=True
+s.view_settings.view_transform='Standard'
+s.world=b.data.worlds.new('Sky');s.world.color=(.68,.76,.88)
+b.ops.object.light_add(type='SUN',rotation=(.52,.51,-.25))
+sun=b.context.object;sun.data.energy=2.15;sun.data.angle=.24
+b.ops.object.camera_add();cam=s.camera=b.context.object;cam.data.type='ORTHO'
+def shot(num,target,delta,w,h,scale):
+ cam.location=Vector(target)+Vector(delta);cam.rotation_euler=(-Vector(delta)).to_track_quat('-Z','Y').to_euler();cam.data.ortho_scale=scale
+ s.render.resolution_x=w*2;s.render.resolution_y=h*2;s.render.filepath=str(Path('outputs/m%d.png'%num).resolve());b.ops.render.render(write_still=True)
+shot(1,(0,0,2),(26,-39,23),960,660,37)
+shot(2,(0,-11,3.83),(-3,-30,5),600,510,11.2)
+O['DoorLeaf'].rotation_mode='XYZ';O['DoorLeaf'].rotation_euler.z=-1.50
+O['RightWall7x11'].hide_render=False;O['RightWall7x7'].hide_render=True
+for k in ['Floor','LeftWall']:
+ O[k].scale.y=11/7;O[k].location.y=43.2/7
+O['BackWall'].location.y=86.4/7
+shot(3,(1,5,2),(44,-29,18),960,480,46)
+s.world.color=(.135,.185,.38);sun.data.energy=.28
+for x,y,z,e in [(-1.2,-8.65,3.8,700),(0,-14,7.9,155)]:
+ b.ops.object.light_add(type='POINT',location=(x,y,z));l=b.context.object.data;l.energy=e;l.color=(1,.53,.19);l.shadow_soft_size=1.25
+shot(4,(-.35,-11.9,3.75),(17,-29,8),600,630,11.8)
+
+'@ | Set-Content outputs/front.py -Encoding utf8
+& 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 8 --python-exit-code 1 -P outputs/front.py *> outputs/front.log; Get-Content outputs/front.log -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import json,struct,pathlib
+for f in pathlib.Path('shop3d/models/front').glob('*.glb'):
+ d=f.read_bytes()
+ g=json.loads(d[20:20+struct.unpack_from('<I',d,12)[0]])
+ print(f.stem,len(d),g['nodes'],sum(g['accessors'][p['indices']]['count']//3 for p in g['meshes'][0]['primitives']))
+ for m in g['materials']:
+  if 'Glass' in m['name']:print(m)
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -
+Select-String BOUNDS outputs/front.log; Get-Content outputs/front.log -Tail 3" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 414ms:
+DoorFrame 69120 [{'mesh': 0, 'name': 'DoorFrame'}] 1660
+DoorLeaf 301692 [{'mesh': 0, 'name': 'DoorLeaf'}] 6784
+{'alphaMode': 'BLEND', 'doubleSided': True, 'name': 'Glass', 'pbrMetallicRoughness': {'baseColorFactor': [0.19120168685913086, 0.7529422044754028, 0.8227857351303101, 0.14499999582767487], 'metallicFactor': 0, 'roughnessFactor': 0.1599999964237213}}
+FrontWall 787340 [{'mesh': 0, 'name': 'FrontWall'}] 18228
+RightWall7x11 1367268 [{'mesh': 0, 'name': 'RightWall7x11'}] 30448
+RightWall7x7 848028 [{'mesh': 0, 'name': 'RightWall7x7'}] 19228
+ShopSign 449288 [{'mesh': 0, 'name': 'ShopSign'}] 9868
+
+outputs\front.log:16:BOUNDS FrontWall [(-11.121, 11.121), (-1.18, 0.245), (0.0, 6.1)]
+outputs\front.log:23:BOUNDS RightWall7x7 [(-0.245, 1.18), (-0.07, 21.73), (0.0, 6.1)]
+outputs\front.log:29:BOUNDS RightWall7x11 [(-0.245, 1.18), (-0.07, 34.0729), (0.0, 6.1)]
+outputs\front.log:35:BOUNDS ShopSign [(-4.795, 4.795), (-2.0575, 0.08), (5.23, 8.015)]
+outputs\front.log:41:BOUNDS DoorFrame [(-2.03, 2.03), (-0.2625, 0.245), (0.0, 5.39)]
+outputs\front.log:47:BOUNDS DoorLeaf [(0.0075, 3.4225), (-0.247, 0.427), (0.135, 5.037)]
+02:30:28 | INFO: Blender create Mesh node ShopSign
+02:30:28 | INFO: glTF import finished in 0.01s
+00:14.125  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m1.png'
+
+
+
+ succeeded in 34832ms:
+02:30:28 | INFO: Blender create Mesh node RightWall7x7
+02:30:28 | INFO: glTF import finished in 0.02s
+02:30:28 | INFO: Data are loaded, start creating Blender stuff
+02:30:28 | INFO: Blender create Mesh node ShopSign
+02:30:28 | INFO: glTF import finished in 0.01s
+00:14.125  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m1.png'
+00:19.781  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m2.png'
+00:27.062  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m3.png'
+00:34.375  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\m4.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from PIL import Image
+out=Image.new(\"RGB\",(3156,2316),\"#fff1d8\")
+for i,x,y in [(1,12,12),(2,1944,12),(3,12,1344),(4,1944,1044)]:
+ im=Image.open(f\"outputs/m{i}.png\")
+ print(im.size)
+ out.paste(im,(x,y))
+out.save(\"outputs/walls_models.png\")
+out.thumbnail((1200,900))
+out.save(\"outputs/front_check.png\")
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1179ms:
+(1920, 1320)
+(1200, 1020)
+(1920, 960)
+(1200, 1260)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Resolve-Path outputs/front_check.png).Path' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 213ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\front_check.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Remove-Item -LiteralPath 'outputs/front.py','outputs/front.log','outputs/m1.png','outputs/m2.png','outputs/m3.png','outputs/m4.png','outputs/front_check.png'; Get-Item outputs/walls_models.png | Select-Object Name,Length; Get-ChildItem shop3d/models/front -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 289ms:
+
+Name              Length
+----              ------
+walls_models.png 6615127
+DoorFrame.glb
+DoorLeaf.glb
+FrontWall.glb
+RightWall7x11.glb
+RightWall7x7.glb
+ShopSign.glb
+
+
+
+codex
+**앞쪽 벽과 유리문 모델 6개를 완성했습니다.** 기존 벽의 재질과 몰딩을 맞추고, 고양이 간판과 줄무늬 차양, 클래식한 광고판, 황동 손잡이와 종을 추가했습니다. 창문은 없습니다.
+
+[블렌더 렌더 원본 보기](outputs/walls_models.png)
+
+![가게 외벽과 유리문 렌더](outputs/walls_models.png)
+
+### 클로드 전달용 배치 정보
+
+저장 위치는 `shop3d/models/front/`입니다. 모든 GLB의 노드 이름은 확장자를 제외한 파일명과 같습니다. 아래는 Godot 기준 XYZ 좌표이며, 크기는 장식까지 포함한 외곽 크기입니다.
+
+| 파일 | 크기 XYZ | 배치 좌표 XYZ |
+|---|---|---|
+| `FrontWall.glb` | 22.242 × 6.1 × 1.425 | (0, 0, 10.916) |
+| `RightWall7x7.glb` | 1.425 × 6.1 × 21.8 | (10.916, 0, 10.8) |
+| `RightWall7x11.glb` | 1.425 × 6.1 × 34.143 | (10.916, 0, 10.8) |
+| `ShopSign.glb` | 9.59 × 2.785 × 2.138 | (0, 0, 10.916) |
+| `DoorFrame.glb` | 4.06 × 5.39 × 0.508 | (0, 0, 10.916) |
+| `DoorLeaf.glb` | 3.415 × 4.902 × 0.674 | (-1.715, 0, 11.006) |
+
+**기준점과 동작 연결 방법**
+
+- 정면 벽·간판·문틀은 입구 중앙 바닥이 기준점입니다. 오른쪽 벽은 앞쪽 모서리 바닥이 기준점입니다.
+- 문짝은 왼쪽 경첩의 수직 회전축이 기준점입니다. `rotation.y`를 `0`에서 `-1.50`라디안으로 변경하면 바깥쪽으로 약 86도 열립니다.
+- 벽을 내릴 때는 `FrontWall`, 오른쪽 벽, `ShopSign`을 함께 움직이고 문틀과 문짝은 유지하면 됩니다.
+- 편의점 확장 시 오른쪽 벽만 `RightWall7x11`로 교체하면 됩니다. 나머지 위치는 동일합니다.
+
+블렌더에서 GLB를 다시 불러와 일반·확장 매장, 문 열림·닫힘, 낮·밤 모습을 확인했습니다. 야간 조명은 렌더 확인용입니다.
+
+요청대로 **`.gd` 파일 수정과 웹 빌드는 하지 않았습니다.** 게임 내 동작 연결과 실제 플레이 검증은 남아 있습니다.
+tokens used
+40,328
+**앞쪽 벽과 유리문 모델 6개를 완성했습니다.** 기존 벽의 재질과 몰딩을 맞추고, 고양이 간판과 줄무늬 차양, 클래식한 광고판, 황동 손잡이와 종을 추가했습니다. 창문은 없습니다.
+
+[블렌더 렌더 원본 보기](outputs/walls_models.png)
+
+![가게 외벽과 유리문 렌더](outputs/walls_models.png)
+
+### 클로드 전달용 배치 정보
+
+저장 위치는 `shop3d/models/front/`입니다. 모든 GLB의 노드 이름은 확장자를 제외한 파일명과 같습니다. 아래는 Godot 기준 XYZ 좌표이며, 크기는 장식까지 포함한 외곽 크기입니다.
+
+| 파일 | 크기 XYZ | 배치 좌표 XYZ |
+|---|---|---|
+| `FrontWall.glb` | 22.242 × 6.1 × 1.425 | (0, 0, 10.916) |
+| `RightWall7x7.glb` | 1.425 × 6.1 × 21.8 | (10.916, 0, 10.8) |
+| `RightWall7x11.glb` | 1.425 × 6.1 × 34.143 | (10.916, 0, 10.8) |
+| `ShopSign.glb` | 9.59 × 2.785 × 2.138 | (0, 0, 10.916) |
+| `DoorFrame.glb` | 4.06 × 5.39 × 0.508 | (0, 0, 10.916) |
+| `DoorLeaf.glb` | 3.415 × 4.902 × 0.674 | (-1.715, 0, 11.006) |
+
+**기준점과 동작 연결 방법**
+
+- 정면 벽·간판·문틀은 입구 중앙 바닥이 기준점입니다. 오른쪽 벽은 앞쪽 모서리 바닥이 기준점입니다.
+- 문짝은 왼쪽 경첩의 수직 회전축이 기준점입니다. `rotation.y`를 `0`에서 `-1.50`라디안으로 변경하면 바깥쪽으로 약 86도 열립니다.
+- 벽을 내릴 때는 `FrontWall`, 오른쪽 벽, `ShopSign`을 함께 움직이고 문틀과 문짝은 유지하면 됩니다.
+- 편의점 확장 시 오른쪽 벽만 `RightWall7x11`로 교체하면 됩니다. 나머지 위치는 동일합니다.
+
+블렌더에서 GLB를 다시 불러와 일반·확장 매장, 문 열림·닫힘, 낮·밤 모습을 확인했습니다. 야간 조명은 렌더 확인용입니다.
+
+요청대로 **`.gd` 파일 수정과 웹 빌드는 하지 않았습니다.** 게임 내 동작 연결과 실제 플레이 검증은 남아 있습니다.
