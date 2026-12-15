@@ -5,7 +5,7 @@ extends Node2D
 ##   뒤쪽 두 벽: 왼쪽 벽은 c=0 칸들의 왼위 모서리(/ 모양), 오른쪽 벽은 r=0 칸들의 오른위 모서리(\ 모양).
 ##   입구는 앞쪽(안 보이는 벽, r=6 가장자리)에 있고, 그 앞으로 인도(r=7·8)와 차도(r=9~11)가 c 방향으로 지나간다.
 
-const COLS := 7
+var COLS := 7   # 편의점 확장 뒤 9 (merchant.EXTRA_COLS)
 const ROWS := 7
 var first_row := 0
 const TW := 64.0          # 바닥 한 칸 가로 (화면 픽셀)
@@ -77,6 +77,13 @@ var mode := ""               # "" 영업 / "edit" 배치
 const FIRST_LOAD := 10
 var selected_product := ""
 var order_scroll: ScrollContainer
+# 발주 창 어디서든 위아래로 끌면 목록이 움직인다 (대표님: 스크롤 잘 안 됨)
+var order_touch := false
+var order_dragged := false
+var order_from := Vector2.ZERO
+var order_speed := 0.0
+var order_fling: Tween
+var order_block_until := 0
 const DELIVERY_TIME := 5.0
 var pending := {}
 var order_panel: Control
@@ -411,6 +418,7 @@ func _update_customer(cu: Dictionary, dt: float) -> bool:
 					var others := _stocked_shelves()
 					if others.is_empty():
 						_float_text("텅 비었네…", s.position + Vector2(0, -36), Color("c9c4cf"))
+						_left_empty(cu)
 						cu.state = "exit"; cu.path = _path(cu.cell, DOOR)
 						if cu.path.size() > 0: cu.path.remove_at(0)
 					else:
@@ -433,6 +441,10 @@ func _update_customer(cu: Dictionary, dt: float) -> bool:
 				if cu.path.size() > 0: cu.path.remove_at(0)
 
 	return true
+
+## 물건이 하나도 없어 빈손으로 나가는 손님 (3D 판은 기록·평점에 남김)
+func _left_empty(_cu: Dictionary) -> void:
+	pass
 
 func _take_product(cu: Dictionary, slot: int) -> void:
 	cu.shelf.slots[slot] = ""
@@ -457,6 +469,39 @@ func _process(dt: float) -> void:
 	_tick_calendar(dt)
 	if order_panel and order_panel.visible and not pending.is_empty(): _refresh_ui()
 	if autotest: _autotest_step(dt)
+
+# ---------- 발주 창 끌어서 스크롤 ----------
+func _input(e: InputEvent) -> void:
+	if order_panel == null or not order_panel.visible: return
+	if e is InputEventScreenTouch and e.index == 0:
+		if e.pressed:
+			var local: Vector2 = order_panel.make_input_local(e).position
+			order_touch = Rect2(Vector2.ZERO, order_panel.size).has_point(local)
+			order_dragged = false
+			order_from = local
+			order_speed = 0.0
+			if order_touch and order_fling: order_fling.kill()
+		elif order_touch:
+			order_touch = false
+			if order_dragged:
+				# 끌다가 뗀 손가락으로 버튼이 눌리지 않게
+				order_block_until = Time.get_ticks_msec() + 120
+				if absf(order_speed) > 120.0:
+					var goal := order_scroll.scroll_vertical - order_speed*0.32
+					order_fling = create_tween()
+					order_fling.tween_property(order_scroll,"scroll_vertical",int(goal),0.55).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	elif e is InputEventScreenDrag and e.index == 0 and order_touch:
+		var local: InputEventScreenDrag = order_panel.make_input_local(e)
+		if not order_dragged and absf(local.position.y - order_from.y) > 9.0:
+			order_dragged = true
+		if order_dragged:
+			order_scroll.scroll_vertical -= int(round(local.relative.y))
+			var ratio: float = local.relative.y/e.relative.y if absf(e.relative.y) > 0.01 else 1.0
+			order_speed = e.velocity.y*ratio
+
+func _order_tap(action: Callable) -> void:
+	if order_dragged or Time.get_ticks_msec() < order_block_until: return
+	action.call()
 
 # ---------- 배치 (매대 옮기기) ----------
 func _unhandled_input(e: InputEvent) -> void:
@@ -721,7 +766,7 @@ func _build_order_ui(ui: CanvasLayer, theme: Theme) -> void:
 	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	# 카드와 버튼에서 시작한 입력도 목록에 전달해 드래그 시 버튼 누름을 취소한다.
 	order_scroll = sc
-	sc.scroll_deadzone = 7
+	sc.scroll_deadzone = 100000   # 기본 끌기는 끄고 _input에서 직접 처리
 	sc.position = Vector2(20,52)
 	sc.size = Vector2(300,height-78)
 	order_panel.add_child(sc)
@@ -761,14 +806,14 @@ func _build_order_ui(ui: CanvasLayer, theme: Theme) -> void:
 		btn.position = Vector2(222,2)
 		btn.size = Vector2(62,42)
 		header.add_child(btn)
-		btn.pressed.connect(_order.bind(it.id))
+		btn.pressed.connect(_order_tap.bind(_order.bind(it.id)))
 		var hit := Button.new()
 		hit.flat = true
 		hit.focus_mode = Control.FOCUS_NONE
 		hit.mouse_filter = Control.MOUSE_FILTER_PASS
 		hit.size = Vector2(218,46)
 		header.add_child(hit)
-		hit.pressed.connect(_order.bind(it.id))
+		hit.pressed.connect(_order_tap.bind(_order.bind(it.id)))
 		var choices := HBoxContainer.new()
 		choices.add_theme_constant_override("separation", 6)
 		body.add_child(choices)
@@ -777,7 +822,7 @@ func _build_order_ui(ui: CanvasLayer, theme: Theme) -> void:
 			var pick := _order_button(13,face)
 			pick.custom_minimum_size = Vector2(0, 48)
 			pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			pick.pressed.connect(_place_order.bind(it.id, option))
+			pick.pressed.connect(_order_tap.bind(_place_order.bind(it.id, option)))
 			choices.add_child(pick)
 			_caption(pick,"",Rect2(0,3,0,20),13).name = "Quantity"
 			pick.get_node("Quantity").set_anchor(SIDE_RIGHT,1.0,true)

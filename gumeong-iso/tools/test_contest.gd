@@ -37,10 +37,14 @@ func run():
 	sim.month = 7
 	seed(42)
 	advance()
+	# 8월: 신청서는 바로 안 뜨고 갈매기가 우편함에 넣음 → 우편함 누르면 열림
+	assert(not c.window.visible and c.data.phase=="apply" and sim.get_parent().post.stage=="coming")
+	c.window.show_form()
 	assert(paused and c.window.visible and c.data.events.size()==3)
 	var original = c.data.duplicate(true)
 	restore()
-	assert(paused and c.data == original)
+	# 다시 켜도 신청서는 우편함에 남아 있음 (느낌표)
+	assert(not paused and c.data == original and sim.get_parent().post.has_mail())
 	assert(not c.enter(sim,[c.data.major,c.data.major]))
 	sim.decor.gems = 2
 	assert(not c.enter(sim,[c.data.major]))

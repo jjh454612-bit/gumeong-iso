@@ -32,7 +32,7 @@ func run():
 	seed(314)
 	enter()
 	sim.money = 10000
-	for rate in [4,16,1]:
+	for rate in [1.5,2,1]:
 		m.speed.pressed.emit()
 		assert(Engine.time_scale==rate)
 	for kind in ["shelf","shelf","fridge","freezer"]:
@@ -47,7 +47,7 @@ func run():
 		var unplaced: int = sim._put_stock(id,16)
 		assert(unplaced==0)
 	sim.money = 99999
-	d.gems = 100
+	d.gems = 29
 	sim._refresh_ui()
 	d.refresh()
 	sim._tick_calendar(6)
@@ -63,6 +63,23 @@ func run():
 		await capture("outputs/merchant")
 	shop.focus_tap(shop.camera.unproject_position(m.eagle.position+Vector3.UP*1.65))
 	assert(m.panel.visible and m.prices.size()==3)
+	d.gems = 100
+	var original: Array = sim.furniture.map(func(f): return f.model)
+	for id in ["cvs_counter","cvs_shelf","cvs_fridge"]:
+		assert(not m.eligible())
+		d.open_build_tab(0)
+		d.buttons[id].pressed.emit()
+		assert(shop.layout.selected.kind==id and not m.eligible())
+		shop.layout.cancel()
+		assert(not sim.installed(id))
+		d.open_build_tab(0)
+		d.buttons[id].pressed.emit()
+		shop.layout.confirm()
+		assert(sim.installed(id))
+	assert(sim.money==86999 and m.eligible())
+	assert(sim.staff.desks().size()==2)
+	for i in original.size(): assert(sim.furniture[i].model==original[i])
+	assert(sim.furniture[-2].markers.size()==40 and sim.furniture[-1].goods.size()==20)
 	sim.money = 100000
 	sim._refresh_ui()
 	m.refresh()
@@ -78,6 +95,7 @@ func run():
 	shop.free()
 	enter()
 	assert(m.permit and m.tickets==1 and d.unlocked(goods) and d.unlocked(kind))
+	assert(sim.STORE_FIXTURES.keys().all(sim.installed))
 	sim._toggle_order()
 	assert(sim.order_rows[goods].card.visible)
 	sim._toggle_order()
@@ -90,9 +108,9 @@ func run():
 	var before = await capture(".godot/expand_before")
 	d.open_build_tab(0)
 	d.buttons.permit.pressed.emit()
-	assert(sim.money==0 and d.gems==balance-10 and not m.permit and m.remaining==480)
+	assert(sim.money==100000-m.BUILD_COST and d.gems==balance and not m.permit and m.remaining==480)
 	sim._tick_calendar(234)
-	assert(m.car.visible and not m.trading)
+	assert(not m.car.visible and not m.trading)
 	sim._tick_calendar(6)
 	assert(not m.car.visible and m.works.visible)
 	await capture(".godot/works")
@@ -100,12 +118,16 @@ func run():
 	shop.free()
 	enter()
 	assert(m.remaining==240 and m.works.visible)
+	assert(is_equal_approx(shop.get_node("Yard/Platform").position.x,13.35+2*shop.CELL))
+	assert(is_equal_approx(shop.post.mailbox.global_position.x,12.8+2*shop.CELL))
+	assert(shop.front.right_short.visible and not shop.front.right_long.visible)
 	sim._tick_calendar(239.99)
 	assert(not m.expanded)
+	assert(not shop.front.sliding_left and shop.get_node("Store/Floor").visible)
 	sim._tick_calendar(.02)
 	sim.weather = "sun"
 	assert(m.expanded and not m.works.visible and sim.in_room(Vector2i(3,-4)))
-	assert(sim._stock_count("candy")==16 and sim.furniture.size()==5 and sim.members.has("cat"))
+	assert(sim._stock_count("candy")==16 and sim.furniture.size()==8 and sim.members.has("cat"))
 	if render:
 		shop.orbit_yaw=30
 		await create_timer(2).timeout
@@ -115,6 +137,9 @@ func run():
 		var pair := Image.create_empty(size.x*2,size.y,false,after.get_format())
 		for i in 2: pair.blit_rect([before,after][i],Rect2i(Vector2i.ZERO,size),Vector2i(i*size.x,0))
 		pair.save_png("res://outputs/expand.png")
+	else:
+		await create_timer(2).timeout
+	assert(shop.front.sliding_left and not shop.get_node("Store/Floor").visible)
 	d.open_build_tab(0)
 	for id in m.FURNITURE:
 		assert(d.buttons.has(id))
@@ -132,6 +157,16 @@ func run():
 	shop.layout.confirm()
 	shop.free()
 	enter()
+	assert(not shop.front.right_long.visible and not shop.front.right_short.visible)
+	assert(shop.front.rise.has_node("통유리와간판") and shop.front.rise.has_node("오른벽"))
+	assert(shop.front.sliding_left.is_visible_in_tree() and not shop.front.leaf.visible)
+	assert(shop.weather_fx.lighting.interior.is_visible_in_tree())
+	shop.front.hold = 1.0
+	shop.front._process(0.4)
+	assert(shop.front.sliding_left.position.x < -1.6 and shop.front.sliding_right.position.x > 1.6)
+	shop.front._process(1.0)
+	assert(is_zero_approx(shop.front.sliding_left.position.x) and is_zero_approx(shop.front.sliding_right.position.x))
+	assert(is_equal_approx(shop.get_node("Yard/Tree_001").position.x,14.48+2*shop.CELL))
 	assert(m.expanded and sim.furniture.back().cell==Vector2i(3,-4))
 	assert(not sim._path(sim.DOOR,Vector2i(3,-3)).is_empty())
 	for i in 10: sim._tick_calendar(240)

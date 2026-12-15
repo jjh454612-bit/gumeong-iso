@@ -108,7 +108,7 @@ func need(person: Dictionary) -> int:
 	return NEED[grade(person.stats)] * (2 if sim.merchant.expanded else 1)
 
 func desks() -> Array:
-	return sim.furniture.filter(func(f): return f.kind=="counter")
+	return sim.furniture.filter(func(f): return sim.is_counter(f))
 
 func idle_desk() -> Dictionary:
 	var counters := desks()

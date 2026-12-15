@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://shop3d/models/store/매장.glb" id="1"]
+[ext_resource type="PackedScene" path="res://shop3d/models/store/계산대.glb" id="2"]
+[ext_resource type="PackedScene" path="res://shop3d/models/store/양면선반.glb" id="3"]
+[ext_resource type="PackedScene" path="res://shop3d/models/store/음료냉장고.glb" id="4"]
+[ext_resource type="Script" path="res://shop3d/store.gd" id="5"]
+
+[sub_resource type="BoxShape3D" id="door"]
+size = Vector3(3.6, 4, 4)
+
+[sub_resource type="Environment" id="sky"]
+background_mode = 1
+background_color = Color(0.82, 0.87, 0.79, 1)
+ambient_light_source = 3
+ambient_light_color = Color(1, 0.98, 0.94, 1)
+ambient_light_energy = 0.72
+
+[node name="편의점" type="Node3D"]
+script = ExtResource("5")
+
+[node name="건물" parent="." instance=ExtResource("1")]
+
+[node name="계산대" parent="." instance=ExtResource("2")]
+position = Vector3(-3,0,-1)
+
+[node name="진열선반" parent="." instance=ExtResource("3")]
+position = Vector3(-0.6,0,1.25)
+
+[node name="음료냉장고" parent="." instance=ExtResource("4")]
+position = Vector3(1.75,0,-4.9)
+
+[node name="입구" type="Area3D" parent="."]
+position = Vector3(0,2,6)
+
+[node name="감지범위" type="CollisionShape3D" parent="입구"]
+shape = SubResource("door")
+
+[node name="조명" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55,-32,0)
+shadow_enabled = true
+
+[node name="전경" type="Camera3D" parent="."]
+position = Vector3(-16,17,16)
+projection = 1
+size = 23
+keep_aspect = 0
+environment = SubResource("sky")

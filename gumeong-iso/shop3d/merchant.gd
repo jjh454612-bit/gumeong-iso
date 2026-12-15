@@ -2,6 +2,9 @@ extends Node3D
 
 const SHOW_FAST_FORWARD := true
 const EXTRA_ROWS := 4
+const EXTRA_COLS := 2      # 확장: 뒤로 4줄 + 오른쪽 2칸 → 9×11 (대표님)
+const PERMIT_PRICE := 35     # 확장권 다이아
+const BUILD_COST := 75000    # 착공비 (공사 2달)
 const SPECIAL := ["jjondeugi","dalgona","apollo","ppopai","ttakji","marbles","gonggi","paperdoll","yoyo","bubbles","gum"]
 # 표시명, 설치비, 보관 종류, 진열 수
 const FURNITURE := {
@@ -32,7 +35,7 @@ var sim
 var decor
 var car: Node3D
 var eagle: Node3D
-var works := Node3D.new()
+var works := preload("res://shop3d/works.gd").new()
 var offers := {}
 var visit := 0
 var tickets := 0
@@ -66,7 +69,9 @@ func setup(game) -> void:
 	preload("res://shop3d/walk.gd").new().bind(eagle,"eagle")
 	add_child(works)
 	scaffold()
-	works.visible = remaining>0
+	works.setup()
+	if expanded or remaining > 0: shop.move_right_yard(EXTRA_COLS * shop.CELL)
+	works.pose(remaining, sim.DAY_LEN * 2, 0.0)
 	resize(1.0 if expanded else 0.0)
 	panel = ColorRect.new()
 	panel.theme = decor.modal.theme
@@ -151,7 +156,8 @@ func hit(point: Vector2) -> bool:
 	return true
 
 func eligible() -> bool:
-	return sim.month==3 and sim.money>=100000 and not permit and not expanded and remaining<=0
+	if sim.month!=3 or decor.gems<30 or permit or expanded or remaining>0: return false
+	return not sim.edit_mode and sim.STORE_FIXTURES.keys().all(sim.installed)
 
 func open() -> void:
 	for child in panel.get_children():
@@ -159,7 +165,7 @@ func open() -> void:
 		child.queue_free()
 	prices.clear()
 	var rows := offers.duplicate()
-	if eligible(): rows.permit = 30
+	if eligible(): rows.permit = PERMIT_PRICE
 	var height := 82+rows.size()*71
 	var card: Control = sim._art(panel,"menu_panel",Rect2(12,(sim.SH-height)/2,336,height))
 	sim._caption(card,"장사꾼",Rect2(0,16,336,34),20)
@@ -207,7 +213,7 @@ func refresh() -> void:
 		return
 	for id in prices:
 		var sold: bool = decor.unlocked(id) or offers.get(id,30)==0
-		var price: int = offers.get(id,30)
+		var price: int = PERMIT_PRICE if id=="permit" else offers.get(id,30)
 		var b: Button = prices[id]
 		b.disabled = sold or decor.gems<price
 		b.get_node("Gem").visible = not sold
@@ -217,7 +223,7 @@ func refresh() -> void:
 func buy(id: String) -> void:
 	if not trading or not panel.visible or not prices.has(id) or decor.unlocked(id): return
 	if id=="permit" and not eligible(): return
-	var price: int = offers.get(id,30)
+	var price: int = PERMIT_PRICE if id=="permit" else offers.get(id,30)
 	if price<=0 or decor.gems<price: return
 	decor.gems -= price
 	match id:
@@ -238,18 +244,17 @@ func buy(id: String) -> void:
 	open()
 
 func start() -> void:
-	if not permit or expanded or remaining>0 or sim.money<100000 or decor.gems<10: return
-	sim.money -= 100000
-	decor.gems -= 10
+	if not permit or expanded or remaining>0 or sim.money<BUILD_COST: return
+	sim.money -= BUILD_COST
 	permit = false
 	remaining = sim.DAY_LEN*2
 	if not decor.save():
-		sim.money += 100000
-		decor.gems += 10
+		sim.money += BUILD_COST
 		permit = true
 		remaining = 0
 		return
-	works.show()
+	shop.move_right_yard(EXTRA_COLS * shop.CELL)
+	works.pose(remaining, sim.DAY_LEN * 2, 0.0)
 	decor.modal.hide()
 	decor.refresh()
 	sim._refresh_ui()
@@ -260,12 +265,14 @@ func tick(dt: float) -> void:
 	if remaining<=0: return
 	var checkpoint := ceili(remaining/10)
 	remaining = maxf(0,remaining-dt)
+	works.pose(remaining, sim.DAY_LEN * 2, dt)
 	if remaining>0:
 		if ceili(remaining/10)!=checkpoint: decor.save()
 		return
 	expanded = true
-	works.hide()
+	if not sim.edit_mode: shop.show_completed_shop()
 	sim.first_row = -EXTRA_ROWS
+	sim.COLS = 7 + EXTRA_COLS
 	sim._rebuild_nav()
 	decor.save()
 	if decor.modal.visible and not decor.researching and decor.note: decor.open_build_tab(0)
@@ -273,28 +280,53 @@ func tick(dt: float) -> void:
 
 func resize(amount: float) -> void:
 	var depth: float = amount*EXTRA_ROWS*shop.CELL
+	var width: float = amount*EXTRA_COLS*shop.CELL
 	var store: Node3D = shop.get_node("Store")
 	for part in [store.get_node("Floor"),store.get_node("LeftWall")]:
 		part.scale.z = 1.0+depth/21.6
 		part.position.z = -depth*.5
-	store.get_node("BackWall").position.z = -depth
+	# 오른쪽으로도 넓힘: 바닥·뒷벽 폭
+	var floor_node: Node3D = store.get_node("Floor")
+	floor_node.scale.x = 1.0+width/21.6
+	floor_node.position.x = width*.5
+	var back: Node3D = store.get_node("BackWall")
+	back.position.z = -depth
+	back.scale.x = 1.0+width/21.6
+	back.position.x = width*.5
 	shop.extension = depth
+	shop.extension_x = width
+	decor.sync_walls()
+	shop.weather_fx.lighting.fit_interior(width, depth)
+	shop.front.fit_size(width, depth)
 	if not shop.close and not sim.edit_mode: shop.frame_shop()
 
 func scaffold() -> void:
-	for side in [-1,1]:
-		var frame := Node3D.new()
-		works.add_child(frame)
-		frame.position = Vector3(side*10.5,0,-17)
-		for i in 4:
-			var z := -4.5+3*i
-			shop.block(frame,Vector3(0,1.86,z),Vector3(.17,3.7,2.96),"49aca9" if i%2 else "60c4bc")
-			shop.block(frame,Vector3(0,.57,z),Vector3(.21,.44,3),"ffb631")
-			shop.block(frame,Vector3(0,4.6,z),Vector3(.15,4.3,.15),"486478")
-			frame.get_child(-1).rotation.x = .77 if i%2 else -.77
-		for i in 5:
-			shop.block(frame,Vector3(0,3.53,-6+i*3),Vector3(.21,7.06,.21),"d1dce2")
-		for h in [3.7,6.2,6.9]:
-			shop.block(frame,Vector3(0,h,0),Vector3(.38,.18,12.4),"ffc355")
-	for i in 7:
-		shop.block(works,Vector3((i-3)*3,1.85,-23),Vector3(2.96,3.7,.2),"60c4bc" if i%2 else "49aca9")
+	var cell: float = shop.CELL
+	var width := EXTRA_COLS * cell
+	var depth := EXTRA_ROWS * cell
+	var right := 10.8 + width
+	var rear := -10.8 - depth
+	# 뒤쪽 전체와 기존 가게 오른편만 흙바닥으로 덮는다.
+	shop.block(works, Vector3(width/2,-0.035,-10.8-depth/2),Vector3(21.6+width,.1,depth),"c49970")
+	shop.block(works, Vector3(10.8+width/2,-0.035,0),Vector3(width,.1,21.6),"c49970")
+	_side_frame(-10.8, rear, EXTRA_ROWS)
+	_side_frame(right, rear, shop.GRID + EXTRA_ROWS)
+	# 뒤쪽 왼편 세 칸은 공사차 통로다.
+	for i in range(3, shop.GRID + EXTRA_COLS):
+		shop.block(works,Vector3(-10.8+(i+.5)*cell,1.85,rear),Vector3(cell-.04,3.7,.2),"60c4bc" if i%2 else "49aca9")
+
+func _side_frame(x: float, rear: float, rows: int) -> void:
+	var cell: float = shop.CELL
+	var frame := Node3D.new()
+	works.add_child(frame)
+	frame.position = Vector3(x,0,rear)
+	for i in rows:
+		var z := (i+.5)*cell
+		shop.block(frame,Vector3(0,1.86,z),Vector3(.17,3.7,cell-.04),"49aca9" if i%2 else "60c4bc")
+		shop.block(frame,Vector3(0,.57,z),Vector3(.21,.44,cell),"ffb631")
+		shop.block(frame,Vector3(0,4.6,z),Vector3(.15,4.3,.15),"486478")
+		frame.get_child(-1).rotation.x = .77 if i%2 else -.77
+	for i in rows+1:
+		shop.block(frame,Vector3(0,3.53,i*cell),Vector3(.21,7.06,.21),"d1dce2")
+	for h in [3.7,6.2,6.9]:
+		shop.block(frame,Vector3(0,h,rows*cell/2),Vector3(.38,.18,rows*cell+.4),"ffc355")

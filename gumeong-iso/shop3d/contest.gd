@@ -26,7 +26,8 @@ func setup(sim) -> void:
 	if sim.month == 8 and data.get("year",0) != sim.year:
 		draw(sim)
 		sim._save_stock()
-	if data.get("phase","") in ["apply","result"]: window.show_form()
+	# 신청서는 우편함으로 옴 (누르면 열림). 결과는 바로 보여 줌
+	if data.get("phase","") == "result": window.show_form()
 
 func draw(sim) -> void:
 	var pool := STORE.duplicate() if sim.merchant.expanded else LOCAL.duplicate()
@@ -123,7 +124,10 @@ func start_day(sim) -> void:
 			if not sim.units_sold.has(it.id): data.new.append(it.id)
 	if sim.month == 8:
 		draw(sim)
-		window.show_form()
+		# 갈매기 집배원이 우편함에 신청서를 넣고 감 (대표님)
+		var shop = sim.get_parent()
+		if shop and "post" in shop: shop.post.deliver()
+		else: window.show_form()
 	data.empty = sim._stocked_shelves().is_empty()
 
 func ranking(id: String) -> Array:

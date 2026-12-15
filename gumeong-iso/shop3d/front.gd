@@ -13,6 +13,7 @@ const OPEN_RANGE := 2.2       # 이 거리 안에 누가 있으면 문이 열림
 var shop
 var sim
 var rise := Node3D.new()      # 솟고 내려가는 부분: 앞벽, 오른쪽 벽, 간판
+var facade: MeshInstance3D
 var right_short: Node3D
 var right_long: Node3D
 var leaf: Node3D
@@ -21,8 +22,10 @@ var dust := CPUParticles3D.new()
 var wanted_up := false        # 대표님이 마지막으로 고른 상태 (저장)
 var shown_up := false         # 지금 화면에 보이는 상태
 var tween: Tween
-var scan := 0.0
-var someone_near := false
+var hold := 0.0
+var openness := 0.0
+var sliding_left: Node3D
+var sliding_right: Node3D
 
 func setup(game) -> void:
 	shop = game
@@ -32,6 +35,7 @@ func setup(game) -> void:
 	add_child(rise)
 	for id in ["FrontWall", "ShopSign"]:
 		rise.add_child(_load(id))
+	facade = rise.get_node("FrontWall").find_children("*", "MeshInstance3D", true, false)[0]
 	right_short = _load("RightWall7x7")
 	right_long = _load("RightWall7x11")
 	rise.add_child(right_short)
@@ -77,7 +81,7 @@ func setup(game) -> void:
 	add_child(dust)
 	var cfg := ConfigFile.new()
 	if cfg.load(SAVE) == OK: wanted_up = cfg.get_value("front", "up", false)
-	_fit_size()
+	fit_size(shop.extension_x, shop.extension)
 	_place(wanted_up and not _busy())
 
 func _load(id: String) -> Node3D:
@@ -89,11 +93,39 @@ func _load(id: String) -> Node3D:
 		"DoorLeaf": node.position = Vector3(-1.715, 0, 11.006)
 	return node
 
-# 편의점 확장 뒤에는 긴 오른쪽 벽
-func _fit_size() -> void:
-	var expanded: bool = sim.merchant.expanded
-	right_short.visible = not expanded
-	right_long.visible = expanded
+# 문과 간판은 고정하고 앞벽 오른쪽 끝을 바닥과 함께 늘린다.
+func fit_size(width: float, depth: float) -> void:
+	if not facade or sliding_left: return
+	if sim.merchant.expanded and width >= sim.merchant.EXTRA_COLS * shop.CELL:
+		_install_store()
+		return
+	facade.set_blend_shape_value(0, width / (sim.merchant.EXTRA_COLS * shop.CELL))
+	right_short.visible = depth <= 0.0
+	right_long.visible = depth > 0.0
+	right_long.position.x = 10.916 + width
+	right_long.scale.z = (21.6 + depth) / (21.6 + sim.merchant.EXTRA_ROWS * shop.CELL)
+
+func _install_store() -> void:
+	var building := preload("res://shop3d/models/store/확장매장.glb").instantiate()
+	add_child(building)
+	for part in building.find_children("*", "MeshInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for part in rise.get_children(): part.hide()
+	for part in [$DoorFrame, leaf, $"../Floor", $"../LeftWall", $"../BackWall"]:
+		part.hide()
+	for id in ["통유리와간판", "오른벽"]:
+		building.get_node(id).reparent(rise, false)
+	sliding_left = building.get_node("왼문")
+	sliding_right = building.get_node("오른문")
+	_move_door()
+
+func _move_door() -> void:
+	var amount := smoothstep(0.0, 1.0, openness)
+	if sliding_left:
+		sliding_left.position.x = -1.62 * amount
+		sliding_right.position.x = 1.62 * amount
+	else:
+		leaf.rotation.y = OPEN_ANGLE * amount
 
 # 바깥/안 터치 (shop.focus_tap에서 다른 것이 안 눌렸을 때만 부름)
 func tap_floor(inside: bool) -> void:
@@ -127,7 +159,12 @@ func _animate(up: bool) -> void:
 
 func _puff() -> void:
 	# 앞벽과 오른쪽 벽 아래를 따라 먼지 두 번
-	for spot in [[Vector3(0, 0.2, 10.95), Vector3(11.0, 0.3, 0.6)], [Vector3(10.95, 0.2, 10.8 - (17.0 if sim.merchant.expanded else 10.9)), Vector3(0.6, 0.3, 34.0 if sim.merchant.expanded else 21.8)]]:
+	var half_width: float = (21.6 + shop.extension_x) * 0.5
+	var half_depth: float = (21.6 + shop.extension) * 0.5
+	for spot in [
+		[Vector3(shop.extension_x * 0.5, 0.2, 10.95), Vector3(half_width, 0.3, 0.6)],
+		[Vector3(10.95 + shop.extension_x, 0.2, 10.8 - half_depth), Vector3(0.6, 0.3, half_depth)]
+	]:
 		var burst: CPUParticles3D = dust.duplicate()
 		add_child(burst)
 		burst.position = spot[0]
@@ -136,32 +173,27 @@ func _puff() -> void:
 		get_tree().create_timer(1.6).timeout.connect(burst.queue_free)
 
 func _process(dt: float) -> void:
-	_fit_size()
 	var up := wanted_up and not _busy()
 	if up != shown_up: _animate(up)
 	# 문: 누가 문 가까이에 있으면 열림
-	scan -= dt
-	if scan <= 0.0:
-		scan = 0.12
-		someone_near = _near_door()
-	var target := OPEN_ANGLE if someone_near else 0.0
-	leaf.rotation.y = move_toward(leaf.rotation.y, target, dt * (4.2 if someone_near else 2.6))
+	hold = 0.32 if _near_door() else maxf(0.0, hold - dt)
+	openness = move_toward(openness, 1.0 if hold > 0 else 0.0, dt / (0.29 if hold > 0 else 0.55))
+	_move_door()
 	# 밤 불빛: 벽이 서 있을 때 유리문으로
 	var night: float = shop.weather_fx.lighting._car_glow
 	glow.visible = shown_up and night > 0.02
 	glow.light_energy = night * 2.4
 
 func _near_door() -> bool:
-	# 손님: 격자 위치로 (문 칸 (3,6)~(3,7) 근처)
+	if sim.edit_mode: return false
+	# 입장 상태는 문 바깥에서 끝나므로 안으로 걷는 동안에도 문턱을 확인한다.
 	for cu in sim.customers:
-		if cu.state not in ["enter","exit"]: continue   # 인도로 지나가는 손님은 문을 안 엶
-		var p: Vector2 = cu.pos
-		if absf(p.x-sim.DOOR.x) < 0.75 and p.y > sim.DOOR.y-1.35 and p.y < sim.DOOR.y+0.6: return true
-	# 알바 지원자·직원 등 다른 동물: 실제 위치로
-	var door := global_transform * DOOR_AT
-	for a in sim.staff.view.actors.values():
-		var body: Node3D = a.get("actor")
-		if body and body.is_visible_in_tree():
-			var q := body.global_position
-			if Vector2(q.x-door.x,q.z-door.z).length() < OPEN_RANGE: return true
+		if cu.state in ["enter", "in", "exit"] and _at_threshold(shop.world_point(cu.pos)):
+			return true
+	for a in sim.staff.view.actors.values() + sim.staff.view.leaving:
+		var body: Node3D = a.actor
+		if body.is_visible_in_tree() and _at_threshold(body.position): return true
 	return false
+
+func _at_threshold(point: Vector3) -> bool:
+	return absf(point.x - DOOR_AT.x) < 1.55 and absf(point.z - DOOR_AT.z) < OPEN_RANGE

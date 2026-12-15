@@ -1,6 +1,7 @@
 extends Node3D
 
-const SIZES := {"shelf":Vector3(2.88,2.94,1.38),"counter":Vector3(3,2.5,1.85),"freezer":Vector3(3.05,1.94,2),"fridge":Vector3(2.69,4.26,2.2)}
+const SIZES := {"shelf":Vector3(2.88,2.94,1.38),"counter":Vector3(3,2.5,1.85),"freezer":Vector3(3.05,1.94,2),"fridge":Vector3(2.69,4.26,2.2),
+	"cvs_counter":Vector3(3,2.5,2.02),"cvs_shelf":Vector3(2.86,2.94,1.42),"cvs_fridge":Vector3(2.14,4.26,1.88)}
 var shop
 var sim
 var cam: Camera3D
@@ -60,6 +61,13 @@ func setup(game) -> void:
 			if row==7: m.position.z-=0.48
 			if col==3 and z>=6: m.mesh.material.albedo_color=Color(0.22,0.3,0.39,0.6)
 			elif (row+col)%2: m.mesh.material.albedo_color=Color(0.61,0.86,0.80,0.42)
+			grid.append(m)
+	# 확장 오른쪽 2칸 (grid 84번부터, 확장 뒤에만 보임)
+	for z in range(-sim.merchant.EXTRA_ROWS,7):
+		for col in range(7,7+sim.merchant.EXTRA_COLS):
+			var m := tile(shop.CELL-0.15,Color(0.9,1,0.94,0.54))
+			m.position = shop.cell_position(Vector2i(col,z))+Vector3.UP*0.05
+			if (z+col)%2: m.mesh.material.albedo_color=Color(0.61,0.86,0.80,0.42)
 			grid.append(m)
 	marker=tile(shop.CELL,Color.WHITE)
 	arrow=tile(0.62,Color.WHITE)

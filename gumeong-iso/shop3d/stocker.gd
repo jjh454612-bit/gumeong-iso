@@ -180,7 +180,7 @@ func hold_box(lift := 0.0) -> void:
 func fill(dt: float) -> void:
 	var f: Dictionary = plan.fixture
 	face(f.model.position,dt)
-	if f.kind=="fridge" and f.openness<0.65: return
+	if f.has("doors") and f.openness<0.65: return
 	var j: int = plan.entries[0][1]
 	if not product: product = shop.model(id)
 	var order: Dictionary = sim.pending[id]

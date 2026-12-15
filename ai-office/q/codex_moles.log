@@ -1,0 +1,2080 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.177.4
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a27911-c2f2-7a92-8cb6-969295705f58
+--------
+user
+[대표님 지시 · 3D 모델링만 · 제미나이 그림 보고 만들 것] 확장 공사 두더지 일꾼, 공사차, 우편함, 갈매기 집배원.
+
+역할: 코덱스는 블렌더 3D 모델만 만든다. gd 파일 수정, 웹 빌드, 게임 연결은 하지 않는다(클로드가 함). 영어 쓰지 말 것.
+참고 그림 (반드시 열어서 보고 그대로 따라 만들 것):
+- art/ref3d/mole.webp — 두더지 일꾼 (앞·옆)
+- art/ref3d/seagull.webp — 갈매기 집배원 (앞·옆, 파란 모자·파란 넥타이·초록 가방·하트 편지)
+- art/ref3d/mailbox_barrier.webp — 막대 우편함(왼쪽), 공사 울타리·라바콘·벽돌(오른쪽)
+- art/ref3d/worktruck.webp — 공사 덤프트럭 (앞·옆, 지붕 경광등)
+그림의 색·비율·소품을 최대한 살리고, 그림과 다르게 바꾸지 말 것. 아래 글과 그림이 다르면 그림을 따름.
+스타일: 지금 게임 손님·장사꾼(독수리)·배달 너구리와 같은 귀엽고 둥근 로우폴리 파스텔 스타일. 손님 모델 규칙(tools/build_guests.py, shop3d/models/*.glb의 노드 구조·크기·원점)을 그대로 따라서 walk.gd로 걷기 애니메이션이 붙게 할 것.
+
+만들 것 (저장: shop3d/models/works/):
+1. Mole.glb — 두더지 일꾼. 노란 안전모(앞에 작은 램프), 주황 작업 조끼, 분홍 코, 작은 발톱. 손님과 같은 키·원점.
+2. MoleShovel.glb — 두더지가 손에 드는 삽. MoleHammer.glb — 망치. (손에 붙일 때 원점 = 손잡이 끝)
+3. WorkTruck.glb — 공사차(작은 덤프트럭, 노란색+주황 줄무늬, 짐칸에 흙·자재). 자동차·배달차와 비슷한 크기, 약간 크게. 헤드라이트 재질 이름 "fffdee", 후미등 재질 이름 "ff4635"으로(밤 불빛 코드가 재질 이름으로 찾음). 앞이 +x 방향.
+4. 공사 소품: Cone.glb(라바콘), Barrier.glb(노랑·검정 줄 바리케이드), Bricks.glb(벽돌 더미).
+5. Mailbox.glb — 막대기 위에 올린 우편함(나무 막대 + 둥근 지붕 우편함, 빨간 깃발). 원점은 막대 바닥.
+6. Seagull.glb — 갈매기 집배원. 하얀 몸, 회색 날개, 노란 부리, 집배원 모자와 어깨 가방(초록 또는 빨강). 손님과 같은 규칙.
+7. Letter.glb — 갈매기가 넣는 편지 봉투(작게).
+
+확인: 모두 블렌더에서 다시 불러와 한 장에 모아 렌더 → outputs/moles_models.png. 두더지·갈매기는 앞·옆 두 방향.
+보고: 파일마다 크기(XYZ), 원점, 노드 이름, 앞 방향. 짧게 한국어로.
+
+codex
+먼저 참고 그림 네 장을 열어 보고, 기존 손님과 차량 모델에서 크기·원점·노드 구조를 확인하겠습니다. 작업 범위는 모델 제작과 검수용 렌더로 한정하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem art/ref3d/*.webp | Select-Object Name,Length; Get-ChildItem shop3d/models -Name; Get-Command blender,python,magick -ErrorAction SilentlyContinue; Get-ChildItem 'C:/Program Files/Blender Foundation' -Recurse -Filter blender.exe; Get-Content tools/build_guests.py -Encoding UTF8 | Select-Object -First 110; rg --files -g walk.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2302ms:
+
+Name                      Length
+----                      ------
+mailbox_barrier.webp       42020
+merchant_eagle_ref.webp    47390
+mole.webp                  41248
+seagull.webp               36672
+sportscar_ref.webp         55512
+worktruck.webp             57900
+aprons
+front
+furniture
+apollo.glb
+apollo.glb.import
+arcticfox.glb
+arcticfox.glb.import
+bananamilk.glb
+bananamilk.glb.import
+battery.glb
+battery.glb.import
+bear.glb
+bear.glb.import
+boardgame.glb
+boardgame.glb.import
+bottle.glb
+bottle.glb.import
+bubbles.glb
+bubbles.glb.import
+can.glb
+can.glb.import
+candy.glb
+candy.glb.import
+cardpack.glb
+cardpack.glb.import
+cat.glb
+cat.glb.import
+cheetah.glb
+cheetah.glb.import
+chick.glb
+chick.glb.import
+counter.glb
+counter.glb.import
+cupcoffee.glb
+cupcoffee.glb.import
+cupramen.glb
+cupramen.glb.import
+cvsnack.glb
+cvsnack.glb.import
+dalgona.glb
+dalgona.glb.import
+deer.glb
+deer.glb.import
+delivery_van.glb
+delivery_van.glb.import
+dog.glb
+dog.glb.import
+drink.glb
+drink.glb.import
+duck.glb
+duck.glb.import
+elephant.glb
+elephant.glb.import
+energybar.glb
+energybar.glb.import
+eraser.glb
+eraser.glb.import
+fennec.glb
+fennec.glb.import
+freezer.glb
+freezer.glb.import
+fridge.glb
+fridge.glb.import
+frozen.glb
+frozen.glb.import
+gcat.glb
+gcat.glb.import
+gibbon.glb
+gibbon.glb.import
+giraffe.glb
+giraffe.glb.import
+gonggi.glb
+gonggi.glb.import
+gum.glb
+gum.glb.import
+hamster.glb
+hamster.glb.import
+hen.glb
+hen.glb.import
+horse.glb
+horse.glb.import
+hotbar.glb
+hotbar.glb.import
+icecream.glb
+icecream.glb.import
+jelly.glb
+jelly.glb.import
+jjondeugi.glb
+jjondeugi.glb.import
+lion.glb
+lion.glb.import
+lunchbox.glb
+lunchbox.glb.import
+marbles.glb
+marbles.glb.import
+mechpencil.glb
+mechpencil.glb.import
+melodica.glb
+melodica.glb.import
+merchant_eagle.glb
+merchant_eagle.glb.import
+note.glb
+note.glb.import
+otter.glb
+otter.glb.import
+paperdoll.glb
+paperdoll.glb.import
+pen.glb
+pen.glb.import
+penguin.glb
+penguin.glb.import
+pig.glb
+pig.glb.import
+ppopai.glb
+ppopai.glb.import
+pudding.glb
+pudding.glb.import
+rabbit.glb
+rabbit.glb.import
+ramen.glb
+ramen.glb.import
+rccar.glb
+rccar.glb.import
+recorder.glb
+recorder.glb.import
+rhino.glb
+rhino.glb.import
+riceball.glb
+riceball.glb.import
+sandwich.glb
+sandwich.glb.import
+scarlet_gt.glb
+scarlet_gt.glb.import
+seaotter.glb
+seaotter.glb.import
+shampoo.glb
+shampoo.glb.import
+sheep.glb
+sheep.glb.import
+shelf.glb
+shelf.glb.import
+snack.glb
+snack.glb.import
+soccerball.glb
+soccerball.glb.import
+squirrel.glb
+squirrel.glb.import
+tiger.glb
+tiger.glb.import
+tissue.glb
+tissue.glb.import
+top.glb
+top.glb.import
+ttakji.glb
+ttakji.glb.import
+turtle.glb
+turtle.glb.import
+umbrella.glb
+umbrella.glb.import
+van_tire.glb
+van_tire.glb.import
+water.glb
+water.glb.import
+wcat.glb
+wcat.glb.import
+wdog.glb
+wdog.glb.import
+xylophone.glb
+xylophone.glb.import
+yard.glb
+yard.glb.import
+yoyo.glb
+yoyo.glb.import
+blender.exe             93353104
+"""Blender -b -t 6 -P tools/build_guests.py [-- preview]"""
+import bpy as b
+from math import sin, cos, pi, tau, sqrt, exp
+from mathutils import Vector
+from pathlib import Path
+import sys, json, struct
+
+root = Path(__file__).resolve().parents[1]
+folder = root/'shop3d/models'
+b.ops.wm.read_factory_settings(use_empty=True)
+ink, milk, blush, gold = '38212A','FFF3D9','FD9292','FFB432'
+fur = dict(sheep='FFF7E7', deer='CF834D', tiger='FF9B32',
+           lion='FFC462', elephant='95B8D3', cheetah='FFCB56')
+cloth = dict(sheep=('CE6895','FFBACA'), deer=('317B61','91CC94'),
+             tiger=('235594','72C4EF'), lion=('B73849','F17852'),
+             elephant=('347FA7','69C9CD'), cheetah=('168C87','FF774B'))
+signs=(-1,1)
+
+def material(c):
+    if c not in b.data.materials:
+        m=b.data.materials.new(c)
+        m.diffuse_color=[((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(c)]+[1]
+        m.roughness=.8
+        m.use_nodes=True
+        bs=m.node_tree.nodes.get("Principled BSDF")
+        bs.inputs["Base Color"].default_value=m.diffuse_color
+        bs.inputs["Roughness"].default_value=.8
+    return b.data.materials[c]
+
+# Coordinates in design space are right, forward, up.
+def grid(c,n,m,fn,wrap=True,poles=False):
+    verts,faces,colors=parts[group]
+    prev=[]
+    for j in range(m+1):
+        row=[]
+        for i in range(n+int(not wrap)):
+            if i and ((poles and j==0) or (poles is True and j==m)):
+                row.append(row[0])
+            else:
+                row.append(len(verts))
+                x,y,z=fn(i/n,j/m)
+                verts.append((x,-y,z))
+        if j:
+            for i in range(n):
+                k=(i+1)%len(row)
+                face=tuple(dict.fromkeys((prev[i],prev[k],row[k],row[i])))
+                if len(face)>2:
+                    faces.append(face)
+                    colors.append(c((i+.5)/n,(j-.5)/m) if callable(c) else c)
+        prev=row
+
+def ball(c,x,y,z,a,bh=None,h=None,tilt=0,n=16,yaw=0):
+    def fn(u,v):
+        t,r=tau*u,pi*(v-.5)
+        X,Y,Z=a*sin(t)*cos(r),(bh or a)*cos(t)*cos(r),(h or a)*sin(r)
+        X,Z=X*cos(tilt)+Z*sin(tilt),Z*cos(tilt)-X*sin(tilt)
+        return x+X*cos(yaw)+Y*sin(yaw),y+Y*cos(yaw)-X*sin(yaw),z+Z
+    grid(c,n,n//2,fn,poles=True)
+
+def tube(c,pts,r,n=10):
+    path=list(map(Vector,pts))
+    frames=[]
+    for i,p in enumerate(path):
+        t=(path[min(i+1,len(path)-1)]-path[max(i-1,0)]).normalized()
+        if not i:
+            a=Vector((0,1,0)) if abs(t.y)<.9 else Vector((1,0,0))
+        a=(a-t*t.dot(a)).normalized()
+        frames.append((a,a.cross(t)))
+    def fn(u,v):
+        i=round(v*(len(path)-1))
+        a,d=frames[i]
+        return path[i]+(a*cos(tau*u)+d*sin(tau*u))*(r[i] if isinstance(r,list) else r)
+    grid(c,n,len(path)-1,fn)
+
+def patch(c,fn,x,z,w,h,angle=0,n=12):
+    def point(u,v):
+        a,d=w*sin(tau*u)*v,h*cos(tau*u)*v
+        return fn(x+a*cos(angle)+d*sin(angle),z+d*cos(angle)-a*sin(angle))
+    grid(c,n,3,point,poles='center')
+
+def head(t,z,off=0):
+    k=(z-1.93)/.91
+    r=sqrt(max(0,1-k*k))*(1-.095*k)+off
+    return W*sin(t)*r,D*cos(t)*r,z
+
+def stripe(c,fn,centers,widths):
+    if centers[0][0]>centers[-1][0]:
+        centers,widths=centers[::-1],widths[::-1]
+    def point(u,v):
+        i=round(v*(len(centers)-1))
+        x,z=centers[i]
+        return fn(x,z+(2*u-1)*widths[i])
+    grid(c,3,len(centers)-1,point,False)  # orient along increasing longitude
+
+def face():
+    global W,D
+    W,D={'lion':(.86,.78),'sheep':(.94,.79),'elephant':(.95,.85)}.get(kind,(1.105,.88))
+    grid('FFDAB4' if sheep else skin,48,32,
+         lambda u,v:head(tau*u,1.93-.91*cos(pi*v)),poles=True)
+    for s in signs:
+        if deer:
+            ball('FFE3B6',s*.43,.657,1.81,.405,.191,.444,-s*.23,n=24)
+        if cat:
+            ball(milk,s*.478,.602,1.604,.481,.216,.241,s*.25,n=20)
+            ball(milk,s*.834,.461,1.615,.22,.132,.112,s*.37)
+        ex=.39 if W>1 else .345
+        ey=head(.38,1.918)[1]+(.045 if deer else .008)
+        ball(ink,s*ex,ey,1.913,.113,.064,.144,n=20,yaw=s*.32)
+        ball('FFFFFF',s*ex-.029,ey+.058+s*.011,1.975,.032,n=10)
+        if not cat:
+shop3d\walk.gd
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-ChildItem 'C:/Program Files/Blender Foundation' -Recurse -Filter blender.exe).FullName; Get-Content tools/build_guests.py -Tail 108; Get-Content shop3d/walk.gd -Encoding UTF8 -First 90; Test-Path outputs; Get-Command python -ErrorAction Ignore | Format-List Source" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1912ms:
+C:\Program Files\Blender Foundation\Blender 5.0\blender.exe
+    base='CB4853' if hen else '335C9C'
+    grid(lambda u,v:milk if v<.09 or (not hen and .16<v<.21) else base,56,24,coat)
+    ball(milk,0,0,1.104,.633,.548,.105)
+    for s in signs:
+        ball(milk,s*.168,.501,.976,.203,.069,.122,s*.52)
+        ball('FFC541' if hen else 'ED4C3C',s*.101,.571,.905,.124,.074,.093,s*.29)
+    ball(gold,0,.625,.9,.068)
+    if hen:
+        for i in range(12):
+            t=tau*i/12
+            ball('FFF4D9',*coat(i/12,.25),.045,.045,.048,n=10)
+    for s in signs:
+        group='ArmL' if s<0 else 'ArmR'
+        ball('FFF7E2',s*.698,.063,.827,.193,.248,.359,-s*.39,n=20)
+        for j in range(3):
+            ball('FFF7E2' if hen else 'FFEAC3',s*(.772+.04*j),.184-.117*j,.663,.094,.108,.193,-s*.3)
+        group='Left' if s<0 else 'Right'
+        ball('F69426',s*.269,0,.279,.119,.124,.187)
+        ball('FF9824',s*.269,.079,.129,.225,.312,.128,n=20)
+        for j in range(-1,2):
+            ball('FF9824',s*.269+.12*j,.293-.031*abs(j),.099,.099,.154,.081,yaw=j*.35)
+    group='Tail'
+    for j in range(-1,2):
+        ball('FFF2DC',j*.127,-.656,.727,.123,.319,.223 if hen else .146,j*.47,yaw=-j*.34)
+
+def select_part(name):
+    global group
+    group=name
+
+birds = 'birds' in sys.argv
+batch=dict(hen='FFFBF3',duck='FFFEF6') if birds else fur
+if 'animals4' in sys.argv:
+    sys.path.insert(0,str(root/'tools'))
+    import animals4
+    batch={'gibbon':animals4.coats['gibbon']} if 'gibbon' in sys.argv else animals4.coats
+for kind,skin in batch.items():
+    sheep,deer,tiger,lion,elephant,cheetah=[kind==k for k in fur]
+    cat=tiger or cheetah
+    dark='613529' if tiger else '41272A'
+    parts={k:([],[],[]) for k in origins if k!='Tail' or kind!='gibbon'}
+    group='Body'
+    if 'animals4' in sys.argv:
+        animals4.build(kind,select_part,grid,ball,tube,patch)
+    elif birds:
+        bird()
+    else:
+        face()
+        crown()
+        markings()
+        outfit()
+    for name,(verts,faces,colors) in parts.items():
+        me=b.data.meshes.new(name)
+        origin=Vector(origins[name])
+        me.from_pydata([Vector(v)-origin for v in verts],[],faces)
+        mats=list(dict.fromkeys(colors))
+        for c in mats: me.materials.append(material(c))
+        me.polygons.foreach_set('material_index',[mats.index(c) for c in colors])
+        me.shade_smooth()
+        me.update()
+        obj=b.data.objects.new(name,me)
+        obj.location=origin
+        b.context.collection.objects.link(obj)
+    file=folder/(kind+'.glb')
+    b.ops.export_scene.gltf(filepath=str(file),export_format='GLB',export_animations=False,export_texcoords=False)
+    data=file.read_bytes()
+    g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+    assert [o['name'] for o in g['nodes']]==list(parts)
+    print('CHECK',kind,len(data),sum(len(f) for v,f,c in parts.values()))
+    for o in list(b.data.objects): b.data.objects.remove(o,do_unlink=True)
+
+if 'preview' in sys.argv:
+    scene=b.context.scene
+    for i,k in enumerate([*fur,'cat']):
+        b.ops.import_scene.gltf(filepath=str(folder/(k+'.glb')))
+        for o in list(b.context.selected_objects):
+            for j,angle in enumerate([0,-pi/2,pi]):
+                copy=o.copy()
+                copy.rotation_mode="XYZ"
+                copy.rotation_euler.z=angle
+                copy.location=copy.rotation_euler.to_matrix()@o.location+Vector(((i-3)*3.41,0,3.63*(1-j)))
+                scene.collection.objects.link(copy)
+            b.data.objects.remove(o,do_unlink=True)
+    b.ops.object.camera_add(location=(0,-45,4.94))
+    cam=b.context.object
+    cam.rotation_euler=(Vector((0,0,1.69))-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.type='ORTHO'
+    cam.data.ortho_scale=23.95
+    scene.camera=cam
+    scene.world=b.data.worlds.new('studio')
+    scene.world.use_nodes=True
+    scene.world.node_tree.nodes.get("Background").inputs[0].default_value=(.57,.594,.645,1)
+    b.ops.object.light_add(type='SUN',location=(-4,-5,7))
+    sun=b.context.object
+    sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
+    sun.data.energy=1.55
+    sun.data.angle=.44
+    scene.render.engine='CYCLES'
+    scene.cycles.samples=4
+    scene.cycles.max_bounces=2
+    scene.cycles.use_denoising=True
+    scene.view_settings.view_transform='Standard'
+    scene.render.resolution_x=2100
+    scene.render.resolution_y=990
+    scene.render.filepath=str(root/'outputs/guests.png')
+    b.ops.render.render(write_still=True)
+
+
+
+extends Node
+
+signal landed(point: Vector3, yaw: float, size: float)
+
+var stride := 1.46
+var phase := 0.0
+var weight := 0.0
+var species: String
+var torso := Node3D.new()
+var feet: Array[Node3D] = []
+var rest: Array[Vector3] = []
+var arms: Array[Node3D] = []
+var cane: Node3D
+var grip: Node3D
+var breath := 0.0
+
+func bind(actor: Node3D, kind: String) -> void:
+	name = "Walk"
+	actor.add_child(self)
+	species = kind
+	breath = float(actor.get_instance_id()%100)*0.0628
+	stride = {"turtle":1.14, "penguin":1.23, "chick":1.26, "duck":1.26, "hen":1.26, "raccoon":1.62}.get(kind,1.46)
+	torso.name = "Torso"
+	actor.add_child(torso)
+	torso.position.y = 0.58
+	for node in actor.get_children():
+		if node == self or node == torso: continue
+		match node.name:
+			&"Left", &"Right":
+				feet.append(node)
+				rest.append(node.position)
+			&"Cane": cane = node
+			&"Grip": grip = node
+			&"ArmL", &"ArmR":
+				var shoulder := Node3D.new()
+				torso.add_child(shoulder)
+				shoulder.position = Vector3(node.position.x,0.44,0.03)
+				node.reparent(shoulder,true)
+				arms.append(shoulder)
+			_: node.reparent(torso,true)
+
+# A planted foot travels backwards in local space at the exact forward speed.
+func step_at(t: float, stance: float) -> Vector2:
+	var half := stride * stance * 0.5
+	if t < stance: return Vector2(half - stride*t,0)
+	var u := (t-stance)/(1.0-stance)
+	return Vector2(lerpf(-half,half,smoothstep(0,1,u)),sin(PI*u)**2)
+
+func advance(distance: float, dt: float, sit := 0.0, seconds := 0.0) -> void:
+	var previous := phase
+	if distance > 0.00001:
+		# Each half stride starts a new stance. Interpolate across long frames.
+		var actor: Node3D = get_parent()
+		var end := previous + distance / stride
+		if actor.is_visible_in_tree() and distance < 5.0:
+			for k in range(floori(previous*2)+1, floori(end*2)+1):
+				var j := k % 2
+				if j >= feet.size(): continue
+				var offset := rest[j]
+				# The courier mesh has its boots baked relative to the body origin.
+				if is_zero_approx(offset.x):
+					offset.x = -0.29 if feet[j].name == &"Left" else 0.29
+				offset.z += stride * (0.265 - (end - k*0.5))
+				landed.emit(actor.to_global(offset), actor.rotation.y, actor.scale.x)
+		phase = fposmod(phase+distance/stride,1.0)
+		weight = move_toward(weight,1.0,dt*10)
+	else:
+		weight = move_toward(weight,0.0,dt*7)
+	var sway := sin(TAU*phase)*weight
+	var rise := sway*sway
+	var waddling := species in ["penguin","chick","duck","hen"]
+	torso.position.x = (-0.083 if waddling else -0.04)*sway
+	breath = fmod(breath+dt*2.65,TAU)
+	var idle := (1.0-weight)*(1.0-sit)
+	torso.position.y = 0.58 + rise*(0.027 if cane else 0.051) + idle*0.019*sin(breath)
+	torso.rotation.z = sway*(0.084 if waddling else 0.033)
+	torso.rotation.y = cos(TAU*phase)*weight*0.047 + idle*0.045*sin(breath*0.5)
+	torso.rotation.x = (0.044 if cane else 0.019)*weight
+	for j in feet.size():
+		var step := step_at(fposmod(phase+j*0.5,1),0.53)
+		var lift := step.y*(0.105 if cane else 0.166)
+		feet[j].position = rest[j]+Vector3(0,lift,step.x)*weight
+		if species != "raccoon":
+			feet[j].rotation.x = -step.y*step.x*weight*1.2
+	for j in arms.size():
+		var amount := 0.07 if j==1 and species in ["bear","penguin"] else 0.39
+		arms[j].rotation.x = cos(TAU*phase)*weight*amount*(1 if j==0 else -1)
+	if cane:
+		var step := step_at(phase,0.61)
+		var z := step.x*weight
+True
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg 'origins' tools/build_guests.py -A3; & 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 8 --factory-startup  --python-expr \"import bpy as b,glob,os;[(setattr(im,'filepath_raw',os.path.abspath('outputs/'+k+'.png')),setattr(im,'file_format','PNG'),im.scale(760,int(im.size[1]*760/im.size[0])),im.save()) for k in ['mole','seagull','mailbox_barrier','worktruck'] for im in [b.data.images.load(os.path.abspath('art/ref3d/'+k+'.webp'))]]\"" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 3018ms:
+origins={'Body':(0,0,0),'ArmL':(-.611,-.099,.692),'Left':(-.269,-.057,.173),
+         'ArmR':(.611,-.099,.692),'Right':(.269,-.057,.173),'Tail':(0,0,0)}
+def bird():
+    global group, W, D
+--
+    parts={k:([],[],[]) for k in origins if k!='Tail' or kind!='gibbon'}
+    group='Body'
+    if 'animals4' in sys.argv:
+        animals4.build(kind,select_part,grid,ball,tube,patch)
+--
+        origin=Vector(origins[name])
+        me.from_pydata([Vector(v)-origin for v in verts],[],faces)
+        mats=list(dict.fromkeys(colors))
+        for c in mats: me.materials.append(material(c))
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<string>", line 1, in <listcomp>
+ZeroDivisionError: division by zero
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 8 --factory-startup  --python-expr \"import bpy as b,os;[(im.scale(760,int(im.size[1]*760/im.size[0])),im.save(filepath=os.path.abspath('outputs/'+k+'.png'))) for k in ['mole','seagull','mailbox_barrier','worktruck'] for im in [b.data.images.load(os.path.abspath('art/ref3d/'+k+'.webp'))]]\"; Test-Path 'C:/Users/jjh45/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1374ms:
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+True
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Users/jjh45/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'  -c \"import json,struct,pathlib
+for n in ['duck','bear','merchant_eagle','delivery_van','scarlet_gt']:
+ d=pathlib.Path('shop3d/models/'+n+'.glb').read_bytes();g=json.loads(d[20:20+struct.unpack_from('<I',d,12)[0]]);print(n,[(o['name'],o.get('translation')) for o in g['nodes']][:12])
+ for i in range(3):
+  v=[a[k][i]+o.get('translation',[0]*3)[i] for o in g['nodes'] if 'mesh' in o for p in g['meshes'][o['mesh']]['primitives'] for a in [g['accessors'][p['attributes']['POSITION']]] for k in ('min','max')];print(round(min(v),3),round(max(v),3))\"; git status --short | Select-Object -First 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 387ms:
+duck [('Body', None), ('ArmL', [-0.6110000014305115, 0.6919999718666077, 0.0989999994635582]), ('Left', [-0.26899999380111694, 0.17299999296665192, 0.05700000002980232]), ('ArmR', [0.6110000014305115, 0.6919999718666077, 0.0989999994635582]), ('Right', [0.26899999380111694, 0.17299999296665192, 0.05700000002980232]), ('Tail', None)]
+-1.09 1.09
+0.001 2.932
+-0.975 1.287
+bear [('Body', None), ('ArmL', [-0.6110000014305115, 0.6919999718666077, 0.0989999994635582]), ('Left', [-0.27399998903274536, 0.1809999942779541, 0.05299999937415123]), ('ArmR', [0.6110000014305115, 0.6919999718666077, 0.0989999994635582]), ('Right', [0.27399998903274536, 0.1809999942779541, 0.05299999937415123])]
+-1.611 1.611
+-0.819 2.89
+-0.947 1.099
+merchant_eagle [('Body', None), ('Left', [-0.3100000023841858, 0.18000000715255737, 0.10499999672174454]), ('ArmL', [-0.6600000262260437, 0.8399999737739563, 0]), ('Right', [0.3100000023841858, 0.18000000715255737, 0.10499999672174454]), ('ArmR', [0.6600000262260437, 0.8399999737739563, 0])]
+-0.831 0.885
+-0.0 2.61
+-0.813 1.025
+delivery_van [('delivery_van', None)]
+-3.375 3.616
+-0.256 3.767
+-2.026 2.026
+scarlet_gt [('Body', None), ('Wheel0R', [-2.559999942779541, 0.7369999885559082, 1.5219999551773071]), ('Wheel5R', [2.5250000953674316, 0.7369999885559082, 1.5219999551773071]), ('Door', [0.9800000190734863, 1.2200000286102295, -1.5099999904632568]), ('Wheel0L', [-2.559999942779541, 0.7369999885559082, -1.5219999551773071]), ('Wheel5L', [2.5250000953674316, 0.7369999885559082, -1.5219999551773071])]
+-3.786 3.761
+0.0 2.313
+-2.035 2.035
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M ../ai-office/status.json
+ M shop3d/decor.gd
+ M shop3d/merchant.gd
+?? ../ai-office/img/1797327536518_mole.webp
+?? ../ai-office/img/1797327536581_seagull.webp
+?? ../ai-office/img/1797327536633_mailbox_barrier.webp
+?? ../ai-office/img/1797327536683_worktruck.webp
+?? ../ai-office/q/codex_kakao.log
+?? ../ai-office/q/codex_kakao.txt
+?? ../ai-office/q/codex_kakao_a.txt
+?? ../ai-office/q/codex_moles.log
+
+codex
+참고 그림 네 장을 모두 확인했습니다. 두더지의 반사띠 조끼, 갈매기의 파란 넥타이와 초록 가방, 우편함 밑의 풀꽃까지 반영하겠습니다. 두 캐릭터는 기존 오리 손님과 같은 여섯 노드와 관절 위치를 쓰고, 삽과 편지는 따로 붙일 수 있게 분리하겠습니다.
+codex
+두 캐릭터의 기본 형태와 소품을 만들었습니다. 삽과 망치는 손잡이 끝에서 위쪽으로 뻗도록 맞추고, 덤프트럭은 기존 배달차의 길이 약 7보다 조금 긴 8 정도로 만들고 있습니다.
+codex
+열 개 모델을 모두 구성했습니다. 이제 저장한 파일을 블렌더에서 다시 열어 크기와 노드, 등화 재질 이름을 검사하고, 한 장에 모아 렌더한 뒤 참고 그림과 대조하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import os,bmesh
+from mathutils import Matrix
+from pathlib import Path
+root=Path.cwd()
+src=(root/'tools/build_guests.py').read_text(encoding='utf-8-sig')
+exec(src[:src.index(\"birds = 'birds'\")].replace('Path(__file__).resolve().parents[1]','Path.cwd()'))
+out=folder/'works'
+out.mkdir(exist_ok=True)
+names=[]
+def start(k,actor=False):
+ global group,parts,org
+ names.append(k)
+ org=origins if actor else {k:(0,0,0)}
+ parts={k:([],[],[]) for k in org}
+ group=next(iter(parts))
+def finish():
+ for name,(vs,fs,cs) in parts.items():
+  me=b.data.meshes.new(name)
+  p=Vector(org[name])
+  me.from_pydata([Vector(v)-p for v in vs],[],fs)
+  mats=list(dict.fromkeys(cs))
+  for c in mats:me.materials.append(material(c))
+  for f,c in zip(me.polygons,cs):
+   f.material_index=mats.index(c)
+   f.use_smooth=len(f.vertices)<=4 and f.area<.018
+  me.update()
+  o=b.data.objects.new(name,me);o.location=p;b.context.collection.objects.link(o)
+ b.ops.export_scene.gltf(filepath=str(out/(names[-1]+'.glb')),export_format='GLB',export_animations=False,export_texcoords=False)
+ for o in list(b.data.objects):b.data.objects.remove(o,do_unlink=True)
+def poly(c,pts,fs,r=0):
+ bm=bmesh.new()
+ vv=[bm.verts.new((x,-y,z)) for x,y,z in pts]
+ for f in fs:bm.faces.new([vv[j] for j in f])
+ bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+ if r:bmesh.ops.bevel(bm,geom=list(bm.edges)+list(bm.verts),offset=r,segments=3,affect='EDGES',clamp_overlap=True)
+ v,f,co=parts[group];i=len(v);bm.verts.index_update()
+ v.extend(tuple(a.co) for a in bm.verts)
+ for a in bm.faces:f.append(tuple(j.index+i for j in a.verts));co.append(c)
+ bm.free()
+def prism(c,path,y,d,r=0,axis=1):
+ n=len(path)
+ poly(c,[(x,t,z) if axis==1 else (t,x,z) if axis==0 else (x,z,t) for t in (y-d/2,y+d/2) for x,z in path],[list(range(n)),list(range(n,2*n))]+[(j,(j+1)%n,(j+1)%n+n,j+n) for j in range(n)],r)
+def box(c,x,y,z,w,d,h,r=.01,ang=0):
+ prism(c,[(x+i*cos(ang)-j*sin(ang),z+i*sin(ang)+j*cos(ang)) for i,j in [(-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2)]],y,d,r)
+def rod(c,a,d,r,n=16):
+ tube(c,[a,a,d,d],[0,r,r,0],n)
+def rings(c,rows,n=32):
+ grid(c,n,len(rows)-1,lambda u,v:(lambda z,w,d,y=0:(w*sin(tau*u),d*cos(tau*u)+y,z))(*rows[round(v*(len(rows)-1))]),poles=True)
+def arc(w,h,z):
+ return [(-w,0),(w,0)]+[(w*cos(i*pi/20),z+h*sin(i*pi/20)) for i in range(21)]
+def line(c,p,r):
+ tube(c,p,r)
+ for a in [p[0],p[-1]]:ball(c,*a,r,n=10)
+white='FFFEF6';blue='334C76';yellow='FFCE39';pink='E78A8B';brown='966F60';cream='FFDFBF'
+for birdie in (False,True):
+ start('Seagull' if birdie else 'Mole',True)
+ skin=white if birdie else brown
+ ball(skin,0,0,1.905,.682 if birdie else .704,.69,.578,n=32)
+ ball(skin,0,0,.916,.701,.629,.706,n=32)
+ for s in signs:
+  x=s*.34
+  ball('211B1B',x,.595,2.015,.081 if birdie else .066,.052,.101 if birdie else .083,n=20,yaw=s*.45)
+  ball(white,x-.018,.646,2.049,.018,n=10)
+  ball('FFE1D5' if birdie else 'BB8274',s*.468,.497,1.858,.097,.023,.049,yaw=s*.72)
+ if not birdie:
+  ball('B98C77',0,.123,.92,.585,.536,.639,n=28)
+  ball('C99886',0,.64,1.836,.29,.244,.237,n=24)
+  ball(pink,0,.869,1.91,.125,.093,.092,n=20)
+  for s in signs:ball('BA6062',s*.042,.953,1.912,.014,.009,.019)
+  line('734536',[(i*.02,.64+.244*sqrt(1-(i*.02/.29)**2-((-.139+.00044*i*i)/.237)**2),1.697+.00044*i*i) for i in range(-10,11)],.009)
+  rings(yellow,[(2.25,0,0),(2.25,.712,.712),(2.31,.714,.722),(2.47,.69,.694),(2.61,.625,.63),(2.745,.504,.51),(2.84,.35,.35),(2.899,.18,.18),(2.914,0,0)])
+  ball('FFCB31',0,.074,2.276,.744,.845,.068,n=32)
+  for s in signs:
+   line('FFD64B',[(s*.34,.656*cos(i*pi/20),2.285+.555*sin(i*pi/20)) for i in range(21)],.036)
+  rod('534942',(0,.59,2.56),(0,.804,2.56),.191,24)
+  rod('77685B',(0,.78,2.56),(0,.832,2.56),.178,24)
+  ball('FFF7C2',0,.83,2.56,.144,.033,.144,n=24)
+  def vest(u,v,off=0):
+   t=.363+u*(tau-.726);z=.627+.907*v
+   t+=max(0,v-.65)*.93*(1-2*u)
+   r=sqrt(1-((z-.91)/.837)**2)+off
+   return .768*sin(t)*r,.745*cos(t)*r,z
+  grid('FF823B',64,20,vest,False)
+  grid('FFE982',64,2,lambda u,v:vest(u,.2+v*.105,.009),False)
+  for s in signs:
+   grid('FFF197',4,16,lambda u,v:vest((.053+.027*u-.032*max(0,(v-.56)/.44)) if s<0 else 1-(.053+.027*u-.032*max(0,(v-.56)/.44)),.296+.665*v,.014),False)
+   line('F97437',[vest(int(s>0),j/18) for j in range(19)],.024)
+  line('FF823B',[vest(i/56,0) for i in range(57)],.019)
+ else:
+  rings(blue,[(2.277,0,0),(2.29,.565,.592),(2.406,.593,.625),(2.505,.686,.708),(2.605,.66,.687),(2.723,.533,.58),(2.837,.286,.32),(2.897,0,0)],24)
+  rings('283B5C',[(2.28,0,0),(2.28,.576,.606),(2.403,.608,.635),(2.41,0,0)])
+  ball(blue,0,.505,2.326,.556,.398,.052,n=24)
+  prism('FFD168',[(-.121,2.705),(0,2.74),(.121,2.705),(.099,2.565),(0,2.504),(-.099,2.565)],.678,.084,.025)
+  for s in signs:ball('FAD375',s*.554,.256,2.345,.046)
+  ball('F6A133',0,.778,1.793,.236,.312,.106,n=16)
+  ball('FFCE3E',0,.825,1.872,.273,.342,.128,n=16)
+  ball('FFCE3E',0,.729,1.924,.146,.193,.131)
+  for s in signs:
+   prism('FFFCF1',[(s*x,z) for x,z in [(0,1.392),(.485,1.486),(.458,1.348),(.169,1.226)]],.435,.19,.029)
+  prism(blue,[(-.06,1.315),(.06,1.315),(.113,.977),(0,.88),(-.113,.977)],.606,.093,.026)
+  ball('426097',0,.58,1.319,.114,.093,.089)
+  bag='55845C'
+  box(bag,.669,.045,.683,.548,.835,.496,.113)
+  box('6A9867',.756,.042,.792,.411,.864,.268,.076)
+  for i in (0,1):
+   box('F4BB59',.816+.15*i,.477-.405*i,.714,.096,.043 if not i else .123,.119,.012)
+  def strap(u,v):
+   t=-1.33+v*2.48;z=1.434-.73*v+.057*(2*u-1)
+   r=sqrt(1-((z-.916)/.771)**2)
+   return .773*r*sin(t),.704*r*cos(t),z
+  grid(bag,3,36,strap,False)
+  line(bag,[strap(.5,i/36) for i in range(37)],.05)
+  line(bag,[(-.57,-.13,1.433),(-.46,-.406,1.326),(0,-.648,1.09),(.452,-.499,.908),(.714,-.33,.87)],.055)
+ for s in signs:
+  group='ArmL' if s<0 else 'ArmR'
+  if birdie:
+   ball('CBCCD0',s*.775,.045,1.097,.182,.298,.434,-s*.532,n=20)
+   for j in range(-1,2):
+    ball('81838B',s*.932,.028+j*.137,.893+.061*j,.128,.127,.262,-s*.55)
+    ball('C6C8CC',s*.839,.05+j*.142,1.057+.053*j,.143,.121,.243,-s*.55)
+  else:
+   ball(brown,s*.793,.07,1.135,.163,.211,.407,-s*.492,n=20)
+   ball('C59281',s*.945,.16,.849,.142,.185,.161)
+   for j in range(-1,2):
+    x=s*(.938+.087*j);y=.29-.043*j*j
+    tube(cream,[(x,y,.828),(x,y,.743),(x-.018*s,y+.034,.661)],[.048,.046,.006])
+  group='Left' if s<0 else 'Right'
+  x=s*(.299 if birdie else .365)
+  if birdie:
+   rod('F29A32',(x,0,.089),(x,0,.376),.064)
+   ball('FFA832',x,.074,.079,.143,.18,.079)
+   for j in range(-1,2):ball('FFAD33',x+.099*j,.196,.055,.071,.157,.055,yaw=j*.44)
+  else:
+   ball(brown,x,0,.32,.239,.304,.282)
+   ball('C7917D',x,.126,.081,.198,.234,.081)
+   for j in range(-1,2):ball(cream,x+.097*j,.311-.025*abs(j),.052,.051,.113,.05,yaw=j*.25)
+ group='Tail'
+ if birdie:
+  for j in range(-1,2):
+   ball('96979D',j*.135,-.977,.834,.094,.188,.072,yaw=-j*.21)
+   ball(white,j*.117,-.696,.743,.135,.314,.133,yaw=-j*.21)
+ else:tube(brown,[(0,-.41,.592),(0,-.69,.463),(0,-.901,.421),(0,-1,.449)],[.12,.091,.064,.006])
+ finish()
+wood='A97148';metal='858588';dark='50484A';red='DA5350'
+start('MoleShovel')
+line('89583A',[(0,0,.164),(-.104,0,.046),(-.094,0,.025),(.094,0,.025),(.104,0,.046),(0,0,.164)],.025)
+rod(wood,(0,0,.144),(0,0,.694),.039)
+rod(metal,(0,0,.547),(0,0,.712),.052)
+prism('AFB3B7',[(-.181,.655),(.181,.655),(.179,.844),(.138,.932),(.071,.981),(0,.998),(-.071,.981),(-.138,.932),(-.179,.844)],0,.056,.019)
+ball(metal,0,.029,.727,.05,.024,.121)
+finish()
+start('MoleHammer')
+rod(wood,(0,0,0),(0,0,.72),.055)
+rod('724738',(0,0,0),(0,0,.282),.069)
+box('64606A',0,0,.693,.479,.197,.205,.033)
+for s in signs:box('92919A',s*.237,0,.693,.083,.22,.237,.024)
+finish()
+start('Letter')
+box('FFF3DA',0,0,0,.555,.068,.366,.022)
+prism('DDC7A8',[(-.269,.157),(0,-.04),(.269,.157)],.036,.012,.005)
+prism('FFFAE7',[(-.266,.176),(0,-.013),(.266,.176)],.047,.019,.009)
+prism(red,[(-.068,.01),(-.058,.045),(-.027,.055),(0,.036),(.027,.055),(.058,.045),(.068,.01),(0,-.064)],.067,.026,.009)
+finish()
+start('Cone')
+orange='FF8839'
+box(orange,0,0,.062,.831,.831,.124,.049)
+rings(lambda u,v:white if int(9*v) in (3,5) else orange,[(z,r,r) for z,r in [( .09,0),(.09,.32),(.162,.291),(.323,.252),(.473,.215),(.645,.174),(.783,.14),(.961,.096),(.982,.081),(.982,0)]],20)
+finish()
+start('Barrier')
+for s in signs:
+ for j in signs:
+  prism('A17B5C',[(j*x,z) for x,z in [(.285,0),(.515,0),(.105,1.905),(-.103,1.905)]],s*.993,.224,.021,0)
+ for z,h,y in [(1.512,.449,.29),(.562,.327,.494)]:
+  box('E7AE46',0,s*y,z,2.55,.154,h,.017)
+  for i in range(5):
+   x=-1.265+i*.527
+   prism('514446',[(x,z-h/2),(x+.226,z-h/2),(x+.226+h*.61,z+h/2),(x+h*.61,z+h/2)],s*(y+.077),.009)
+  for i in signs:
+   for dz in signs:ball('92877D',i*.993,s*(y+.092),z+dz*h*.301,.025,.013,.025)
+finish()
+start('Bricks')
+brick=['CC694B','E98C68','DA7958']
+for j in range(3):
+ for i in range(3-j):
+  for k in range(2 if j<2 else 1):
+   box(brick[(j+i+k)%3],(i-(2-j)/2)*.278,.244*(2*k-1) if j<2 else 0,.119+j*.238,.274,.477,.238,.026)
+box(brick[1],.587,.21,.119,.27,.475,.238,.024)
+finish()
+start('Mailbox')
+post='96603D';ivory='FFE8C7'
+box(post,0,0,.677,.281,.281,1.354,.02)
+for s in signs:box(wood,0,s*.274,1.159,.177,.194,.45,.015) if False else prism(wood,[(s*x,z) for x,z in [(0,.755),(.552,1.356),(.345,1.356),(0,.995)]],0,.174,.012,0)
+box('CAA477',0,0,1.354,.88,1.4,.091,.013)
+def dome(c,w,h,z,y,d,r=.008,base=1.393):
+ prism(c,[(x,base+t) for x,t in arc(w,h,z-base)],y,d,r)
+dome(ivory,.454,.445,1.99,0,1.409)
+for y in (-.698,.698):
+ dome('BD4545',.562,.559,1.989,y,.105,.012,1.973)
+dome('E76965',.534,.533,1.99,0,1.327,.009,1.972)
+dome('936644',.358,.355,1.976,.71,.032,.005,1.484)
+dome('FFEACB',.345,.341,1.976,.735,.048,.007,1.498)
+box('CC9950',0,.777,2.006,.418,.047,.124,.014)
+box('492E23',0,.805,2.006,.341,.016,.063,.006)
+for z in (1.604,1.902):box('D1A156',-.344,.758,z,.075,.074,.134,.012)
+ball('E7AE54',.264,.789,1.803,.055)
+rod('B6443C',(.522,.114,1.87),(.522,.114,2.846),.042)
+prism(red,[(.114,2.821),(-.292,2.821),(-.203,2.71),(-.292,2.588),(.114,2.588)],.522,.04,.006,0)
+ball('A4BD66',0,0,.032,.597,.583,.032)
+for i in range(12):
+ t=tau*i/12;x=.369*sin(t);y=.359*cos(t)
+ for j in range(-1,2):
+  ball(['738F40','8FB251','AEC964'][(i+j)%3],x+j*.072,y,.136,.046,.044,.144+.044*sin(8*t),j*.54+.24*sin(t))
+ if i%3==1:
+  for j in range(5):ball('FFEAD2',x+.054*sin(j*tau/5),y+.049,.227+.054*cos(j*tau/5),.037,n=8)
+  ball('FFB646',x,y+.078,.227,.033,n=8)
+finish()
+start('WorkTruck')
+cab='FFD25B';bed='F7B83F';trim='FFCC50';rubber='373438';steel='999798';glass='A2C0C8';shadow='594842'
+box(rubber,0,0,1.325,7.24,2.857,.69,.125)
+box(cab,2.08,0,1.88,3.36,3.235,1.29,.161)
+box(cab,1.72,0,2.474,2.653,3.222,1.132,.116)
+prism(cab,[(.411,2.41),(3.15,2.41),(2.524,4.18),(2.404,4.337),(.51,4.337)],0,3.224,.125)
+box(cab,1.493,0,4.28,2.2,3.313,.233,.113)
+box(steel,3.701,0,.994,.492,3.597,.493,.116)
+box(dark,-3.653,0,1.085,.39,3.284,.482,.076)
+box('797479',3.782,0,1.829,.146,1.523,.994,.071)
+box('36313A',3.862,0,1.829,.039,1.38,.867,.019)
+for j in range(4):box('B3AB9F',3.894,0,1.506+j*.214,.054,1.363,.082,.021)
+for k,c in [(0,'625559'),(1,glass)]:
+ box(c,2.815+.041*k,0,3.374,.092,2.91-.148*k,1.562-.129*k,.045,.34)
+for s in signs:
+ for k,c in [(0,shadow),(1,glass)]:
+  prism(c,[(.707+k*.067,2.734+k*.063),(2.899-k*.092,2.734+k*.063),(2.404-k*.053,4.095-k*.059),(.707+k*.067,4.095-k*.059)],s*(1.612+k*.033),.058,.027)
+ box('BFD9DC',2.12,s*1.68,3.418,.12,.014,1.183,.006,.34)
+ box('BFD9DC',2.888,s*.941,3.393,.022,.148,1.263,.01,.34)
+ box(steel,1.024,s*1.65,2.501,.459,.071,.128,.034)
+ rod(steel,(2.77,s*1.581,2.705),(2.587,s*1.966,3.132),.056)
+ box('79757A',2.581,s*1.969,3.171,.191,.319,.589,.082)
+ for j in range(5):
+  x=.473+j*.575
+  prism('EC8A33',[(x,1.954),(x+.322,1.954),(x+.66,2.296),(x+.337,2.296)],s*1.62,.03,.006)
+ rod('6F6661',(3.694,s*1.143,1.992),(3.827,s*1.143,1.992),.36,24)
+ ball('fffdee',3.828,s*1.143,1.992,.1,.289,.289,n=24)
+ box('F68932',3.785,s*1.143,1.452,.095,.405,.19,.044)
+ box('ff4635',-3.859,s*1.251,1.122,.072,.572,.277,.035)
+ box(steel,-.184,s*1.438,1.122,1.007,.597,.825,.117)
+ for x in (-.489,.132):box('6E6966',x,s*1.45,1.122,.082,.617,.839,.034)
+ for x in (-2.422,2.278):
+  rod(rubber,(x,s*1.055,.933),(x,s*1.817,.933),.933,32)
+  for rr,yy,c in [(.838,1.841,'413D40'),(.544,1.866,'696766'),(.465,1.899,'ADA9A3'),(.312,1.934,'827F7D'),(.19,1.969,'A19C92')]:
+   rod(c,(x,s*(yy-.049),.933),(x,s*yy,.933),rr,24)
+  for j in range(6):ball('D1CBC2',x+.38*sin(j*tau/6),s*1.912,.933+.38*cos(j*tau/6),.041,n=8)
+  prism(trim,[(x+i,z) for i,z in [(-1.25,1.276),(-.767,2.019),(.767,2.019),(1.25,1.276),(1.113,1.276),(.66,1.853),(-.66,1.853),(-1.113,1.276)]],s*1.659,.47,.038)
+rod('5D5555',(1.751,0,4.352),(1.751,0,4.537),.433,24)
+ball('FF8B1F',1.751,0,4.601,.352,.352,.408,n=20)
+rod('FF9926',(1.751,0,4.529),(1.751,0,4.854),.342,20)
+box(bed,-1.574,0,1.987,3.337,3.421,.261,.041)
+for s in signs:
+ prism(bed,[(-3.038,1.947),(.155,1.947),(.356,3.74),(-3.693,3.74),(-3.971,2.885)],s*1.635,.222,.041)
+ box(trim,-1.675,s*1.659,3.751,4.205,.337,.265,.042)
+ box(trim,-1.451,s*1.654,2.061,3.258,.316,.238,.036)
+ for j in range(5):box(trim,.088-j*.881,s*1.761,2.904 if j<4 else 3.277,.174,.144,1.534 if j<4 else .849,.029,.116)
+ box(trim,-3.461,s*1.765,2.509,1.281,.163,.187,.029,-.756)
+box(bed,-3.785,0,3.267,.212,3.332,1.048,.045,-.291)
+box(bed,-3.446,0,2.47,1.238,3.284,.147,.034,-.761)
+prism(trim,[(.036,2.115),(.406,5.057),(1.227,5.057),(1.227,4.844),(.64,4.844),(.274,2.115)],0,3.628,.053)
+ball('966044',-1.822,0,3.542,1.842,1.598,.962,n=12)
+for i in range(19):
+ t=i*2.4
+ ball(['94634B','764932','805139','A46F4B'][i%4],-1.791+1.276*sin(t),1.061*cos(t),3.826+.21*sin(i*7),.48,.46,.418,n=8)
+for i,x in enumerate([-.696,-2.655,-1.552]):
+ box('C28D57',x,.881-i*.896,4.323,.47,.572,1.627,.036,[.68,-.45,.126][i])
+for j in range(3):box(brick[j],-2.714+j*.393,1.317,3.965+.153*(j%2),.676,.375,.308,.022,.31-j*.34)
+finish()
+scene=b.context.scene
+for k in names:
+ data=(out/(k+'.glb')).read_bytes()
+ g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+ assert [o['name'] for o in g['nodes']]==(list(origins) if k in ['Mole','Seagull'] else [k])
+ if k=='WorkTruck':assert {'fffdee','ff4635'}<={m['name'] for m in g['materials']}
+ b.ops.import_scene.gltf(filepath=str(out/(k+'.glb')))
+ objects=list(b.context.selected_objects)
+ b.context.view_layer.update()
+ ps=[o.matrix_world@Vector(p) for o in objects for p in o.bound_box]
+ print('SIZE',k,[round(max(p[i] for p in ps)-min(p[i] for p in ps),3) for i in [0,2,1]],min(p.z for p in ps),flush=True)
+ for x,z,a,scale in dict(Mole=[(-6.35,1.16,0,1.23),(-3.53,1.16,-1.571,1.23)],Seagull=[(-.78,1.16,0,1.23),(2.25,1.16,-1.571,1.23)],Mailbox=[(5.685,.928,-.68,1.32)],WorkTruck=[(-3.77,-4.106,-2.259,.888)],Cone=[(.826,-4.639,0,1.73),(5.91,-4.434,-.35,1.5)],Barrier=[(3.068,-3.913,-.27,1.489)],Bricks=[(4.359,-4.877,-.49,1.65)],MoleShovel=[(.425,-1.157,-.3,1.64)],MoleHammer=[(1.423,-1.157,.29,1.64)],Letter=[(6,-.677,-.209,3.06)])[k]:
+  for o in objects:
+   copy=o.copy()
+   scene.collection.objects.link(copy)
+   copy.matrix_world=Matrix.Translation((x,z/sin(.199),0))@Matrix.Rotation(a,4,'Z')@Matrix.Scale(scale,4)@o.matrix_world
+ for o in objects:b.data.objects.remove(o,do_unlink=True)
+b.ops.mesh.primitive_plane_add(size=240,location=(0,0,-.004))
+b.context.object.data.materials.append(material('EEF2F5'))
+b.ops.object.camera_add(location=(0,-81*cos(.199),81*sin(.199)))
+cam=b.context.object
+cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
+cam.data.type='ORTHO';cam.data.ortho_scale=16.1
+scene.camera=cam
+scene.world=b.data.worlds.new('studio');scene.world.use_nodes=True
+scene.world.node_tree.nodes.get(\"Background\").inputs[0].default_value=(.798,.81,.854,1)
+b.ops.object.light_add(type='SUN',location=(-4,-5,8))
+sun=b.context.object;sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
+sun.data.energy=1.74;sun.data.angle=.61
+scene.render.engine='CYCLES';scene.cycles.samples=5;scene.cycles.max_bounces=2
+scene.cycles.use_denoising=True;scene.view_settings.view_transform='Standard'
+scene.render.resolution_x=2240;scene.render.resolution_y=1540
+scene.render.resolution_percentage=50
+scene.render.filepath=str(root/'outputs/moles_models.png')
+b.ops.render.render(write_still=True)
+
+'@ | Set-Content -Encoding UTF8 outputs/draft_works.py; & 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 8 --factory-startup  -P outputs/draft_works.py 2>&1 | Select-String 'SIZE |Error|Traceback|line [0-9]|Saved:|Time: .*Rendering|Blender quit' " in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 6168ms:
+
+Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppData\\Roaming\\Blender Fo
+undation\\Blender\\5.0\\extensions\\.cache').
+SIZE Mole [2.174, 2.914, 1.964] 0.0
+SIZE Seagull [2.212, 2.897, 2.332] 0.0
+SIZE MoleShovel [0.362, 0.992, 0.105] 0.0013561956584453583
+SIZE MoleHammer [0.557, 0.812, 0.22] 0.0
+SIZE Letter [0.555, 0.366, 0.114] -0.18299999833106995
+SIZE Cone [0.831, 0.982, 0.831] 0.0
+SIZE Barrier [2.618, 1.905, 1.198] 0.0
+SIZE Bricks [1.137, 0.714, 0.965] 0.0
+SIZE Mailbox [1.194, 2.891, 1.595] -0.044795531779527664
+SIZE WorkTruck [7.971, 4.643, 4.257] 0.5120000243186951
+00:05.672  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\moles_m
+odels.png'
+Blender quit
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import os,bmesh
+from mathutils import Matrix
+from pathlib import Path
+root=Path.cwd()
+src=(root/'tools/build_guests.py').read_text(encoding='utf-8-sig')
+exec(src[:src.index(\"birds = 'birds'\")].replace('Path(__file__).resolve().parents[1]','Path.cwd()'))
+out=folder/'works'
+out.mkdir(exist_ok=True)
+names=[]
+def start(k,actor=False):
+ global group,parts,org
+ global flat
+ flat=set()
+ names.append(k)
+ org=origins if actor else {k:(0,0,0)}
+ parts={k:([],[],[]) for k in org}
+ group=next(iter(parts))
+def finish():
+ for name,(vs,fs,cs) in parts.items():
+  me=b.data.meshes.new(name)
+  p=Vector(org[name])
+  me.from_pydata([Vector(v)-p for v in vs],[],fs)
+  mats=list(dict.fromkeys(cs))
+  for c in mats:me.materials.append(material(c))
+  for f,c in zip(me.polygons,cs):
+   f.material_index=mats.index(c)
+   f.use_smooth=(name,f.vertices[0]) not in flat
+  me.update()
+  o=b.data.objects.new(name,me);o.location=p;b.context.collection.objects.link(o)
+ b.ops.export_scene.gltf(filepath=str(out/(names[-1]+'.glb')),export_format='GLB',export_animations=False,export_texcoords=False)
+ for o in list(b.data.objects):b.data.objects.remove(o,do_unlink=True)
+def poly(c,pts,fs,r=0):
+ bm=bmesh.new()
+ vv=[bm.verts.new((x,-y,z)) for x,y,z in pts]
+ for f in fs:bm.faces.new([vv[j] for j in f])
+ bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+ if r:bmesh.ops.bevel(bm,geom=list(bm.edges)+list(bm.verts),offset=r,segments=3,affect='EDGES',clamp_overlap=True)
+ v,f,co=parts[group];i=len(v);flat.add((group,i));bm.verts.index_update()
+ v.extend(tuple(a.co) for a in bm.verts);flat.update((group,j) for j in range(i,len(v)))
+ for a in bm.faces:f.append(tuple(j.index+i for j in a.verts));co.append(c)
+ bm.free()
+def prism(c,path,y,d,r=0,axis=1):
+ n=len(path)
+ poly(c,[(x,t,z) if axis==1 else (t,x,z) if axis==0 else (x,z,t) for t in (y-d/2,y+d/2) for x,z in path],[list(range(n)),list(range(n,2*n))]+[(j,(j+1)%n,(j+1)%n+n,j+n) for j in range(n)],r)
+def box(c,x,y,z,w,d,h,r=.01,ang=0):
+ prism(c,[(x+i*cos(ang)-j*sin(ang),z+i*sin(ang)+j*cos(ang)) for i,j in [(-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2)]],y,d,r)
+def rod(c,a,d,r,n=16):
+ p,q=Vector(a),Vector(d)
+ t=(q-p).normalized();u=t.orthogonal().normalized()*r;v=t.cross(u)
+ poly(c,[o+u*cos(i*tau/n)+v*sin(i*tau/n) for o in (p,q) for i in range(n)],[list(range(n)),list(range(n,2*n))]+[(j,(j+1)%n,(j+1)%n+n,j+n) for j in range(n)])
+def rings(c,rows,n=32):
+ grid(c,n,len(rows)-1,lambda u,v:(lambda z,w,d,y=0:(w*sin(tau*u),d*cos(tau*u)+y,z))(*rows[round(v*(len(rows)-1))]),poles=True)
+def arc(w,h,z):
+ return [(-w,0),(w,0)]+[(w*cos(i*pi/20),z+h*sin(i*pi/20)) for i in range(21)]
+def line(c,p,r):
+ tube(c,p,r)
+ for a in [p[0],p[-1]]:ball(c,*a,r,n=10)
+white='FFFEF6';blue='334C76';yellow='FFCE39';pink='E78A8B';brown='966F60';cream='FFDFBF'
+for birdie in (False,True):
+ start('Seagull' if birdie else 'Mole',True)
+ skin=white if birdie else brown
+ ball(skin,0,0,1.905,.682 if birdie else .704,.69,.578,n=32)
+ ball(skin,0,0,.916,.701,.629,.706,n=32)
+ for s in signs:
+  x=s*.34
+  ball('211B1B',x,.595,2.015,.081 if birdie else .066,.052,.101 if birdie else .083,n=20,yaw=s*.45)
+  ball(white,x-.018,.646,2.049,.018,n=10)
+  ball('FFE1D5' if birdie else 'BB8274',s*.468,.497,1.858,.097,.023,.049,yaw=s*.72)
+ if not birdie:
+  ball('B98C77',0,.123,.92,.585,.536,.639,n=28)
+  ball('C99886',0,.64,1.836,.29,.244,.237,n=24)
+  ball(pink,0,.869,1.91,.125,.093,.092,n=20)
+  for s in signs:ball('BA6062',s*.042,.953,1.912,.014,.009,.019)
+  line('734536',[(i*.02,.64+.244*sqrt(1-(i*.02/.29)**2-((-.139+.00044*i*i)/.237)**2),1.697+.00044*i*i) for i in range(-10,11)],.009)
+  rings(yellow,[(2.25,0,0),(2.25,.712,.712),(2.31,.714,.722),(2.47,.69,.694),(2.61,.625,.63),(2.745,.504,.51),(2.84,.35,.35),(2.899,.18,.18),(2.914,0,0)])
+  ball('FFCB31',0,.074,2.276,.744,.845,.068,n=32)
+  for s in signs:
+   line('FFD64B',[(s*.34,.656*cos(i*pi/20),2.285+.555*sin(i*pi/20)) for i in range(21)],.036)
+  rod('534942',(0,.59,2.56),(0,.804,2.56),.191,24)
+  rod('77685B',(0,.78,2.56),(0,.832,2.56),.178,24)
+  ball('FFF7C2',0,.83,2.56,.144,.033,.144,n=24)
+  def vest(u,v,off=0):
+   t=.363+u*(tau-.726);z=.627+.907*v
+   t+=max(0,v-.65)*.93*(1-2*u)
+   r=sqrt(1-((z-.91)/.837)**2)+off
+   return .768*sin(t)*r,.745*cos(t)*r,z
+  grid('FF823B',64,20,vest,False)
+  grid('FFE982',64,2,lambda u,v:vest(u,.2+v*.105,.009),False)
+  for s in signs:
+   grid('FFF197',4,16,lambda u,v:vest((.053+.027*u-.032*max(0,(v-.56)/.44)) if s<0 else 1-(.053+.027*u-.032*max(0,(v-.56)/.44)),.296+.665*v,.014),False)
+   line('F97437',[vest(int(s>0),j/18) for j in range(19)],.024)
+  line('FF823B',[vest(i/56,0) for i in range(57)],.019)
+ else:
+  rings(blue,[(2.277,0,0),(2.29,.565,.592),(2.406,.593,.625),(2.505,.686,.708),(2.605,.66,.687),(2.723,.533,.58),(2.837,.286,.32),(2.897,0,0)],24)
+  rings('283B5C',[(2.28,0,0),(2.28,.576,.606),(2.403,.608,.635),(2.41,0,0)])
+  ball(blue,0,.505,2.326,.556,.398,.052,n=24)
+  prism('FFD168',[(-.121,2.705),(0,2.74),(.121,2.705),(.099,2.565),(0,2.504),(-.099,2.565)],.678,.084,.025)
+  for s in signs:ball('FAD375',s*.554,.256,2.345,.046)
+  ball('F6A133',0,.778,1.793,.236,.312,.106,n=16)
+  ball('FFCE3E',0,.825,1.872,.273,.342,.128,n=16)
+  ball('FFCE3E',0,.729,1.924,.146,.193,.131)
+  for s in signs:
+   prism('FFFCF1',[(s*x,z) for x,z in [(0,1.392),(.485,1.486),(.458,1.348),(.169,1.226)]],.435,.19,.029)
+  prism(blue,[(-.06,1.315),(.06,1.315),(.113,.977),(0,.88),(-.113,.977)],.606,.093,.026)
+  ball('426097',0,.58,1.319,.114,.093,.089)
+  bag='55845C'
+  box(bag,.669,.045,.683,.548,.835,.496,.113)
+  box('6A9867',.756,.042,.792,.411,.864,.268,.076)
+  for i in (0,1):
+   box('F4BB59',.816+.15*i,.477-.405*i,.714,.096,.043 if not i else .123,.119,.012)
+  def strap(u,v):
+   t=-1.33+v*2.48;z=1.434-.73*v+.057*(2*u-1)
+   r=sqrt(1-((z-.916)/.743)**2)
+   return .773*r*sin(t),.68*r*cos(t),z
+  grid(bag,3,36,lambda u,v:strap(1-u,v),False)
+  line(bag,[strap(.5,i/36) for i in range(37)],.05)
+  line(bag,[(-.57,-.13,1.433),(-.46,-.406,1.326),(-.25,-.54,1.214),(0,-.626,1.09),(.296,-.576,.99),(.452,-.464,.908),(.714,-.33,.87)],.055)
+ for s in signs:
+  group='ArmL' if s<0 else 'ArmR'
+  if birdie:
+   ball('CBCCD0',s*.775,.045,1.097,.182,.298,.434,-s*.532,n=20)
+   for j in range(-1,2):
+    ball('81838B',s*.932,.028+j*.137,.893+.061*j,.128,.127,.262,-s*.55)
+    ball('C6C8CC',s*.839,.05+j*.142,1.057+.053*j,.143,.121,.243,-s*.55)
+  else:
+   ball(brown,s*.793,.07,1.135,.181,.211,.407,-s*.492,n=20)
+   ball('C59281',s*.945,.16,.849,.142,.185,.161)
+   for j in range(-1,2):
+    x=s*(.938+.087*j);y=.29-.043*j*j
+    tube(cream,[(x,y,.828),(x,y,.743),(x-.018*s,y+.034,.661)],[.048,.046,.006])
+  group='Left' if s<0 else 'Right'
+  x=s*(.299 if birdie else .365)
+  if birdie:
+   rod('F29A32',(x,0,.089),(x,0,.376),.064)
+   ball('FFA832',x,.074,.079,.143,.18,.079)
+   for j in range(-1,2):ball('FFAD33',x+.099*j,.196,.055,.071,.157,.055,yaw=j*.44)
+  else:
+   ball(brown,x,0,.32,.239,.304,.282)
+   ball('C7917D',x,.126,.081,.198,.234,.081)
+   for j in range(-1,2):ball(cream,x+.097*j,.311-.025*abs(j),.052,.051,.113,.05,yaw=j*.25)
+ group='Tail'
+ if birdie:
+  for j in range(-1,2):
+   ball('96979D',j*.135,-.977,.834,.094,.188,.072,yaw=-j*.21)
+   ball(white,j*.117,-.696,.743,.135,.314,.133,yaw=-j*.21)
+ else:tube(brown,[(0,-.41,.592),(0,-.69,.463),(0,-.901,.421),(0,-1,.449)],[.12,.091,.064,.006])
+ finish()
+wood='A97148';metal='858588';dark='50484A';red='DA5350'
+start('MoleShovel')
+line('89583A',[(0,0,.164),(-.104,0,.046),(-.094,0,.02364),(.094,0,.02364),(.104,0,.046),(0,0,.164)],.025)
+rod(wood,(0,0,.144),(0,0,.694),.039)
+rod(metal,(0,0,.547),(0,0,.712),.052)
+prism('AFB3B7',[(-.181,.655),(.181,.655),(.179,.844),(.138,.932),(.071,.981),(0,.998),(-.071,.981),(-.138,.932),(-.179,.844)],0,.056,.019)
+ball(metal,0,.029,.727,.05,.024,.121)
+finish()
+start('MoleHammer')
+rod(wood,(0,0,0),(0,0,.72),.055)
+rod('724738',(0,0,0),(0,0,.282),.069)
+box('64606A',0,0,.693,.479,.197,.205,.033)
+for s in signs:box('92919A',s*.237,0,.693,.083,.22,.237,.024)
+finish()
+start('Letter')
+box('FFF3DA',0,0,0,.555,.068,.366,.022)
+prism('DDC7A8',[(-.269,.157),(0,-.04),(.269,.157)],.036,.012,.005)
+prism('FFFAE7',[(-.266,.176),(0,-.013),(.266,.176)],.047,.019,.009)
+prism(red,[(-.068,.01),(-.058,.045),(-.027,.055),(0,.036),(.027,.055),(.058,.045),(.068,.01),(0,-.064)],.067,.026,.009)
+finish()
+start('Cone')
+orange='FF8839'
+box(orange,0,0,.062,.831,.831,.124,.049)
+rings(lambda u,v:white if int(9*v) in (3,5) else orange,[(z,r,r) for z,r in [( .09,0),(.09,.32),(.162,.291),(.323,.252),(.473,.215),(.645,.174),(.783,.14),(.961,.096),(.982,.081),(.982,0)]],20)
+finish()
+start('Barrier')
+for s in signs:
+ for j in signs:
+  prism('A17B5C',[(j*x,z) for x,z in [(.285,0),(.515,0),(.209,1.905),(.001,1.905)]],s*.993,.224,.021,0)
+ for z,h,y in [(1.512,.449,.351),(.562,.327,.494)]:
+  box('E7AE46',0,s*y,z,2.55,.154,h,.017)
+  for i in range(5):
+   x=-1.265+i*.505
+   prism('514446',[(x,z-h/2),(x+.226,z-h/2),(x+.226+h*.61,z+h/2),(x+h*.61,z+h/2)],s*(y+.077),.009)
+  for i in signs:
+   for dz in signs:ball('92877D',i*.993,s*(y+.092),z+dz*h*.301,.025,.013,.025)
+finish()
+start('Bricks')
+brick=['CC694B','E98C68','DA7958']
+for j in range(3):
+ for i in range(3-j):
+  for k in range(2 if j<2 else 1):
+   box(brick[(j+i+k)%3],(i-(2-j)/2)*.278,.244*(2*k-1) if j<2 else 0,.119+j*.238,.274,.477,.238,.026)
+box(brick[1],.587,.21,.119,.27,.475,.238,.024)
+finish()
+start('Mailbox')
+post='96603D';ivory='FFE8C7'
+box(post,0,0,.677,.281,.281,1.354,.02)
+for s in signs:box(wood,0,s*.274,1.159,.177,.194,.45,.015) if False else prism(wood,[(s*x,z) for x,z in [(0,.755),(.552,1.356),(.345,1.356),(0,.995)]],0,.174,.012,0)
+box('CAA477',0,0,1.354,.88,1.4,.091,.013)
+def dome(c,w,h,z,y,d,r=.008,base=1.393):
+ prism(c,[(x,base+t) for x,t in arc(w,h,z-base)],y,d,r)
+dome(ivory,.454,.445,1.99,0,1.409)
+for y in (-.703,.703):
+ dome('BD4545',.562,.559,1.989,y,.105,.012,1.973)
+dome('E76965',.534,.533,1.99,0,1.319,.009,1.972)
+dome('936644',.358,.355,1.976,.71,.032,.005,1.484)
+dome('FFEACB',.345,.341,1.976,.735,.048,.007,1.498)
+box('CC9950',0,.777,2.006,.418,.047,.124,.014)
+box('492E23',0,.805,2.006,.341,.016,.063,.006)
+for z in (1.604,1.902):box('D1A156',-.344,.758,z,.075,.074,.134,.012)
+ball('E7AE54',.264,.789,1.803,.055)
+rod('B6443C',(.522,.114,1.87),(.522,.114,2.846),.042)
+prism(red,[(.114,2.821),(-.292,2.821),(-.203,2.71),(-.292,2.588),(.114,2.588)],.522,.04,.006,0)
+ball('A4BD66',0,0,.032,.597,.583,.032)
+for i in range(12):
+ t=tau*i/12;x=.369*sin(t);y=.359*cos(t)
+ for j in range(-1,2):
+  ball(['738F40','8FB251','AEC964'][(i+j)%3],x+j*.072,y,.172,.046,.044,.134+.036*sin(8*t),j*.54+.24*sin(t))
+ if i%3==1:
+  for j in range(5):ball('FFEAD2',x+.054*sin(j*tau/5),y+.049,.227+.054*cos(j*tau/5),.037,n=8)
+  ball('FFB646',x,y+.078,.227,.033,n=8)
+finish()
+start('WorkTruck')
+cab='FFD25B';bed='F7B83F';trim='FFCC50';rubber='373438';steel='999798';glass='A2C0C8';shadow='594842'
+box(rubber,0,0,1.325,7.24,2.857,.69,.125)
+box(cab,2.08,0,1.88,3.36,3.235,1.29,.161)
+box(cab,1.72,0,2.474,2.653,3.222,1.132,.116)
+prism(cab,[(.411,2.41),(3.15,2.41),(2.524,4.18),(2.404,4.337),(.51,4.337)],0,3.224,.125)
+box(cab,1.493,0,4.28,2.2,3.313,.233,.113)
+box(steel,3.701,0,.994,.492,3.597,.493,.116)
+box(dark,-3.653,0,1.085,.39,3.284,.482,.076)
+box('797479',3.782,0,1.829,.146,1.523,.994,.071)
+box('36313A',3.862,0,1.829,.039,1.38,.867,.019)
+for j in range(4):box('B3AB9F',3.894,0,1.506+j*.214,.054,1.363,.082,.021)
+for k,c in [(0,'625559'),(1,glass)]:
+ box(c,2.815+.041*k,0,3.374,.092,2.91-.148*k,1.562-.129*k,.045,.34)
+for s in signs:
+ for k,c in [(0,shadow),(1,glass)]:
+  prism(c,[(.707+k*.067,2.734+k*.063),(2.899-k*.092,2.734+k*.063),(2.404-k*.053,4.095-k*.059),(.707+k*.067,4.095-k*.059)],s*(1.612+k*.033),.058,.027)
+ box('BFD9DC',2.12,s*1.68,3.418,.12,.014,1.183,.006,.34)
+ box('BFD9DC',2.888,s*.941,3.393,.022,.148,1.263,.01,.34)
+ box(steel,1.024,s*1.65,2.501,.459,.071,.128,.034)
+ rod(steel,(2.77,s*1.581,2.705),(2.587,s*1.966,3.132),.056)
+ box('79757A',2.581,s*1.969,3.171,.191,.319,.589,.082)
+ for j in range(5):
+  x=.473+j*.575
+  prism('EC8A33',[(x,1.954),(x+.322,1.954),(x+.66,2.296),(x+.337,2.296)],s*1.62,.03,.006)
+ rod('6F6661',(3.694,s*1.143,1.992),(3.827,s*1.143,1.992),.36,24)
+ ball('fffdee',3.828,s*1.143,1.992,.1,.289,.289,n=24)
+ box('F68932',3.785,s*1.143,1.452,.095,.405,.19,.044)
+ box('ff4635',-3.859,s*1.251,1.122,.072,.572,.277,.035)
+ box(steel,-.184,s*1.438,1.122,1.007,.597,.825,.117)
+ for x in (-.489,.132):box('6E6966',x,s*1.45,1.122,.082,.617,.839,.034)
+ for x in (-2.422,2.278):
+  rod(rubber,(x,s*1.055,.933),(x,s*1.817,.933),.933,32)
+  for rr,yy,c in [(.838,1.841,'413D40'),(.544,1.866,'696766'),(.465,1.899,'ADA9A3'),(.312,1.934,'827F7D'),(.19,1.969,'A19C92')]:
+   rod(c,(x,s*(yy-.049),.933),(x,s*yy,.933),rr,24)
+  for j in range(6):ball('D1CBC2',x+.38*sin(j*tau/6),s*1.912,.933+.38*cos(j*tau/6),.041,n=8)
+  prism(trim,[(x+i,z) for i,z in [(-1.25,1.276),(-.767,2.019),(.767,2.019),(1.25,1.276),(1.113,1.276),(.66,1.853),(-.66,1.853),(-1.113,1.276)]],s*1.659,.47,.038)
+rod('5D5555',(1.751,0,4.352),(1.751,0,4.537),.433,24)
+ball('FF8B1F',1.751,0,4.601,.352,.352,.408,n=20)
+rod('FF9926',(1.751,0,4.529),(1.751,0,4.854),.342,20)
+box(bed,-1.574,0,1.987,3.337,3.421,.261,.041)
+for s in signs:
+ prism(bed,[(-3.038,1.947),(.155,1.947),(.356,3.74),(-3.693,3.74),(-3.971,2.885)],s*1.635,.222,.041)
+ box(trim,-1.675,s*1.659,3.751,4.205,.337,.265,.042)
+ box(trim,-1.451,s*1.654,2.061,3.258,.316,.238,.036)
+ for j in range(5):box(trim,.088-j*.881,s*1.761,2.904 if j<4 else 3.277,.174,.144,1.534 if j<4 else .849,.029,.116)
+ box(trim,-3.461,s*1.765,2.509,1.281,.163,.187,.029,-.756)
+box(bed,-3.785,0,3.267,.212,3.332,1.048,.045,-.291)
+box(bed,-3.446,0,2.47,1.238,3.284,.147,.034,-.761)
+prism(trim,[(.036,2.115),(.406,5.057),(1.227,5.057),(1.227,4.844),(.64,4.844),(.274,2.115)],0,3.628,.053)
+ball('966044',-1.822,0,3.542,1.842,1.598,.962,n=12)
+for i in range(19):
+ t=i*2.4
+ ball(['94634B','764932','805139','A46F4B'][i%4],-1.791+1.276*sin(t),1.061*cos(t),3.826+.21*sin(i*7),.48,.46,.418,n=8)
+for i,x in enumerate([-.696,-2.655,-1.552]):
+ box('C28D57',x,.881-i*.896,4.323,.47,.572,1.627,.036,[.68,-.45,.126][i])
+for j in range(3):box(brick[j],-2.714+j*.393,1.317,3.965+.153*(j%2),.676,.375,.308,.022,.31-j*.34)
+finish()
+scene=b.context.scene
+for k in names:
+ data=(out/(k+'.glb')).read_bytes()
+ g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+ assert [o['name'] for o in g['nodes']]==(list(origins) if k in ['Mole','Seagull'] else [k])
+ if k=='WorkTruck':assert {'fffdee','ff4635'}<={m['name'] for m in g['materials']}
+ b.ops.import_scene.gltf(filepath=str(out/(k+'.glb')))
+ objects=list(b.context.selected_objects)
+ b.context.view_layer.update()
+ ps=[o.matrix_world@Vector(p) for o in objects for p in o.bound_box]
+ print('SIZE',k,[round(max(p[i] for p in ps)-min(p[i] for p in ps),3) for i in [0,2,1]],min(p.z for p in ps),flush=True)
+ for x,z,a,scale in dict(Mole=[(-6.35,1.16,0,1.23),(-3.53,1.16,-1.571,1.23)],Seagull=[(-.78,1.16,0,1.23),(2.25,1.16,-1.571,1.23)],Mailbox=[(5.685,.928,-.68,1.32)],WorkTruck=[(-3.77,-4.106,-2.259,.888)],Cone=[(.826,-4.639,0,1.73),(5.91,-4.434,-.35,1.5)],Barrier=[(3.068,-3.913,-.27,1.489)],Bricks=[(4.359,-4.877,-.49,1.65)],MoleShovel=[(.263,-.938,-.3,1.64)],MoleHammer=[(1.165,-.938,.29,1.64)],Letter=[(6,-.465,-.209,3.06)])[k]:
+  for o in objects:
+   copy=o.copy()
+   scene.collection.objects.link(copy)
+   copy.matrix_world=Matrix.Translation((x,(z-(.57 if k=='Letter' else 0))/sin(.199),.57 if k=='Letter' else 0))@Matrix.Rotation(a,4,'Z')@Matrix.Scale(scale,4)@o.matrix_world
+ for o in objects:b.data.objects.remove(o,do_unlink=True)
+b.ops.mesh.primitive_plane_add(size=240,location=(0,0,-.004))
+b.context.object.data.materials.append(material('DFE6ED'))
+b.ops.object.camera_add(location=(0,-81*cos(.199),81*sin(.199)))
+cam=b.context.object
+cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
+cam.data.type='ORTHO';cam.data.ortho_scale=16.1
+scene.camera=cam
+scene.world=b.data.worlds.new('studio');scene.world.use_nodes=True
+scene.world.node_tree.nodes.get(\"Background\").inputs[0].default_value=(.642,.656,.69,1)
+b.ops.object.light_add(type='SUN',location=(-4,-5,8))
+sun=b.context.object;sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
+sun.data.energy=1.428;sun.data.angle=.61
+scene.render.engine='CYCLES';scene.cycles.samples=5;scene.cycles.max_bounces=2
+scene.cycles.use_denoising=True;scene.view_settings.view_transform='Standard'
+scene.render.resolution_x=2240;scene.render.resolution_y=1540
+scene.render.resolution_percentage=50
+scene.render.filepath=str(root/'outputs/moles_models.png')
+b.ops.render.render(write_still=True)
+
+'@ | Set-Content -Encoding UTF8 outputs/draft_works.py; & 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 8 --factory-startup  -P outputs/draft_works.py 2>&1 | Select-String 'SIZE |Error|Traceback|line [0-9]|Saved:|Time: .*Rendering|Blender quit' " in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 4399ms:
+
+Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppData\\Roaming\\Blender Fo
+undation\\Blender\\5.0\\extensions\\.cache').
+SIZE Mole [2.174, 2.914, 1.964] 0.0
+SIZE Seagull [2.212, 2.897, 2.332] 0.0
+SIZE MoleShovel [0.362, 0.994, 0.105] 1.3763085007667542e-05
+SIZE MoleHammer [0.557, 0.812, 0.22] 0.0
+SIZE Letter [0.555, 0.366, 0.114] -0.18299999833106995
+SIZE Cone [0.831, 0.982, 0.831] 0.0
+SIZE Barrier [2.55, 1.905, 1.198] 0.0
+SIZE Bricks [1.137, 0.714, 0.965] 0.0
+SIZE Mailbox [1.194, 2.846, 1.6] 0.0
+SIZE WorkTruck [7.971, 5.155, 4.257] 5.960464477539063e-08
+00:03.937  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\moles_m
+odels.png'
+Blender quit
+
+
+
+codex
+첫 렌더에서 바퀴와 안전모 램프의 원통 부분이 빠지고 편지가 바닥에 반쯤 묻힌 걸 확인해 수정했습니다. 다시 불러온 트럭은 네 바퀴가 지면에 닿고, 전조등과 후미등 재질 이름도 요청하신 값과 일치합니다. 우편함 깃발과 갈매기 가방끈도 한 번 더 다듬겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import os,bmesh
+from mathutils import Matrix
+from pathlib import Path
+root=Path.cwd()
+src=(root/'tools/build_guests.py').read_text(encoding='utf-8-sig')
+exec(src[:src.index(\"birds = 'birds'\")].replace('Path(__file__).resolve().parents[1]','Path.cwd()'))
+out=folder/'works'
+out.mkdir(exist_ok=True)
+names=[]
+def start(k,actor=False):
+ global group,parts,org
+ global flat
+ flat=set()
+ names.append(k)
+ org=origins if actor else {k:(0,0,0)}
+ parts={k:([],[],[]) for k in org}
+ group=next(iter(parts))
+def finish():
+ for name,(vs,fs,cs) in parts.items():
+  me=b.data.meshes.new(name)
+  p=Vector(org[name])
+  me.from_pydata([Vector(v)-p for v in vs],[],fs)
+  mats=list(dict.fromkeys(cs))
+  for c in mats:me.materials.append(material(c))
+  for f,c in zip(me.polygons,cs):
+   f.material_index=mats.index(c)
+   f.use_smooth=(name,f.vertices[0]) not in flat
+  me.update()
+  o=b.data.objects.new(name,me);o.location=p;b.context.collection.objects.link(o)
+ b.ops.export_scene.gltf(filepath=str(out/(names[-1]+'.glb')),export_format='GLB',export_animations=False,export_texcoords=False)
+ for o in list(b.data.objects):b.data.objects.remove(o,do_unlink=True)
+def poly(c,pts,fs,r=0):
+ bm=bmesh.new()
+ vv=[bm.verts.new((x,-y,z)) for x,y,z in pts]
+ for f in fs:bm.faces.new([vv[j] for j in f])
+ bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+ if r:bmesh.ops.bevel(bm,geom=list(bm.edges)+list(bm.verts),offset=r,segments=3,affect='EDGES',clamp_overlap=True)
+ v,f,co=parts[group];i=len(v);flat.add((group,i));bm.verts.index_update()
+ v.extend(tuple(a.co) for a in bm.verts);flat.update((group,j) for j in range(i,len(v)))
+ for a in bm.faces:f.append(tuple(j.index+i for j in a.verts));co.append(c)
+ bm.free()
+def prism(c,path,y,d,r=0,axis=1):
+ n=len(path)
+ poly(c,[(x,t,z) if axis==1 else (t,x,z) if axis==0 else (x,z,t) for t in (y-d/2,y+d/2) for x,z in path],[list(range(n)),list(range(n,2*n))]+[(j,(j+1)%n,(j+1)%n+n,j+n) for j in range(n)],r)
+def box(c,x,y,z,w,d,h,r=.01,ang=0):
+ prism(c,[(x+i*cos(ang)-j*sin(ang),z+i*sin(ang)+j*cos(ang)) for i,j in [(-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2)]],y,d,r)
+def rod(c,a,d,r,n=16):
+ p,q=Vector(a),Vector(d)
+ t=(q-p).normalized();u=t.orthogonal().normalized()*r;v=t.cross(u)
+ poly(c,[o+u*cos(i*tau/n)+v*sin(i*tau/n) for o in (p,q) for i in range(n)],[list(range(n)),list(range(n,2*n))]+[(j,(j+1)%n,(j+1)%n+n,j+n) for j in range(n)])
+def rings(c,rows,n=32):
+ grid(c,n,len(rows)-1,lambda u,v:(lambda z,w,d,y=0:(w*sin(tau*u),d*cos(tau*u)+y,z))(*rows[round(v*(len(rows)-1))]),poles=True)
+def arc(w,h,z):
+ return [(-w,0),(w,0)]+[(w*cos(i*pi/20),z+h*sin(i*pi/20)) for i in range(21)]
+def line(c,p,r):
+ tube(c,p,r)
+ for a in [p[0],p[-1]]:ball(c,*a,r,n=10)
+white='FFFEF6';blue='334C76';yellow='FFCE39';pink='E78A8B';brown='966F60';cream='FFDFBF'
+for birdie in (False,True):
+ start('Seagull' if birdie else 'Mole',True)
+ skin=white if birdie else brown
+ ball(skin,0,0,1.905,.682 if birdie else .704,.69,.578,n=32)
+ ball(skin,0,0,.916,.701,.629,.706,n=32)
+ for s in signs:
+  x=s*.34
+  ball('211B1B',x,.595,2.015,.081 if birdie else .066,.052,.101 if birdie else .083,n=20,yaw=s*.45)
+  ball(white,x-.018,.646,2.049,.018,n=10)
+  ball('FFE1D5' if birdie else 'BB8274',s*.468,.497,1.858,.097,.023,.049,yaw=s*.72)
+ if not birdie:
+  ball('B98C77',0,.123,.92,.585,.536,.639,n=28)
+  ball('C99886',0,.64,1.836,.29,.244,.237,n=24)
+  ball(pink,0,.869,1.91,.125,.093,.092,n=20)
+  for s in signs:ball('BA6062',s*.042,.953,1.912,.014,.009,.019)
+  line('734536',[(i*.02,.64+.244*sqrt(1-(i*.02/.29)**2-((-.139+.00044*i*i)/.237)**2),1.697+.00044*i*i) for i in range(-10,11)],.009)
+  rings(yellow,[(2.25,0,0),(2.25,.712,.712),(2.31,.714,.722),(2.47,.69,.694),(2.61,.625,.63),(2.745,.504,.51),(2.84,.35,.35),(2.899,.18,.18),(2.914,0,0)])
+  ball('FFCB31',0,.074,2.276,.744,.845,.068,n=32)
+  for s in signs:
+   line('FFD64B',[(s*.34,.656*cos(i*pi/20),2.285+.555*sin(i*pi/20)) for i in range(21)],.036)
+  rod('534942',(0,.59,2.56),(0,.804,2.56),.191,24)
+  rod('77685B',(0,.78,2.56),(0,.832,2.56),.178,24)
+  ball('FFF7C2',0,.83,2.56,.144,.033,.144,n=24)
+  def vest(u,v,off=0):
+   t=.342+u*(tau-.684);z=.627+.907*v
+   t+=max(0,v-.65)*.93*(1-2*u)
+   r=sqrt(1-((z-.91)/.837)**2)+off
+   return .768*sin(t)*r,.745*cos(t)*r,z
+  grid('FF823B',64,20,vest,False)
+  grid('EA692B',64,2,lambda u,v:vest(u,0,-.12*v),False)
+  for edge in [0,1]:grid('FD813C',2,18,lambda u,v:vest(edge,v,-.14*u),False)
+  grid('FFE982',64,2,lambda u,v:vest(u,.2+v*.105,.009),False)
+  for s in signs:
+   grid('FFF197',4,16,lambda u,v:vest((.053+.027*u-.032*max(0,(v-.56)/.44)) if s<0 else 1-(.053+.027*u-.032*max(0,(v-.56)/.44)),.296+.665*v,.014),False)
+   line('F97437',[vest(int(s>0),j/18) for j in range(19)],.024)
+  line('FF823B',[vest(i/56,0) for i in range(57)],.019)
+ else:
+  rings(blue,[(2.277,0,0),(2.29,.565,.592),(2.406,.593,.625),(2.505,.686,.708),(2.605,.66,.687),(2.723,.533,.58),(2.837,.286,.32),(2.897,0,0)],24)
+  rings('283B5C',[(2.28,0,0),(2.28,.576,.606),(2.403,.608,.635),(2.41,0,0)])
+  ball(blue,0,.505,2.326,.556,.398,.052,n=24)
+  prism('FFD168',[(-.121,2.705),(0,2.74),(.121,2.705),(.099,2.565),(0,2.504),(-.099,2.565)],.678,.084,.025)
+  for s in signs:ball('FAD375',s*.554,.256,2.345,.046)
+  ball('F6A133',0,.778,1.793,.236,.312,.106,n=16)
+  ball('FFCE3E',0,.825,1.872,.273,.342,.128,n=16)
+  ball('FFCE3E',0,.729,1.924,.146,.193,.131)
+  for s in signs:
+   prism('FFFCF1',[(s*x,z) for x,z in [(0,1.392),(.485,1.486),(.458,1.348),(.169,1.226)]],.394,.246,.029)
+  prism(blue,[(-.06,1.315),(.06,1.315),(.113,.977),(0,.88),(-.113,.977)],.587,.093,.026)
+  ball('426097',0,.534,1.319,.114,.093,.089)
+  bag='55845C'
+  box(bag,.669,.045,.683,.548,.835,.496,.149)
+  box('679569',.756,.042,.792,.411,.864,.268,.114)
+  for i in (0,1):
+   box('F4BB59',.816+.15*i,.477-.169*i,.714,.096,.043 if not i else .123,.119,.012)
+  def strap(u,v):
+   t=-1.33+v*2.48;z=1.434-.73*v+.057*(2*u-1)
+   r=sqrt(1-((z-.916)/.73)**2)
+   return .747*r*sin(t),.655*r*cos(t),z
+  grid(bag,3,36,lambda u,v:strap(1-u,v),False)
+  line(bag,[strap(.5,i/36) for i in range(37)],.048)
+  line(bag,[strap(.5,0),(-.516,-.025,1.41),(-.49,-.276,1.32),(-.32,-.49,1.204),(0,-.603,1.09),(.296,-.561,.99),(.452,-.464,.908),(.714,-.33,.87)],.052)
+ for s in signs:
+  group='ArmL' if s<0 else 'ArmR'
+  if birdie:
+   ball('CBCCD0',s*.775,.045,1.097,.182,.321,.434,-s*.532,n=20)
+   for j in range(-1,2):
+    ball('81838B',s*.932,-.136+j*.146,.963+.061*j,.128,.152,.254,-s*.55)
+    ball('C6C8CC',s*.839,-.044+j*.152,1.099+.053*j,.143,.145,.243,-s*.55)
+  else:
+   ball(brown,s*.793,.07,1.135,.181,.211,.413,-s*.466,n=20)
+   ball('C59281',s*.945,.16,.849,.142,.185,.161)
+   for j in range(-1,2):
+    x=s*(.938+.087*j);y=.29-.043*j*j
+    tube(cream,[(x,y,.828),(x,y,.743),(x-.018*s,y+.034,.661)],[.048,.046,.006])
+  group='Left' if s<0 else 'Right'
+  x=s*(.299 if birdie else .365)
+  if birdie:
+   rod('F29A32',(x,0,.089),(x,0,.376),.064)
+   ball('FFA832',x,.074,.079,.143,.18,.079)
+   for j in range(-1,2):ball('FFAD33',x+.099*j,.196,.055,.071,.157,.055,yaw=j*.44)
+  else:
+   ball(brown,x,0,.368,.239,.304,.335)
+   ball('C7917D',x,.126,.081,.198,.234,.081)
+   for j in range(-1,2):ball(cream,x+.097*j,.311-.025*abs(j),.052,.051,.113,.05,yaw=j*.25)
+ group='Tail'
+ if birdie:
+  for j in range(-1,2):
+   ball('96979D',j*.135,-.977,.834,.094,.188,.072,yaw=-j*.21)
+   ball(white,j*.117,-.696,.743,.135,.314,.133,yaw=-j*.21)
+ else:tube(brown,[(0,-.41,.592),(0,-.69,.463),(0,-.901,.421),(0,-1,.449)],[.12,.091,.064,.006])
+ finish()
+wood='A97148';metal='858588';dark='50484A';red='DA5350'
+start('MoleShovel')
+line('89583A',[(0,0,.164),(-.104,0,.046),(-.094,0,.0236263),(.094,0,.0236263),(.104,0,.046),(0,0,.164)],.025)
+rod(wood,(0,0,.144),(0,0,.694),.039)
+rod(metal,(0,0,.547),(0,0,.712),.052)
+prism('AFB3B7',[(-.181,.655),(.181,.655),(.179,.844),(.138,.932),(.071,.981),(0,.998),(-.071,.981),(-.138,.932),(-.179,.844)],0,.056,.019)
+ball(metal,0,.029,.727,.05,.024,.121)
+finish()
+start('MoleHammer')
+rod(wood,(0,0,0),(0,0,.72),.055)
+rod('724738',(0,0,0),(0,0,.282),.069)
+box('64606A',0,0,.693,.479,.197,.205,.033)
+for s in signs:box('92919A',s*.237,0,.693,.083,.22,.237,.024)
+finish()
+start('Letter')
+box('FFF3DA',0,0,0,.555,.068,.366,.022)
+prism('DDC7A8',[(-.269,.157),(0,-.04),(.269,.157)],.036,.012,.005)
+prism('FFFAE7',[(-.266,.176),(0,-.013),(.266,.176)],.047,.019,.009)
+prism(red,[(-.068,.01),(-.058,.045),(-.027,.055),(0,.036),(.027,.055),(.058,.045),(.068,.01),(0,-.064)],.067,.026,.009)
+finish()
+start('Cone')
+orange='FF8839'
+box(orange,0,0,.062,.831,.831,.124,.049)
+rings(lambda u,v:white if int(9*v) in (3,5) else orange,[(z,r,r) for z,r in [( .09,0),(.09,.32),(.162,.291),(.323,.252),(.473,.215),(.645,.174),(.783,.14),(.961,.096),(.982,.081),(.982,0)]],20)
+finish()
+start('Barrier')
+for s in signs:
+ for j in signs:
+  prism('A17B5C',[(j*x,z) for x,z in [(.285,0),(.515,0),(.209,1.905),(.001,1.905)]],s*.993,.224,.021,0)
+ for z,h,y in [(1.512,.449,.351),(.562,.327,.494)]:
+  box('E7AE46',0,s*y,z,2.55,.154,h,.017)
+  for i in range(5):
+   x=-1.265+i*.505
+   prism('514446',[(x,z-h/2),(x+.226,z-h/2),(x+.226+h*.61,z+h/2),(x+h*.61,z+h/2)],s*(y+.077),.009)
+  for i in signs:
+   for dz in signs:ball('92877D',i*.993,s*(y+.092),z+dz*h*.301,.025,.013,.025)
+finish()
+start('Bricks')
+brick=['CC694B','E98C68','DA7958']
+for j in range(3):
+ for i in range(3-j):
+  for k in range(2 if j<2 else 1):
+   box(brick[(j+i+k)%3],(i-(2-j)/2)*.278,.244*(2*k-1) if j<2 else 0,.119+j*.238,.274,.477,.238,.026)
+box(brick[1],.587,.21,.119,.27,.475,.238,.024)
+finish()
+start('Mailbox')
+post='96603D';ivory='FFE8C7'
+box(post,0,0,.677,.281,.281,1.354,.02)
+for s in signs:box(wood,0,s*.274,1.159,.177,.194,.45,.015) if False else prism(wood,[(s*x,z) for x,z in [(0,.755),(.552,1.356),(.345,1.356),(0,.995)]],0,.174,.012,0)
+box('CAA477',0,0,1.354,.88,1.4,.091,.013)
+def dome(c,w,h,z,y,d,r=.008,base=1.393):
+ prism(c,[(x,base+t) for x,t in arc(w,h,z-base)],y,d,r)
+dome(ivory,.454,.445,1.99,0,1.409)
+for y in (-.703,.703):
+ dome('BD4545',.562,.559,1.989,y,.105,.012,1.973)
+dome('E76965',.534,.533,1.99,0,1.319,.009,1.972)
+dome('936644',.358,.355,1.976,.71,.032,.005,1.484)
+dome('FFEACB',.345,.341,1.976,.735,.048,.007,1.498)
+box('CC9950',0,.777,2.006,.418,.047,.124,.014)
+box('492E23',0,.805,2.006,.341,.016,.063,.006)
+for z in (1.604,1.902):box('D1A156',-.344,.758,z,.075,.074,.134,.012)
+ball('E7AE54',.264,.789,1.803,.055)
+rod('B6443C',(.522,.114,1.87),(.522,.114,2.939),.042)
+prism(red,[(.522,2.915),(.112,2.915),(.209,2.797),(.112,2.68),(.522,2.68)],.114,.04,.006,1)
+ball('A4BD66',0,0,.032,.597,.583,.032)
+for i in range(12):
+ t=tau*i/12;x=.369*sin(t);y=.359*cos(t)
+ for j in range(-1,2):
+  ball(['738F40','8FB251','AEC964'][(i+j)%3],x+j*.072,y,.172,.046,.044,.134+.036*sin(8*t),j*.54+.24*sin(t))
+ if i%3==1:
+  for j in range(5):ball('FFEAD2',x+.054*sin(j*tau/5),y+.049,.227+.054*cos(j*tau/5),.037,n=8)
+  ball('FFB646',x,y+.078,.227,.033,n=8)
+finish()
+start('WorkTruck')
+cab='FFD25B';bed='F7B83F';trim='FFCC50';rubber='373438';steel='999798';glass='A2C0C8';shadow='594842'
+box(rubber,0,0,1.325,7.24,2.857,.69,.125)
+box(cab,2.08,0,1.88,3.36,3.235,1.29,.161)
+box(cab,1.72,0,2.474,2.653,3.222,1.132,.116)
+prism(cab,[(.411,2.41),(3.15,2.41),(2.524,4.18),(2.404,4.337),(.51,4.337)],0,3.224,.125)
+box(cab,1.493,0,4.28,2.2,3.313,.233,.113)
+box(steel,3.701,0,.994,.492,3.597,.493,.116)
+box(dark,-3.653,0,1.085,.39,3.284,.482,.076)
+box('797479',3.782,0,1.829,.146,1.523,.994,.071)
+box('36313A',3.862,0,1.829,.039,1.38,.867,.019)
+for j in range(4):box('B3AB9F',3.894,0,1.506+j*.214,.054,1.363,.082,.021)
+for k,c in [(0,'625559'),(1,glass)]:
+ box(c,2.815+.041*k,0,3.374,.092,2.91-.148*k,1.562-.129*k,.045,.34)
+for s in signs:
+ for k,c in [(0,shadow),(1,glass)]:
+  prism(c,[(.707+k*.067,2.734+k*.063),(2.899-k*.092,2.734+k*.063),(2.404-k*.053,4.095-k*.059),(.707+k*.067,4.095-k*.059)],s*(1.612+k*.033),.058,.027)
+ box('BFD9DC',2.12,s*1.68,3.418,.12,.014,1.183,.006,.34)
+ box('BFD9DC',2.888,s*.941,3.393,.022,.148,1.263,.01,.34)
+ box(steel,1.024,s*1.65,2.501,.459,.071,.128,.034)
+ rod(steel,(2.77,s*1.581,2.705),(2.587,s*1.966,3.132),.056)
+ box('79757A',2.581,s*1.969,3.171,.191,.319,.589,.082)
+ for j in range(5):
+  x=.473+j*.575
+  prism('EC8A33',[(x,1.954),(x+.322,1.954),(x+.66,2.296),(x+.337,2.296)],s*1.62,.03,.006)
+ rod('6F6661',(3.694,s*1.143,1.992),(3.827,s*1.143,1.992),.36,24)
+ ball('fffdee',3.828,s*1.143,1.992,.1,.289,.289,n=24)
+ box('F68932',3.785,s*1.143,1.452,.095,.405,.19,.044)
+ box('ff4635',-3.859,s*1.251,1.122,.072,.572,.277,.035)
+ box(steel,-.184,s*1.438,1.122,1.007,.597,.825,.117)
+ for x in (-.489,.132):box('6E6966',x,s*1.45,1.122,.082,.617,.839,.034)
+ for x in (-2.422,2.278):
+  rod(rubber,(x,s*1.055,.933),(x,s*1.817,.933),.933,32)
+  for rr,yy,c in [(.838,1.841,'413D40'),(.544,1.866,'696766'),(.465,1.899,'ADA9A3'),(.312,1.934,'827F7D'),(.19,1.969,'A19C92')]:
+   rod(c,(x,s*(yy-.049),.933),(x,s*yy,.933),rr,24)
+  for j in range(6):ball('D1CBC2',x+.38*sin(j*tau/6),s*1.912,.933+.38*cos(j*tau/6),.041,n=8)
+  prism(trim,[(x+i,z) for i,z in [(-1.25,1.276),(-.767,2.019),(.767,2.019),(1.25,1.276),(1.113,1.276),(.66,1.853),(-.66,1.853),(-1.113,1.276)]],s*1.659,.47,.038)
+rod('5D5555',(1.751,0,4.352),(1.751,0,4.537),.433,24)
+ball('FF8B1F',1.751,0,4.601,.352,.352,.408,n=20)
+rod('FF9926',(1.751,0,4.529),(1.751,0,4.854),.342,20)
+box(bed,-1.574,0,1.987,3.337,3.421,.261,.041)
+for s in signs:
+ prism(bed,[(-3.038,1.947),(.155,1.947),(.356,3.74),(-3.693,3.74),(-3.971,2.885)],s*1.635,.222,.041)
+ box(trim,-1.675,s*1.659,3.751,4.205,.337,.265,.042)
+ box(trim,-1.451,s*1.654,2.061,3.258,.316,.238,.036)
+ for j in range(5):box(trim,.088-j*.881,s*1.761,2.904 if j<4 else 3.277,.174,.144,1.534 if j<4 else .849,.029,.116)
+ box(trim,-3.461,s*1.765,2.509,1.281,.163,.187,.029,-.756)
+box(bed,-3.785,0,3.267,.212,3.332,1.048,.045,-.291)
+box(bed,-3.446,0,2.47,1.238,3.284,.147,.034,-.761)
+prism(trim,[(.036,2.115),(.406,5.057),(1.227,5.057),(1.227,4.844),(.64,4.844),(.274,2.115)],0,3.628,.053)
+ball('966044',-1.822,0,3.542,1.842,1.598,.962,n=12)
+for i in range(19):
+ t=i*2.4
+ ball(['94634B','764932','805139','A46F4B'][i%4],-1.791+1.276*sin(t),1.061*cos(t),3.826+.21*sin(i*7),.48,.46,.418,n=8)
+for i,x in enumerate([-.696,-2.655,-1.552]):
+ box('C28D57',x,.881-i*.896,4.323,.47,.572,1.627,.036,[.68,-.45,.126][i])
+for j in range(3):box(brick[j],-2.714+j*.393,1.317,3.965+.153*(j%2),.676,.375,.308,.022,.31-j*.34)
+finish()
+scene=b.context.scene
+for k in names:
+ data=(out/(k+'.glb')).read_bytes()
+ g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+ assert [o['name'] for o in g['nodes']]==(list(origins) if k in ['Mole','Seagull'] else [k])
+ if k=='WorkTruck':assert {'fffdee','ff4635'}<={m['name'] for m in g['materials']}
+ b.ops.import_scene.gltf(filepath=str(out/(k+'.glb')))
+ objects=list(b.context.selected_objects)
+ b.context.view_layer.update()
+ ps=[o.matrix_world@Vector(p) for o in objects for p in o.bound_box]
+ print('SIZE',k,[round(max(p[i] for p in ps)-min(p[i] for p in ps),3) for i in [0,2,1]],min(p.z for p in ps),flush=True)
+ for x,z,a,scale in dict(Mole=[(-6.35,1.16,0,1.23),(-3.53,1.16,-1.571,1.23)],Seagull=[(-.78,1.16,0,1.23),(2.25,1.16,-1.571,1.23)],Mailbox=[(5.685,.928,-.78,1.32)],WorkTruck=[(-3.77,-4.106,-2.259,.888)],Cone=[(.826,-4.639,0,1.73),(5.91,-4.434,-.35,1.5)],Barrier=[(3.068,-3.913,-.27,1.489)],Bricks=[(4.359,-4.877,-.49,1.65)],MoleShovel=[(.263,-.938,-.3,1.64)],MoleHammer=[(1.165,-.938,.29,1.64)],Letter=[(6,-.465,-.209,3.06)])[k]:
+  for o in objects:
+   copy=o.copy()
+   scene.collection.objects.link(copy)
+   copy.matrix_world=Matrix.Translation((x,(z-(.57 if k=='Letter' else 0))/sin(.199),.57 if k=='Letter' else 0))@Matrix.Rotation(a,4,'Z')@Matrix.Scale(scale,4)@o.matrix_world
+ for o in objects:b.data.objects.remove(o,do_unlink=True)
+b.ops.mesh.primitive_plane_add(size=240,location=(0,0,-.004))
+b.context.object.data.materials.append(material('DFE6ED'))
+b.ops.object.camera_add(location=(0,-81*cos(.199),81*sin(.199)))
+cam=b.context.object
+cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
+cam.data.type='ORTHO';cam.data.ortho_scale=16.1
+scene.camera=cam
+scene.world=b.data.worlds.new('studio');scene.world.use_nodes=True
+scene.world.node_tree.nodes.get(\"Background\").inputs[0].default_value=(.642,.656,.69,1)
+b.ops.object.light_add(type='SUN',location=(-4,-5,8))
+sun=b.context.object;sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
+sun.data.energy=1.428;sun.data.angle=.61
+scene.render.engine='CYCLES';scene.cycles.samples=5;scene.cycles.max_bounces=2
+scene.cycles.use_denoising=True;scene.view_settings.view_transform='Standard'
+scene.render.resolution_x=2240;scene.render.resolution_y=1540
+scene.render.resolution_percentage=50
+scene.render.filepath=str(root/'outputs/moles_models.png')
+b.ops.render.render(write_still=True)
+
+'@ | Set-Content -Encoding UTF8 outputs/draft_works.py; & 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 8 --factory-startup  -P outputs/draft_works.py 2>&1 | Select-String 'SIZE |Error|Traceback|line [0-9]|Saved:|Time: .*Rendering|Blender quit' " in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 4354ms:
+
+Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppData\\Roaming\\Blender Fo
+undation\\Blender\\5.0\\extensions\\.cache').
+SIZE Mole [2.174, 2.914, 1.964] 0.0
+SIZE Seagull [2.206, 2.897, 2.332] 0.0
+SIZE MoleShovel [0.362, 0.994, 0.105] 2.421438694000244e-07
+SIZE MoleHammer [0.557, 0.812, 0.22] 0.0
+SIZE Letter [0.555, 0.366, 0.114] -0.18299999833106995
+SIZE Cone [0.831, 0.982, 0.831] 0.0
+SIZE Barrier [2.55, 1.905, 1.198] 0.0
+SIZE Bricks [1.137, 0.714, 0.965] 0.0
+SIZE Mailbox [1.194, 2.939, 1.6] 0.0
+SIZE WorkTruck [7.971, 5.155, 4.257] 5.960464477539063e-08
+00:03.922  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\moles_m
+odels.png'
+Blender quit
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import os,bmesh
+from mathutils import Matrix
+from pathlib import Path
+root=Path.cwd()
+src=(root/'tools/build_guests.py').read_text(encoding='utf-8-sig')
+exec(src[:src.index(\"birds = 'birds'\")].replace('Path(__file__).resolve().parents[1]','Path.cwd()'))
+out=folder/'works'
+out.mkdir(exist_ok=True)
+names=[]
+def start(k,actor=False):
+ global group,parts,org
+ global flat
+ flat=set()
+ names.append(k)
+ org=origins if actor else {k:(0,0,0)}
+ parts={k:([],[],[]) for k in org}
+ group=next(iter(parts))
+def finish():
+ for name,(vs,fs,cs) in parts.items():
+  me=b.data.meshes.new(name)
+  p=Vector(org[name])
+  me.from_pydata([Vector(v)-p for v in vs],[],fs)
+  mats=list(dict.fromkeys(cs))
+  for c in mats:me.materials.append(material(c))
+  for f,c in zip(me.polygons,cs):
+   f.material_index=mats.index(c)
+   f.use_smooth=(name,f.vertices[0]) not in flat
+  me.update()
+  o=b.data.objects.new(name,me);o.location=p;b.context.collection.objects.link(o)
+ b.ops.export_scene.gltf(filepath=str(out/(names[-1]+'.glb')),export_format='GLB',export_animations=False,export_texcoords=False)
+ for o in list(b.data.objects):b.data.objects.remove(o,do_unlink=True)
+def poly(c,pts,fs,r=0):
+ bm=bmesh.new()
+ vv=[bm.verts.new((x,-y,z)) for x,y,z in pts]
+ for f in fs:bm.faces.new([vv[j] for j in f])
+ bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+ if r:bmesh.ops.bevel(bm,geom=list(bm.edges)+list(bm.verts),offset=r,segments=3,affect='EDGES',clamp_overlap=True)
+ v,f,co=parts[group];i=len(v);flat.add((group,i));bm.verts.index_update()
+ v.extend(tuple(a.co) for a in bm.verts);flat.update((group,j) for j in range(i,len(v)))
+ for a in bm.faces:f.append(tuple(j.index+i for j in a.verts));co.append(c)
+ bm.free()
+def prism(c,path,y,d,r=0,axis=1):
+ n=len(path)
+ poly(c,[(x,t,z) if axis==1 else (t,x,z) if axis==0 else (x,z,t) for t in (y-d/2,y+d/2) for x,z in path],[list(range(n)),list(range(n,2*n))]+[(j,(j+1)%n,(j+1)%n+n,j+n) for j in range(n)],r)
+def box(c,x,y,z,w,d,h,r=.01,ang=0):
+ prism(c,[(x+i*cos(ang)-j*sin(ang),z+i*sin(ang)+j*cos(ang)) for i,j in [(-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2)]],y,d,r)
+def rod(c,a,d,r,n=16):
+ p,q=Vector(a),Vector(d)
+ t=(q-p).normalized();u=t.orthogonal().normalized()*r;v=t.cross(u)
+ poly(c,[o+u*cos(i*tau/n)+v*sin(i*tau/n) for o in (p,q) for i in range(n)],[list(range(n)),list(range(n,2*n))]+[(j,(j+1)%n,(j+1)%n+n,j+n) for j in range(n)])
+def rings(c,rows,n=32):
+ grid(c,n,len(rows)-1,lambda u,v:(lambda z,w,d,y=0:(w*sin(tau*u),d*cos(tau*u)+y,z))(*rows[round(v*(len(rows)-1))]),poles=True)
+def arc(w,h,z):
+ return [(-w,0),(w,0)]+[(w*cos(i*pi/20),z+h*sin(i*pi/20)) for i in range(21)]
+def line(c,p,r):
+ tube(c,p,r)
+ for a in [p[0],p[-1]]:ball(c,*a,r,n=10)
+white='FFFEF6';blue='334C76';yellow='FFCE39';pink='E78A8B';brown='966F60';cream='FFDFBF'
+for birdie in (False,True):
+ start('Seagull' if birdie else 'Mole',True)
+ skin=white if birdie else brown
+ ball(skin,0,0,1.905,.682 if birdie else .704,.69,.578,n=32)
+ ball(skin,0,0,.916,.701,.629,.706,n=32)
+ for s in signs:
+  x=s*.34
+  ball('211B1B',x,.595,2.015,.081 if birdie else .066,.052,.101 if birdie else .083,n=20,yaw=s*.45)
+  ball(white,x-.018,.646,2.049,.018,n=10)
+  ball('FFE1D5' if birdie else 'BB8274',s*.468,.497,1.858,.097,.023,.049,yaw=s*.72)
+ if not birdie:
+  ball('B98C77',0,.123,.92,.585,.536,.639,n=28)
+  ball('C99886',0,.64,1.836,.29,.244,.237,n=24)
+  ball(pink,0,.869,1.91,.125,.093,.092,n=20)
+  for s in signs:ball('BA6062',s*.042,.953,1.912,.014,.009,.019)
+  line('734536',[(i*.02,.64+.244*sqrt(1-(i*.02/.29)**2-((-.139+.00044*i*i)/.237)**2),1.697+.00044*i*i) for i in range(-10,11)],.009)
+  rings(yellow,[(2.25,0,0),(2.25,.712,.712),(2.31,.714,.722),(2.47,.69,.694),(2.61,.625,.63),(2.745,.504,.51),(2.84,.35,.35),(2.899,.18,.18),(2.914,0,0)])
+  ball('FFCB31',0,.074,2.276,.744,.845,.068,n=32)
+  for s in signs:
+   line('FFD64B',[(s*.34,.656*cos(i*pi/20),2.285+.555*sin(i*pi/20)) for i in range(21)],.036)
+  rod('534942',(0,.59,2.56),(0,.804,2.56),.191,24)
+  rod('77685B',(0,.78,2.56),(0,.832,2.56),.178,24)
+  ball('FFF7C2',0,.83,2.56,.144,.033,.144,n=24)
+  def vest(u,v,off=0):
+   t=.342+u*(tau-.684);z=.627+.907*v
+   t+=max(0,v-.65)*.93*(1-2*u)
+   r=sqrt(1-((z-.91)/.837)**2)+off
+   return .768*sin(t)*r,.745*cos(t)*r,z
+  grid('FF823B',64,20,vest,False)
+  grid('EA692B',64,2,lambda u,v:vest(u,0,-.12*v),False)
+  for edge in [0,1]:grid('FD813C',2,18,lambda u,v:vest(edge,v,-.14*u),False)
+  grid('FFE982',64,2,lambda u,v:vest(u,.2+v*.105,.009),False)
+  for s in signs:
+   grid('FFF197',4,16,lambda u,v:vest((.053+.027*u-.032*max(0,(v-.56)/.44)) if s<0 else 1-(.053+.027*u-.032*max(0,(v-.56)/.44)),.296+.665*v,.014),False)
+   line('F97437',[vest(int(s>0),j/18) for j in range(19)],.024)
+  line('FF823B',[vest(i/56,0) for i in range(57)],.019)
+ else:
+  rings(blue,[(2.277,0,0),(2.29,.565,.592),(2.406,.593,.625),(2.505,.686,.708),(2.605,.66,.687),(2.723,.533,.58),(2.837,.286,.32),(2.897,0,0)],24)
+  rings('283B5C',[(2.28,0,0),(2.28,.576,.606),(2.403,.608,.635),(2.41,0,0)])
+  ball(blue,0,.505,2.326,.556,.398,.052,n=24)
+  prism('FFD168',[(-.121,2.705),(0,2.74),(.121,2.705),(.099,2.565),(0,2.504),(-.099,2.565)],.678,.084,.025)
+  for s in signs:ball('FAD375',s*.554,.256,2.345,.046)
+  ball('F6A133',0,.778,1.793,.236,.312,.106,n=16)
+  ball('FFCE3E',0,.825,1.872,.273,.342,.128,n=16)
+  ball('FFCE3E',0,.729,1.924,.146,.193,.131)
+  for s in signs:
+   prism('FFFCF1',[(s*x,z) for x,z in [(0,1.392),(.485,1.486),(.458,1.348),(.169,1.226)]],.394,.246,.029)
+  prism(blue,[(-.06,1.315),(.06,1.315),(.113,.977),(0,.88),(-.113,.977)],.587,.093,.026)
+  ball('426097',0,.534,1.319,.114,.093,.089)
+  bag='55845C'
+  box(bag,.68,.086,.662,.548,.835,.496,.119)
+  box('679569',.756,.086,.775,.411,.864,.25,.077)
+  box('F4BB59',.956,.237,.678,.074,.121,.132,.013)
+  def strap(u,v):
+   t=-1.33+v*2.48;z=1.434-.73*v+.057*(2*u-1)
+   r=sqrt(1-((z-.916)/.73)**2)
+   return .747*r*sin(t),.655*r*cos(t),z
+  grid(bag,3,36,lambda u,v:strap(1-u,v),False)
+  line(bag,[strap(.5,i/36) for i in range(37)],.048)
+  line(bag,[strap(.5,0),(-.516,-.025,1.41),(-.49,-.276,1.32),(-.32,-.49,1.204),(0,-.603,1.09),(.296,-.561,.99),(.452,-.464,.908),(.714,-.33,.87)],.052)
+ for s in signs:
+  group='ArmL' if s<0 else 'ArmR'
+  if birdie:
+   ball('CBCCD0',s*.775,.045,1.097,.182,.321,.434,-s*.532,n=20)
+   for j in range(-1,2):
+    ball('81838B',s*.932,-.136+j*.146,.999+.061*j,.128,.152,.254,-s*.55)
+    ball('C6C8CC',s*.839,-.044+j*.152,1.099+.053*j,.143,.145,.243,-s*.55)
+  else:
+   ball(brown,s*.793,.07,1.135,.181,.211,.413,-s*.466,n=20)
+   ball('C59281',s*.945,.16,.849,.142,.185,.161)
+   for j in range(-1,2):
+    x=s*(.938+.087*j);y=.29-.043*j*j
+    tube(cream,[(x,y,.828),(x,y,.743),(x-.018*s,y+.034,.661)],[.048,.046,.006])
+  group='Left' if s<0 else 'Right'
+  x=s*(.299 if birdie else .365)
+  if birdie:
+   rod('F29A32',(x,0,.089),(x,0,.376),.064)
+   ball('FFA832',x,.074,.079,.143,.18,.079)
+   for j in range(-1,2):ball('FFAD33',x+.099*j,.196,.055,.071,.157,.055,yaw=j*.44)
+  else:
+   ball(brown,x,0,.368,.239,.304,.335)
+   ball('C7917D',x,.126,.081,.198,.234,.081)
+   for j in range(-1,2):ball(cream,x+.097*j,.311-.025*abs(j),.052,.051,.113,.05,yaw=j*.25)
+ group='Tail'
+ if birdie:
+  for j in range(-1,2):
+   ball('96979D',j*.135,-.977,.834,.094,.188,.072,yaw=-j*.21)
+   ball(white,j*.117,-.696,.743,.135,.314,.133,yaw=-j*.21)
+ else:tube(brown,[(0,-.41,.592),(0,-.69,.463),(0,-.901,.421),(0,-1,.449)],[.12,.091,.064,.006])
+ finish()
+wood='A97148';metal='858588';dark='50484A';red='DA5350'
+start('MoleShovel')
+line('89583A',[(0,0,.164),(-.104,0,.046),(-.094,0,.0236263),(.094,0,.0236263),(.104,0,.046),(0,0,.164)],.025)
+rod(wood,(0,0,.144),(0,0,.694),.039)
+rod(metal,(0,0,.547),(0,0,.712),.052)
+prism('AFB3B7',[(-.181,.655),(.181,.655),(.179,.844),(.138,.932),(.071,.981),(0,.998),(-.071,.981),(-.138,.932),(-.179,.844)],0,.056,.019)
+ball(metal,0,.029,.727,.05,.024,.121)
+finish()
+start('MoleHammer')
+rod(wood,(0,0,0),(0,0,.72),.055)
+rod('724738',(0,0,0),(0,0,.282),.069)
+box('64606A',0,0,.693,.479,.197,.205,.033)
+for s in signs:box('92919A',s*.237,0,.693,.083,.22,.237,.024)
+finish()
+start('Letter')
+box('FFF3DA',0,0,0,.555,.068,.366,.022)
+prism('DDC7A8',[(-.269,.157),(0,-.04),(.269,.157)],.036,.012,.005)
+prism('FFFAE7',[(-.266,.176),(0,-.013),(.266,.176)],.047,.019,.009)
+prism(red,[(-.068,.01),(-.058,.045),(-.027,.055),(0,.036),(.027,.055),(.058,.045),(.068,.01),(0,-.064)],.067,.026,.009)
+finish()
+start('Cone')
+orange='FF8839'
+box(orange,0,0,.062,.831,.831,.124,.049)
+rings(lambda u,v:white if int(9*v) in (3,5) else orange,[(z,r,r) for z,r in [( .09,0),(.09,.32),(.162,.291),(.323,.252),(.473,.215),(.645,.174),(.783,.14),(.961,.096),(.982,.081),(.982,0)]],20)
+finish()
+start('Barrier')
+for s in signs:
+ for j in signs:
+  prism('A17B5C',[(j*x,z) for x,z in [(.285,0),(.515,0),(.209,1.905),(.001,1.905)]],s*.993,.224,.021,0)
+ for z,h,y in [(1.512,.449,.351),(.562,.327,.494)]:
+  box('E7AE46',0,s*y,z,2.55,.154,h,.017)
+  for i in range(5):
+   x=-1.265+i*.505
+   prism('514446',[(x,z-h/2),(x+.226,z-h/2),(x+.226+h*.61,z+h/2),(x+h*.61,z+h/2)],s*(y+.077),.009)
+  for i in signs:
+   for dz in signs:ball('92877D',i*.993,s*(y+.092),z+dz*h*.301,.025,.013,.025)
+finish()
+start('Bricks')
+brick=['CC694B','E98C68','DA7958']
+for j in range(3):
+ for i in range(3-j):
+  for k in range(2 if j<2 else 1):
+   box(brick[(j+i+k)%3],(i-(2-j)/2)*.278,.244*(2*k-1) if j<2 else 0,.119+j*.238,.274,.477,.238,.026)
+box(brick[1],.587,.21,.119,.27,.475,.238,.024)
+finish()
+start('Mailbox')
+post='96603D';ivory='FFE8C7'
+box(post,0,0,.677,.281,.281,1.354,.02)
+for s in signs:box(wood,0,s*.274,1.159,.177,.194,.45,.015) if False else prism(wood,[(s*x,z) for x,z in [(0,.755),(.552,1.356),(.345,1.356),(0,.995)]],0,.174,.012,0)
+box('CAA477',0,0,1.354,.88,1.4,.091,.013)
+def dome(c,w,h,z,y,d,r=.008,base=1.393):
+ prism(c,[(x,base+t) for x,t in arc(w,h,z-base)],y,d,r)
+dome(ivory,.454,.445,1.99,0,1.409)
+for y in (-.703,.703):
+ dome('BD4545',.562,.559,1.989,y,.105,.012,1.973)
+dome('E76965',.534,.533,1.99,0,1.319,.009,1.972)
+dome('936644',.358,.355,1.976,.71,.032,.005,1.484)
+dome('FFEACB',.345,.341,1.976,.735,.048,.007,1.498)
+box('CC9950',0,.777,2.006,.418,.047,.124,.014)
+box('492E23',0,.805,2.006,.341,.016,.063,.006)
+for z in (1.604,1.902):box('D1A156',-.344,.758,z,.075,.074,.134,.012)
+ball('E7AE54',.264,.789,1.803,.055)
+rod('B6443C',(.522,.114,1.87),(.522,.114,2.939),.042)
+prism(red,[(.522,2.915),(.112,2.915),(.209,2.797),(.112,2.68),(.522,2.68)],.114,.04,.006,1)
+ball('A4BD66',0,0,.032,.597,.583,.032)
+for i in range(12):
+ t=tau*i/12;x=.369*sin(t);y=.359*cos(t)
+ for j in range(-1,2):
+  ball(['738F40','8FB251','AEC964'][(i+j)%3],x+j*.072,y,.172,.046,.044,.134+.036*sin(8*t),j*.54+.24*sin(t))
+ if i%3==1:
+  for j in range(5):ball('FFEAD2',x+.054*sin(j*tau/5),y+.049,.227+.054*cos(j*tau/5),.037,n=8)
+  ball('FFB646',x,y+.078,.227,.033,n=8)
+finish()
+start('WorkTruck')
+cab='FFD25B';bed='F7B83F';trim='FFCC50';rubber='373438';steel='999798';glass='A2C0C8';shadow='594842'
+box(rubber,0,0,1.325,7.24,2.857,.69,.125)
+box(cab,2.08,0,1.88,3.36,3.235,1.29,.161)
+box(cab,1.72,0,2.474,2.653,3.222,1.132,.116)
+prism(cab,[(.411,2.41),(3.15,2.41),(2.524,4.18),(2.404,4.337),(.51,4.337)],0,3.224,.125)
+box(cab,1.493,0,4.28,2.2,3.313,.233,.113)
+box(steel,3.701,0,.994,.492,3.597,.493,.116)
+box(dark,-3.653,0,1.085,.39,3.284,.482,.076)
+box('797479',3.782,0,1.829,.146,1.523,.994,.071)
+box('36313A',3.862,0,1.829,.039,1.38,.867,.019)
+for j in range(4):box('B3AB9F',3.894,0,1.506+j*.214,.054,1.363,.082,.021)
+for k,c in [(0,'625559'),(1,glass)]:
+ box(c,2.815+.041*k,0,3.374,.092,2.91-.148*k,1.562-.129*k,.045,.34)
+for s in signs:
+ for k,c in [(0,shadow),(1,glass)]:
+  prism(c,[(.707+k*.067,2.734+k*.063),(2.899-k*.092,2.734+k*.063),(2.404-k*.053,4.095-k*.059),(.707+k*.067,4.095-k*.059)],s*(1.612+k*.033),.058,.027)
+ box('BFD9DC',2.12,s*1.68,3.418,.12,.014,1.183,.006,.34)
+ box('BFD9DC',2.888,s*.941,3.393,.022,.148,1.263,.01,.34)
+ box(steel,1.024,s*1.65,2.501,.459,.071,.128,.034)
+ rod(steel,(2.77,s*1.581,2.705),(2.587,s*1.966,3.132),.056)
+ box('79757A',2.581,s*1.969,3.171,.191,.319,.589,.082)
+ for j in range(5):
+  x=.473+j*.575
+  prism('EC8A33',[(x,1.954),(x+.322,1.954),(x+.66,2.296),(x+.337,2.296)],s*1.62,.03,.006)
+ rod('6F6661',(3.694,s*1.143,1.992),(3.827,s*1.143,1.992),.36,24)
+ ball('fffdee',3.828,s*1.143,1.992,.1,.289,.289,n=24)
+ box('F68932',3.785,s*1.143,1.452,.095,.405,.19,.044)
+ box('ff4635',-3.859,s*1.251,1.122,.072,.572,.277,.035)
+ box(steel,-.184,s*1.438,1.122,1.007,.597,.825,.117)
+ for x in (-.489,.132):box('6E6966',x,s*1.45,1.122,.082,.617,.839,.034)
+ for x in (-2.422,2.278):
+  rod(rubber,(x,s*1.055,.933),(x,s*1.817,.933),.933,32)
+  for rr,yy,c in [(.838,1.841,'413D40'),(.544,1.866,'696766'),(.465,1.899,'ADA9A3'),(.312,1.934,'827F7D'),(.19,1.969,'A19C92')]:
+   rod(c,(x,s*(yy-.049),.933),(x,s*yy,.933),rr,24)
+  for j in range(6):ball('D1CBC2',x+.38*sin(j*tau/6),s*1.912,.933+.38*cos(j*tau/6),.041,n=8)
+  prism(trim,[(x+i,z) for i,z in [(-1.25,1.276),(-.767,2.019),(.767,2.019),(1.25,1.276),(1.113,1.276),(.66,1.853),(-.66,1.853),(-1.113,1.276)]],s*1.659,.47,.038)
+rod('5D5555',(1.751,0,4.352),(1.751,0,4.537),.433,24)
+ball('FF8B1F',1.751,0,4.601,.352,.352,.408,n=20)
+rod('FF9926',(1.751,0,4.529),(1.751,0,4.854),.342,20)
+box(bed,-1.574,0,1.987,3.337,3.421,.261,.041)
+for s in signs:
+ prism(bed,[(-3.038,1.947),(.155,1.947),(.356,3.74),(-3.693,3.74),(-3.971,2.885)],s*1.635,.222,.041)
+ box(trim,-1.675,s*1.659,3.751,4.205,.337,.265,.042)
+ box(trim,-1.451,s*1.654,2.061,3.258,.316,.238,.036)
+ for j in range(5):box(trim,.088-j*.881,s*1.761,2.904 if j<4 else 3.277,.174,.144,1.534 if j<4 else .849,.029,.116)
+ box(trim,-3.461,s*1.765,2.509,1.281,.163,.187,.029,-.756)
+box(bed,-3.785,0,3.267,.212,3.332,1.048,.045,-.291)
+box(bed,-3.446,0,2.47,1.238,3.284,.147,.034,-.761)
+prism(trim,[(.036,2.115),(.406,5.057),(1.227,5.057),(1.227,4.844),(.64,4.844),(.274,2.115)],0,3.628,.053)
+ball('966044',-1.822,0,3.542,1.842,1.598,.962,n=12)
+for i in range(19):
+ t=i*2.4
+ ball(['94634B','764932','805139','A46F4B'][i%4],-1.791+1.276*sin(t),1.061*cos(t),3.826+.21*sin(i*7),.48,.46,.418,n=8)
+for i,x in enumerate([-.696,-2.655,-1.552]):
+ box('C28D57',x,.881-i*.896,4.323,.47,.572,1.627,.036,[.68,-.45,.126][i])
+for j in range(3):box(brick[j],-2.714+j*.393,1.317,3.965+.153*(j%2),.676,.375,.308,.022,.31-j*.34)
+finish()
+scene=b.context.scene
+for k in names:
+ data=(out/(k+'.glb')).read_bytes()
+ g=json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+ assert [o['name'] for o in g['nodes']]==(list(origins) if k in ['Mole','Seagull'] else [k])
+ if k=='WorkTruck':assert {'fffdee','ff4635'}<={m['name'] for m in g['materials']}
+ b.ops.import_scene.gltf(filepath=str(out/(k+'.glb')))
+ objects=list(b.context.selected_objects)
+ b.context.view_layer.update()
+ ps=[o.matrix_world@Vector(p) for o in objects for p in o.bound_box]
+ print('SIZE',k,[round(max(p[i] for p in ps)-min(p[i] for p in ps),3) for i in [0,2,1]],min(p.z for p in ps),flush=True)
+ for x,z,a,scale in dict(Mole=[(-6.35,1.16,0,1.23),(-3.53,1.16,-1.571,1.23)],Seagull=[(-.78,1.16,0,1.23),(2.25,1.16,-1.571,1.23)],Mailbox=[(5.685,.928,-.78,1.32)],WorkTruck=[(-3.77,-4.106,-2.259,.888)],Cone=[(.826,-4.639,0,1.73),(5.91,-4.434,-.35,1.5)],Barrier=[(3.068,-3.913,-.27,1.489)],Bricks=[(4.359,-4.877,-.49,1.65)],MoleShovel=[(.263,-.938,-.3,1.64)],MoleHammer=[(1.165,-.938,.29,1.64)],Letter=[(6,-.465,-.209,3.06)])[k]:
+  for o in objects:
+   copy=o.copy()
+   scene.collection.objects.link(copy)
+   copy.matrix_world=Matrix.Translation((x,(z-(.57 if k=='Letter' else 0))/sin(.199),.57 if k=='Letter' else 0))@Matrix.Rotation(a,4,'Z')@Matrix.Scale(scale,4)@o.matrix_world
+ for o in objects:b.data.objects.remove(o,do_unlink=True)
+b.ops.mesh.primitive_plane_add(size=240,location=(0,0,-.004))
+b.context.object.data.materials.append(material('DFE6ED'))
+b.ops.object.camera_add(location=(0,-81*cos(.199),81*sin(.199)))
+cam=b.context.object
+cam.rotation_euler=(-cam.location).to_track_quat('-Z','Y').to_euler()
+cam.data.type='ORTHO';cam.data.ortho_scale=16.1
+scene.camera=cam
+scene.world=b.data.worlds.new('studio');scene.world.use_nodes=True
+scene.world.node_tree.nodes.get(\"Background\").inputs[0].default_value=(.642,.656,.69,1)
+b.ops.object.light_add(type='SUN',location=(-4,-5,8))
+sun=b.context.object;sun.rotation_euler=(-sun.location).to_track_quat('-Z','Y').to_euler()
+sun.data.energy=1.428;sun.data.angle=.61
+scene.render.engine='CYCLES';scene.cycles.samples=10;scene.cycles.max_bounces=2
+scene.cycles.use_denoising=True;scene.view_settings.view_transform='Standard'
+scene.render.resolution_x=2240;scene.render.resolution_y=1540
+scene.render.resolution_percentage=100
+scene.render.filepath=str(root/'outputs/moles_models.png')
+b.ops.render.render(write_still=True)
+
+'@ | Set-Content -Encoding UTF8 outputs/draft_works.py; & 'C:/Program Files/Blender Foundation/Blender 5.0/blender.exe' -b -t 8 --factory-startup  -P outputs/draft_works.py 2>&1 | Select-String 'SIZE |Error|Traceback|line [0-9]|Saved:|Time: .*Rendering|Blender quit' " in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 13358ms:
+
+Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppData\\Roaming\\Blender Fo
+undation\\Blender\\5.0\\extensions\\.cache').
+SIZE Mole [2.174, 2.914, 1.964] 0.0
+SIZE Seagull [2.206, 2.897, 2.332] 0.0
+SIZE MoleShovel [0.362, 0.994, 0.105] 2.421438694000244e-07
+SIZE MoleHammer [0.557, 0.812, 0.22] 0.0
+SIZE Letter [0.555, 0.366, 0.114] -0.18299999833106995
+SIZE Cone [0.831, 0.982, 0.831] 0.0
+SIZE Barrier [2.55, 1.905, 1.198] 0.0
+SIZE Bricks [1.137, 0.714, 0.965] 0.0
+SIZE Mailbox [1.194, 2.939, 1.6] 0.0
+SIZE WorkTruck [7.971, 5.155, 4.257] 5.960464477539063e-08
+00:12.907  render           | Saved: 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\moles_m
+odels.png'
+Blender quit
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Users/jjh45/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'  -c \"from PIL import Image; im=Image.open('outputs/moles_models.png');print(im.size);im.thumbnail((900,700));im.save('outputs/check_works.png')\"; Get-ChildItem shop3d/models/works | Select-Object Name,Length" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 491ms:
+(2240, 1540)
+
+Name           Length
+----           ------
+Barrier.glb    122964
+Bricks.glb      64544
+Cone.glb        14704
+Letter.glb      32312
+Mailbox.glb    555840
+Mole.glb       352380
+MoleHammer.glb  23744
+MoleShovel.glb  38608
+Seagull.glb    271940
+WorkTruck.glb  649976
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git ls-files outputs/mole.png outputs/seagull.png outputs/worktruck.png outputs/mailbox_barrier.png outputs/check_works.png outputs/draft_works.py; Get-Item outputs/mole.png,outputs/seagull.png,outputs/worktruck.png,outputs/mailbox_barrier.png,outputs/check_works.png,outputs/draft_works.py | Select-Object Name,CreationTime,LastWriteTime' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 285ms:
+
+Name                CreationTime          LastWriteTime        
+----                ------------          -------------        
+mole.png            2026-12-15 오후 6:39:32 2026-12-15 오후 6:39:32
+seagull.png         2026-12-15 오후 6:39:32 2026-12-15 오후 6:39:32
+worktruck.png       2026-12-15 오후 6:39:32 2026-12-15 오후 6:39:32
+mailbox_barrier.png 2026-12-15 오후 6:39:32 2026-12-15 오후 6:39:32
+check_works.png     2026-12-15 오후 6:44:50 2026-12-15 오후 6:44:50
+draft_works.py      2026-12-15 오후 6:43:13 2026-12-15 오후 6:44:35
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Remove-Item -LiteralPath outputs/mole.png,outputs/seagull.png,outputs/worktruck.png,outputs/mailbox_barrier.png,outputs/check_works.png,outputs/draft_works.py; & 'C:/Users/jjh45/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe'  -c \"import pathlib,json,struct
+def read(p):
+ d=p.read_bytes();return json.loads(d[20:20+struct.unpack_from('<I',d,12)[0]])
+f=pathlib.Path('shop3d/models')
+for k in ['Mole','Seagull']:
+ assert [(o['name'],o.get('translation')) for o in read(f/'works'/(k+'.glb'))['nodes']]==[(o['name'],o.get('translation')) for o in read(f/'duck.glb')['nodes']]
+print('OK')\"" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 260ms:
+OK
+
+codex
+**모델 10종 제작 완료했습니다.** 참고 그림 네 장을 모두 확인했고, 저장한 모델을 블렌더에서 다시 불러와 렌더했습니다.
+
+![모델 전체 검수 렌더](outputs/moles_models.png)
+
+[원본 렌더 보기](outputs/moles_models.png) · [모델 저장 폴더](shop3d/models/works/)
+
+### 모델별 사양
+
+크기는 게임 좌표계 기준 X × Y × Z입니다.
+
+| 파일 | 크기 | 원점 | 노드 | 앞 방향 |
+|---|---|---|---|---|
+| Mole.glb | 2.174 × 2.914 × 1.964 | 발밑 중앙 | 손님 공통 | +Z |
+| MoleShovel.glb | 0.362 × 0.994 × 0.105 | 손잡이 끝 | MoleShovel | +Z |
+| MoleHammer.glb | 0.557 × 0.812 × 0.220 | 손잡이 끝 | MoleHammer | +Z |
+| WorkTruck.glb | 7.971 × 5.155 × 4.257 | 지면 중앙 | WorkTruck | +X |
+| Cone.glb | 0.831 × 0.982 × 0.831 | 바닥 중앙 | Cone | +Z |
+| Barrier.glb | 2.550 × 1.905 × 1.198 | 바닥 중앙 | Barrier | +Z |
+| Bricks.glb | 1.137 × 0.714 × 0.965 | 바닥 기준 | Bricks | +Z |
+| Mailbox.glb | 1.194 × 2.939 × 1.600 | 막대 바닥 | Mailbox | +Z |
+| Seagull.glb | 2.206 × 2.897 × 2.332 | 발밑 중앙 | 손님 공통 | +Z |
+| Letter.glb | 0.555 × 0.366 × 0.114 | 봉투 중앙 | Letter | +Z |
+
+손님 공통 노드는 `Body`, `ArmL`, `Left`, `ArmR`, `Right`, `Tail`입니다. 기존 오리 손님과 노드 이름 및 관절 위치가 일치하는 것을 확인했습니다.
+
+덤프트럭의 전조등 재질은 `fffdee`, 후미등은 `ff4635`로 지정하고 검증했습니다.
+
+게임 연결, 걷기 동작 실행 검증, 웹 빌드, gd 파일 수정은 진행하지 않았습니다.
+tokens used
+44,390
+**모델 10종 제작 완료했습니다.** 참고 그림 네 장을 모두 확인했고, 저장한 모델을 블렌더에서 다시 불러와 렌더했습니다.
+
+![모델 전체 검수 렌더](outputs/moles_models.png)
+
+[원본 렌더 보기](outputs/moles_models.png) · [모델 저장 폴더](shop3d/models/works/)
+
+### 모델별 사양
+
+크기는 게임 좌표계 기준 X × Y × Z입니다.
+
+| 파일 | 크기 | 원점 | 노드 | 앞 방향 |
+|---|---|---|---|---|
+| Mole.glb | 2.174 × 2.914 × 1.964 | 발밑 중앙 | 손님 공통 | +Z |
+| MoleShovel.glb | 0.362 × 0.994 × 0.105 | 손잡이 끝 | MoleShovel | +Z |
+| MoleHammer.glb | 0.557 × 0.812 × 0.220 | 손잡이 끝 | MoleHammer | +Z |
+| WorkTruck.glb | 7.971 × 5.155 × 4.257 | 지면 중앙 | WorkTruck | +X |
+| Cone.glb | 0.831 × 0.982 × 0.831 | 바닥 중앙 | Cone | +Z |
+| Barrier.glb | 2.550 × 1.905 × 1.198 | 바닥 중앙 | Barrier | +Z |
+| Bricks.glb | 1.137 × 0.714 × 0.965 | 바닥 기준 | Bricks | +Z |
+| Mailbox.glb | 1.194 × 2.939 × 1.600 | 막대 바닥 | Mailbox | +Z |
+| Seagull.glb | 2.206 × 2.897 × 2.332 | 발밑 중앙 | 손님 공통 | +Z |
+| Letter.glb | 0.555 × 0.366 × 0.114 | 봉투 중앙 | Letter | +Z |
+
+손님 공통 노드는 `Body`, `ArmL`, `Left`, `ArmR`, `Right`, `Tail`입니다. 기존 오리 손님과 노드 이름 및 관절 위치가 일치하는 것을 확인했습니다.
+
+덤프트럭의 전조등 재질은 `fffdee`, 후미등은 `ff4635`로 지정하고 검증했습니다.
+
+게임 연결, 걷기 동작 실행 검증, 웹 빌드, gd 파일 수정은 진행하지 않았습니다.
