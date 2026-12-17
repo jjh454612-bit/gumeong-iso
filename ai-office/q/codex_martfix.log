@@ -1,0 +1,3227 @@
+끝: codex_martfix
+중형마트 화면 세 가지를 수정했습니다.
+
+- 계산대와 사장을 가리던 정면 벽과 차양을 완공 시 내리도록 변경했습니다.
+- 주차장이 인도에 묻히지 않도록 높이를 조정했습니다.
+- 평상·우편함·나무를 오른쪽으로 한 칸 더 옮겼습니다.
+
+실제 편의점 저장본으로 완공까지 진행해 가구 10개와 사장·손님의 위치 유지를 확인했습니다. 요청한 시험 3개 모두 통과했고 APK는 빌드하지 않았습니다.
+
+다만 화면 캡처 실행 승인이 실패해 `preview_mart.gd`는 헤드리스 �equest
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a284b3-398f-78c1-97f0-d4e92bad436e
+--------
+user
+gumeong-iso 중형마트 화면 고치기 (tools/preview_mart.gd 로 확인). 새 기능·장식 추가 금지.
+
+1) 중형마트 안이 텅 빔: 계산대·사장이 안 보임. Claude 확인 결과 데이터에는 counter가 (1,6)에 있음 (sim.furniture). 그런데 화면엔 안 보임 → 모델이 바닥에 묻히거나 숨겨지거나 위치가 어긋난 것 같음. 원인 찾아서 고치기.
+   대표님 원칙: 확장은 "그냥 넓어지는" 방식. 편의점 → 중형마트로 넘어갈 때 가게 안 가구·사장·손님은 원래 자리 그대로 있어야 함 (편의점 확장 때와 같음). 실제 편의점 저장(가구 여러 개)에서 중형마트 완공까지 진행해 가구가 그대로 보이는지 시험으로 확인.
+2) 가게 앞 주차칸이 안 보임 (전기차 충전기만 보임, 바닥이 인도에 덮인 듯). 주차칸이 인도와 자연스럽게 이어지게 맞추기.
+3) 평상(벤치)·우편함·나무 등 가게 옆 야외 물건이 중형마트 건물 오른쪽 모서리에 붙어 있음. 편의점 확장 때처럼 넓어진 만큼 옆으로 밀어서 건물에 붙지 않게 (shop.move_right_yard 참고).
+시험: test_mart.gd, test_merchant.gd, test_places.gd 통과. APK 빌드 하지 마. 끝나면 짧게 보고.
+
+codex
+먼저 `preview_mart.gd`로 증상을 재현하고, 편의점 확장과 중형마트 완공 코드를 비교하겠습니다. 실제 저장 파일은 복사본으로 시험하고 APK는 빌드하지 않겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; Get-Content tools/preview_mart.gd -Encoding UTF8; rg -n 'move_right_yard|is_mart|mart_complete' -g '*.gd' | Select-Object -First 80; Get-Command godot*; Get-ChildItem -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1952ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M ../ai-office/q/build_claude.log
+ M ../ai-office/q/codex_regulars.txt
+ M ../ai-office/q/run_one.sh
+ M ../ai-office/status.json
+ M art/blender_ui/04_menu.png
+ M art/blender_ui/menu_guest.png
+ M art/blender_ui/menu_record.png
+ M art/blender_ui/menu_setting.png
+ M art/blender_ui/menu_staff.png
+ M art/blender_ui/ramen.png
+ M export_presets.cfg
+ M main.gd
+ M outputs/contest_apply.png
+ M outputs/contest_result.png
+ M outputs/expand.png
+ M outputs/interview_result.png
+ M outputs/merchant.png
+ M outputs/staff_card.png
+ M outputs/staff_interview.png
+ M outputs/staff_menu.png
+ M outputs/staff_rates.png
+ M outputs/staff_work.png
+ M project.godot
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/decor.gd
+ M shop3d/delivery.gd
+ M shop3d/front.gd
+ M shop3d/layout.gd
+ M shop3d/lighting.gd
+ M shop3d/merchant.gd
+ M shop3d/models/ramen.glb
+ M "shop3d/models/store/\355\231\225\354\236\245\353\247\244\354\236\245.glb"
+ M shop3d/opening.gd
+ M shop3d/post.gd
+ M shop3d/records.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/snow.gdshaderinc
+ M shop3d/staff.gd
+ M shop3d/stocker.gd
+ M shop3d/tutorial.gd
+ M shop3d/walk.gd
+ M shop3d/weather.gd
+ M shop3d/works.gd
+ M tools/build_store.py
+ M tools/test_arrange.gd
+ M tools/test_box.gd
+ M tools/test_contest.gd
+ M tools/test_levels.gd
+ M tools/test_merchant.gd
+ M tools/test_order_scroll.gd
+ M tools/test_staff.gd
+ M tools/test_wall_decor.gd
+?? ../ai-office/q/balance.log
+?? ../ai-office/q/balance2.log
+?? ../ai-office/q/codex_buildcat.log
+?? ../ai-office/q/codex_buildcat.txt
+?? ../ai-office/q/codex_buildcat_a.txt
+?? ../ai-office/q/codex_cvscounter.log
+?? ../ai-office/q/codex_cvscounter.txt
+?? ../ai-office/q/codex_cvscounter_a.txt
+?? ../ai-office/q/codex_cvsext_apk.log
+?? ../ai-office/q/codex_cvsext_apk.txt
+?? ../ai-office/q/codex_cvsext_apk_a.txt
+?? ../ai-office/q/codex_cvswall.log
+?? ../ai-office/q/codex_cvswall.txt
+?? ../ai-office/q/codex_cvswall_a.txt
+?? ../ai-office/q/codex_front.log
+?? ../ai-office/q/codex_front.txt
+?? ../ai-office/q/codex_front_a.txt
+?? ../ai-office/q/codex_gull.log
+?? ../ai-office/q/codex_gull.txt
+?? ../ai-office/q/codex_gull_a.txt
+?? ../ai-office/q/codex_hud.log
+?? ../ai-office/q/codex_hud.txt
+?? ../ai-office/q/codex_hud_a.txt
+?? ../ai-office/q/codex_investor.log
+?? ../ai-office/q/codex_investor.txt
+?? ../ai-office/q/codex_investor_a.txt
+?? ../ai-office/q/codex_mailtruck.log
+?? ../ai-office/q/codex_mailtruck.txt
+?? ../ai-office/q/codex_mailtruck_a.txt
+?? ../ai-office/q/codex_martbal.log
+?? ../ai-office/q/codex_martbal.txt
+?? ../ai-office/q/codex_martbal_a.txt
+?? ../ai-office/q/codex_martfix.log
+?? ../ai-office/q/codex_martfix.txt
+?? ../ai-office/q/codex_martfix_a.txt
+?? ../ai-office/q/codex_martlink.log
+?? ../ai-office/q/codex_martlink.txt
+?? ../ai-office/q/codex_martlink_a.txt
+?? ../ai-office/q/codex_menubtn.log
+?? ../ai-office/q/codex_menubtn.txt
+?? ../ai-office/q/codex_menubtn_a.txt
+?? ../ai-office/q/codex_menuicon.log
+?? ../ai-office/q/codex_menuicon.txt
+?? ../ai-office/q/codex_menuicon_a.txt
+?? ../ai-office/q/codex_midmart.log
+?? ../ai-office/q/codex_midmart.txt
+?? ../ai-office/q/codex_midmart_a.txt
+?? ../ai-office/q/codex_owlfix.log
+?? ../ai-office/q/codex_owlfix.txt
+?? ../ai-office/q/codex_owlfix_a.txt
+?? ../ai-office/q/codex_owls.log
+?? ../ai-office/q/codex_owls.txt
+?? ../ai-office/q/codex_owls_a.txt
+?? ../ai-office/q/codex_owlscene.log
+?? ../ai-office/q/codex_owlscene.txt
+?? ../ai-office/q/codex_owlscene_a.txt
+?? ../ai-office/q/codex_placeicon.log
+?? ../ai-office/q/codex_placeicon.txt
+?? ../ai-office/q/codex_placeicon_a.txt
+?? ../ai-office/q/codex_ramen.log
+?? ../ai-office/q/codex_ramen.txt
+?? ../ai-office/q/codex_ramen_a.txt
+?? ../ai-office/q/codex_recruit.log
+?? ../ai-office/q/codex_recruit.txt
+?? ../ai-office/q/codex_recruit_a.txt
+?? ../ai-office/q/codex_regulars2.log
+?? ../ai-office/q/codex_regulars2.txt
+?? ../ai-office/q/codex_regulars2_a.txt
+?? ../ai-office/q/codex_resize.log
+?? ../ai-office/q/codex_resize.txt
+?? ../ai-office/q/codex_resize_a.txt
+?? ../ai-office/q/codex_snowtrack.log
+?? ../ai-office/q/codex_snowtrack.txt
+?? ../ai-office/q/codex_snowtrack_a.txt
+?? ../ai-office/q/codex_star.log
+?? ../ai-office/q/codex_star.txt
+?? ../ai-office/q/codex_star_a.txt
+?? ../ai-office/q/codex_table.log
+?? ../ai-office/q/codex_table.txt
+?? ../ai-office/q/codex_table2.log
+?? ../ai-office/q/codex_table2.txt
+?? ../ai-office/q/codex_table2_a.txt
+?? ../ai-office/q/codex_table_a.txt
+?? ../ai-office/q/codex_tablefood.log
+?? ../ai-office/q/codex_tablefood.txt
+?? ../ai-office/q/codex_tablefood_a.txt
+?? ../ai-office/q/codex_ui.log
+?? ../ai-office/q/codex_ui.txt
+?? ../ai-office/q/codex_ui2.log
+?? ../ai-office/q/codex_ui2.txt
+?? ../ai-office/q/codex_ui2_a.txt
+?? ../ai-office/q/codex_ui3.log
+?? ../ai-office/q/codex_ui3.txt
+?? ../ai-office/q/codex_ui3_a.txt
+?? ../ai-office/q/codex_ui4.log
+?? ../ai-office/q/codex_ui4.txt
+?? ../ai-office/q/codex_ui4_a.txt
+?? ../ai-office/q/codex_ui5.log
+?? ../ai-office/q/codex_ui5.txt
+?? ../ai-office/q/codex_ui5_a.txt
+?? ../ai-office/q/codex_ui_a.txt
+?? ../ai-office/q/codex_walkjam.log
+?? ../ai-office/q/codex_walkjam.png
+?? ../ai-office/q/codex_walkjam.txt
+?? ../ai-office/q/codex_walkjam_a.txt
+?? ../ai-office/q/codex_warmcan.log
+?? ../ai-office/q/codex_warmcan.txt
+?? ../ai-office/q/codex_warmcan_a.txt
+?? ../ai-office/q/preview_all.log
+?? ../ai-office/q/preview_check.log
+?? ../ai-office/q/preview_cvs.log
+?? ../ai-office/q/preview_gull.log
+?? ../ai-office/q/preview_landscape.log
+?? ../ai-office/q/preview_m.log
+?? ../ai-office/q/preview_mart.log
+?? ../ai-office/q/preview_night.log
+?? ../ai-office/q/preview_nm.log
+?? ../ai-office/q/preview_owls.log
+?? ../ai-office/q/preview_snow.log
+?? ../ai-office/q/preview_start.log
+?? ../ai-office/q/tests_all.log
+?? .app_icon.png
+?? .app_icon.png.import
+?? .cvs_exterior.png
+?? .cvs_exterior.png.import
+?? art/MailTruck.blend
+?? art/SnackTable.blend
+?? art/blender_ui/hud_build.png
+?? art/blender_ui/hud_build.png.import
+?? art/blender_ui/hud_cloud.png
+?? art/blender_ui/hud_cloud.png.import
+?? art/blender_ui/hud_order.png
+?? art/blender_ui/hud_order.png.import
+?? art/blender_ui/hud_rain.png
+?? art/blender_ui/hud_rain.png.import
+?? art/blender_ui/hud_snow.png
+?? art/blender_ui/hud_snow.png.import
+?? art/blender_ui/hud_sun.png
+?? art/blender_ui/hud_sun.png.import
+?? art/blender_ui/menu_rating.png
+?? art/blender_ui/menu_rating.png.import
+?? art/blender_ui/menu_research.png
+?? art/blender_ui/menu_research.png.import
+?? art/blender_ui/recruit_flyer.png
+?? art/blender_ui/recruit_flyer.png.import
+?? art/blender_ui/recruit_social.png
+?? art/blender_ui/recruit_social.png.import
+?? art/blender_ui/recruit_web.png
+?? art/blender_ui/recruit_web.png.import
+?? art/blender_ui/snack_table.png
+?? art/blender_ui/snack_table.png.import
+?? art/blender_ui/warm_coffee.png
+?? art/blender_ui/warm_coffee.png.import
+?? art/gemini_raw/app_icon.webp
+?? art/gemini_raw/app_icon.webp.import
+?? art/gemini_raw/bag_ramen.webp
+?? art/gemini_raw/bag_ramen.webp.import
+?? art/gemini_raw/corners4.png
+?? art/gemini_raw/cvs_exterior.webp
+?? art/gemini_raw/cvs_exterior.webp.import
+?? art/gemini_raw/investor_owls.webp
+?? art/gemini_raw/investor_owls.webp.import
+?? art/gemini_raw/mid_mart.webp
+?? art/gemini_raw/mid_mart.webp.import
+?? art/ref3d/mail_truck.png
+?? art/ref3d/mail_truck.png.import
+?? art/ref3d/mail_truck.webp
+?? art/ref3d/mail_truck.webp.import
+?? art/ui/cat_decor.png
+?? art/ui/cat_decor.png.import
+?? art/ui/cat_fixture.png
+?? art/ui/cat_fixture.png.import
+?? art/ui/cat_yard.png
+?? art/ui/cat_yard.png.import
+?? art/ui/place_candy.png
+?? art/ui/place_candy.png.import
+?? art/ui/place_coffee.png
+?? art/ui/place_coffee.png.import
+?? art/ui/place_freezer.png
+?? art/ui/place_freezer.png.import
+?? art/ui/place_fridge.png
+?? art/ui/place_fridge.png.import
+?? art/ui/place_shelf.png
+?? art/ui/place_shelf.png.import
+?? art/ui/place_slush.png
+?? art/ui/place_slush.png.import
+?? art/ui/place_warmer.png
+?? art/ui/place_warmer.png.import
+?? outputs/charm_build.png
+?? outputs/charm_build.png.import
+?? outputs/charm_research.png
+?? outputs/charm_research.png.import
+?? outputs/cvs_place.png
+?? outputs/cvs_place.png.import
+?? outputs/cvsticket_build.png
+?? outputs/cvsticket_build.png.import
+?? outputs/cvsticket_merchant.png
+?? outputs/cvsticket_merchant.png.import
+?? outputs/cvsticket_research.png
+?? outputs/cvsticket_research.png.import
+?? outputs/cvsticket_research_done.png
+?? outputs/cvsticket_research_done.png.import
+?? outputs/edit_view.png
+?? outputs/edit_view.png.import
+?? outputs/far_snow.png
+?? outputs/far_snow.png.import
+?? outputs/far_sun.png
+?? outputs/far_sun.png.import
+?? outputs/hud_crop.png
+?? outputs/hud_crop.png.import
+?? outputs/hud_top.png
+?? outputs/hud_top.png.import
+?? outputs/investors.png
+?? outputs/investors.png.import
+?? outputs/lab_menu.png
+?? outputs/lab_menu.png.import
+?? outputs/lab_window.png
+?? outputs/lab_window.png.import
+?? outputs/land_build.png
+?? outputs/land_build.png.import
+?? outputs/land_main.png
+?? outputs/land_main.png.import
+?? outputs/land_menu.png
+?? outputs/land_menu.png.import
+?? outputs/land_order.png
+?? outputs/land_order.png.import
+?? outputs/land_research.png
+?? outputs/land_research.png.import
+?? outputs/land_settings.png
+?? outputs/land_settings.png.import
+?? outputs/land_staff.png
+?? outputs/land_staff.png.import
+?? outputs/landscape.png
+?? outputs/landscape.png.import
+?? outputs/machines.png
+?? outputs/machines.png.import
+?? outputs/mail_truck_preview.png
+?? outputs/mail_truck_preview.png.import
+?? outputs/menu_crop.png
+?? outputs/menu_crop.png.import
+?? outputs/menu_icons_preview.png
+?? outputs/menu_icons_preview.png.import
+?? outputs/mid_mart_front.png
+?? outputs/mid_mart_front.png.import
+?? outputs/mid_mart_top.png
+?? outputs/mid_mart_top.png.import
+?? outputs/place_icons.png
+?? outputs/place_icons.png.import
+?? outputs/settings.png
+?? outputs/settings.png.import
+?? outputs/staff_recruit_0.png
+?? outputs/staff_recruit_0.png.import
+?? outputs/staff_recruit_1.png
+?? outputs/staff_recruit_1.png.import
+?? outputs/staff_recruit_2.png
+?? outputs/staff_recruit_2.png.import
+?? outputs/ui_build.png
+?? outputs/ui_build.png.import
+?? outputs/ui_feedback/
+?? outputs/ui_hud_cloud.png
+?? outputs/ui_hud_cloud.png.import
+?? outputs/ui_hud_rain.png
+?? outputs/ui_hud_rain.png.import
+?? outputs/ui_hud_snow.png
+?? outputs/ui_hud_snow.png.import
+?? outputs/ui_hud_sun.png
+?? outputs/ui_hud_sun.png.import
+?? outputs/ui_main.png
+?? outputs/ui_main.png.import
+?? outputs/ui_mockup.html
+?? outputs/ui_mockup.png
+?? outputs/ui_mockup.png.import
+?? outputs/ui_notice.png
+?? outputs/ui_notice.png.import
+?? outputs/ui_order.png
+?? outputs/ui_order.png.import
+?? outputs/ui_research.png
+?? outputs/ui_research.png.import
+?? outputs/ui_staff.png
+?? outputs/ui_staff.png.import
+?? shop3d/cvs_exterior.gd
+?? shop3d/cvs_exterior.gd.uid
+?? shop3d/investor.gd
+?? shop3d/investor.gd.uid
+?? shop3d/models/furniture/snack_table.glb
+?? shop3d/models/furniture/snack_table.glb.import
+?? shop3d/models/investor_owl.glb
+?? shop3d/models/investor_owl.glb.import
+?? shop3d/models/luxury_sedan.glb
+?? shop3d/models/luxury_sedan.glb.import
+?? shop3d/models/secretary_owl.glb
+?? shop3d/models/secretary_owl.glb.import
+?? "shop3d/models/store/\354\244\221\355\230\225\353\247\210\355\212\270.glb"
+?? "shop3d/models/store/\354\244\221\355\230\225\353\247\210\355\212\270.glb.import"
+?? shop3d/models/warm_coffee.glb
+?? shop3d/models/warm_coffee.glb.import
+?? shop3d/models/works/MailTruck.glb
+?? shop3d/models/works/MailTruck.glb.import
+?? shop3d/quests.gd
+?? shop3d/quests.gd.uid
+?? shop3d/storefront.gd
+?? shop3d/storefront.gd.uid
+?? shop3d/tire.gdshader
+?? shop3d/tire.gdshader.uid
+?? tools/build_investors.py
+?? tools/build_ramen.py
+?? tools/build_snack_table.py
+?? tools/cap_charm.gd
+?? tools/cap_charm.gd.uid
+?? tools/cap_cvs_place.gd
+?? tools/cap_cvs_place.gd.uid
+?? tools/cap_cvs_ticket.gd
+?? tools/cap_cvs_ticket.gd.uid
+?? tools/cap_edit.gd
+?? tools/cap_edit.gd.uid
+?? tools/cap_far.gd
+?? tools/cap_far.gd.uid
+?? tools/cap_hud.gd
+?? tools/cap_hud.gd.uid
+?? tools/cap_lab.gd
+?? tools/cap_lab.gd.uid
+?? tools/cap_land.gd
+?? tools/cap_land.gd.uid
+?? tools/cap_settings.gd
+?? tools/cap_settings.gd.uid
+?? tools/cap_storefront.gd
+?? tools/cap_storefront.gd.uid
+?? tools/cap_ui_all.gd
+?? tools/cap_ui_all.gd.uid
+?? tools/make_mail_truck.py
+?? tools/mart_probe.gd
+?? tools/mart_probe.gd.uid
+?? tools/menu_stickers.py
+?? tools/preview_all.gd
+?? tools/preview_all.gd.uid
+?? tools/preview_checklist.gd
+?? tools/preview_checklist.gd.uid
+?? tools/preview_gull.gd
+?? tools/preview_gull.gd.uid
+?? tools/preview_landscape.gd
+?? tools/preview_landscape.gd.uid
+?? tools/preview_mart.gd
+?? tools/preview_merchant.gd
+?? tools/preview_merchant.gd.uid
+?? tools/preview_night_merchant.gd
+?? tools/preview_night_merchant.gd.uid
+?? tools/preview_night_order.gd
+?? tools/preview_night_order.gd.uid
+?? tools/preview_owls.gd
+?? tools/preview_owls.gd.uid
+?? tools/preview_snow_order.gd
+?? tools/preview_snow_order.gd.uid
+?? tools/preview_start.gd
+?? tools/preview_start.gd.uid
+?? tools/render_menu.py
+?? tools/render_recruit.py
+?? tools/sim_balance.gd
+?? tools/sim_balance.gd.uid
+?? tools/test_edit_delivery.gd
+?? tools/test_edit_delivery.gd.uid
+?? tools/test_investor.gd
+?? tools/test_investor.gd.uid
+?? tools/test_machines.gd
+?? tools/test_machines.gd.uid
+?? tools/test_mart.gd
+?? tools/test_places.gd
+?? tools/test_places.gd.uid
+?? tools/test_research.gd
+?? tools/test_research.gd.uid
+?? tools/test_street.gd
+?? tools/test_street.gd.uid
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func run():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	shop.sim.layout_path = "res://.godot/preview_mart_layout.cfg"
+	shop.sim.decor_path = "res://.godot/preview_mart_decor.cfg"
+	var cfg := ConfigFile.new()
+	cfg.load(shop.sim.decor_path)
+	cfg.set_value("merchant", "expanded", true)
+	cfg.set_value("merchant", "mart", true)
+	if cfg.save(shop.sim.decor_path) != OK:
+		push_error("중형마트 미리보기 저장 실패")
+		quit(1)
+		return
+	root.add_child(shop)
+.godot
+art
+audio
+build
+docs
+fonts
+gumeong-iso
+outputs
+shop3d
+tools
+web
+.app_icon.png
+.app_icon.png.import
+.cvs_exterior.png
+.cvs_exterior.png.import
+.gitignore
+AGENTS.md
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+slot_capture.gd
+slot_capture.gd.uid
+slot_capture.tscn
+staff_probe.gd
+staff_probe.gd.uid
+staff_probe.tscn
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'move_right_yard|mart|중형마트' shop3d/shop.gd shop3d/merchant.gd shop3d/layout.gd; Get-Content tools/test_mart.gd,tools/mart_probe.gd -Encoding utf8; Get-Content ../ai-office/q/preview_mart.log -Tail 15; Get-ChildItem \""'$env:APPDATA/Godot/app_userdata" -Name; Get-ChildItem C:/Users/jjh45 -Filter '"'Godot*.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 6 FullName" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 319ms:
+shop3d/merchant.gd:50:var mart := false
+shop3d/merchant.gd:62:	mart = cfg.get_value("merchant","mart",false)
+shop3d/merchant.gd:63:	expanded = mart or cfg.get_value("merchant","expanded",false)
+shop3d/merchant.gd:66:	for key in ["visit","offers","tickets","permit","remaining","expanded","mart"]:
+shop3d/merchant.gd:94:	if expanded or remaining > 0: shop.move_right_yard((stage() + int(remaining > 0)) * EXTRA_COLS * shop.CELL)
+shop3d/merchant.gd:200:	return 2 if mart else (1 if expanded else 0)
+shop3d/merchant.gd:216:	if sim.month!=3 or permit or mart or remaining>0: return false
+shop3d/merchant.gd:254:			title = ("중형마트 확장권" if expanded else "확장공사권") if id=="permit" else "고급 알바 공고권"
+shop3d/merchant.gd:324:	if not permit or mart or remaining>0 or sim.money<cost: return
+shop3d/merchant.gd:335:	shop.move_right_yard((stage() + 1) * EXTRA_COLS * shop.CELL)
+shop3d/merchant.gd:351:	mart = expanded
+shop3d/shop.gd:110:func move_right_yard(width: float) -> void:
+extends SceneTree
+
+var prefix := "res://.godot/test_mart_%s_" % Time.get_ticks_usec()
+var shop
+var sim
+var m
+var d
+
+func _initialize():
+	run.call_deferred()
+
+func enter():
+	if shop: shop.free()
+	shop = load("res://shop3d/shop.tscn").instantiate()
+	sim = shop.sim
+	sim.layout_path = prefix+"layout.cfg"
+	sim.decor_path = prefix+"decor.cfg"
+	root.add_child(shop)
+	sim.set_process(false)
+	m = sim.merchant
+	d = sim.decor
+
+func check_mart():
+	assert(m.expanded and m.mart and not m.permit and m.remaining == 0)
+	assert(sim.COLS == 9 and sim.first_row == -4 and sim.ROWS == 7)
+	assert(sim.in_room(Vector2i(8,-4)) and not sim.in_room(Vector2i(9,-4)))
+	assert(not sim._path(sim.DOOR,Vector2i(8,-4)).is_empty())
+	assert(shop.front.building.scene_file_path == "res://shop3d/models/store/중형마트.glb")
+	assert(shop.front.rise.has_node("정면") and not shop.front.rise.has_node("ConvenienceExterior"))
+	for id in ["실내바닥","외벽"]:
+		var part = shop.front.building.get_node(id)
+		assert(part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		assert(part.get_active_material(0).disable_receive_shadows)
+	shop.layout.reset_selection()
+	assert(shop.layout.grid.filter(func(tile): return tile.visible).size() == 99)
+
+func run():
+	# 기존 편의점 저장에서 시작한다.
+	var cfg := ConfigFile.new()
+	cfg.set_value("merchant","expanded",true)
+	cfg.set_value("calendar","month",3)
+	assert(cfg.save(prefix+"decor.cfg") == OK)
+	enter()
+	sim._tick_calendar(6)
+	assert(m.trading and not m.fixtures_ready() and sim.COLS == 8)
+	d.gems = 149
+	m.open()
+	assert(m.prices.permit.disabled)
+	d.gems = 150
+	m.refresh()
+	assert(m.prices.permit.get_meta("title") == "중형마트 확장권")
+	m.prices.permit.pressed.emit()
+	assert(d.gems == 0 and m.permit and not m.prices.has("permit"))
+	enter()
+	assert(m.permit and not m.mart and d.gems == 0)
+	sim.money = 1299999
+	d.open_research()
+	assert(d.buttons.keys()[0] == "permit" and d.buttons.permit.disabled)
+	assert(d.buttons.permit.get_node("Price/Amount").text == "1,300,000")
+	sim.money = 1300000
+	d.refresh()
+	assert(not d.buttons.permit.disabled)
+	d.buttons.permit.pressed.emit()
+	assert(sim.money == 0 and not m.permit and m.remaining == 4*sim.DAY_LEN)
+	sim._tick_calendar(sim.DAY_LEN)
+	assert(d.save())
+	enter()
+	assert(m.remaining == 3*sim.DAY_LEN and m.works.visible and not m.mart)
+	assert(sim.COLS == 8 and sim.first_row == -2)
+	sim._tick_calendar(sim.DAY_LEN)
+	sim._tick_calendar(sim.DAY_LEN)
+	sim._tick_calendar(sim.DAY_LEN-1)
+	d.open_research()
+	assert(d.buttons.permit.text == "공사 중" and not m.mart)
+	sim._tick_calendar(1)
+	assert(not m.works.visible and not d.buttons.has("permit"))
+	await create_timer(2).timeout
+	check_mart()
+	enter()
+	check_mart()
+	sim.month = 3
+	assert(not m.eligible())
+	print("MART TEST PASS")
+	quit()
+extends SceneTree
+# Godot --headless --fixed-fps 60 --path . -s tools/mart_probe.gd -- 1
+# 번호 0~5. 짝수는 혼자, 홀수는 C급 1명. balance_115789 시험 저장 세트 필요.
+# DATA = 경과월, 누적매출, 투자 제외 잔액, 누적 획득 다이아, 누적 일반투자, 누적 발주,
+# 누적 연구비, 단골, 해당 달 현재 손님 수, 미처리 발주 수
+const SPEED := 30.0          # 시험만 빠르게 (결과 시간은 1배속 기준으로 환산)
+const MONTH := 240.0
+var shop
+var sim
+var decor
+var labs := []   # 연구는 실제 1분 = 1배속 게임 60초
+var events := []
+var spent := {"order":0,"furniture":0,"build":0}
+var gem_spent := {"research":0,"ticket":0,"permit":0}
+var t := 0.0
+func _initialize():
+	run.call_deferred()
+
+func now() -> float:
+	return sim.year*12*MONTH + (sim.month-1)*MONTH + sim.day_t
+
+func stamp() -> String:
+	return "%d년 %d월 (실제 %d분 %02d초)" % [sim.year, sim.month, int(t)/60, int(t)%60]
+
+func note(text: String) -> void:
+	var line := "%s  %s  [돈 %d / 다이아 %d]" % [stamp(), text, sim.money, decor.gems]
+	events.append(line)
+	print(line)
+
+func run():
+	var k := int(OS.get_cmdline_user_args()[0])
+	var prefix := "res://.godot/mart%d_"%k
+	for file in ["layout.cfg","decor.cfg","decor_records.cfg"]:
+		if DirAccess.copy_absolute("res://.godot/balance_115789_"+file,prefix+file)!=OK:
+			push_error("시험 저장 복사 실패")
+			quit(1)
+			return
+	shop = load("res://shop3d/shop.tscn").instantiate()
+	sim = shop.sim
+	sim.layout_path = prefix+"layout.cfg"
+	sim.decor_path = prefix+"decor.cfg"
+	root.add_child(shop)
+	decor = sim.decor
+	await process_frame
+	seed(731+k/2)
+	Engine.time_scale = SPEED
+	var start := now()
+	t=start
+	note("START %s %s %s"%[sim.members.size(),sim.units_sold,sim.staff.desks().size()])
+	if k%2:
+		sim.money-=500
+		sim.staff.workers.append({"look":sim.STAFF_CANDIDATES[0],"title":"지우","stats":[65,65,65,65,65],"progress":1.0})
+	var gift:=0
+	var sales:=0
+	var prev:int=sim.records.cur.sales
+	var step:=1
+	var next:=0.0
+	var m:int=sim.month
+	while step<=40:
+		await process_frame
+		t=now()
+		if m!=sim.month:
+			sales+=sim.records.months.back().sales-prev
+			prev=0
+			m=sim.month
+		if sim.investor.waiting and not sim.investor.leaving:
+			var before:int=sim.money
+			sim.investor.open()
+			sim.investor.accept(1)
+			gift+=sim.money-before
+		if t>=start+step*MONTH:
+			print("DATA ",[step,sales+sim.records.cur.sales-prev,sim.money-gift,decor.gems+gem_spent.research-12,gift,spent.order,gem_spent.research,sim.members.size(),sim.records.cur.guests,sim.pending.size()])
+			print("SOLD ",sim.units_sold)
+			step+=1
+		if t<next: continue
+		next=t+1
+		finish_labs()
+		for id in decor.CVS_GOODS:
+			if id in ["hotbar","warm_coffee","frozen"] or decor.unlocked(id): continue
+			if count("shelf")<9 and sim.needs_fixture(id): place("shelf")
+			if not sim.needs_fixture(id): start_lab(id,decor.price_of(id))
+		for it in sim.ITEMS:
+			var id:String=it.id
+			if not decor.unlocked(id) or sim.pending.has(id): continue
+			if sim._stock_count(id)>5 or sim._max_count(id)-sim._stock_count(id)<10: continue
+			var before:int=sim.money
+			sim.selected_product=id
+			sim._place_order(id,10)
+			spent.order+=before-sim.money
+	quit()
+
+func count(kind: String) -> int:
+	return sim.furniture.filter(func(f): return f.kind == kind).size()
+
+func finish_labs() -> void:
+	for job in labs.duplicate():
+		if t >= job.done:
+			labs.erase(job)
+			decor._finish_research(job.id)
+			note("연구 완료: %s" % job.id)
+
+func start_lab(id: String, price: int) -> bool:
+	if labs.size() >= decor.LAB_SLOTS or decor.gems < price: return false
+	if labs.any(func(j): return j.id == id): return false
+	decor.gems -= price
+	gem_spent.research += price
+	labs.append({"id":id, "done":t+60.0})
+	note("연구 시작: %s (다이아 %d)" % [id, price])
+	return true
+
+func place(kind: String) -> bool:
+	var cost: int = sim.cost_of(kind)
+	if sim.money < cost: return false
+	var f: Dictionary = sim.make_fixture(kind)
+	sim.furniture.append(f)
+	for y in range(sim.first_row, sim.ROWS):
+		for x in sim.COLS:
+			f.cell = Vector2i(x,y)
+			for turn in 4:
+				f.turn = turn
+				if sim.validate() != "": continue
+				shop.build_fixture(f)
+				sim.money -= cost
+				spent.furniture += cost
+				sim._rebuild_nav()
+				sim.save_layout()
+				decor.save()
+				note("가구 설치: %s (%d원)" % [kind, cost])
+				return true
+	sim.furniture.erase(f)
+	return false
+
+
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:73)
+       [6] run (res://tools/preview_mart.gd:18)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:73)
+       [6] run (res://tools/preview_mart.gd:18)
+SCRAP HOUSE
+[unnamed project]
+구멍가게 키우기
+구멍가게 키우기 (아이소메트릭)
+동물 골목 상점
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/shop.gd -Encoding utf8 -First 175; Get-Content shop3d/merchant.gd -Encoding utf8 -Tail 62; rg -n 'mart|parking|주차|인도|바닥|중형' shop3d/front.gd tools/build_store.py; Get-Content ../ai-office/q/run_one.sh -First 16; Get-ChildItem .godot -Filter '*layout.cfg' | Sort-Object Length -Descending | Select-Object -First 10 Name,Length; rg 'config/name' project.godot" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 353ms:
+extends Node3D
+
+const GRID := 7
+const CELL := 21.6 / GRID
+const CENTER := Vector2i(3, 3)
+@onready var courier: Node3D = $Courier
+@onready var camera: Camera3D = $Camera
+var sim := preload("res://shop3d/simulation.gd").new()
+var weather_fx := preload("res://shop3d/weather.gd").new()
+var front := preload("res://shop3d/front.gd").new()
+var post := preload("res://shop3d/post.gd").new()
+var tutorial := preload("res://shop3d/tutorial.gd").new()
+var delivery := preload("res://shop3d/delivery.gd").new()
+var layout := preload("res://shop3d/layout.gd").new()
+var clerk: Node3D
+var actors := {}
+var cache := {}
+var pan := Vector3.ZERO
+var free_pan := Vector3.ZERO   # 한 손가락으로 끌어 옆·앞뒤로 옮긴 만큼 (대표님)
+var twist_angle := 0.0
+const PAN_LIMIT := 30.0
+var press := Vector2.ZERO
+var moved := false
+var yard_shift := 0.0
+var extension := 0.0
+var extension_x := 0.0   # 오른쪽으로 넓어진 만큼
+var elapsed := 0.0
+var close := false
+var orbit_yaw := 45.0
+var orbit_pitch := 38.0
+var orbit_distance := 59.0
+var touch_points := {}
+var pinch_distance := 0.0
+var orbiting := false
+var previous_view := Vector3.ZERO
+var orbit_start := Vector2.ZERO
+var panning := false
+
+## 화질: 0 낮음(그림자 없음·해상도 70%), 1 중간(그림자·MSAA 2배), 2 높음(부드러운 그림자·MSAA 4배)
+func apply_quality(level: int) -> void:
+	var vp := get_viewport()
+	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][level]
+	vp.scaling_3d_scale = [0.7, 0.85, 1.0][level]
+	var sun := get_node_or_null("Sun") as DirectionalLight3D
+	if sun:
+		sun.shadow_enabled = level > 0
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if level < 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][level])
+
+func _ready() -> void:
+	preload("res://shop3d/tail_motion.gd").new().attach(courier, "raccoon")
+	apply_quality(ShopAudio.quality)
+	for part in $Store.find_children("*", "MeshInstance3D"):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for part in [$Store/Floor, $Store/LeftWall, $Store/BackWall]: indoor_surface(part)
+	for part in courier.find_children("*", "MeshInstance3D"):
+		if part.name == "Head":
+			var fur := ShaderMaterial.new()
+			fur.shader = Shader.new()
+			fur.shader.code = """
+shader_type spatial;
+void fragment() {
+	ALBEDO = OUTPUT_IS_SRGB ? pow(COLOR.rgb, vec3(0.454545)) : COLOR.rgb;
+	ROUGHNESS = 0.9;
+}
+"""
+			part.material_override = fur
+	preload("res://shop3d/walk.gd").new().bind(courier,"raccoon")
+	# Keep the way to the chairs and the view of the platform clear.
+	$Yard/Flowerpot_001.position = Vector3(13.85,0,11.75)
+	$Yard/Streetlamp_001.position = Vector3(18.1,0,11.85)
+	build_left_sidewalk()
+	add_child(sim)
+	if "--rain-preview" in OS.get_cmdline_args():
+		sim.weather = "rain"
+	elif "--snow-preview" in OS.get_cmdline_args():
+		sim.weather = "snow"
+	$HUD.layer = 0
+	$HUD/Hint.hide()
+	$HUD/Controls.offset_top = -151
+	$HUD/Controls.offset_bottom = -107
+	for button in $HUD/Controls.get_children():
+		button.theme = sim.mode_btn.theme
+		sim._gold_btn(button)
+	for f in sim.furniture:
+		build_fixture(f)
+	clerk = model("cat")
+	preload("res://shop3d/walk.gd").new().bind(clerk,"cat")
+	clerk.get_node("Walk").landed.connect(weather_fx.footfall)
+	add_child(layout)
+	layout.setup(self)
+	add_child(delivery)
+	delivery.setup(self)
+	add_child(weather_fx)
+	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
+	add_child(sim.investor)
+	sim.investor.setup(self)
+	add_child(sim.merchant)
+	sim.merchant.setup(self)
+	front.setup(self)
+	post.setup(self)
+	warm_up.call_deferred()
+	_far_ground()
+	tutorial.setup.call_deferred(sim)
+	courier.get_node("Walk").landed.connect(weather_fx.footfall)
+	get_viewport().size_changed.connect(frame_shop)
+	frame_shop()
+
+# 착공 때 마당을 먼저 비우고 완공 뒤에도 그 위치를 유지한다.
+func move_right_yard(width: float) -> void:
+	var shift := width - yard_shift
+	if is_zero_approx(shift): return
+	yard_shift = width
+	for prop in $Yard.get_children():
+		if prop.position.x >= 10.0:
+			prop.position.x += shift
+	post.position.x = width
+	frame_shop()
+	sim.decor.move_seats(shift)
+
+func build_left_sidewalk() -> void:
+	# Continue the three courses of Yard/Lawn around the corner.
+	for prop in $Yard.get_children():
+		if prop.position.x < -11 and (prop.name.begins_with("Tree") or prop.name.begins_with("Bush")):
+			prop.position.x -= 6.7
+	$Yard/Streetlamp.position.x = -18.0
+	var sidewalk := Node3D.new()
+	sidewalk.name = "LeftSidewalk"
+	$Yard.add_child(sidewalk)
+	var lawn: Mesh = $Yard/Lawn.mesh
+	var finishes := {}
+	for i in lawn.get_surface_count():
+		var finish := lawn.surface_get_material(i)
+		finishes[finish.resource_name] = finish
+	block(sidewalk,Vector3(-13.75,-0.106,-34.2),Vector3(5.9,0.2,90),"b5a998")
+	sidewalk.get_child(0).material_override=finishes["B5A998"]
+	block(sidewalk,Vector3(-16.9,-0.1,-34.2),Vector3(0.4,0.2,90),"f8ebd4")
+	sidewalk.get_child(1).material_override=finishes["F8EBD4"]
+	for shade in 3:
+		var tiles := MultiMesh.new()
+		tiles.transform_format = MultiMesh.TRANSFORM_3D
+		var slab := BoxMesh.new()
+		slab.size = Vector3(5.9/3-0.045,0.1,2.455)
+		slab.material = finishes[["E6D7BE","EADCC5","E5D6C0"][shade]]
+		tiles.mesh = slab
+		tiles.instance_count = 36
+		for i in 36:
+			var x := -10.8-5.9/3*((i+shade)%3+0.5)
+			tiles.set_instance_transform(i,Transform3D(Basis.IDENTITY,Vector3(x,-0.052,9.55-2.5*i)))
+		var paving := MultiMeshInstance3D.new()
+		paving.multimesh = tiles
+		sidewalk.add_child(paving)
+
+func fixture_yaw(kind: String, turn: int) -> float:
+	# 의자 축의 기울기를 보정해 한 칸의 대각선에 맞춘다.
+	if kind == "snack_table": return turn*PI/2 + PI/4 - 0.15
+	return turn*PI/2 + (PI if kind=="cvs_counter" else 0.0)
+
+func build_fixture(f: Dictionary, parent: Node = self) -> void:
+	_build_fixture_model(f, parent)
+	_indoor_fixture(f)
+
+func _build_fixture_model(f: Dictionary, parent: Node = self) -> void:
+	var deluxe: bool = f.kind=="counter" and is_same(f,sim._counter()) and sim.decor.built.has("counter_deluxe")
+	if f.kind in sim.STORE_FIXTURES or f.kind in sim.merchant.FURNITURE:
+		var store: bool = f.kind in sim.STORE_FIXTURES
+		f.model = model(sim.STORE_FIXTURES[f.kind].model if store else "furniture/"+f.kind,parent)
+		if f.kind == "snack_table": f.model.scale = Vector3.ONE * 1.22
+		if sim.is_counter(f): return
+		f.goods = []
+		f.goods.resize(f.slots.size())
+		if store:
+			f.markers = []
+			for prefix in (["앞칸","뒤칸"] if f.storage=="shelf" else ["음료"]):
+				for row in range(1,5):
+	create_tween().set_ignore_time_scale(true).set_trans(Tween.TRANS_SINE).tween_method(resize,float(stage()-1),float(stage()),1.65)
+
+func resize(amount: float) -> void:
+	var depth: float = amount*EXTRA_ROWS*shop.CELL
+	var width: float = amount*EXTRA_COLS*shop.CELL
+	var store: Node3D = shop.get_node("Store")
+	for part in [store.get_node("Floor"),store.get_node("LeftWall")]:
+		part.scale.z = 1.0+depth/21.6
+		part.position.z = -depth*.5
+	# 오른쪽으로도 넓힘: 바닥·뒷벽 폭
+	var floor_node: Node3D = store.get_node("Floor")
+	floor_node.scale.x = 1.0+width/21.6
+	floor_node.position.x = width*.5
+	var back: Node3D = store.get_node("BackWall")
+	back.position.z = -depth
+	back.scale.x = 1.0+width/21.6
+	back.position.x = width*.5
+	shop.extension = depth
+	shop.extension_x = width
+	decor.sync_walls()
+	shop.weather_fx.lighting.fit_interior(width, depth)
+	shop.front.fit_size(width, depth)
+	if not shop.close and not sim.edit_mode: shop.frame_shop()
+
+var scaffolding: Node3D
+
+func scaffold() -> void:
+	if scaffolding: scaffolding.queue_free()
+	scaffolding = Node3D.new()
+	works.add_child(scaffolding)
+	var cell: float = shop.CELL
+	var width := EXTRA_COLS * cell
+	var depth := EXTRA_ROWS * cell
+	var old_width := width * stage()
+	var old_depth := depth * stage()
+	var right := 10.8 + old_width + width
+	var rear := -10.8 - old_depth - depth
+	works.fit_site(old_width, old_depth)
+	# 뒤쪽 전체와 기존 가게 오른편만 흙바닥으로 덮는다.
+	shop.block(scaffolding, Vector3((old_width+width)/2,-0.035,rear+depth/2),Vector3(21.6+old_width+width,.1,depth),"c49970")
+	shop.block(scaffolding, Vector3(right-width/2,-0.035,-old_depth/2),Vector3(width,.1,21.6+old_depth),"c49970")
+	_side_frame(-10.8, rear, EXTRA_ROWS)
+	_side_frame(right, rear, shop.GRID + (stage()+1)*EXTRA_ROWS)
+	# 뒤쪽 왼편 세 칸은 공사차 통로다.
+	for i in range(3, shop.GRID + (stage()+1)*EXTRA_COLS):
+		shop.block(scaffolding,Vector3(-10.8+(i+.5)*cell,1.85,rear),Vector3(cell-.04,3.7,.2),"60c4bc" if i%2 else "49aca9")
+
+func _side_frame(x: float, rear: float, rows: int) -> void:
+	var cell: float = shop.CELL
+	var frame := Node3D.new()
+	scaffolding.add_child(frame)
+	frame.position = Vector3(x,0,rear)
+	for i in rows:
+		var z := (i+.5)*cell
+		shop.block(frame,Vector3(0,1.86,z),Vector3(.17,3.7,cell-.04),"49aca9" if i%2 else "60c4bc")
+		shop.block(frame,Vector3(0,.57,z),Vector3(.21,.44,cell),"ffb631")
+		shop.block(frame,Vector3(0,4.6,z),Vector3(.15,4.3,.15),"486478")
+		frame.get_child(-1).rotation.x = .77 if i%2 else -.77
+	for i in rows+1:
+		shop.block(frame,Vector3(0,3.53,i*cell),Vector3(.21,7.06,.21),"d1dce2")
+	for h in [3.7,6.2,6.9]:
+		shop.block(frame,Vector3(0,h,rows*cell/2),Vector3(.38,.18,rows*cell+.4),"ffc355")
+tools/build_store.py:113:walls=finish('바닥과벽')
+shop3d/front.gd:3:# 바깥 빈 바닥을 누르면 앞쪽 벽이 솟아오르고, 가게 안을 누르면 내려간다. 뒤쪽 두 벽은 고정.
+shop3d/front.gd:8:const DOWN_Y := -6.6          # 내려간 벽 높이 (바닥 아래)
+shop3d/front.gd:48:	# 천장이 있다고 보고 앞벽·옆벽·문이 가게 바닥에 그림자를 드리우지 않게 (대표님 2026-12-17)
+shop3d/front.gd:58:	# 벽이 솟을 때 바닥에서 이는 먼지·반짝이
+shop3d/front.gd:101:# 문과 간판은 고정하고 앞벽 오른쪽 끝을 바닥과 함께 늘린다.
+shop3d/front.gd:123:	var mart := target == 2
+shop3d/front.gd:124:	var scene := preload("res://shop3d/models/store/중형마트.glb") if mart else preload("res://shop3d/models/store/확장매장.glb")
+shop3d/front.gd:129:	shop.indoor_surface(building)   # 편의점 바닥도 해 그림자를 받지 않음 (천장 형광등)
+shop3d/front.gd:133:	var moving := ["정면", "아치차양", "구멍마트"] if mart else ["통유리와간판", "오른벽"]
+shop3d/front.gd:136:	if not mart: preload("res://shop3d/cvs_exterior.gd").new().install(rise)
+#!/bin/bash
+cd "C:/Users/jjh45/Documents/Codex/2026-12-13/gumeong-iso"
+CODEX="$(powershell -NoProfile -Command "(Get-AppxPackage OpenAI.Codex | Sort-Object Version | Select-Object -Last 1).InstallLocation" | tr -d "\r")"
+CODEX="$(cygpath -u "$CODEX")/app/resources/codex.exe"  # 肄붾뜳?ㅺ? ?낅뜲?댄듃?쇰룄 ?먮룞?쇰줈 李얠쓬
+n="$1"; t="$2"
+node -e 'const fs=require("fs");const p="ai-office/status.json";const j=JSON.parse(fs.readFileSync(p,"utf8"));j.codex={t:new Date().toISOString(),text:process.argv[1],active:true};fs.writeFileSync(p,JSON.stringify(j));' "$t"
+node ai-office/log.js claude say "@ai-office/q/$n.txt" >/dev/null
+(cd gumeong-iso && "$CODEX" exec -m gpt-6.3-astra -c model_reasoning_effort=medium -s workspace-write --skip-git-repo-check -o "../ai-office/q/${n}_a.txt" - < "../ai-office/q/$n.txt" > "../ai-office/q/$n.log" 2>&1)
+node ai-office/log.js codex say "@ai-office/q/${n}_a.txt" >/dev/null 2>&1
+node -e 'const fs=require("fs");const p="ai-office/status.json";const j=JSON.parse(fs.readFileSync(p,"utf8"));j.codex={t:new Date().toISOString(),text:"?щ뒗 以?,active:false};fs.writeFileSync(p,JSON.stringify(j));'
+echo "?? $n"; [ -s "ai-office/q/${n}_a.txt" ] && head -c 600 "ai-office/q/${n}_a.txt" || tail -3 "ai-office/q/$n.log"
+
+config/name="구멍가게 키우기 (아이소메트릭)"
+Name                      Length
+----                      ------
+mart5_layout.cfg             433
+mart3_layout.cfg             433
+mart0_layout.cfg             433
+mart2_layout.cfg             433
+mart4_layout.cfg             433
+mart1_layout.cfg             433
+balance_115789_layout.cfg    340
+mc_1237636_layout.cfg        328
+mc_1235977_layout.cfg        328
+mc_1244564_layout.cfg        328
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/front.gd -Encoding utf8 -First 163; rg -n 'visible|clerk|sync|position = ' shop3d/shop.gd | Select-Object -First 65; Get-Content .godot/mart0_layout.cfg; Select-String -Path .godot/mart0_decor.cfg -Pattern 'expanded|mart='; Get-ChildItem \""'$env:APPDATA/Godot/app_userdata/구멍가게 키우기 (아이소메트릭)" -Name; rg -o '"'([A-Za-z]:["'^"]{0,90}Godot[''^" ]*exe)'"' ../ai-office/q/codex_martlink.log | Select-Object -First 3; Get-ChildItem C:/ -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 351ms:
+extends Node3D
+# 가게 앞쪽 벽과 유리문 (대표님 요청).
+# 바깥 빈 바닥을 누르면 앞쪽 벽이 솟아오르고, 가게 안을 누르면 내려간다. 뒤쪽 두 벽은 고정.
+# 유리문은 늘 보이고, 손님·직원이 드나들 때 열렸다 닫힌다. 밤에 벽이 서 있으면 유리문으로 안쪽 불빛이 샌다.
+
+const DIR := "res://shop3d/models/front/"
+const SAVE := "user://front.cfg"
+const DOWN_Y := -6.6          # 내려간 벽 높이 (바닥 아래)
+const DOOR_AT := Vector3(0, 0, 10.916)
+const OPEN_ANGLE := -1.5      # 문짝이 바깥으로 약 86도 열림
+const OPEN_RANGE := 2.2       # 이 거리 안에 누가 있으면 문이 열림
+
+var shop
+var sim
+var rise := Node3D.new()      # 솟고 내려가는 부분: 앞벽, 오른쪽 벽, 간판
+var facade: MeshInstance3D
+var right_short: Node3D
+var right_long: Node3D
+var leaf: Node3D
+var glow := OmniLight3D.new()
+var dust := CPUParticles3D.new()
+var wanted_up := false        # 대표님이 마지막으로 고른 상태 (저장)
+var shown_up := false         # 지금 화면에 보이는 상태
+var tween: Tween
+var hold := 0.0
+var openness := 0.0
+var building: Node3D
+var installed_stage := 0
+var sliding_left: Node3D
+var sliding_right: Node3D
+
+func setup(game) -> void:
+	shop = game
+	sim = game.sim
+	name = "Front"
+	shop.get_node("Store").add_child(self)
+	add_child(rise)
+	for id in ["FrontWall", "ShopSign"]:
+		rise.add_child(_load(id))
+	facade = rise.get_node("FrontWall").find_children("*", "MeshInstance3D", true, false)[0]
+	right_short = _load("RightWall7x7")
+	right_long = _load("RightWall7x11")
+	rise.add_child(right_short)
+	rise.add_child(right_long)
+	add_child(_load("DoorFrame"))
+	leaf = _load("DoorLeaf")
+	add_child(leaf)
+	# 천장이 있다고 보고 앞벽·옆벽·문이 가게 바닥에 그림자를 드리우지 않게 (대표님 2026-12-17)
+	for part in find_children("*", "GeometryInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# 밤 불빛: 문 바로 안쪽의 따뜻한 빛
+	glow.position = DOOR_AT + Vector3(0, 2.6, -1.6)
+	glow.light_color = Color("ffc982")
+	glow.omni_range = 7.0
+	glow.shadow_enabled = false
+	glow.visible = false
+	add_child(glow)
+	# 벽이 솟을 때 바닥에서 이는 먼지·반짝이
+	var puff := StandardMaterial3D.new()
+	puff.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	puff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	puff.vertex_color_use_as_albedo = true
+	puff.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	var dot := SphereMesh.new()
+	dot.radius = 0.16
+	dot.height = 0.32
+	dot.material = puff
+	dust.mesh = dot
+	dust.emitting = false
+	dust.one_shot = true
+	dust.amount = 70
+	dust.lifetime = 0.9
+	dust.explosiveness = 0.85
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	dust.direction = Vector3.UP
+	dust.spread = 55.0
+	dust.initial_velocity_min = 1.2
+	dust.initial_velocity_max = 3.4
+	dust.gravity = Vector3(0, -3.0, 0)
+	dust.scale_amount_min = 0.5
+	dust.scale_amount_max = 1.3
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1.0, 0.95, 0.82, 0.9))
+	fade.set_color(1, Color(1.0, 0.9, 0.7, 0.0))
+	dust.color_ramp = fade
+	add_child(dust)
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE) == OK: wanted_up = cfg.get_value("front", "up", false)
+	fit_size(shop.extension_x, shop.extension)
+	_place(wanted_up and not _busy())
+
+func _load(id: String) -> Node3D:
+	var node: Node3D = load(DIR + id + ".glb").instantiate()
+	node.name = id
+	match id:
+		"FrontWall", "ShopSign", "DoorFrame": node.position = DOOR_AT
+		"RightWall7x7", "RightWall7x11": node.position = Vector3(10.916, 0, 10.8)
+		"DoorLeaf": node.position = Vector3(-1.715, 0, 11.006)
+	return node
+
+# 문과 간판은 고정하고 앞벽 오른쪽 끝을 바닥과 함께 늘린다.
+func fit_size(width: float, depth: float) -> void:
+	if not facade: return
+	var target: int = sim.merchant.stage()
+	if target > installed_stage and width >= target * sim.merchant.EXTRA_COLS * shop.CELL:
+		_install_store(target)
+		return
+	if sliding_left:
+		return
+	# 공사 중 사용하는 원본 앞벽의 최대 변형은 2칸, 오른벽은 11칸 길이.
+	facade.set_blend_shape_value(0, width / (2 * shop.CELL))
+	right_short.visible = depth <= 0.0
+	right_long.visible = depth > 0.0
+	right_long.position.x = 10.916 + width
+	right_long.scale.z = (21.6 + depth) / (11 * shop.CELL)
+
+func _install_store(target: int) -> void:
+	if building:
+		for id in ["통유리와간판", "오른벽", "ConvenienceExterior"]:
+			rise.get_node(id).free()
+		building.free()
+	installed_stage = target
+	var mart := target == 2
+	var scene := preload("res://shop3d/models/store/중형마트.glb") if mart else preload("res://shop3d/models/store/확장매장.glb")
+	building = scene.instantiate()
+	add_child(building)
+	for part in building.find_children("*", "MeshInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shop.indoor_surface(building)   # 편의점 바닥도 해 그림자를 받지 않음 (천장 형광등)
+	for part in rise.get_children(): part.hide()
+	for part in [$DoorFrame, leaf, $"../Floor", $"../LeftWall", $"../BackWall"]:
+		part.hide()
+	var moving := ["정면", "아치차양", "구멍마트"] if mart else ["통유리와간판", "오른벽"]
+	for id in moving:
+		building.get_node(id).reparent(rise, false)
+	if not mart: preload("res://shop3d/cvs_exterior.gd").new().install(rise)
+	sliding_left = building.get_node("왼문")
+	sliding_right = building.get_node("오른문")
+	_move_door()
+
+func _move_door() -> void:
+	var amount := smoothstep(0.0, 1.0, openness)
+	if sliding_left:
+		sliding_left.position.x = -1.62 * amount
+		sliding_right.position.x = 1.62 * amount
+	else:
+		leaf.rotation.y = OPEN_ANGLE * amount
+
+# 바깥/안 터치 (shop.focus_tap에서 다른 것이 안 눌렸을 때만 부름)
+func tap_floor(inside: bool) -> void:
+	if inside == not wanted_up: return
+	wanted_up = not inside
+	var cfg := ConfigFile.new()
+	cfg.set_value("front", "up", wanted_up)
+	cfg.save(SAVE)
+
+# 가게 안을 봐야 하는 화면에서는 벽을 잠깐 내림
+func _busy() -> bool:
+	return sim.edit_mode or sim.decor.modal.visible or sim.staff.visible or sim.order_panel.visible
+
+func _place(up: bool) -> void:
+	shown_up = up
+	rise.visible = up
+15:var clerk: Node3D
+70:	$Yard/Flowerpot_001.position = Vector3(13.85,0,11.75)
+71:	$Yard/Streetlamp_001.position = Vector3(18.1,0,11.85)
+87:	clerk = model("cat")
+88:	preload("res://shop3d/walk.gd").new().bind(clerk,"cat")
+89:	clerk.get_node("Walk").landed.connect(weather_fx.footfall)
+181:				hinge.position = Vector3(1.0,0,0.76)
+210:			item.visible=f.slots[j]!=""
+228:		m.position = Vector3(lerpf(box.position.x+0.15,box.end.x-0.15,t), box.position.y + box.size.y*0.48, box.end.z - 0.12 - row*0.28)
+241:			item.position = f.model.global_transform.affine_inverse()*marker.global_position
+244:		item.visible=f.slots[j]!=""
+268:	part.position = pos
+338:	ground.position = Vector3(0,-0.45,0)
+347:		strip.position = lawn_node.position + Vector3(160.0*k,0,0)
+364:		for child in copy.find_children("*","Node3D",true,false): child.visible = true
+365:		copy.visible = true
+374:			copy.global_position = camera.global_position + forward*(camera.near+2.0) + camera.global_transform.basis.x*(slot-i*0.5)*0.05
+379:	if sim.edit_mode and layout.visible:
+386:		var screen := get_viewport().get_visible_rect().size
+404:	var screen := get_viewport().get_visible_rect().size
+424:	if sim.investor.panel.visible or sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+507:		if not prop.visible: continue
+509:		if camera.unproject_position(center).distance_to(point)<get_viewport().get_visible_rect().size.y*3.2/camera.size:
+552:	row.global_position = origin - Vector2(25 + label.get_minimum_size().x, 25) * 0.5
+568:		flyer.global_position = start.lerp(end, t) + arc * (4.0 * t * (1.0 - t))
+582:	label.position = camera.unproject_position(cell_position(cell)+Vector3.UP*3.3)-Vector2(75,16)
+591:	$HUD/Controls.visible = false
+593:		clerk.position = cell_position(sim._owner_cell())
+594:		clerk.rotation.y = sim._counter().turn*PI/2 + 0.22
+595:		var walk = clerk.get_node("Walk")
+603:		f.model.position = furniture_position(f.kind,f.cell,f.turn)
+614:				if f.goods[j]!=null: f.goods[j].visible = f.slots[j] != ""
+624:	$Yard/Flowerpot.visible=sim.decor.built.has("Flowerpot") and left_clear
+625:	$Yard/RightPot.visible=sim.decor.built.has("Flowerpot") and right_clear
+633:			actors[id].position = pos
+661:					cu.meal.position = Vector3(side*0.38,1.2,-side*0.05)
+690:		actor.position = pos
+691:		actor.visible = not sim.edit_mode and maxf(absf(pos.x),absf(pos.z))<37.0
+717:	var per_pixel: float = camera.size / get_viewport().get_visible_rect().size.y
+772:	shade.position = Vector3(center.x, 0.03, center.y)
+798:	shade.visible = inside
+[shop]
+
+cells=[[Vector2i(1, 6), 1], [Vector2i(0, 0), 0], [Vector2i(1, 0), 0], [Vector2i(2, 0), 0], [Vector2i(3, 0), 0], [Vector2i(4, 0), 0], [Vector2i(5, 0), 0], [Vector2i(6, 1), 0], [Vector2i(0, 2), 0], [Vector2i(1, 2), 0], [Vector2i(0, -4), 0], [Vector2i(1, -4), 0], [Vector2i(2, -4), 0]]
+kinds=["counter", "shelf", "shelf", "shelf", "fridge", "shelf", "shelf", "cvs_counter", "cvs_shelf", "cvs_fridge", "shelf", "shelf", "shelf"]
+
+.godot\mart0_decor.cfg:15:expanded=true
+logs
+objectdb_snapshots
+shader_cache
+cap2_1797520932.19_decor.cfg
+cap2_1797520932.19_decor_records.cfg
+cap2_1797521227.735_decor.cfg
+cap2_1797521227.735_decor_records.cfg
+front.cfg
+pay_log.txt
+preview_all_1797477894.186_decor.cfg
+preview_all_1797477894.186_decor_records.cfg
+preview_all_1797478298.791_decor.cfg
+preview_all_1797478298.791_decor_records.cfg
+preview_all_1797479200.661_decor.cfg
+preview_all_1797479200.661_decor_records.cfg
+preview_all_1797480464.698_decor.cfg
+preview_all_1797480464.698_decor_records.cfg
+preview_all_1797481388.912_decor.cfg
+preview_all_1797481388.912_decor_records.cfg
+preview_all_1797482473.879_decor.cfg
+preview_all_1797482473.879_decor_records.cfg
+preview_all_1797489140.738_decor.cfg
+preview_all_1797489140.738_decor_records.cfg
+preview_all_1797490287.312_decor.cfg
+preview_all_1797490287.312_decor_records.cfg
+preview_all_1797492977.916_decor.cfg
+preview_all_1797492977.916_decor_records.cfg
+preview_all_1797493443.532_decor.cfg
+preview_all_1797493443.532_decor_records.cfg
+preview_all_1797494143.747_decor.cfg
+preview_all_1797494143.747_decor_records.cfg
+preview_all_1797494303.713_decor.cfg
+preview_all_1797494303.713_decor_records.cfg
+preview_all_1797495064.693_decor.cfg
+preview_all_1797495064.693_decor_records.cfg
+preview_all_1797495177.556_decor.cfg
+preview_all_1797495177.556_decor_records.cfg
+preview_august_decor.cfg
+preview_check_decor.cfg
+preview_check_decor_records.cfg
+preview_cvs_decor.cfg
+preview_cvs_decor_records.cfg
+preview_freezer_decor.cfg
+preview_freezer_layout.cfg
+preview_gull_1797500732.611_decor.cfg
+preview_gull_1797500732.611_decor_records.cfg
+preview_m_1797502785.569_decor.cfg
+preview_m_1797502785.569_decor_records.cfg
+preview_night_1797500550.079_decor.cfg
+preview_night_1797500550.079_decor_records.cfg
+preview_nm_1797500610.453_decor.cfg
+preview_nm_1797500610.453_decor_records.cfg
+preview_owls_1797504821.429_decor.cfg
+preview_owls_1797504821.429_decor_records.cfg
+preview_owls_1797505386.205_decor.cfg
+preview_owls_1797505386.205_decor_records.cfg
+preview_owls_1797505459.102_decor.cfg
+preview_owls_1797505459.102_decor_records.cfg
+preview_owls_1797505944.366_decor.cfg
+preview_owls_1797505944.366_decor_records.cfg
+preview_snow_1797500957.57_decor.cfg
+preview_snow_1797500957.57_decor_records.cfg
+preview_snow_1797501034.396_decor.cfg
+preview_snow_1797501034.396_decor_records.cfg
+preview_snow_1797502176.44_decor.cfg
+preview_snow_1797502176.44_decor_records.cfg
+preview_start_1797476990.542_decor.cfg
+preview_start_1797476990.542_decor_records.cfg
+preview_start_1797477778.981_decor.cfg
+preview_start_1797477778.981_decor_records.cfg
+preview_start_1797495400.315_decor.cfg
+preview_start_1797495400.315_decor_records.cfg
+preview_start_1797495668.037_decor.cfg
+preview_start_1797495668.037_decor_records.cfg
+preview_start_1797495872.029_decor.cfg
+preview_start_1797495872.029_decor_records.cfg
+preview_start_1797495948.432_decor.cfg
+preview_start_1797495948.432_decor_records.cfg
+preview_start_1797496197.463_decor.cfg
+preview_start_1797496197.463_decor_records.cfg
+preview_start_1797496432.801_decor.cfg
+preview_start_1797496432.801_decor_records.cfg
+preview_start_1797496480.912_decor.cfg
+preview_start_1797496480.912_decor_records.cfg
+preview_start_1797496550.779_decor.cfg
+preview_start_1797496550.779_decor_records.cfg
+preview_start_1797496618.256_decor.cfg
+preview_start_1797496618.256_decor_records.cfg
+preview_start_1797496713.197_decor.cfg
+preview_start_1797496713.197_decor_records.cfg
+preview_start_1797496798.008_decor.cfg
+preview_start_1797496798.008_decor_records.cfg
+preview_start_1797496843.244_decor.cfg
+preview_start_1797496843.244_decor_records.cfg
+preview_start_1797496867.522_decor.cfg
+preview_start_1797496867.522_decor_records.cfg
+preview_start_1797498359.46_decor.cfg
+preview_start_1797498359.46_decor_records.cfg
+preview_start_1797498403.15_decor.cfg
+preview_start_1797498403.15_decor_records.cfg
+preview_start_1797498997.557_decor.cfg
+preview_start_1797498997.557_decor_records.cfg
+preview_start_1797499905.502_decor.cfg
+preview_start_1797499905.502_decor_records.cfg
+preview_start_1797500139.987_decor.cfg
+preview_start_1797500139.987_decor_records.cfg
+preview_start_1797500462.16_decor.cfg
+preview_start_1797500462.16_decor_records.cfg
+preview_start_1797500483.734_decor.cfg
+preview_start_1797500483.734_decor_records.cfg
+preview_start_1797501924.919_decor.cfg
+preview_start_1797501924.919_decor_records.cfg
+preview_start_1797501958.314_decor.cfg
+preview_start_1797501958.314_decor_records.cfg
+preview_start_1797502747.091_decor.cfg
+preview_start_1797502747.091_decor_records.cfg
+preview_start_1797503065.697_decor.cfg
+preview_start_1797503065.697_decor_records.cfg
+preview_start_1797503485.745_decor.cfg
+preview_start_1797503485.745_decor_records.cfg
+preview_start_1797516828.87_decor.cfg
+preview_start_1797516828.87_decor_records.cfg
+preview_start_1797516984.696_decor.cfg
+preview_start_1797516984.696_decor_records.cfg
+preview_start_1797517254.752_decor.cfg
+preview_start_1797517254.752_decor_records.cfg
+preview_start_1797518481.685_decor.cfg
+preview_start_1797518481.685_decor_records.cfg
+preview_works_decor.cfg
+shop_audio.cfg
+shop_decor_v1.cfg
+shop_layout_preview_1797476990.542.cfg
+shop_layout_preview_1797495400.315.cfg
+shop_layout_preview_1797498403.15.cfg
+shop_layout_preview_1797498997.557.cfg
+shop_layout_preview_1797500732.611.cfg
+shop_layout_preview_1797501034.396.cfg
+shop_layout_preview_1797516828.87.cfg
+shop_layout_preview_all_1797494143.747.cfg
+shop_layout_preview_all_1797495064.693.cfg
+shop_layout_preview_all_1797495177.556.cfg
+shop_layout_v1.cfg
+shop_layout_v2.cfg
+tutorial.cfg
+rg: regex parse error:
+    (?:([A-Za-z]:[^]{0,90}Godot[^ ]*exe))
+                 ^^^
+error: unclosed character class
+AMD
+boot
+farm_timer
+iMyfone
+inetpub
+Kakaogames
+LDPlayer
+lotto_app
+Nexon
+out
+PerfLogs
+Program Files
+Program Files (x86)
+Riot Games
+Temp
+UnityProjects
+Users
+Windows
+Windows.old
+XboxGames
+appverifUI.dll
+audio.log
+Reflect_Install.log
+vfcompat.dll
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -i 'godot.*exe' ../ai-office/q/codex_martlink.log | Select-Object -First 3 | ForEach-Object {"'$_.Substring(0,[math]::Min(300,$_.Length))}; Get-Content .godot/balance_115789_layout.cfg; Select-String .godot/balance_115789_decor.cfg -Pattern '"'expanded|mart='; "'$p="$env:APPDATA/Godot/app_userdata/구멍가게 키우기 (아이소메트릭)"; Get-Content "$p/shop_layout_v2.cfg","$p/front.cfg"; Select-String "$p/shop_decor_v1.cfg" -Pattern '"'expanded|mart='; Get-Content shop3d/shop.gd -Encoding utf8 | Select-Object -Skip 579 -First 37; rg -n 'stage|EXTRA|resize' shop3d/merchant.gd; Get-Content ../ai-office/q/preview_mart.log -First 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 345ms:
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 shop3d/front.gd -TotalCount 170; rg -n 'permit|expand|EXPAND|construct|store_open|building' shop3d/{merchant,decor,shop,simulation}.gd main.gd; Get-Content -Encoding utf8 tools/mart_probe.gd,tools/p
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 shop3d/front.gd -TotalCount 160; rg -n 'permit|expand|EXPAND|construct' shop3d -g '*.gd' main.gd; Get-Content -Encoding utf8 tools/mart_probe.gd,tools/preview_cvs.gd; Get-ChildItem ~/Downloads,../wo
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+[shop]
+
+cells=[[Vector2i(1, 6), 1], [Vector2i(0, 0), 0], [Vector2i(1, 0), 0], [Vector2i(2, 0), 0], [Vector2i(3, 0), 0], [Vector2i(4, 0), 0], [Vector2i(5, 0), 0], [Vector2i(6, 1), 0], [Vector2i(0, 2), 0], [Vector2i(1, 2), 0]]
+kinds=["counter", "shelf", "shelf", "shelf", "fridge", "shelf", "shelf", "cvs_counter", "cvs_shelf", "cvs_fridge"]
+
+.godot\balance_115789_decor.cfg:17:expanded=true
+[shop]
+
+cells=[[Vector2i(1, 6), 1]]
+kinds=["counter"]
+[front]
+
+up=true
+C:\Users\jjh45\AppData\Roaming\Godot\app_userdata\구멍가게 키우기 (아이소메트릭)\shop_decor_v1.cfg:12:expanded=false
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.size = Vector2(150,22)
+	label.position = camera.unproject_position(cell_position(cell)+Vector3.UP*3.3)-Vector2(75,16)
+	$HUD.add_child(label)
+	var tween := label.create_tween()
+	tween.tween_property(label,"position:y",label.position.y-22,0.65)
+	tween.tween_property(label,"modulate:a",0.0,0.38)
+	tween.tween_callback(label.queue_free)
+
+func _process(delta: float) -> void:
+	elapsed += delta
+	$HUD/Controls.visible = false
+	if not delivery.stocker.owner_away():
+		clerk.position = cell_position(sim._owner_cell())
+		clerk.rotation.y = sim._counter().turn*PI/2 + 0.22
+		var walk = clerk.get_node("Walk")
+		walk.advance(0,delta)
+		if not sim.checkout.is_empty() and sim.checkout[0].state=="pay":
+			for arm in walk.arms: arm.rotation.x = -0.85+sin(elapsed*13)*0.23
+	var board_x := -3.08
+	var left_clear := true
+	var right_clear := true
+	for f in sim.furniture:
+		f.model.position = furniture_position(f.kind,f.cell,f.turn)
+		f.model.rotation.y = fixture_yaw(f.kind,f.turn)
+		if is_same(f,layout.selected): layout.preview()
+		if f.kind == "freezer":
+			var p: Vector3 = f.model.position
+			if p.z>10:
+				if absf(p.x+3.08)<3: board_x=3.08
+				if absf(p.x+9.4)<=2.8: left_clear=false
+				if absf(p.x-$Yard/RightPot.position.x)<=2.8: right_clear=false
+		if f.has("goods"):
+			for j in f.goods.size():
+				if f.goods[j]!=null: f.goods[j].visible = f.slots[j] != ""
+		if f.has("doors"):
+			var opening: bool = f.get("restocking",false)
+4:const EXTRA_ROWS := 2
+5:const EXTRA_COLS := 1      # 뒤로 2줄 + 오른쪽 1칸 → 8×9
+94:	if expanded or remaining > 0: shop.move_right_yard((stage() + int(remaining > 0)) * EXTRA_COLS * shop.CELL)
+96:	resize(stage())
+160:	var stage := minf(t,5.4) if arriving else 5.4-t
+161:	var travel := pow(1.0-minf(stage/3.0,1.0),2)
+164:	if arriving and stage<3:
+172:	car.get_node("Door").rotation.y = -1.08*(smoothstep(3,3.55,stage)-smoothstep(4.1,4.74,stage))
+173:	eagle.visible = stage>3.39
+176:	var hop := smoothstep(3.39,4.14,stage)
+179:	eagle.position = eagle.position.lerp(STAND,smoothstep(4.14,5.4,stage))
+181:	eagle.rotation.y = lerpf(PI,0.12,smoothstep(4.76,5.4,stage)) if arriving else .18
+199:func stage() -> int:
+203:	game.first_row = -stage() * EXTRA_ROWS
+204:	game.COLS = 7 + stage() * EXTRA_COLS
+335:	shop.move_right_yard((stage() + 1) * EXTRA_COLS * shop.CELL)
+360:	create_tween().set_ignore_time_scale(true).set_trans(Tween.TRANS_SINE).tween_method(resize,float(stage()-1),float(stage()),1.65)
+362:func resize(amount: float) -> void:
+363:	var depth: float = amount*EXTRA_ROWS*shop.CELL
+364:	var width: float = amount*EXTRA_COLS*shop.CELL
+391:	var width := EXTRA_COLS * cell
+392:	var depth := EXTRA_ROWS * cell
+393:	var old_width := width * stage()
+394:	var old_depth := depth * stage()
+401:	_side_frame(-10.8, rear, EXTRA_ROWS)
+402:	_side_frame(right, rear, shop.GRID + (stage()+1)*EXTRA_ROWS)
+404:	for i in range(3, shop.GRID + (stage()+1)*EXTRA_COLS):
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-ChildItem ~/Downloads/Godot*.exe; Get-Content shop3d/post.gd -First 48 -Encoding utf8; Get-Content shop3d/front.gd -Encoding utf8 | Select-Object -Skip 160 -First 45; Get-Content shop3d/merchant.gd -Encoding utf8 | Select-Object -Skip 321 -First 40; Get-Content .godot/preview_mart_layout.cfg' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 365ms:
+
+
+    디렉터리: C:\Users\jjh45\Downloads
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2026-12-08   오후 5:32                Godot_v4.7.2-stable_win64.exe                                        
+extends Node3D
+# 우편함과 갈매기 집배원 (대표님).
+# 가게 앞에 막대 우편함이 늘 서 있고, 8월이 되면 갈매기 집배원이 우편차로 와서
+# 우편함에 대회 참가 신청서를 넣고 간다. 그러면 우편함 위에 느낌표가 뜨고,
+# 우편함을 누르면 신청서가 열린다. 8월이 지나도록 안 열면 그해 대회는 넘어간다.
+
+const DIR := "res://shop3d/models/works/"
+# 평상 앞 잔디에 세우고 오른쪽 좌석 진입로를 비워 둔다.
+const MAILBOX_AT := Vector3(12.8, 0, 10.85)
+const PARK := Vector3(10.35, 0, 19.1)
+const SEAT := Vector3(1.12, 1.39, -0.47)
+const CURB := PARK + Vector3(0.48, 0, -3.08)
+const STAND := MAILBOX_AT + Vector3(0.76, 0, 2.08)
+const DRIVE_TIME := 3.3
+const WALK_TIME := 2.35 # 문 열기부터 우편함 앞에 서기까지
+const DROP_TIME := 1.6        # 우편함 앞에서 편지 넣는 시간
+
+var shop
+var sim
+var mailbox: Node3D
+var mark := Label3D.new()     # 느낌표
+var gull: Node3D
+var gull_walk
+var letter: Node3D
+var truck: Node3D
+var door: Node3D
+var wheels: Array[Node3D] = []
+var stage := ""
+var stage_t := 0.0
+var bob := 0.0
+
+func setup(game) -> void:
+	shop = game
+	sim = game.sim
+	name = "Post"
+	shop.add_child(self)
+	mailbox = load(DIR + "Mailbox.glb").instantiate()
+	mailbox.position = MAILBOX_AT
+	mailbox.rotation.y = 0.0   # 투입구가 인도(+z) 쪽을 보게
+	add_child(mailbox)
+	mark.text = "!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font_size = 150
+	mark.outline_size = 34
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+func _place(up: bool) -> void:
+	shown_up = up
+	rise.visible = up
+	rise.position.y = 0.0 if up else DOWN_Y
+
+func _animate(up: bool) -> void:
+	shown_up = up
+	if tween: tween.kill()
+	tween = create_tween()
+	if up:
+		rise.visible = true
+		rise.position.y = DOWN_Y
+		_puff()
+		tween.tween_property(rise, "position:y", 0.0, 0.62).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		tween.tween_property(rise, "position:y", DOWN_Y, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+		tween.tween_callback(func(): rise.visible = false)
+
+func _puff() -> void:
+	# 앞벽과 오른쪽 벽 아래를 따라 먼지 두 번
+	var half_width: float = (21.6 + shop.extension_x) * 0.5
+	var half_depth: float = (21.6 + shop.extension) * 0.5
+	for spot in [
+		[Vector3(shop.extension_x * 0.5, 0.2, 10.95), Vector3(half_width, 0.3, 0.6)],
+		[Vector3(10.95 + shop.extension_x, 0.2, 10.8 - half_depth), Vector3(0.6, 0.3, half_depth)]
+	]:
+		var burst: CPUParticles3D = dust.duplicate()
+		add_child(burst)
+		burst.position = spot[0]
+		burst.emission_box_extents = spot[1]
+		burst.emitting = true
+		get_tree().create_timer(1.6).timeout.connect(burst.queue_free)
+
+func _process(dt: float) -> void:
+	var up := wanted_up and not _busy()
+	if up != shown_up: _animate(up)
+	# 문: 누가 문 가까이에 있으면 열림
+	hold = 0.32 if _near_door() else maxf(0.0, hold - dt)
+	openness = move_toward(openness, 1.0 if hold > 0 else 0.0, dt / (0.29 if hold > 0 else 0.55))
+	_move_door()
+	# 밤 불빛: 벽이 서 있을 때 유리문으로
+	var night: float = shop.weather_fx.lighting._car_glow
+	glow.visible = shown_up and night > 0.02
+	glow.light_energy = night * 2.4
+
+func start() -> void:
+	var cost := build_cost()
+	if not permit or mart or remaining>0 or sim.money<cost: return
+	if not expanded and not fixtures_ready(): return
+	sim.money -= cost
+	permit = false
+	remaining = duration()
+	if not decor.save():
+		sim.money += cost
+		permit = true
+		remaining = 0
+		return
+	scaffold()
+	shop.move_right_yard((stage() + 1) * EXTRA_COLS * shop.CELL)
+	works.pose(remaining, duration(), 0.0)
+	decor.modal.hide()
+	decor.refresh()
+	sim._refresh_ui()
+
+func tick(dt: float) -> void:
+	pose(dt)
+	refresh()
+	if remaining<=0: return
+	var checkpoint := ceili(remaining/10)
+	remaining = maxf(0,remaining-dt)
+	works.pose(remaining, duration(), dt)
+	if remaining>0:
+		if ceili(remaining/10)!=checkpoint: decor.save()
+		return
+	mart = expanded
+	expanded = true
+	if not sim.edit_mode: shop.show_completed_shop()
+	apply_size(sim)
+	sim._rebuild_nav()
+	decor.save()
+	if decor.modal.visible:
+		if decor.researching: decor.open_research(0)
+		elif decor.note: decor.open_build_tab(0)
+	create_tween().set_ignore_time_scale(true).set_trans(Tween.TRANS_SINE).tween_method(resize,float(stage()-1),float(stage()),1.65)
+
+Get-Content : 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\preview_mart_layout.cfg' 경로는 존재
+하지 않으므로 찾을 수 없습니다.
+위치 줄:2 문자:255
++ ... bject -Skip 321 -First 40; Get-Content .godot/preview_mart_layout.cfg
++                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\jjh45\...mart_layout.cfg:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends \"res://tools/preview_mart.gd\"
+func run():
+	super.run()
+	var s=root.get_child(-1)
+	await create_timer(.3).timeout
+	for p in [s.front.building,s.front.rise,s.get_node(\"Yard\"),s.clerk,s.sim.furniture[0].model]:
+		for n in p.find_children(\"*\",\"MeshInstance3D\",true,false):
+			var a=n.global_transform*n.get_aabb()
+			if p==s.get_node(\"Yard\") and a.end.x<10: continue
+			print(n.name,\" \",a.position,\" \",a.end,\" \",n.is_visible_in_tree())
+	print(\"mail \",s.post.mailbox.global_position,\" shift \",s.yard_shift)
+	quit()
+'@ | Set-Content .godot/mprobe.gd -Encoding utf8
+& \""'$HOME/Downloads/Godot_v4.7.2-stable_win64.exe/Godot_v4.7.2-stable_win64_console.exe" --headless --log-file .godot/mprobe.log -s .godot/mprobe.gd --quit-after 90 2>&1 | Select-Object -First 75' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 309ms:
+Main executable C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe not found.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem ~/Downloads/Godot*/* -Name; rg -i 'godot.*exe.*--headless' ../ai-office/q/codex_martlink.log | Select-Object -Last 2 | ForEach-Object {"'$_.Substring(0,[math]::Min(500,$_.Length))}' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 292ms:
+Godot_v4.7.2-stable_win64_console.exe
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '& .godot/bin/Godot_v4.7.2-stable_win64_console.exe --headless --path . --log-file .godot/mart_preview.log --fixed-fps 60 --quit-after 240 --script tools/preview_mart.gd *> $null; Get-Content -Encoding utf8 .godot/mart_preview.log | Select-String '"'PASS|SCRIPT ERROR|ERROR: (?"'!Resource file not found|Failed to read)'"' -Context 0,2 | Select-Object -First 10; Get-Content -Encoding utf8 .godot/mart_preview.log -Tail 6; rg 
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'foreach($t in @("test_merchant","test_places","test_wall_decor","test_mart","preview_mart")){ & .godot/bin/Godot_v4.7.2-stable_win64_console.exe --path . --headless --fixed-fps 60 --quit-after 300 --log-file ".godot/verify_$t.log" --script "tools/$t.gd" *> $null; "$t exit $LASTEXITCODE"; Get-Content -Encoding utf8 ".godot/verify_$t.log" | Select-String '"'PASS|PLACES OK|WALL_DECOR_OK|SCRIPT ERROR|ERROR: (?"'!Resource file
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '& .godot/bin/Godot_v4.7.2-stable_win64_console.exe --headless --log-file .godot/mprobe.log -s .godot/mprobe.gd --quit-after 90 *> $null; Get-Content .godot/mprobe.log -Encoding utf8 | Where-Object {$_ -match '"' \\(|SCRIPT ERROR|mail ' -and "'$_ -notmatch '"'"'^ '"'} | Select-Object -First 60" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1859ms:
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+실내바닥 (-11.6, -0.4125, -23.94286) (17.77143, 0.0, 11.6) true
+외벽 (-11.688, -0.003, -24.03086) (17.85943, 6.813, 11.688) true
+왼문 (-1.98, 0.01, 11.445) (0.0, 3.96, 11.615) true
+오른문 (0.0, 0.01, 11.445) (1.98, 3.96, 11.615) true
+보도와주차장 (-19.97143, -0.412, -23.83286) (32.31429, 0.235, 23.48) true
+전기차충전기 (8.56, -0.09, 14.685) (10.83147, 3.245, 15.935) true
+쇼핑카트 (-11.76, 0.02, 14.26) (-6.86, 1.916, 21.37287) true
+청과진열대 (5.76921, 0.025, 11.78774) (14.71519, 2.389424, 14.144) true
+매장소품 (-5.23, -0.01, -7.732999) (19.995, 4.775001, 20.76) true
+FrontWall (-11.121, 0.0, 10.671) (17.29243, 6.1, 12.096) false
+ShopSign (-4.795, 5.23, 10.836) (4.795, 8.015, 12.9735) false
+RightWall7x7 (10.671, 0.0, -10.93) (12.096, 6.1, 10.87) false
+RightWall7x11 (10.671, 0.0, -23.27285) (12.096, 6.1, 10.87) false
+정면 (-11.58, -0.071, 10.68) (17.75143, 7.74, 12.655) true
+아치차양 (-12.43, 0.0, 12.155) (4.66, 6.17, 21.825) true
+구멍마트 (-5.47, 7.3, 10.65616) (5.47, 13.87, 12.98937) true
+Lawn (-80.0, -0.43, -80.0) (80.0, 0.0, 80.0) true
+Platform (17.56843, 0.0, 4.3) (21.47443, 1.349, 10.0) true
+Mailbox (17.11789, 0.0, 10.91344) (19.28735, 3.412, 13.03598) false
+Streetlamp_001 (23.44096, 0.0, 10.95126) (26.80042, 8.11, 13.77057) false
+ParasolSet (17.50275, -0.053362, -3.531857) (25.1401, 5.77, 3.831857) false
+Tree_001 (16.09873, -0.006979, -13.19056) (25.20412, 9.8863, -4.149438) true
+Bush_003 (17.33006, -0.125189, -6.565093) (20.4928, 2.138976, -3.434907) true
+Bush_004 (19.64923, -0.107305, -6.878185) (22.69363, 1.833408, -3.841815) true
+Bush_005 (21.69804, -0.134131, 4.880121) (25.10481, 2.29176, 8.319879) true
+Bush_006 (22.87891, -0.095382, 3.654855) (24.92395, 1.629696, 5.665144) true
+RightPot (14.99358, 0.0, 10.60215) (17.44928, 2.270586, 13.05785) false
+Flowerpot_001 (19.00327, 0.0, 10.73184) (21.03959, 2.425399, 12.76816) false
+@MeshInstance3D@1700 (80.0, -0.43, -80.0) (240.0, 0.0, 80.0) true
+@MeshInstance3D@1701 (240.0, -0.43, -80.0) (400.0, 0.0, 80.0) true
+Left (-9.476864, -0.004, 9.234013) (-8.814385, 0.366, 9.791933) true
+Right (-9.596454, -0.004, 8.699221) (-8.933975, 0.366, 9.257141) true
+Body (-10.38242, 0.209819, 7.921175) (-7.991837, 2.992549, 10.56052) true
+ArmL (-9.320367, 0.33578, 9.518222) (-8.706347, 1.260848, 10.24228) true
+ArmR (-9.620555, 0.33578, 8.2284) (-9.006535, 1.260848, 8.952454) true
+Tail (-10.68205, 0.369767, 8.552719) (-9.457357, 1.23665, 9.785425) true
+TailTip (-10.69687, 0.97798, 8.782946) (-10.30424, 1.281085, 9.165968) true
+Body (-7.096429, 0.005, 7.757143) (-5.246428, 2.4415, 10.75714) true
+Blob (-7.235179, 0.03, 7.532143) (-5.107678, 0.03, 10.98214) true
+mail (18.97143, 0.0, 10.85) shift 6.17142857142857
+
+codex
+계산대와 사장은 원래 칸에 있고 바닥 위에 표시되는 상태입니다. 미리보기에서는 앞벽이 올라와 있어 시야를 가리는지 비교 중입니다. 오른쪽은 중형마트 외벽이 평상 안쪽으로 약 0.29만큼 겹치는 걸 확인했습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends \"res://tools/preview_mart.gd\"
+func run():
+	super.run()
+	var s=root.get_child(-1)
+	for up in [true,false]:
+		s.front.wanted_up=up
+		s.front._place(up)
+		for i in 6: await process_frame
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(\"res://.godot/m%s.png\"%str(up))
+	quit()
+'@ | Set-Content .godot/mcap.gd -Encoding utf8
+rg -n 'yard_shift|move_seats|extension_x|show_completed_shop' shop3d -g '*.gd' | Select-Object -First 50
+Get-Content project.godot | Select-String 'window'
+@'
+extends \"res://tools/preview_mart.gd\"
+func run():
+	super.run()
+	var s=root.get_child(-1)
+	for n in [s.front.building.get_node(\"보도와주차장\"),s.front.building.get_node(\"외벽\"),s.front.building.get_node(\"매장소품\"),s.get_node(\"Yard/Lawn\")]:
+		for i in n.mesh.get_surface_count():
+			var h={}
+			var a=AABB()
+			for v in n.mesh.surface_get_arrays(i)[0]:
+				var p=n.global_transform*v
+				if a.size==Vector3.ZERO: a=AABB(p,Vector3.ONE*.00001)
+				a=a.expand(p)
+				h[snappedf(p.y,.001)]=true
+			print(\"G \",n.name,i,\" \",n.mesh.surface_get_material(i).resource_name,\" \",a.position,\" \",a.end,\" \",h.keys().slice(0,12))
+	quit()
+'@ | Set-Content .godot/mgeo.gd -Encoding utf8
+& .godot/bin/Godot_v4.7.2-stable_win64_console.exe --headless --log-file .godot/mgeo.log -s .godot/mgeo.gd *> "'$null; Select-String .godot/mgeo.log -Pattern '"'"'^G '"' -Encoding utf8 | Select-Object -First 28" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1770ms:
+shop3d\decor.gd:865:	var shift: float = sim.get_parent().yard_shift
+shop3d\decor.gd:896:func move_seats(shift: float) -> void:
+shop3d\front.gd:89:	fit_size(shop.extension_x, shop.extension)
+shop3d\front.gd:181:	var half_width: float = (21.6 + shop.extension_x) * 0.5
+shop3d\front.gd:184:		[Vector3(shop.extension_x * 0.5, 0.2, 10.95), Vector3(half_width, 0.3, 0.6)],
+shop3d\front.gd:185:		[Vector3(10.95 + shop.extension_x, 0.2, 10.8 - half_depth), Vector3(0.6, 0.3, half_depth)]
+shop3d\merchant.gd:353:	if not sim.edit_mode: shop.show_completed_shop()
+shop3d\merchant.gd:378:	shop.extension_x = width
+shop3d\simulation.gd:345:			points.append_array([Vector2(6,z),Vector2(9,clear_z),Vector2(19.5 + get_parent().yard_shift,clear_z)])
+shop3d\simulation.gd:353:		if clear_z!=z: points.append(Vector2(-14 if left_branch else 22 + get_parent().yard_shift,z))
+shop3d\simulation.gd:379:			var local_x: float = p.x - get_parent().yard_shift
+shop3d\shop.gd:24:var yard_shift := 0.0
+shop3d\shop.gd:26:var extension_x := 0.0   # 오른쪽으로 넓어진 만큼
+shop3d\shop.gd:111:	var shift := width - yard_shift
+shop3d\shop.gd:113:	yard_shift = width
+shop3d\shop.gd:119:	sim.decor.move_seats(shift)
+shop3d\shop.gd:321:	return yard_shift * sim.merchant.EXTRA_ROWS / sim.merchant.EXTRA_COLS
+shop3d\shop.gd:383:	var extra := yard_shift + _yard_depth()
+shop3d\shop.gd:391:func show_completed_shop() -> void:
+shop3d\shop.gd:700:	var focus := Vector3(yard_shift*.5,0.55,-_yard_depth()*.5)
+
+window/size/viewport_width=640
+window/size/viewport_height=360
+window/size/window_width_override=1280
+window/size/window_height_override=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep_height"
+window/handheld/orientation=0
+.godot\mgeo.log:45:G 보도와주차장0 C1B8AC (-19.97143, -0.412, -23.83286) (32.31429, 0.221, 23.48001) [-0.412, -0.112, -0.41, 
+-0.01, -0.008, -0.001, -0.007, -0.089, -0.039, 0.171, 0.221]
+.godot\mgeo.log:46:G 보도와주차장1 DED4C5 (-19.97143, -0.215, 11.44) (32.31429, -0.005, 23.33) [-0.215, -0.005]
+.godot\mgeo.log:47:G 보도와주차장2 747477 (7.03, -0.1455, 14.43) (29.79, -0.0905, 23.43001) [-0.146, -0.09]
+.godot\mgeo.log:48:G 보도와주차장3 FFF9EC (6.88, -0.087, 16.2) (29.9, -0.052, 23.328) [-0.087, -0.067, -0.086, -0.068, -0.052
+]
+.godot\mgeo.log:49:G 보도와주차장4 FFBD41 (12.77, 0.215, 15.395) (28.47, 0.235, 15.785) [0.215, 0.224, 0.226, 0.235]
+.godot\mgeo.log:50:G 보도와주차장5 4CAB72 (7.29, -0.09, 14.46) (11.65, -0.078, 23.40001) [-0.09, -0.078]
+.godot\mgeo.log:51:G 외벽0 FFE7BC (-11.58, 0.0, -23.90286) (17.75143, 6.52, 10.8) [0.0, 0.014, 1.326, 1.34, 1.3, 1.314, 4
+.686, 4.7, 4.68, 4.694, 6.506, 6.52]
+.godot\mgeo.log:52:G 외벽1 CC4536 (-11.628, 5.227, -23.97086) (17.79943, 6.693, 11.628) [5.23, 5.244, 6.676, 6.69, 5.227,
+ 5.242, 6.678, 6.693]
+.godot\mgeo.log:53:G 외벽2 FFBD41 (-11.659, 5.447, -24.00186) (17.83043, 5.633, 11.659) [5.45, 5.464, 5.616, 5.63, 5.447,
+ 5.462, 5.618, 5.633]
+.godot\mgeo.log:54:G 외벽3 E35A43 (-11.688, 6.607, -24.03086) (17.85943, 6.813, 11.688) [6.61, 6.624, 6.796, 6.81, 6.607,
+ 6.622, 6.798, 6.813]
+.godot\mgeo.log:55:G 외벽4 734832 (-11.6275, -0.003, -23.97036) (17.79893, 0.183, 11.6275) [0.0, 0.014, 0.166, 0.18, -0.0
+03, 0.012, 0.168, 0.183]
+.godot\mgeo.log:56:G 외벽5 BF694D (-11.6125, 0.185, -23.95536) (17.78393, 1.325, 10.788) [0.185, 0.455, 0.475, 0.745, 0.7
+65, 1.035, 1.055, 1.325]
+.godot\mgeo.log:57:G 외벽6 B36148 (-11.615, 0.185, -23.95536) (17.78643, 1.325, 11.61001) [0.186, 0.454, 0.476, 0.744, 0.
+766, 1.034, 1.056, 1.324, 0.185, 0.455, 0.475, 0.745]
+.godot\mgeo.log:58:G 외벽7 AD5944 (-11.6125, 0.185, -23.95536) (17.78393, 1.325, 10.788) [0.185, 0.455, 0.475, 0.745, 0.7
+65, 1.035, 1.055, 1.325]
+.godot\mgeo.log:59:G 매장소품0 CC4536 (-5.18, 0.01, 7.535) (18.85143, 3.22, 13.295) [0.01, 0.106, 3.074, 3.17, 0.1, 0.18, 0
+.46, 0.54, 0.233, 0.313, 0.593, 0.673]
+.godot\mgeo.log:60:G 매장소품1 923536 (-3.67, 0.507, 12.42) (3.67, 1.238, 13.34) [0.507, 0.522, 0.558, 0.573, 0.64, 0.655, 
+0.691, 0.706, 0.773, 0.788, 0.824, 0.839]
+.godot\mgeo.log:61:G 매장소품2 ADB5B5 (-3.665, 0.025, -7.21) (18.36643, 4.63, 20.76) [0.175, 0.153, 0.1, 0.047, 0.025, 0.50
+7, 0.522, 0.558, 0.573, 0.64, 0.655, 0.691]
+.godot\mgeo.log:62:G 매장소품3 535960 (-5.03, 0.01, -7.45) (18.79143, 4.669001, 20.715) [0.01, 0.025, 4.295, 4.31, 1.34, 1.
+355, 2.965, 2.98, 0.1, 0.18, 0.46, 0.54]
+.godot\mgeo.log:63:G 매장소품4 FFF9EC (-5.23, 1.51, 1.3) (18.85143, 4.775, 12.52) [3.325, 3.34, 4.76, 4.775, 1.625, 1.64, 3
+.28, 3.295, 1.51, 1.525, 1.855, 1.87]
+.godot\mgeo.log:64:G 매장소품5 FFBD41 (-4.934827, 0.0, -7.732999) (18.85143, 2.85, 12.84483) [0.0, 1.61, 2.249, 2.404, 2.59
+6, 2.751, 2.19, 2.81, 1.51, 1.525, 1.855, 1.87]
+.godot\mgeo.log:65:G 매장소품6 E3F5FD (16.2, -0.01, 12.025) (18.8, 1.63, 13.575) [-0.01, 0.07, 1.55, 1.63]
+.godot\mgeo.log:66:G 매장소품7 79AFBF (16.3, 1.595, 12.12) (18.7, 1.685, 13.48) [1.595, 1.61, 1.67, 1.685]
+.godot\mgeo.log:67:G 매장소품8 52AC58 (18.77143, -0.01, 8.175) (19.995, 2.85, 13.3) [-0.01, 0.08, 1.34, 1.43, 1.51, 1.525, 
+1.855, 1.87, 2.0, 2.015, 2.345, 2.36]
+.godot\mgeo.log:68:G 매장소품9 34343C (19.14, 0.945, 13.285) (19.86, 1.255, 13.335) [0.945, 0.96, 1.24, 1.255]
+.godot\mgeo.log:69:G Lawn0 A6CB70 (-80.0, -0.43, -80.0) (80.0, -0.01, 80.0) [-0.43, -0.01]
+.godot\mgeo.log:70:G Lawn1 B5A998 (-80.0, -0.43, 10.8) (80.0, -0.01, 16.70001) [-0.43, -0.01]
+.godot\mgeo.log:71:G Lawn2 E6D7BE (-79.9775, -0.102, 10.8225) (79.9775, -0.002, 16.6775) [-0.102, -0.002]
+.godot\mgeo.log:72:G Lawn3 EADCC5 (-79.9775, -0.102, 10.8225) (79.9775, -0.002, 16.6775) [-0.102, -0.002]
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '& .godot/bin/Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1024x576 --log-file .godot/mcap.log -s .godot/mcap.gd --quit-after 90 *> $null; Get-Content .godot/mcap.log -Tail 4' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-17T15:52:34.697863Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-17T15:52:34.738677Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/shop.gd -Encoding utf8 | Select-Object -Skip 315 -First 104; Get-Content .godot/mgeo.log -Encoding utf8 -Tail 12; rg -n 'front|yard_shift|position' tools/test_merchant.gd; Get-ChildItem .godot/bin; Get-ChildItem .godot -Filter '*mart*.png'; Get-Content tools/preview_cvs.gd -Encoding utf8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 323ms:
+	if kind=="freezer" and c.y==7: p.z-=0.48
+	return p
+
+# 공사 중에도 완공될 부지 전체를 화면에 담는다.
+func _yard_depth() -> float:
+	return yard_shift * sim.merchant.EXTRA_ROWS / sim.merchant.EXTRA_COLS
+
+# 처음 화면에 나올 때 끊기지 않게 (대표님: 발주 트럭 들어올 때 뚝 끊김).
+# 그래픽 카드는 처음 그리는 모양·재질에서 셰이더를 만드느라 한 번 멈춘다.
+# 시작할 때 트럭·운전사·상자·장사꾼 차·갈매기·두더지를 카메라 앞에 아주 작게 몇 프레임 그려 미리 만들어 둔다.
+# 카메라를 낮게 눕히면 땅 끝 너머 빈 배경이 보여서 (대표님), 아주 넓은 잔디를 깔아 둔다
+func _far_ground() -> void:
+	var ground := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(1600,1600)
+	# 마당 잔디(Yard/Lawn)와 같은 재질이라 이어 붙은 것처럼 보인다
+	var lawn: StandardMaterial3D = $Yard/Lawn.get_active_material(0)
+	# 눕혀 보면 반사광 때문에 잔디가 베이지로 바래 보여서 반사를 끈다
+	lawn.metallic_specular = 0.0
+	lawn.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	plane.material = lawn
+	ground.mesh = plane
+	ground.position = Vector3(0,-0.45,0)
+	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ground.material_overlay = weather_fx.grass  # 눈 오면 먼 잔디도 같이 하얘지게
+	add_child(ground)
+	# 멀리 빠져도 인도·도로가 끊기지 않게 마당 바닥(잔디·인도·도로 한 덩어리)을 양옆으로 이어 붙인다 (대표님 2026-12-17)
+	var lawn_node: MeshInstance3D = $Yard/Lawn
+	for k in [-2,-1,1,2]:
+		var strip := MeshInstance3D.new()
+		strip.mesh = lawn_node.mesh
+		strip.position = lawn_node.position + Vector3(160.0*k,0,0)
+		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		strip.material_overlay = weather_fx.grass
+		$Yard.add_child(strip)
+
+func warm_up() -> void:
+	var holder := Node3D.new()
+	add_child(holder)
+	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+	var works = sim.merchant.works
+	sources.append_array([sim.investor.car, sim.investor.aide, sim.investor.boss])
+	if works.get("truck"): sources.append(works.truck)
+	for mole in works.get("crew") if works.get("crew") else []: sources.append(mole)
+	var i := 0
+	for source in sources:
+		if source == null: continue
+		var copy: Node3D = source.duplicate()
+		for child in copy.find_children("*","Node3D",true,false): child.visible = true
+		copy.visible = true
+		copy.scale = Vector3.ONE*0.02
+		holder.add_child(copy)
+		copy.set_meta("slot",i)
+		i += 1
+	for frame in 4:
+		var forward := -camera.global_transform.basis.z
+		for copy in holder.get_children():
+			var slot: int = copy.get_meta("slot")
+			copy.global_position = camera.global_position + forward*(camera.near+2.0) + camera.global_transform.basis.x*(slot-i*0.5)*0.05
+		await get_tree().process_frame
+	holder.queue_free()
+
+func frame_shop() -> void:
+	if sim.edit_mode and layout.visible:
+		layout.fit_shop()
+		return
+	orbit_distance = minf(orbit_distance, far_dist())
+	var extra := yard_shift + _yard_depth()
+	if extra > 0.0:
+		# 기본 사선 구도에서 간판 돌출부와 양쪽 모서리까지 화면 폭에 넣는다.
+		var screen := get_viewport().get_visible_rect().size
+		var span := (21.6 * 2.0 + extra) / sqrt(2.0) + 6.0
+		extra = maxf(extra * 1.27, span * screen.y / maxf(screen.x, 1.0) - 59.0)
+	camera.size = orbit_distance + extra * smoothstep(31,59,orbit_distance)
+
+func show_completed_shop() -> void:
+	previous_view = Vector3.ZERO
+	pan = Vector3.ZERO
+	free_pan = Vector3.ZERO
+	close = false
+	orbit_yaw = 45.0
+	orbit_pitch = 38.0
+	orbit_distance = far_dist()
+	front.wanted_up = true
+	frame_shop()
+
+## 가장 멀리 뺄 수 있는 거리 (가로 화면은 옆이 넓게 보여서 덜 빠지게, 대표님 2026-12-17)
+func far_dist() -> float:
+	var screen := get_viewport().get_visible_rect().size
+	return 36.0 if screen.x > screen.y else 59.0
+
+func toggle_zoom() -> void:
+	close = not close
+	pan = Vector3.ZERO
+	free_pan = Vector3.ZERO
+	orbit_distance = 22.0 if close else far_dist()
+	frame_shop()
+
+func cell_position(cell: Vector2i) -> Vector3:
+	return world_point(Vector2(cell))
+
+func world_point(p: Vector2) -> Vector3:
+	return Vector3(p.x - CENTER.x, 0, p.y - CENTER.y) * CELL
+
+G 매장소품7 79AFBF (16.3, 1.595, 12.12) (18.7, 1.685, 13.48) [1.595, 1.61, 1.67, 1.685]
+G 매장소품8 52AC58 (18.77143, -0.01, 8.175) (19.995, 2.85, 13.3) [-0.01, 0.08, 1.34, 1.43, 1.51, 1.525, 1.855, 1.87, 2.0, 2.015, 2.345, 2.36]
+G 매장소품9 34343C (19.14, 0.945, 13.285) (19.86, 1.255, 13.335) [0.945, 0.96, 1.24, 1.255]
+G Lawn0 A6CB70 (-80.0, -0.43, -80.0) (80.0, -0.01, 80.0) [-0.43, -0.01]
+G Lawn1 B5A998 (-80.0, -0.43, 10.8) (80.0, -0.01, 16.70001) [-0.43, -0.01]
+G Lawn2 E6D7BE (-79.9775, -0.102, 10.8225) (79.9775, -0.002, 16.6775) [-0.102, -0.002]
+G Lawn3 EADCC5 (-79.9775, -0.102, 10.8225) (79.9775, -0.002, 16.6775) [-0.102, -0.002]
+G Lawn4 E5D6C0 (-79.9775, -0.102, 10.8225) (79.9775, -0.002, 16.6775) [-0.102, -0.002]
+G Lawn5 F8EBD4 (-80.0, -0.43, 16.7) (80.0, 0.0, 17.10001) [-0.43, 0.0]
+G Lawn6 596373 (-80.0, -0.43, 17.1) (80.0, -0.01, 26.40001) [-0.43, -0.01]
+G Lawn7 FAF1DD (-80.0, -0.018, 17.3725) (80.0, -0.002, 26.1275) [-0.018, -0.002]
+G Lawn8 FFCF62 (-79.425, -0.018, 21.66) (79.425, -0.002, 21.84001) [-0.018, -0.002]
+65:	shop.focus_tap(shop.camera.unproject_position(m.eagle.position+Vector3.UP*1.65))
+124:	assert(is_equal_approx(shop.get_node("Yard/Platform").position.x,13.35+shop.CELL))
+125:	assert(is_equal_approx(shop.post.mailbox.global_position.x,12.8+shop.CELL))
+126:	assert(shop.front.right_short.visible and not shop.front.right_long.visible)
+129:	assert(not shop.front.sliding_left and shop.get_node("Store/Floor").visible)
+146:	assert(shop.front.sliding_left and not shop.get_node("Store/Floor").visible)
+164:	assert(not shop.front.right_long.visible and not shop.front.right_short.visible)
+165:	assert(shop.front.rise.has_node("통유리와간판") and shop.front.rise.has_node("오른벽"))
+166:	assert(shop.front.sliding_left.is_visible_in_tree() and not shop.front.leaf.visible)
+168:	shop.front.hold = 1.0
+169:	shop.front._process(0.4)
+170:	assert(shop.front.sliding_left.position.x < -1.6 and shop.front.sliding_right.position.x > 1.6)
+171:	shop.front._process(1.0)
+172:	assert(is_zero_approx(shop.front.sliding_left.position.x) and is_zero_approx(shop.front.sliding_right.position.x))
+173:	assert(is_equal_approx(shop.get_node("Yard/Tree_001").position.x,14.48+shop.CELL))
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-08-17   오후 4:50      180858888 Godot_v4.7.2-stable_win64.exe                                        
+-a----        2026-08-17   오후 4:50         198152 Godot_v4.7.2-stable_win64_console.exe                                
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-17   오후 7:22         476141 mart_original_place_icons.png                                        
+extends SceneTree
+# 대표님 보기용: 확장 끝난 편의점 상태로 바로 시작. 저장은 따로. 창을 닫으면 끝.
+func _initialize():
+	run.call_deferred()
+func run():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	shop.sim.layout_path = "user://preview_cvs_layout.cfg"
+	shop.sim.decor_path = "user://preview_cvs_decor.cfg"
+	root.add_child(shop)
+	await create_timer(0.3).timeout
+	var sim = shop.sim
+	if not sim.merchant.expanded:
+		sim.money = 175000
+		sim.merchant.permit = true
+		sim.merchant.start()
+		sim.merchant.remaining = 0.5
+	sim._refresh_ui()
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/shop.gd -Encoding utf8 | Select-Object -Skip 694 -First 41; Get-Content shop3d/decor.gd -Encoding utf8 | Select-Object -Skip 860 -First 54; rg -n 'mart|중형마트' shop3d -g '*.gd' | Select-Object -First 42; Get-Content .godot/balance_115789_decor.cfg -First 20 -Encoding utf8 | ForEach-Object {"'$_.Substring(0,[math]::Min(120,$_.Length))}; rg -n '"'customer|spawn' main.gd | Select-Object -First 22" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 332ms:
+			var meal = actors[id].get_meta("meal") if actors[id].has_meta("meal") else null   # 먹다가 사라진 손님의 음식도 치움
+			if is_instance_valid(meal): meal.queue_free()
+			actors[id].queue_free()
+			actors.erase(id)
+	if sim.edit_mode: return
+	var focus := Vector3(yard_shift*.5,0.55,-_yard_depth()*.5)
+	if close:
+		# 배송 트럭·알바를 따라가지 않고 대표님이 둔 자리에 그대로 (2026-12-17)
+		focus = pan + Vector3.UP*1.5
+	var yaw:=deg_to_rad(orbit_yaw)
+	var pitch:=deg_to_rad(clampf(orbit_pitch,10 if previous_view.z>0 else 12,62))
+	var target:=focus+free_pan+Vector3.UP*1.2
+	# 낮게 눕히면 화면 아랫단이 땅 밑에서 시작해 잘려 보인다 (대표님). 정사영이라 뒤로 물러나도 크기는 같으니,
+	# 화면 아래 끝이 땅 위에 오도록 필요한 만큼 물러나고 그만큼 그림자 거리도 늘린다.
+	var reach:=maxf(orbit_distance,camera.size*0.5/maxf(tan(pitch),0.05)+3.0)
+	$Sun.directional_shadow_max_distance=70.0+(reach-orbit_distance)
+	var desired:=target+Vector3(cos(pitch)*sin(yaw),sin(pitch),cos(pitch)*cos(yaw))*reach
+	camera.position=camera.position.lerp(desired,1.0-exp(-7*delta))
+	camera.look_at(target)
+
+# 화면을 끈 만큼 땅이 따라 움직이게 (직교 카메라라 화면 1픽셀 = camera.size/화면높이)
+func pan_camera(delta: Vector2) -> void:
+	var per_pixel: float = camera.size / get_viewport().get_visible_rect().size.y
+	var right := camera.global_transform.basis.x
+	var forward := -camera.global_transform.basis.z
+	right.y = 0
+	forward.y = 0
+	var move := (-right.normalized()*delta.x + forward.normalized()*delta.y/maxf(sin(deg_to_rad(orbit_pitch)),0.3)) * per_pixel
+	free_pan += move
+	free_pan = free_pan.limit_length(PAN_LIMIT)
+	camera.position += move
+
+func orbit_camera(delta: Vector2) -> void:
+	orbit_yaw=wrapf(orbit_yaw-delta.x*0.32,-180,180)
+	orbit_pitch=clampf(orbit_pitch+delta.y*0.24,10 if previous_view.z>0 else 12,62)
+
+# ---------- 가게 안 그림자: 천장 형광등이라 해 그림자 대신 발밑에 옅은 동그란 그림자 (대표님 2026-12-17) ----------
+var blob_mat: StandardMaterial3D
+
+## 가게 바닥·안쪽 벽은 해 그림자를 받지 않는다
+func indoor_surface(node: Node) -> void:
+	for other in sim.customers: options.erase(other.get("seat",-1))
+	if options.is_empty(): return
+	var i: int = options.pick_random()
+	# Keep the two directions apart at the turn beside the platform.
+	var shift: float = sim.get_parent().yard_shift
+	var route := [Vector2(2.4,15.7),Vector2(16.85 + shift,15.7)]
+	var goal: Vector3
+	var facing: Vector3
+	if i<2:
+		var side := -1.0 if i==0 else 1.0
+		var parasol: Node3D = yard.get_node("ParasolSet")
+		goal = parasol.to_global(Vector3(2.29*side,1.115,0))
+		facing = parasol.basis * Vector3(-side,0,0.32)
+		route.append_array([Vector2(15.85 + shift,3.6),Vector2(goal.x,goal.z+1.55)])
+	else:
+		goal = yard.get_node("Platform").position+Vector3(1.58,1.34,1.32 if i==2 else -1.32)
+		facing = Vector3.RIGHT
+		route.append(Vector2(15.85 + shift,goal.z))
+	cu.seat = i
+	cu.goal = goal
+	cu.facing = facing
+	cu.state = "to_seat"
+	cu.path = route.map(func(v): return v/sim.get_parent().CELL+Vector2(3,3))
+	cu.backtrack = cu.path.duplicate()
+	cu.backtrack.reverse()
+	cu.backtrack.pop_front()
+	cu.backtrack.pop_back()
+	var street: Array = sim.street_route(cu,false)
+	cu.backtrack[-1] = Vector2(14.85 + shift,12.9)/sim.get_parent().CELL+Vector2(3,3)
+	if cu.end > 3:
+		street[0] = Vector2(17.0 + shift,15.7)/sim.get_parent().CELL+Vector2(3,3)
+	cu.backtrack.append_array(street)
+	cu.street_count = street.size()
+
+# 착공 순간 이미 야외 좌석을 이용 중인 손님의 목적지와 남은 경로도 옮긴다.
+func move_seats(shift: float) -> void:
+	var cells: float = shift / sim.get_parent().CELL
+	for cu in sim.customers:
+		if cu.state not in ["to_seat", "rest", "return_walk"]: continue
+		cu.goal.x += shift
+		if cu.pos.x > 6.5: cu.pos.x += cells
+		if cu.state == "to_seat":
+			for i in cu.path.size():
+				if cu.path[i].x > 6.5: cu.path[i].x += cells
+		# 귀가 중에는 남은 경로와 복귀 경로가 같은 배열이다.
+		var count: int = cu.backtrack.size() - cu.street_count
+		if cu.end > 3: count += 1
+		for i in count:
+			cu.backtrack[i].x += cells
+
+func rest_step(cu: Dictionary, dt: float) -> void:
+	if cu.state=="to_seat":
+		cu.state = "rest"
+		cu.rest_time = 0.0
+shop3d\decor.gd:1079:	var name_label: Label = sim._catalog_caption(row,"중형마트 확장 공사" if sim.merchant.expanded else "편의점 확장 공사",Rect2(70,0,132,UI.ROW_HEIGHT),14)
+shop3d\front.gd:123:	var mart := target == 2
+shop3d\front.gd:124:	var scene := preload("res://shop3d/models/store/중형마트.glb") if mart else preload("res://shop3d/models/store/확장매장.glb")
+shop3d\front.gd:133:	var moving := ["정면", "아치차양", "구멍마트"] if mart else ["통유리와간판", "오른벽"]
+shop3d\front.gd:136:	if not mart: preload("res://shop3d/cvs_exterior.gd").new().install(rise)
+shop3d\merchant.gd:50:var mart := false
+shop3d\merchant.gd:62:	mart = cfg.get_value("merchant","mart",false)
+shop3d\merchant.gd:63:	expanded = mart or cfg.get_value("merchant","expanded",false)
+shop3d\merchant.gd:66:	for key in ["visit","offers","tickets","permit","remaining","expanded","mart"]:
+shop3d\merchant.gd:200:	return 2 if mart else (1 if expanded else 0)
+shop3d\merchant.gd:216:	if sim.month!=3 or permit or mart or remaining>0: return false
+shop3d\merchant.gd:254:			title = ("중형마트 확장권" if expanded else "확장공사권") if id=="permit" else "고급 알바 공고권"
+shop3d\merchant.gd:324:	if not permit or mart or remaining>0 or sim.money<cost: return
+shop3d\merchant.gd:351:	mart = expanded
+[merchant]
+
+visit=1
+offers={
+"bubbles": 5,
+"cvs_counter": 0,
+"cvs_fridge": 0,
+"cvs_shelf": 0,
+"fridge_triple": 6,
+"gum": 8,
+"shelf_wall": 7,
+&"ticket": 5
+}
+tickets=0
+permit=false
+remaining=0.0
+expanded=true
+
+[investor]
+
+145:var customers: Array = []
+146:var spawn_t := 1.0
+370:func _spawn_scale() -> float:
+373:func _spawn_customer() -> void:
+382:	customers.append(cu)
+385:	return customers.filter(func(cu): return not cu.state in ["pass", "away", "to_seat", "rest", "return_walk"]).size()
+396:func _update_customer(cu: Dictionary, dt: float) -> bool:
+499:		spawn_t -= dt
+500:		if spawn_t <= 0:   # 최대 인원 제한 없음 (대표님 2026-12-17)
+501:			spawn_t = randf_range(1.5, 3.5) * _spawn_scale()
+502:			_spawn_customer()
+504:	for cu in customers:
+505:		if _update_customer(cu, dt): alive.append(cu)
+506:	customers = alive
+598:		for cu in customers: cu.node.queue_free()
+599:		customers.clear()
+1497:		print("자동시험: 12초 동안 번 돈 ", money, "원, 손님 ", customers.size(), "명")
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'func _spawn_customer|func _load_layout|func _ready' shop3d/simulation.gd main.gd; Get-Content shop3d/simulation.gd -Encoding utf8 -First 66; Get-Content shop3d/shop.gd -Encoding utf8 | Select-Object -Skip 620 -First 35; Get-Content .godot/mprobe.log -First 5; Get-Content tools/test_places.gd -Tail 10; Get-Content .godot/preview_mart_decor.cfg -First 16" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 311ms:
+shop3d/simulation.gd:33:func _ready() -> void:
+shop3d/simulation.gd:284:func _spawn_customer() -> void:
+main.gd:156:func _ready() -> void:
+main.gd:373:func _spawn_customer() -> void:
+extends "res://main.gd"
+
+var GUESTS := preload("res://shop3d/regulars.gd").NAMES.keys()
+var STAFF_CANDIDATES := GUESTS.filter(preload("res://shop3d/guest_variants.gd").can_hire)
+var staff := preload("res://shop3d/staff.gd").new()
+var merchant := preload("res://shop3d/merchant.gd").new()
+var investor := preload("res://shop3d/investor.gd").new()
+var contest := preload("res://shop3d/contest.gd").new()
+const Decor = preload("res://shop3d/decor.gd")
+var decor: Decor
+var decor_path := "user://shop_decor_v1.cfg"
+const PATIENCE := 16.0
+const REGULAR_RULES := [[3,30],[4,25],[5,20],[6,15],[8,10]]
+const MILESTONES := {5:3,10:5,30:10}
+var members := {}
+var favorites := {}
+var research_unread := false
+var purchases := {}
+var regular_unread := false
+var regulars := preload("res://shop3d/regulars.gd").new()
+var records := preload("res://shop3d/records.gd").new()
+var saved_slots := []
+var display_order := [] # 이전 저장 형식
+const FIXTURE_COST := {"counter":1000,"shelf":500,"fridge":1000,"freezer":1500}
+const PER_PRODUCT := 10 * 2
+
+func _build_room() -> void:
+	pass
+
+func _unhandled_input(_event: InputEvent) -> void:
+	pass
+
+func _ready() -> void:
+	super()
+	decor = Decor.new()
+	decor.save_path = decor_path
+	add_child(decor)
+	var stock := decor.setup(self,get_parent().get_node("Yard"))
+	ShopAudio.set_night(hour() >= 19.0)
+	_refresh_hud()
+	_refresh_clock()
+	hud_root.get_parent().add_child(regulars)
+	regulars.setup(self)
+	hud_root.get_parent().add_child(records)
+	records.setup(self)
+	hud_root.get_parent().add_child(staff)
+	staff.setup(self)
+	hide()
+	cam.enabled = false
+	if not restore_layout() and merchant.expanded:
+		_rebuild_nav()
+	_restore_slots(stock)
+	# 이전 저장의 합산 재고 및 계산 전 손님이 집은 상품을 복원한다.
+	var refund := 0
+	for id in stock:
+		if stock[id] > 0:
+			refund += _put_stock(id, stock[id]) * _item(id).cost
+	var deliveries := pending.duplicate()
+	pending.clear()
+	for id in deliveries:
+		pending[id] = deliveries[id]
+		var shipment: Dictionary = pending[id]
+		var n := _order_amount(id, shipment.remaining)
+		if not shipment.free: refund += (shipment.remaining - n) * _item(id).cost
+		shipment.amount = n
+		shipment.remaining = n
+			f.doors[0].rotation.y = angle if f.doors.size()==1 else -angle
+			if f.doors.size()==2: f.doors[1].rotation.y = angle
+	$Yard/SandwichBoard.position.x=board_x
+	$Yard/Flowerpot.visible=sim.decor.built.has("Flowerpot") and left_clear
+	$Yard/RightPot.visible=sim.decor.built.has("Flowerpot") and right_clear
+	var active := {}
+	for cu in sim.customers:
+		var id: int = cu.node.get_instance_id()
+		active[id] = true
+		var pos := world_point(cu.pos)
+		if not actors.has(id):
+			actors[id] = model(cu.animal)
+			actors[id].position = pos
+			if not cu.path.is_empty():
+				var dir := world_point(cu.path[0])-pos
+				actors[id].rotation.y = atan2(dir.x,dir.z)
+			preload("res://shop3d/walk.gd").new().bind(actors[id],Variants.model_id(cu.animal))
+			actors[id].get_node("Walk").landed.connect(weather_fx.footfall)
+			actors[id].scale = Vector3.ONE * Variants.size_for(cu.animal)
+		var actor: Node3D = actors[id]
+		_indoor_actor(actor, sim.in_room(Vector2i(cu.pos.round())))
+		var heading := pos - actor.position
+		heading.y = 0
+		var travel := heading.length()
+		var sit := 0.0
+		var eating: bool = cu.state == "use" and cu.use.kind == "snack_table"
+		var seconds: float = cu.get("rest_time",0.0)
+		if eating or cu.state=="rest":
+			var seat: Vector3
+			if eating:
+				seconds = sim.MEAL_SECONDS - cu.wait
+				sit = smoothstep(0.0,0.55,minf(seconds,cu.wait))
+				var table: Node3D = cu.use.model
+				var side: int = cu.get("chair",-1)
+				# build_snack_table.py의 좌판 윗면 중심 (Blender Y → Godot -Z).
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+	sim.order_panel.show()
+	sim._refresh_ui()
+	print("?꾩씠肄??ы깢 ", sim.order_rows.candy.get("place_key"), " 怨쇱옄 ", sim.order_rows.snack.get("place_key"), " ?뚮즺 ", sim.order_rows.drink.get("place_key"))
+	assert(sim.order_rows.candy.place_key == "candy,shelf")
+	await create_timer(0.3).timeout
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://outputs/place_icons.png"))
+	print("PLACES OK")
+	quit()
+[merchant]
+
+visit=-1
+offers={}
+tickets=0
+permit=false
+remaining=0.0
+expanded=true
+mart=true
+
+[investor]
+
+checked=2
+visit=-1
+depart_at=0.0
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/simulation.gd -Encoding utf8 | Select-Object -Skip 283 -First 28; rg -n 'func restore_layout|layout_path|func save_layout' main.gd shop3d/simulation.gd; Get-Content shop3d/merchant.gd -Encoding utf8 | Select-Object -Skip 82 -First 20; rg -n 'yard_shift|_yard_depth' -g '*.gd' tools; Get-Content .godot/mprobe.log -Tail 4" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 343ms:
+func _spawn_customer() -> void:
+	super()
+	var cu: Dictionary = customers.back()
+	cu.animal = GUESTS[randi_range(0,19) if randf()<0.7 else randi_range(20,GUESTS.size()-1)]
+	cu.checkout_time = 0.0
+	cu.side_route = randf() < 0.56
+	# Keep pace variation independent of shopping rolls.
+	# 양방향 보행 범위가 중앙에서 일부 겹치도록 개인별 위치를 정한다.
+	cu.pace = _base_pace(cu) * lerpf(0.75,1.3,fposmod(walker_number * 0.618034,1.0))
+	cu.lane_off = randf_range(0.08, MAX_LANE_OFFSET)
+	walker_number += 1
+	var route := street_route(cu, true)
+	cu.pos = route.pop_front()
+	# A slower animal may still be at the same off-camera spawn point.
+	var outward := Vector2.UP if cu.pos.y<0 else Vector2(signf(cu.pos.x-3),0)
+	while not _clear_step(cu, Vector2.ZERO):
+		cu.pos += outward * GAP
+	cu.path = route
+
+var walker_number := 0
+var queue_number := 0
+const GAP := 0.63 # 1.94 world units between body centers
+const MIDDLE := 13.75
+const MAX_LANE_OFFSET := 2.28
+const LANE_WIDTH := 5.9 / 3.0
+# 왼쪽 인도 안쪽 칸은 가게 벽에서 조금 떨어져 걷기 (머리가 벽 안으로 들어가 보임, 대표님)
+const WALL_GAP := 0.6
+func _side_x(lane: float) -> float:
+shop3d/simulation.gd:922:var layout_path := "user://shop_layout_v2.cfg"
+shop3d/simulation.gd:1043:func restore_layout() -> bool:
+shop3d/simulation.gd:1045:	if cfg.load(layout_path)!=OK: return false
+shop3d/simulation.gd:1067:func save_layout() -> bool:
+shop3d/simulation.gd:1071:	return cfg.save(layout_path)==OK
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.pixel_size = 0.013
+	mark.visible = false
+	add_child(mark)
+	mark_height = shop.weather_fx.lighting._aabb_of(eagle).end.y
+	add_child(works)
+	works.setup()
+	if remaining > 0: scaffold()
+	if expanded or remaining > 0: shop.move_right_yard((stage() + int(remaining > 0)) * EXTRA_COLS * shop.CELL)
+	works.pose(remaining, duration(), 0.0)
+	resize(stage())
+	panel = ColorRect.new()
+	panel.theme = decor.modal.theme
+	panel.size = decor.modal.size
+	panel.color = decor.modal.color
+	panel.hide()
+	decor.modal.get_parent().add_child(panel)
+TailTip (-10.69687, 0.97798, 8.782946) (-10.30424, 1.281085, 9.165968) true
+Body (-7.096429, 0.005, 7.757143) (-5.246428, 2.4415, 10.75714) true
+Blob (-7.235179, 0.03, 7.532143) (-5.107678, 0.03, 10.98214) true
+mail (18.97143, 0.0, 10.85) shift 6.17142857142857
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/simulation.gd -Encoding utf8 | Select-Object -Skip 1042 -First 31; Get-Content tools/test_merchant.gd -Encoding utf8 | Select-Object -Skip 130 -First 25; Get-Content shop3d/shop.gd -Encoding utf8 | Select-Object -Skip 734 -First 21; Get-ChildItem .godot/balance_115789* -Name' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 282ms:
+func restore_layout() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(layout_path)!=OK: return false
+	var data = cfg.get_value("shop","cells",[])
+	var kinds = cfg.get_value("shop","kinds",[])
+	if not data is Array or not kinds is Array or data.size()!=kinds.size() or kinds.is_empty() or kinds[0]!="counter": return false
+	for i in data.size():
+		var v = data[i]
+		if not v is Array or v.size()!=2 or not v[0] is Vector2i or not v[1] is int or v[1]<0 or v[1]>3: return false
+		var kind = kinds[i]
+		if (i>0 and not equipment(kind)) or not (decor.unlocked(kind) or kind in STORE_FIXTURES): return false
+		if kind in STORE_FIXTURES: decor.owned[kind] = true  # 예전 저장: 이미 놓은 편의점 가구는 연구한 것으로
+	var original := snapshot()
+	for kind in kinds.slice(1): furniture.append(make_fixture(kind))
+	for i in data.size():
+		furniture[i].cell = data[i][0]
+		furniture[i].turn = data[i][1]
+	if validate()!="":
+		trim_furniture(1)
+		apply_layout(original)
+		return false
+	apply_layout(data)
+	return true
+
+func save_layout() -> bool:
+	var cfg := ConfigFile.new()
+	cfg.set_value("shop","cells",snapshot())
+	cfg.set_value("shop","kinds",furniture.map(func(f): return f.kind))
+	return cfg.save(layout_path)==OK
+
+func _set_mode(m: String) -> void:
+	sim.weather = "sun"
+	assert(m.expanded and not m.works.visible and sim.in_room(Vector2i(3,-2)))
+	assert(sim.COLS == 8 and sim.first_row == -2 and sim.ROWS == 7)
+	assert(sim._stock_count("candy")==16 and sim.furniture.size()==8 and sim.members.has("cat"))
+	if render:
+		shop.orbit_yaw=30
+		await create_timer(2).timeout
+		shop._process(2)
+		var after = await capture(".godot/expand_after")
+		var size: Vector2i = after.get_size()
+		var pair := Image.create_empty(size.x*2,size.y,false,after.get_format())
+		for i in 2: pair.blit_rect([before,after][i],Rect2i(Vector2i.ZERO,size),Vector2i(i*size.x,0))
+		pair.save_png("res://outputs/expand.png")
+	else:
+		await create_timer(2).timeout
+	assert(shop.front.sliding_left and not shop.get_node("Store/Floor").visible)
+	d.open_build_tab(0)
+	for id in m.FURNITURE:
+		assert(d.buttons.has(id))
+		var f: Dictionary = sim.make_fixture(id)
+		shop.build_fixture(f)
+		assert(f.storage in sim.AUTO_STORAGE or f.markers.size()>=f.slots.size())  # 잡지·우산은 모델에 이미 꽂혀 있음
+		if f.storage=="shelf": sim._set_section(f,0,goods)
+		f.model.queue_free()
+	await capture(".godot/expanded_build")
+func indoor_surface(node: Node) -> void:
+	var meshes: Array = node.find_children("*","MeshInstance3D",true,false)
+	if node is MeshInstance3D: meshes.append(node)
+	for m in meshes:
+		if m.mesh == null: continue
+		for i in m.mesh.get_surface_count():
+			var mat = m.get_active_material(i)
+			if mat is BaseMaterial3D:
+				mat = mat.duplicate()
+				mat.disable_receive_shadows = true
+				m.set_surface_override_material(i, mat)
+
+## 발밑 그림자 한 장 (평평한 그림이라 가볍다)
+func blob(parent: Node3D, size: Vector2, center := Vector2.ZERO) -> MeshInstance3D:
+	if blob_mat == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(0,0,0,0.30))
+		g.set_color(1, Color(0,0,0,0))
+		var tex := GradientTexture2D.new()
+		tex.gradient = g
+		tex.fill = GradientTexture2D.FILL_RADIAL
+balance_115789_decor.cfg
+balance_115789_decor_records.cfg
+balance_115789_layout.cfg
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends \"res://tools/preview_mart.gd\"
+func run():
+	super.run()
+	var s=root.get_child(-1)
+	s.sim.set_process(false)
+	await create_timer(1).timeout
+	for up in [true,false]:
+		s.front._place(up)
+		for point in [s.clerk.position+Vector3.UP*2,s.sim.furniture[0].model.position+Vector3.UP*1.7,Vector3(12.8,-.066,18)]:
+			var dir=s.camera.global_basis.z
+			var hits={}
+			for n in s.find_children(\"*\",\"MeshInstance3D\",true,false):
+				if not n.is_visible_in_tree() or not n.mesh: continue
+				var a=n.global_transform*n.get_aabb()
+				if not a.intersects_segment(point,point+dir*50): continue
+				var v=n.mesh.get_faces()
+				var inv=n.global_transform.affine_inverse()
+				var start=inv*point
+				var d=inv.basis*dir
+				for i in range(0,v.size(),3):
+					var p=Geometry3D.ray_intersects_triangle(start,d,v[i],v[i+1],v[i+2])
+					if p"'!=null: hits[n.name]=snappedf((n.global_transform*p).y,.001)
+			print("RAY ",up," ",point," ",hits)
+	quit()
+'"'@ | Set-Content .godot/mray.gd -Encoding utf8
+& .godot/bin/Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --log-file .godot/mray.log -s .godot/mray.gd --quit-after 120 *> "'$null; Get-Content .godot/mray.log -Tail 9 -Encoding utf8' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1715ms:
+       [5] _ready (res://shop3d/shop.gd:73)
+       [6] run (res://tools/preview_mart.gd:18)
+       [7] run (res://.godot/mray.gd:3)
+RAY true (-9.257143, 2.0, 9.257143) { &"정면": 4.09, &"Body": 2.56 }
+RAY true (-6.171429, 1.7, 9.257143) { &"정면": 4.099, &"아치차양": 5.669, &"Body": 2.115 }
+RAY true (12.8, -0.066, 18.0) { &"Lawn": -0.01 }
+RAY false (-9.257143, 2.0, 9.257143) { &"Body": 2.56 }
+RAY false (-6.171429, 1.7, 9.257143) { &"Body": 2.115 }
+RAY false (12.8, -0.066, 18.0) { &"Lawn": -0.01 }
+
+codex
+카메라에서 사장과 계산대까지 시선을 추적해 보니 정면 벽과 차양이 가리고 있었습니다. 주차선도 기존 도로 아래에 있었습니다. 완공 시 실내가 보이도록 하고, 주차장 높이와 오른쪽 마당 간격을 맞추겠습니다. 화면 캡처 실행은 승인 요청이 실패해 현재는 Godot에서 모델 좌표와 가림 여부를 직접 검사하고 있습니다.
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\shop.gd
+diff --git a/gumeong-iso/shop3d/shop.gd b/gumeong-iso/shop3d/shop.gd
+index fd111287ecda22a060046cdee623c119ef6676c3..3987affe8ca6b28e1fee62faaeb0aba58c4cdd23
+--- a/gumeong-iso/shop3d/shop.gd
++++ b/gumeong-iso/shop3d/shop.gd
+@@ -22,6 +22,7 @@
+ var press := Vector2.ZERO
+ var moved := false
+ var yard_shift := 0.0
++var site_width := 0.0
+ var extension := 0.0
+ var extension_x := 0.0   # 오른쪽으로 넓어진 만큼
+ var elapsed := 0.0
+@@ -108,13 +109,16 @@
+ 
+ # 착공 때 마당을 먼저 비우고 완공 뒤에도 그 위치를 유지한다.
+ func move_right_yard(width: float) -> void:
+-	var shift := width - yard_shift
++	site_width = width
++	# 중형마트 오른쪽 외벽과 실외 설비가 차지하는 한 칸은 마당에서만 비운다.
++	var offset := width + (CELL if width > sim.merchant.EXTRA_COLS * CELL else 0.0)
++	var shift := offset - yard_shift
+ 	if is_zero_approx(shift): return
+-	yard_shift = width
++	yard_shift = offset
+ 	for prop in $Yard.get_children():
+-		if prop.position.x >= 10.0:
++		if prop.position.x >= 10.0 and prop.position.x < 80.0:
+ 			prop.position.x += shift
+-	post.position.x = width
++	post.position.x = offset
+ 	frame_shop()
+ 	sim.decor.move_seats(shift)
+ 
+@@ -318,7 +322,7 @@
+ 
+ # 공사 중에도 완공될 부지 전체를 화면에 담는다.
+ func _yard_depth() -> float:
+-	return yard_shift * sim.merchant.EXTRA_ROWS / sim.merchant.EXTRA_COLS
++	return site_width * sim.merchant.EXTRA_ROWS / sim.merchant.EXTRA_COLS
+ 
+ # 처음 화면에 나올 때 끊기지 않게 (대표님: 발주 트럭 들어올 때 뚝 끊김).
+ # 그래픽 카드는 처음 그리는 모양·재질에서 셰이더를 만드느라 한 번 멈춘다.
+@@ -380,7 +384,7 @@
+ 		layout.fit_shop()
+ 		return
+ 	orbit_distance = minf(orbit_distance, far_dist())
+-	var extra := yard_shift + _yard_depth()
++	var extra := site_width + _yard_depth()
+ 	if extra > 0.0:
+ 		# 기본 사선 구도에서 간판 돌출부와 양쪽 모서리까지 화면 폭에 넣는다.
+ 		var screen := get_viewport().get_visible_rect().size
+@@ -396,7 +400,7 @@
+ 	orbit_yaw = 45.0
+ 	orbit_pitch = 38.0
+ 	orbit_distance = far_dist()
+-	front.wanted_up = true
++	front.wanted_up = not sim.merchant.mart
+ 	frame_shop()
+ 
+ ## 가장 멀리 뺄 수 있는 거리 (가로 화면은 옆이 넓게 보여서 덜 빠지게, 대표님 2026-12-17)
+@@ -697,7 +701,7 @@
+ 			actors[id].queue_free()
+ 			actors.erase(id)
+ 	if sim.edit_mode: return
+-	var focus := Vector3(yard_shift*.5,0.55,-_yard_depth()*.5)
++	var focus := Vector3(site_width*.5,0.55,-_yard_depth()*.5)
+ 	if close:
+ 		# 배송 트럭·알바를 따라가지 않고 대표님이 둔 자리에 그대로 (2026-12-17)
+ 		focus = pan + Vector3.UP*1.5
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\front.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\shop.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\preview_mart.gd
+diff --git a/gumeong-iso/shop3d/front.gd b/gumeong-iso/shop3d/front.gd
+index 9f6d33787e3abef8689067dc82d1fa68208fa198..0844a4be207b47379ea27b4d6086f4f61f0ad619
+--- a/gumeong-iso/shop3d/front.gd
++++ b/gumeong-iso/shop3d/front.gd
+@@ -85,7 +85,7 @@
+ 	dust.color_ramp = fade
+ 	add_child(dust)
+ 	var cfg := ConfigFile.new()
+-	if cfg.load(SAVE) == OK: wanted_up = cfg.get_value("front", "up", false)
++	if cfg.load(SAVE) == OK: wanted_up = cfg.get_value("front", _wall_key(), false)
+ 	fit_size(shop.extension_x, shop.extension)
+ 	_place(wanted_up and not _busy())
+ 
+@@ -124,6 +124,10 @@
+ 	var scene := preload("res://shop3d/models/store/중형마트.glb") if mart else preload("res://shop3d/models/store/확장매장.glb")
+ 	building = scene.instantiate()
+ 	add_child(building)
++	if mart:
++		# 주차면 윗면(-0.0905)을 기존 인도 경계석(0) 바로 위에 맞춘다.
++		for id in ["보도와주차장", "전기차충전기"]:
++			building.get_node(id).position.y += 0.1
+ 	for part in building.find_children("*", "MeshInstance3D", true, false):
+ 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ 	shop.indoor_surface(building)   # 편의점 바닥도 해 그림자를 받지 않음 (천장 형광등)
+@@ -146,12 +150,16 @@
+ 	else:
+ 		leaf.rotation.y = OPEN_ANGLE * amount
+ 
++func _wall_key() -> String:
++	return "mart_up" if sim.merchant.mart else "up"
++
+ # 바깥/안 터치 (shop.focus_tap에서 다른 것이 안 눌렸을 때만 부름)
+ func tap_floor(inside: bool) -> void:
+ 	if inside == not wanted_up: return
+ 	wanted_up = not inside
+ 	var cfg := ConfigFile.new()
+-	cfg.set_value("front", "up", wanted_up)
++	cfg.load(SAVE)
++	cfg.set_value("front", _wall_key(), wanted_up)
+ 	cfg.save(SAVE)
+ 
+ # 가게 안을 봐야 하는 화면에서는 벽을 잠깐 내림
+diff --git a/gumeong-iso/shop3d/shop.gd b/gumeong-iso/shop3d/shop.gd
+index fd111287ecda22a060046cdee623c119ef6676c3..214604843a1b6ca9e4d33fc6efb8d4affdecc0f4
+--- a/gumeong-iso/shop3d/shop.gd
++++ b/gumeong-iso/shop3d/shop.gd
+@@ -22,6 +22,7 @@
+ var press := Vector2.ZERO
+ var moved := false
+ var yard_shift := 0.0
++var site_width := 0.0
+ var extension := 0.0
+ var extension_x := 0.0   # 오른쪽으로 넓어진 만큼
+ var elapsed := 0.0
+@@ -108,13 +109,17 @@
+ 
+ # 착공 때 마당을 먼저 비우고 완공 뒤에도 그 위치를 유지한다.
+ func move_right_yard(width: float) -> void:
+-	var shift := width - yard_shift
++	site_width = width
++	# 중형마트 오른쪽 외벽과 실외 설비가 차지하는 한 칸은 마당에서만 비운다.
++	var offset := width + (CELL if width > sim.merchant.EXTRA_COLS * CELL else 0.0)
++	var shift := offset - yard_shift
+ 	if is_zero_approx(shift): return
+-	yard_shift = width
++	yard_shift = offset
+ 	for prop in $Yard.get_children():
++		if prop is MeshInstance3D and prop.mesh == $Yard/Lawn.mesh: continue
+ 		if prop.position.x >= 10.0:
+ 			prop.position.x += shift
+-	post.position.x = width
++	post.position.x = offset
+ 	frame_shop()
+ 	sim.decor.move_seats(shift)
+ 
+@@ -318,7 +323,7 @@
+ 
+ # 공사 중에도 완공될 부지 전체를 화면에 담는다.
+ func _yard_depth() -> float:
+-	return yard_shift * sim.merchant.EXTRA_ROWS / sim.merchant.EXTRA_COLS
++	return site_width * sim.merchant.EXTRA_ROWS / sim.merchant.EXTRA_COLS
+ 
+ # 처음 화면에 나올 때 끊기지 않게 (대표님: 발주 트럭 들어올 때 뚝 끊김).
+ # 그래픽 카드는 처음 그리는 모양·재질에서 셰이더를 만드느라 한 번 멈춘다.
+@@ -380,7 +385,7 @@
+ 		layout.fit_shop()
+ 		return
+ 	orbit_distance = minf(orbit_distance, far_dist())
+-	var extra := yard_shift + _yard_depth()
++	var extra := site_width + _yard_depth()
+ 	if extra > 0.0:
+ 		# 기본 사선 구도에서 간판 돌출부와 양쪽 모서리까지 화면 폭에 넣는다.
+ 		var screen := get_viewport().get_visible_rect().size
+@@ -396,7 +401,7 @@
+ 	orbit_yaw = 45.0
+ 	orbit_pitch = 38.0
+ 	orbit_distance = far_dist()
+-	front.wanted_up = true
++	front.wanted_up = not sim.merchant.mart
+ 	frame_shop()
+ 
+ ## 가장 멀리 뺄 수 있는 거리 (가로 화면은 옆이 넓게 보여서 덜 빠지게, 대표님 2026-12-17)
+@@ -697,7 +702,7 @@
+ 			actors[id].queue_free()
+ 			actors.erase(id)
+ 	if sim.edit_mode: return
+-	var focus := Vector3(yard_shift*.5,0.55,-_yard_depth()*.5)
++	var focus := Vector3(site_width*.5,0.55,-_yard_depth()*.5)
+ 	if close:
+ 		# 배송 트럭·알바를 따라가지 않고 대표님이 둔 자리에 그대로 (2026-12-17)
+ 		focus = pan + Vector3.UP*1.5
+diff --git a/gumeong-iso/tools/preview_mart.gd b/gumeong-iso/tools/preview_mart.gd
+index cb80538047edea8620a0a06e0ec69cc7b5a50add..2ee18785ecf2f53f6cd992fbba36a7715816766f
+--- a/gumeong-iso/tools/preview_mart.gd
++++ b/gumeong-iso/tools/preview_mart.gd
+@@ -16,3 +16,5 @@
+ 		quit(1)
+ 		return
+ 	root.add_child(shop)
++	shop.front.wanted_up = false
++	shop.front._place(false)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'foreach($t in @("test_mart","test_merchant","test_places","preview_mart")){ & .godot/bin/Godot_v4.7.2-stable_win64_console.exe --path . --headless --fixed-fps 60 --quit-after 450 --log-file ".godot/runfix_$t.log" --script "tools/$t.gd" *> $null; "$t exit $LASTEXITCODE"; Get-Content -Encoding utf8 ".godot/runfix_$t.log" | Select-String '"'PASS|PLACES OK|SCRIPT ERROR|ERROR: (?"'!Resource file not found|Failed to read)'"' -Context 0,2 | Select-Object -First 6 }" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 9349ms:
+test_mart exit 0
+
+> MART TEST PASS
+test_merchant exit 0
+> MERCHANT TEST PASS
+test_places exit 0
+> PLACES OK
+preview_mart exit 0
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends SceneTree
+func _initialize():
+	run.call_deferred()
+func run():
+	var prefix=\"res://.godot/mreal_%s_\"%Time.get_ticks_usec()
+	for file in [\"layout.cfg\",\"decor.cfg\",\"decor_records.cfg\"]:
+		assert(DirAccess.copy_absolute(\"res://.godot/balance_115789_\"+file,prefix+file)==OK)
+	var shop=load(\"res://shop3d/shop.tscn\").instantiate()
+	var sim=shop.sim
+	sim.layout_path=prefix+\"layout.cfg\"
+	sim.decor_path=prefix+\"decor.cfg\"
+	root.add_child(shop)
+	sim.set_process(false)
+	var m=sim.merchant
+	assert(m.stage()==1 and sim.furniture.size()==10)
+	sim._spawn_customer()
+	var cu=sim.customers.back()
+	cu.pos=Vector2(3,3)
+	await process_frame
+	await process_frame
+	var actor=shop.actors[cu.node.get_instance_id()]
+	var nodes=sim.furniture.map(func(f):return f.model)
+	nodes.append_array([shop.clerk,actor])
+	var before=nodes.map(func(n):return n.global_transform)
+	var layout=sim.snapshot()
+	print(\"REAL before \",layout)
+	m.permit=true
+	sim.money=m.build_cost()
+	m.start()
+	for i in 4: sim._tick_calendar(sim.DAY_LEN)
+	await create_timer(2).timeout
+	assert(m.stage()==2 and shop.front.installed_stage==2 and not shop.front.rise.visible)
+	assert(sim.snapshot()==layout and sim.furniture.size()==10)
+	for i in nodes.size():
+		var n=nodes[i]
+		assert(n.is_visible_in_tree() and n.global_position.is_equal_approx(before[i].origin))
+		assert(not shop.camera.is_position_behind(n.global_position))
+		assert(root.get_visible_rect().has_point(shop.camera.unproject_position(n.global_position)))
+		print(\"REAL \",i,\" \",n.global_position,\" \",n.is_visible_in_tree())
+		if i<10: assert(sim.furniture[i].model==n and n.global_transform.is_equal_approx(before[i]))
+	print(\"REAL PASS\")
+	quit()
+'@ | Set-Content .godot/mreal.gd -Encoding utf8
+foreach("'$t in '"'mreal','mray','mprobe'){ & .godot/bin/Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --log-file \".godot/"'$t.log" -s ".godot/$t.gd" --quit-after 200 *> $null; Get-Content ".godot/$t.log" -Encoding utf8 | Select-String '"'REAL |RAY |SCRIPT ERROR|"'^mail |''^Platform |''^Tree_001 |''^보도와'"' -Context 0,1 }" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 4555ms:
+
+> REAL before [[(1, 6), 1], [(0, 0), 0], [(1, 0), 0], [(2, 0), 0], [(3, 0), 0], [(4, 0), 0], [(5, 0), 0], [(6, 1), 0], 
+[(0, 2), 0], [(1, 2), 0]]
+> REAL 0 (-6.171429, 0.0, 9.257143) true
+> REAL 1 (-9.257143, 0.0, -9.8704) true
+> REAL 2 (-6.171429, 0.0, -9.8704) true
+> REAL 3 (-3.085714, 0.0, -9.8704) true
+> REAL 4 (0.0, 0.0, -9.77) true
+> REAL 5 (3.085714, 0.0, -9.8704) true
+> REAL 6 (6.171429, 0.0, -9.8704) true
+> REAL 7 (9.257143, 0.0, -6.171429) true
+> REAL 8 (-9.257143, 0.0, -3.085714) true
+> REAL 9 (-6.171429, 0.0, -3.085714) true
+> SCRIPT ERROR: Assertion failed.
+     at: run (res://.godot/mreal.gd:36)
+> RAY true (-9.257143, 2.0, 9.257143) { &"정면": 4.09, &"Body": 2.554 }
+> RAY true (-6.171429, 1.7, 9.257143) { &"정면": 4.099, &"아치차양": 5.669, &"Body": 2.115 }
+> RAY true (12.8, -0.066, 18.0) { &"보도와주차장": 0.01, &"Lawn": -0.01 }
+> RAY false (-9.257143, 2.0, 9.257143) { &"Body": 2.554 }
+> RAY false (-6.171429, 1.7, 9.257143) { &"Body": 2.115 }
+> RAY false (12.8, -0.066, 18.0) { &"보도와주차장": 0.01, &"Lawn": -0.01 }
+> 보도와주차장 (-19.97143, -0.312, -23.83286) (32.31429, 0.335, 23.48) true
+  전기차충전기 (8.56, 0.01, 14.685) (10.83147, 3.345, 15.935) true
+> Platform (20.65414, 0.0, 4.3) (24.56014, 1.349, 10.0) true
+  Mailbox (20.20361, 0.0, 10.91344) (22.37306, 3.412, 13.03598) false
+> Tree_001 (19.18445, -0.006979, -13.19056) (28.28984, 9.8863, -4.149438) true
+  Bush_003 (20.41578, -0.125189, -6.565093) (23.57851, 2.138976, -3.434907) true
+> mail (22.05714, 0.0, 10.85) shift 9.25714285714286
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$i=0; Get-Content .godot/mreal.gd | ForEach-Object {"$(++$i) $_"} | Select-Object -Last 14; rg -n '"'owner_away|clerk' shop3d/stocker.gd; Get-Content .godot/mreal.log -Tail 7; Get-Content shop3d/shop.tscn -Encoding utf8 | Select-String 'Camera|keep_aspect'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 310ms:
+ 	m.start()
+ 	for i in 4: sim._tick_calendar(sim.DAY_LEN)
+ 	await create_timer(2).timeout
+ 	assert(m.stage()==2 and shop.front.installed_stage==2 and not shop.front.rise.visible)
+ 	assert(sim.snapshot()==layout and sim.furniture.size()==10)
+ 	for i in nodes.size():
+ 		var n=nodes[i]
+ 		assert(n.is_visible_in_tree() and n.global_position.is_equal_approx(before[i].origin))
+ 		assert(not shop.camera.is_position_behind(n.global_position))
+ 		assert(root.get_visible_rect().has_point(shop.camera.unproject_position(n.global_position)))
+ 		print("REAL ",i," ",n.global_position," ",n.is_visible_in_tree())
+ 		if i<10: assert(sim.furniture[i].model==n and n.global_transform.is_equal_approx(before[i]))
+ 	print("REAL PASS")
+ 	quit()
+27:func owner_away() -> bool:
+117:		person = {"actor":shop.clerk,"cell":sim._owner_cell(),"path":[]}
+238:	if owner_away() and (not sim.checkout.is_empty() or not sim.staff.workers.is_empty()):
+REAL 7 (9.257143, 0.0, -6.171429) true
+REAL 8 (-9.257143, 0.0, -3.085714) true
+REAL 9 (-6.171429, 0.0, -3.085714) true
+SCRIPT ERROR: Assertion failed.
+   at: run (res://.godot/mreal.gd:36)
+   GDScript backtrace (most recent call first):
+       [0] run (res://.godot/mreal.gd:36)
+
+[node name="Camera" type="Camera3D" parent="."]
+keep_aspect = 1
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n '.' .godot/mreal.gd | Select-Object -Last 12; (Get-Content .godot/mreal.gd -Raw).Replace('assert(n.is_visible','print(\"DBG \",i,\" \",before[i].origin,\" \",n.global_position,\" \",shop.camera.unproject_position(n.global_position),\" \",root.get_visible_rect(),\" \",shop.delivery.stocker.owner_away())
+		assert(n.is_visible') | Set-Content .godot/mreal.gd -Encoding utf8
+& .godot/bin/Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --log-file .godot/mreal.log -s .godot/mreal.gd --quit-after 200 *> "'$null; Get-Content .godot/mreal.log -Tail 10; Get-Content shop3d/delivery.gd -Encoding utf8 | Select-String '"'stocker|_process'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1797ms:
+31:	await create_timer(2).timeout
+32:	assert(m.stage()==2 and shop.front.installed_stage==2 and not shop.front.rise.visible)
+33:	assert(sim.snapshot()==layout and sim.furniture.size()==10)
+34:	for i in nodes.size():
+35:		var n=nodes[i]
+36:		assert(n.is_visible_in_tree() and n.global_position.is_equal_approx(before[i].origin))
+37:		assert(not shop.camera.is_position_behind(n.global_position))
+38:		assert(root.get_visible_rect().has_point(shop.camera.unproject_position(n.global_position)))
+39:		print("REAL ",i," ",n.global_position," ",n.is_visible_in_tree())
+40:		if i<10: assert(sim.furniture[i].model==n and n.global_transform.is_equal_approx(before[i]))
+41:	print("REAL PASS")
+42:	quit()
+REAL 7 (9.257143, 0.0, -6.171429) true
+DBG 8 (-9.257143, 0.0, -3.085714) (-9.257143, 0.0, -3.085714) (216.5953, 154.8734) [P: (0.0, 0.0), S: (640.0, 360.0)] true
+REAL 8 (-9.257143, 0.0, -3.085714) true
+DBG 9 (-6.171429, 0.0, -3.085714) (-6.171429, 0.0, -3.085714) (237.2762, 167.6058) [P: (0.0, 0.0), S: (640.0, 360.0)] true
+REAL 9 (-6.171429, 0.0, -3.085714) true
+DBG 10 (-9.257143, 0.0, 9.257143) (-4.258101, 0.0, 6.171429) (188.0568, 213.6981) [P: (0.0, 0.0), S: (640.0, 360.0)] true
+SCRIPT ERROR: Assertion failed.
+   at: run (res://.godot/mreal.gd:37)
+   GDScript backtrace (most recent call first):
+       [0] run (res://.godot/mreal.gd:37)
+
+var stocker := preload("res://shop3d/stocker.gd").new()
+	get: return running or not stocker.boxes.is_empty() or stocker.active()
+	add_child(stocker)
+	stocker.setup(self)
+	if stocker.active(): return stocker.person.actor.position
+	if stocker.boxes.has(id): return "진열" if stocker.id==id else "도착"
+			if not stocker.boxes.has(id): stocker.add_box(id)
+func _process(dt: float) -> void:
+		walk.advance(old.distance_to(driver.position),get_process_delta_time())
+		walk.advance(0.0,get_process_delta_time())
+		box.position = Vector3.UP*i*stocker.HEIGHT
+	var spot: Vector3 = stocker.pile_position()
+		parcel.global_position = start.lerp(spot-parcel.global_basis*stocker.CENTER,smoothstep(0,1,t))
+		stocker.add_box(id)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content .godot/mreal.gd -Raw).Replace('sim.set_process(false)','sim.set_process(false)
+	shop.delivery.stocker.set_process(false)
+	shop.delivery.set_process(false)').Replace('print(\"REAL PASS\")','print(\"REAL PASS\")') | Set-Content .godot/mreal.gd -Encoding utf8
+& .godot/bin/Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --log-file .godot/mreal.log -s .godot/mreal.gd --quit-after 200 *> "'$null; Get-Content .godot/mreal.log -Tail 8; rg -n '"'func _process|func _physics_process' shop3d/stocker.gd; Get-Content shop3d/shop.gd -Encoding utf8 | Select-Object -Skip 108 -First 18" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1773ms:
+REAL 8 (-9.257143, 0.0, -3.085714) true
+DBG 9 (-6.171429, 0.0, -3.085714) (-6.171429, 0.0, -3.085714) (237.2762, 167.6058) [P: (0.0, 0.0), S: (640.0, 360.0)] false
+REAL 9 (-6.171429, 0.0, -3.085714) true
+DBG 10 (-9.257143, 0.0, 9.257143) (-9.257143, 0.0, 9.257143) (133.8715, 205.8032) [P: (0.0, 0.0), S: (640.0, 360.0)] false
+REAL 10 (-9.257143, 0.0, 9.257143) true
+DBG 11 (0.0, 0.0, 0.0) (0.0, 0.0, 0.0) (257.9572, 205.8032) [P: (0.0, 0.0), S: (640.0, 360.0)] false
+REAL 11 (0.0, 0.0, 0.0) true
+REAL PASS
+233:func _process(dt: float) -> void:
+
+# 착공 때 마당을 먼저 비우고 완공 뒤에도 그 위치를 유지한다.
+func move_right_yard(width: float) -> void:
+	site_width = width
+	# 중형마트 오른쪽 외벽과 실외 설비가 차지하는 한 칸은 마당에서만 비운다.
+	var offset := width + (CELL if width > sim.merchant.EXTRA_COLS * CELL else 0.0)
+	var shift := offset - yard_shift
+	if is_zero_approx(shift): return
+	yard_shift = offset
+	for prop in $Yard.get_children():
+		if prop is MeshInstance3D and prop.mesh == $Yard/Lawn.mesh: continue
+		if prop.position.x >= 10.0:
+			prop.position.x += shift
+	post.position.x = offset
+	frame_shop()
+	sim.decor.move_seats(shift)
+
+func build_left_sidewalk() -> void:
+
+codex
+기존 편의점 저장본을 복사해 중형마트 완공까지 진행했습니다. 가구 10개의 위치와 방향이 유지됐고, 손님 이동과 사장의 재고 정리를 멈춰 비교했을 때 두 캐릭터도 같은 자리에 있었습니다. 요청하신 세 시험은 모두 통과했습니다. 이 문제가 다시 생기면 잡을 수 있도록 `test_mart.gd`에도 검사 항목을 남기겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools/test_merchant.gd -Encoding utf8 | Select-Object -Skip 70 -First 44; rg -n 'func fixtures_ready' shop3d/merchant.gd -A 9; rg -n 'func unlocked' shop3d/decor.gd -A 10; Get-Content .godot/runfix_test_mart.log -Tail 6" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 301ms:
+	for id in ["cvs_counter","cvs_shelf","cvs_fridge"]:
+		assert(not m.fixtures_ready())
+		d.open_build_tab(0)
+		d.buttons[id].pressed.emit()
+		assert(shop.layout.selected.kind==id)
+		shop.layout.cancel()
+		assert(not sim.installed(id))
+		d.open_build_tab(0)
+		d.buttons[id].pressed.emit()
+		shop.layout.confirm()
+		assert(sim.installed(id))
+	assert(sim.money==86999 and m.eligible() and m.fixtures_ready())
+	assert(sim.staff.desks().size()==2)
+	for i in original.size(): assert(sim.furniture[i].model==original[i])
+	assert(sim.furniture[-2].markers.size()==40 and sim.furniture[-1].goods.size()==20)
+	sim.money = 100000
+	sim._refresh_ui()
+	m.refresh()
+	assert(m.prices.size()==4)
+	await capture(".godot/merchant_menu")
+	var goods: String = m.offers.keys()[0]
+	var kind: String = m.offers.keys()[1]
+	for id in [goods,kind,"ticket","permit"]:
+		m.prices[id].pressed.emit()
+	assert(m.permit and m.tickets==1 and not m.expanded and m.remaining==0)
+	assert(sim.money==100000 and d.unlocked(goods) and d.unlocked(kind))
+	var balance: int = d.gems
+	shop.free()
+	enter()
+	assert(m.permit and m.tickets==1 and d.unlocked(goods) and d.unlocked(kind))
+	assert(sim.STORE_FIXTURES.keys().all(sim.installed))
+	sim._toggle_order()
+	assert(sim.order_rows[goods].card.visible)
+	sim._toggle_order()
+	d.open_build_tab(0)
+	assert(d.buttons.has(kind))
+	await capture(".godot/permit")
+	d.modal.hide()
+	shop.orbit_yaw=30
+	shop._process(2)
+	var before = await capture(".godot/expand_before")
+	d.open_research(0)   # 착공은 연구 창 맨 위 "편의점 확장 공사" (대표님 2026-12-18)
+	d.buttons.permit.pressed.emit()
+	assert(sim.money==100000-m.BUILD_COST and d.gems==balance and not m.permit and m.remaining==480)
+221:func fixtures_ready() -> bool:
+222-	return sim.STORE_FIXTURES.keys().all(sim.installed)
+223-
+224-func open() -> void:
+225-	for child in panel.get_children():
+226-		panel.remove_child(child)
+227-		child.queue_free()
+228-	prices.clear()
+229-	var rows := offers.duplicate()
+230-	if eligible(): rows.permit = permit_price()
+728:func unlocked(id: String) -> bool:
+729-	if id in sim.STORE_FIXTURES: return owned.has(id)  # 장사꾼 연구권 → 연구해야 열림
+730-	if id=="counter_deluxe": return sim.members.size()>=20
+731-	if sim.STORAGE.get(id,"") in sim.AUTO_STORAGE: return false  # 발주 목록에 안 나옴 (저절로 채움)
+732-	if sim.STORAGE.get(id,"") in ["coffee","slush"]:  # 기계 물품: 그 기계를 놓으면 열림
+733-		return sim.furniture.any(func(f): return f.get("storage","")==sim.STORAGE[id])
+734-	if sim.merchant.expanded and id in sim.merchant.FURNITURE: return true
+735-	return id in ["counter","shelf","candy","Platform"] or owned.has(id)
+736-
+737-func purchase(id: String) -> void:
+738-	if unlocked(id) or not buttons.has(id): return
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:74)
+       [6] enter (res://tools/test_mart.gd:18)
+       [7] run (res://tools/test_mart.gd:79)
+MART TEST PASS
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\test_mart.gd
+diff --git a/gumeong-iso/shop3d/front.gd b/gumeong-iso/shop3d/front.gd
+index 9f6d33787e3abef8689067dc82d1fa68208fa198..0844a4be207b47379ea27b4d6086f4f61f0ad619
+--- a/gumeong-iso/shop3d/front.gd
++++ b/gumeong-iso/shop3d/front.gd
+@@ -85,7 +85,7 @@
+ 	dust.color_ramp = fade
+ 	add_child(dust)
+ 	var cfg := ConfigFile.new()
+-	if cfg.load(SAVE) == OK: wanted_up = cfg.get_value("front", "up", false)
++	if cfg.load(SAVE) == OK: wanted_up = cfg.get_value("front", _wall_key(), false)
+ 	fit_size(shop.extension_x, shop.extension)
+ 	_place(wanted_up and not _busy())
+ 
+@@ -124,6 +124,10 @@
+ 	var scene := preload("res://shop3d/models/store/중형마트.glb") if mart else preload("res://shop3d/models/store/확장매장.glb")
+ 	building = scene.instantiate()
+ 	add_child(building)
++	if mart:
++		# 주차면 윗면(-0.0905)을 기존 인도 경계석(0) 바로 위에 맞춘다.
++		for id in ["보도와주차장", "전기차충전기"]:
++			building.get_node(id).position.y += 0.1
+ 	for part in building.find_children("*", "MeshInstance3D", true, false):
+ 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ 	shop.indoor_surface(building)   # 편의점 바닥도 해 그림자를 받지 않음 (천장 형광등)
+@@ -146,12 +150,16 @@
+ 	else:
+ 		leaf.rotation.y = OPEN_ANGLE * amount
+ 
++func _wall_key() -> String:
++	return "mart_up" if sim.merchant.mart else "up"
++
+ # 바깥/안 터치 (shop.focus_tap에서 다른 것이 안 눌렸을 때만 부름)
+ func tap_floor(inside: bool) -> void:
+ 	if inside == not wanted_up: return
+ 	wanted_up = not inside
+ 	var cfg := ConfigFile.new()
+-	cfg.set_value("front", "up", wanted_up)
++	cfg.load(SAVE)
++	cfg.set_value("front", _wall_key(), wanted_up)
+ 	cfg.save(SAVE)
+ 
+ # 가게 안을 봐야 하는 화면에서는 벽을 잠깐 내림
+diff --git a/gumeong-iso/shop3d/shop.gd b/gumeong-iso/shop3d/shop.gd
+index fd111287ecda22a060046cdee623c119ef6676c3..214604843a1b6ca9e4d33fc6efb8d4affdecc0f4
+--- a/gumeong-iso/shop3d/shop.gd
++++ b/gumeong-iso/shop3d/shop.gd
+@@ -22,6 +22,7 @@
+ var press := Vector2.ZERO
+ var moved := false
+ var yard_shift := 0.0
++var site_width := 0.0
+ var extension := 0.0
+ var extension_x := 0.0   # 오른쪽으로 넓어진 만큼
+ var elapsed := 0.0
+@@ -108,13 +109,17 @@
+ 
+ # 착공 때 마당을 먼저 비우고 완공 뒤에도 그 위치를 유지한다.
+ func move_right_yard(width: float) -> void:
+-	var shift := width - yard_shift
++	site_width = width
++	# 중형마트 오른쪽 외벽과 실외 설비가 차지하는 한 칸은 마당에서만 비운다.
++	var offset := width + (CELL if width > sim.merchant.EXTRA_COLS * CELL else 0.0)
++	var shift := offset - yard_shift
+ 	if is_zero_approx(shift): return
+-	yard_shift = width
++	yard_shift = offset
+ 	for prop in $Yard.get_children():
++		if prop is MeshInstance3D and prop.mesh == $Yard/Lawn.mesh: continue
+ 		if prop.position.x >= 10.0:
+ 			prop.position.x += shift
+-	post.position.x = width
++	post.position.x = offset
+ 	frame_shop()
+ 	sim.decor.move_seats(shift)
+ 
+@@ -318,7 +323,7 @@
+ 
+ # 공사 중에도 완공될 부지 전체를 화면에 담는다.
+ func _yard_depth() -> float:
+-	return yard_shift * sim.merchant.EXTRA_ROWS / sim.merchant.EXTRA_COLS
++	return site_width * sim.merchant.EXTRA_ROWS / sim.merchant.EXTRA_COLS
+ 
+ # 처음 화면에 나올 때 끊기지 않게 (대표님: 발주 트럭 들어올 때 뚝 끊김).
+ # 그래픽 카드는 처음 그리는 모양·재질에서 셰이더를 만드느라 한 번 멈춘다.
+@@ -380,7 +385,7 @@
+ 		layout.fit_shop()
+ 		return
+ 	orbit_distance = minf(orbit_distance, far_dist())
+-	var extra := yard_shift + _yard_depth()
++	var extra := site_width + _yard_depth()
+ 	if extra > 0.0:
+ 		# 기본 사선 구도에서 간판 돌출부와 양쪽 모서리까지 화면 폭에 넣는다.
+ 		var screen := get_viewport().get_visible_rect().size
+@@ -396,7 +401,7 @@
+ 	orbit_yaw = 45.0
+ 	orbit_pitch = 38.0
+ 	orbit_distance = far_dist()
+-	front.wanted_up = true
++	front.wanted_up = not sim.merchant.mart
+ 	frame_shop()
+ 
+ ## 가장 멀리 뺄 수 있는 거리 (가로 화면은 옆이 넓게 보여서 덜 빠지게, 대표님 2026-12-17)
+@@ -697,7 +702,7 @@
+ 			actors[id].queue_free()
+ 			actors.erase(id)
+ 	if sim.edit_mode: return
+-	var focus := Vector3(yard_shift*.5,0.55,-_yard_depth()*.5)
++	var focus := Vector3(site_width*.5,0.55,-_yard_depth()*.5)
+ 	if close:
+ 		# 배송 트럭·알바를 따라가지 않고 대표님이 둔 자리에 그대로 (2026-12-17)
+ 		focus = pan + Vector3.UP*1.5
+diff --git a/gumeong-iso/tools/preview_mart.gd b/gumeong-iso/tools/preview_mart.gd
+index cb80538047edea8620a0a06e0ec69cc7b5a50add..2ee18785ecf2f53f6cd992fbba36a7715816766f
+--- a/gumeong-iso/tools/preview_mart.gd
++++ b/gumeong-iso/tools/preview_mart.gd
+@@ -16,3 +16,5 @@
+ 		quit(1)
+ 		return
+ 	root.add_child(shop)
++	shop.front.wanted_up = false
++	shop.front._place(false)
+diff --git a/gumeong-iso/tools/test_mart.gd b/gumeong-iso/tools/test_mart.gd
+index 00696a476a08de1de5a1ae9a447660b8f30d37ff..c05a462f2735e4fa60ce3e48099c7fe697c5eaa8
+--- a/gumeong-iso/tools/test_mart.gd
++++ b/gumeong-iso/tools/test_mart.gd
+@@ -5,6 +5,7 @@
+ var sim
+ var m
+ var d
++var cells := [[Vector2i(1,6),1], [Vector2i(0,0),0], [Vector2i(0,2),0]]
+ 
+ func _initialize():
+ 	run.call_deferred()
+@@ -27,6 +28,10 @@
+ 	assert(not sim._path(sim.DOOR,Vector2i(8,-4)).is_empty())
+ 	assert(shop.front.building.scene_file_path == "res://shop3d/models/store/중형마트.glb")
+ 	assert(shop.front.rise.has_node("정면") and not shop.front.rise.has_node("ConvenienceExterior"))
++	assert(sim.snapshot() == cells)
++	assert(shop.get_node("Yard/Platform").position.x > 20.0 and shop.post.mailbox.global_position.x > 20.0)
++	var paving = shop.front.building.get_node("보도와주차장")
++	assert(paving.global_position.y - 0.0905 > 0.0)
+ 	for id in ["실내바닥","외벽"]:
+ 		var part = shop.front.building.get_node(id)
+ 		assert(part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+@@ -40,6 +45,10 @@
+ 	cfg.set_value("merchant","expanded",true)
+ 	cfg.set_value("calendar","month",3)
+ 	assert(cfg.save(prefix+"decor.cfg") == OK)
++	cfg.clear()
++	cfg.set_value("shop","cells",cells)
++	cfg.set_value("shop","kinds",["counter","shelf","cvs_shelf"])
++	assert(cfg.save(prefix+"layout.cfg") == OK)
+ 	enter()
+ 	sim._tick_calendar(6)
+ 	assert(m.trading and not m.fixtures_ready() and sim.COLS == 8)
+@@ -67,6 +76,14 @@
+ 	enter()
+ 	assert(m.remaining == 3*sim.DAY_LEN and m.works.visible and not m.mart)
+ 	assert(sim.COLS == 8 and sim.first_row == -2)
++	assert(sim.snapshot() == cells)
++	sim._spawn_customer()
++	var guest = sim.customers.back()
++	guest.pos = Vector2(3,3)
++	shop._process(0.1)
++	var models = sim.furniture.map(func(f): return f.model)
++	models.append_array([shop.clerk, shop.actors[guest.node.get_instance_id()]])
++	var positions = models.map(func(node): return node.global_position)
+ 	sim._tick_calendar(sim.DAY_LEN)
+ 	sim._tick_calendar(sim.DAY_LEN)
+ 	sim._tick_calendar(sim.DAY_LEN-1)
+@@ -75,6 +92,9 @@
+ 	sim._tick_calendar(1)
+ 	assert(not m.works.visible and not d.buttons.has("permit"))
+ 	await create_timer(2).timeout
++	assert(not shop.front.wanted_up and not shop.front.rise.visible)
++	for i in models.size():
++		assert(models[i].is_visible_in_tree() and models[i].global_position.is_equal_approx(positions[i]))
+ 	check_mart()
+ 	enter()
+ 	check_mart()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'foreach($t in @("test_mart","test_merchant","test_places","preview_mart")){ & .godot/bin/Godot_v4.7.2-stable_win64_console.exe --path . --headless --fixed-fps 60 --quit-after 450 --log-file ".godot/runfix_$t.log" --script "tools/$t.gd" *> $null; "$t exit $LASTEXITCODE"; Get-Content -Encoding utf8 ".godot/runfix_$t.log" | Select-String '"'PASS|PLACES OK|SCRIPT ERROR|ERROR: (?"'!Resource file not found|Failed to read)'"' -Context 0,2 | Select-Object -First 6 }" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 10305ms:
+test_mart exit 0
+
+> MART TEST PASS
+test_merchant exit 0
+> MERCHANT TEST PASS
+test_places exit 0
+> PLACES OK
+preview_mart exit 0
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git diff --check -- shop3d/shop.gd shop3d/front.gd; Get-Content .godot/runfix_preview_mart.log | Select-String '"'^ERROR'"' | Sort-Object -Unique | Select-Object -First 5; Get-Content .godot/mreal.log | Select-String 'REAL PASS'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 387ms:
+
+ERROR: Failed to read the root certificate store.
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+REAL PASS
+
+
+
+codex
+중형마트 화면 세 가지를 수정했습니다.
+
+- 계산대와 사장을 가리던 정면 벽과 차양을 완공 시 내리도록 변경했습니다.
+- 주차장이 인도에 묻히지 않도록 높이를 조정했습니다.
+- 평상·우편함·나무를 오른쪽으로 한 칸 더 옮겼습니다.
+
+실제 편의점 저장본으로 완공까지 진행해 가구 10개와 사장·손님의 위치 유지를 확인했습니다. 요청한 시험 3개 모두 통과했고 APK는 빌드하지 않았습니다.
+
+다만 화면 캡처 실행 승인이 실패해 `preview_mart.gd`는 헤드리스 환경에서 모델 좌표와 가림 여부로 검증했습니다.
+tokens used
+57,301
+중형마트 화면 세 가지를 수정했습니다.
+
+- 계산대와 사장을 가리던 정면 벽과 차양을 완공 시 내리도록 변경했습니다.
+- 주차장이 인도에 묻히지 않도록 높이를 조정했습니다.
+- 평상·우편함·나무를 오른쪽으로 한 칸 더 옮겼습니다.
+
+실제 편의점 저장본으로 완공까지 진행해 가구 10개와 사장·손님의 위치 유지를 확인했습니다. 요청한 시험 3개 모두 통과했고 APK는 빌드하지 않았습니다.
+
+다만 화면 캡처 실행 승인이 실패해 `preview_mart.gd`는 헤드리스 환경에서 모델 좌표와 가림 여부로 검증했습니다.
+FIN

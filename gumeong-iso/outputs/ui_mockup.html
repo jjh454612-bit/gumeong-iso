@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>구멍가게 UI 목업</title>
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+<style>
+:root{
+  --cream:#FFF7EA; --paper:#FFFDF8; --line:#EBDDC6; --line2:#DCC8A8;
+  --ink:#4A3426; --ink2:#8C7058; --ink3:#B79E84;
+  --butter:#FFD066; --butter-d:#E9AE2E; --mint:#5DBFA6; --mint-l:#E3F4EE; --mint-d:#2F8A74;
+  --heart:#E46A8A; --heart-l:#FDEBF0; --coin:#F1B72E; --gem:#53B9E8;
+  --r-card:16px; --r-btn:12px; --r-chip:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,system-ui,sans-serif;background:#2b2420;color:var(--ink);padding:32px;display:flex;gap:28px;flex-wrap:wrap;justify-content:center}
+.phone{width:360px;height:720px;border-radius:28px;overflow:hidden;position:relative;background:#8fbf7a}
+.scene{position:absolute;inset:0;background:linear-gradient(#9ccc86,#7fae6c)}
+.shop{position:absolute;left:50%;top:330px;width:180px;height:180px;transform:translate(-50%,-50%) scaleY(.58) rotate(45deg);background:#d9a86c;border:6px solid #b98550;border-radius:6px}
+.cap{position:absolute;bottom:-26px;left:0;right:0;text-align:center;color:#d8c7b4;font-size:13px}
+.wrap{position:relative}
+/* HUD */
+.hud{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:8px;align-items:center}
+.pill{height:36px;border-radius:var(--r-btn);background:rgba(255,253,248,.94);border:1.5px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 10px;font-weight:700;font-size:15px}
+.ic{width:20px;height:20px;border-radius:50%;flex:none}
+.coin{background:var(--coin);box-shadow:inset 0 -2px 0 #c98f12}
+.gem{background:var(--gem);border-radius:5px;transform:rotate(45deg) scale(.8)}
+.sq{width:36px;padding:0;justify-content:center}
+.date{position:absolute;top:58px;left:14px;height:30px;border-radius:var(--r-chip);background:rgba(255,253,248,.94);border:1.5px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:13px;font-weight:600;color:var(--ink2)}
+.bar{width:60px;height:4px;border-radius:2px;background:var(--line)}.bar i{display:block;width:40%;height:100%;border-radius:2px;background:var(--mint)}
+.bottom{position:absolute;bottom:16px;left:14px;right:14px;display:flex;gap:10px}
+.big{flex:1;height:56px;border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:800;border:1.5px solid}
+.big.y{background:var(--butter);border-color:var(--butter-d);color:#5a3d10}
+.big.m{background:var(--paper);border-color:var(--line2);color:var(--ink)}
+/* modal */
+.dim{position:absolute;inset:0;background:rgba(40,28,20,.45)}
+.sheet{position:absolute;left:12px;right:12px;bottom:12px;top:96px;background:var(--cream);border-radius:22px;border:1.5px solid var(--line);display:flex;flex-direction:column}
+.head{height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 12px 0 16px}
+.head h2{font-size:19px;font-weight:800}
+.iconbtn{width:36px;height:36px;border-radius:var(--r-btn);background:var(--paper);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:var(--ink2)}
+.help{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink3);color:var(--ink3);font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-left:6px;vertical-align:2px}
+.tabs{display:flex;gap:6px;padding:0 12px 12px}
+.tab{flex:1;height:36px;border-radius:var(--r-btn);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--ink2);background:transparent}
+.tab.on{background:var(--paper);color:var(--ink);border:1.5px solid var(--line2)}
+.tabs.seg{background:#F3E8D6;margin:0 12px 12px;padding:4px;border-radius:14px}
+.body{flex:1;overflow:hidden;padding:0 12px 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-card);height:148px;position:relative;display:flex;flex-direction:column;align-items:center;padding:12px 8px 10px}
+.card .art{width:84px;height:64px;border-radius:10px;background:#F4E6CF;margin-top:6px}
+.card .name{margin-top:10px;font-size:14px;font-weight:700;line-height:20px}
+.price{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;line-height:18px;color:var(--ink)}
+.price .ic{width:15px;height:15px}
+.charm{position:absolute;top:8px;right:8px;height:22px;padding:0 7px;border-radius:var(--r-chip);background:var(--heart-l);color:var(--heart);display:flex;align-items:center;gap:3px;font-size:12px;font-weight:800;line-height:1}
+.charm b{font-size:11px;line-height:1;transform:translateY(-.5px)}
+.tier{position:absolute;top:8px;left:8px;height:22px;padding:0 7px;border-radius:var(--r-chip);background:var(--mint-l);color:var(--mint-d);display:flex;align-items:center;font-size:11px;font-weight:800}
+/* order */
+.row{height:64px;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;display:flex;align-items:center;padding:0 10px 0 8px;gap:10px;margin-bottom:8px}
+.row .art{width:44px;height:44px;border-radius:10px;background:#F4E6CF;flex:none}
+.row .mid{flex:1;display:flex;flex-direction:column;gap:4px}
+.row .t{font-size:15px;font-weight:700;line-height:20px}
+.row .s{display:flex;gap:10px;font-size:12px;color:var(--ink2);line-height:16px;align-items:center}
+.btn{height:36px;min-width:68px;padding:0 12px;border-radius:var(--r-btn);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}
+.btn.y{background:var(--butter);color:#5a3d10;border:1.5px solid var(--butter-d)}
+.btn.g{background:var(--mint-l);color:var(--mint-d);border:1.5px solid #bfe3d6}
+.stock{height:20px;padding:0 6px;border-radius:6px;background:#F3E8D6;color:var(--ink2);font-weight:700;display:inline-flex;align-items:center}
+.stock.low{background:#FDE9E0;color:#C8583A}
+/* staff */
+.stats{display:flex;gap:8px;margin-bottom:12px}
+.stat{flex:1;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.stat small{font-size:12px;color:var(--ink2);font-weight:600}
+.stat strong{font-size:18px;font-weight:800}
+.post{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--r-card);padding:12px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.post .face{width:52px;height:52px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+.post .mid{flex:1}
+.post .t{font-size:15px;font-weight:800;line-height:20px}
+.grades{display:flex;gap:4px;margin-top:6px}
+.grades span{width:22px;height:20px;border-radius:6px;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;background:#F3E8D6;color:var(--ink3)}
+.grades span.on{background:var(--mint-l);color:var(--mint-d)}
+.grades span.s{background:#FFF0C9;color:#B07A10}
+.note{font-size:12px;color:var(--ink2);text-align:center;margin-top:4px}
+</style></head><body>
+
+<div class="wrap"><div class="phone"><div class="scene"></div><div class="shop"></div>
+  <div class="hud">
+    <div class="pill" style="flex:1.4"><span class="ic coin"></span>1,000,000</div>
+    <div class="pill" style="flex:1"><span class="ic gem"></span>999</div>
+    <div class="pill sq">1×</div>
+    <div class="pill sq">☰</div>
+  </div>
+  <div class="date">겨울 · 0년 1월 <span class="bar"><i></i></span></div>
+  <div class="bottom"><div class="big y">발주</div><div class="big m">건설</div></div>
+</div><div class="cap">메인 화면 — 위아래 높이 36 / 30 / 56으로 고정</div></div>
+
+<div class="wrap"><div class="phone"><div class="scene"></div><div class="shop"></div><div class="dim"></div>
+  <div class="sheet">
+    <div class="head"><h2>건설<span class="help">?</span></h2><div class="iconbtn">✕</div></div>
+    <div class="tabs seg"><div class="tab on">매장 설비</div><div class="tab">야외</div><div class="tab">장식</div></div>
+    <div class="body"><div class="grid">
+      <div class="card"><div class="art"></div><div class="name">나무 계산대</div><div class="price"><span class="ic coin"></span>1,000</div></div>
+      <div class="card"><span class="tier">중급</span><span class="charm"><b>♥</b>10</span><div class="art"></div><div class="name">철제 진열대</div><div class="price"><span class="ic coin"></span>500</div></div>
+      <div class="card"><span class="tier">신형</span><span class="charm"><b>♥</b>20</span><div class="art"></div><div class="name">신형 포스 계산대</div><div class="price"><span class="ic coin"></span>5,000</div></div>
+      <div class="card"><span class="charm"><b>♥</b>15</span><div class="art"></div><div class="name">신형 양면 진열대</div><div class="price"><span class="ic coin"></span>3,000</div></div>
+    </div></div>
+  </div>
+</div><div class="cap">건설 — 아래 버튼 없음, 닫기는 ✕, 빈 탭은 아예 안 보임</div></div>
+
+<div class="wrap"><div class="phone"><div class="scene"></div><div class="shop"></div><div class="dim"></div>
+  <div class="sheet">
+    <div class="head"><h2>발주<span class="help">?</span></h2><div class="iconbtn">✕</div></div>
+    <div class="body">
+      <div class="row"><div class="art"></div><div class="mid"><div class="t">사탕</div><div class="s"><span class="stock low">진열 2/24</span><span class="price"><span class="ic coin"></span>50</span></div></div><div class="btn y">발주</div></div>
+      <div class="row"><div class="art"></div><div class="mid"><div class="t">볼펜</div><div class="s"><span class="stock">진열 18/24</span><span class="price"><span class="ic coin"></span>140</span></div></div><div class="btn g">발주</div></div>
+      <div class="row"><div class="art"></div><div class="mid"><div class="t">지우개</div><div class="s"><span class="stock">진열 20/24</span><span class="price"><span class="ic coin"></span>150</span></div></div><div class="btn g">발주</div></div>
+      <div class="row"><div class="art"></div><div class="mid"><div class="t">노트</div><div class="s"><span class="stock">진열 9/24</span><span class="price"><span class="ic coin"></span>400</span></div></div><div class="btn g">발주</div></div>
+      <div class="row"><div class="art"></div><div class="mid"><div class="t">음료수</div><div class="s"><span class="stock low">진열 0/10</span><span class="price"><span class="ic coin"></span>500</span></div></div><div class="btn y">발주</div></div>
+      <div class="row"><div class="art"></div><div class="mid"><div class="t">아이스크림</div><div class="s"><span class="stock">진열 12/20</span><span class="price"><span class="ic coin"></span>400</span></div></div><div class="btn g">발주</div></div>
+    </div>
+  </div>
+</div><div class="cap">발주 — 부족한 것만 노란 버튼, 나머지는 조용히</div></div>
+
+<div class="wrap"><div class="phone"><div class="scene"></div><div class="shop"></div><div class="dim"></div>
+  <div class="sheet" style="top:150px">
+    <div class="head"><h2>직원 고용<span class="help">?</span></h2><div class="iconbtn">✕</div></div>
+    <div class="body">
+      <div class="stats"><div class="stat"><small>매력도</small><strong>120</strong></div><div class="stat"><small>공고권</small><strong>1</strong></div><div class="stat"><small>직원</small><strong>2</strong></div></div>
+      <div class="post"><div class="face" style="background:#F3E8D6;color:var(--ink2)">일</div><div class="mid"><div class="t">일반 알바 공고</div><div class="grades"><span class="on">F</span><span class="on">D</span><span class="on">C</span><span class="on">B</span><span>A</span><span>S</span></div></div><div class="btn g"><span class="price"><span class="ic coin"></span>500</span></div></div>
+      <div class="post"><div class="face" style="background:var(--mint-l);color:var(--mint-d)">고</div><div class="mid"><div class="t">고급 알바 공고</div><div class="grades"><span>F</span><span>D</span><span>C</span><span class="on">B</span><span class="on">A</span><span class="s">S</span></div></div><div class="btn g"><span class="price"><span class="ic gem"></span>15</span></div></div>
+      <div class="post"><div class="face" style="background:#FFF0C9;color:#B07A10">★</div><div class="mid"><div class="t">특급 알바 공고</div><div class="grades"><span>F</span><span>D</span><span>C</span><span class="on">B</span><span class="on">A</span><span class="s">S</span></div></div><div class="btn y"><span class="price"><span class="ic gem"></span>25</span></div></div>
+      <div class="note">확률·설명은 ? 안에</div>
+    </div>
+  </div>
+</div><div class="cap">직원 고용 — 뽑히는 등급을 칸으로 보여 줌</div></div>
+
+</body></html>

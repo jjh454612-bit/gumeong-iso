@@ -5,7 +5,7 @@ extends Node2D
 ##   뒤쪽 두 벽: 왼쪽 벽은 c=0 칸들의 왼위 모서리(/ 모양), 오른쪽 벽은 r=0 칸들의 오른위 모서리(\ 모양).
 ##   입구는 앞쪽(안 보이는 벽, r=6 가장자리)에 있고, 그 앞으로 인도(r=7·8)와 차도(r=9~11)가 c 방향으로 지나간다.
 
-var COLS := 7   # 편의점 확장 뒤 9 (merchant.EXTRA_COLS)
+var COLS := 7   # 편의점 확장 뒤 8 (merchant.EXTRA_COLS)
 const ROWS := 7
 var first_row := 0
 const TW := 64.0          # 바닥 한 칸 가로 (화면 픽셀)
@@ -45,7 +45,24 @@ const ITEMS := [
 	{"id": "yoyo", "name": "요요", "cost": 300, "price": 600},
 	{"id": "bubbles", "name": "비눗방울", "cost": 150, "price": 300},
 	{"id": "gum", "name": "껌", "cost": 60, "price": 120},
-	{"id": "ramen", "name": "라면", "cost": 500, "price": 1000},
+	{"id": "ramen", "name": "봉지라면", "cost": 500, "price": 1000},   # 편의점 신상품 (대표님 2026-12-17)
+	{"id": "cupcoffee", "name": "컵커피", "cost": 300, "price": 700},   # 커피 머신에서 팜
+	{"id": "slush_cup", "name": "슬러시", "cost": 400, "price": 900},  # 슬러시 기계에서 팜
+	{"id": "magazine", "name": "잡지", "cost": 300, "price": 600},     # 잡지대: 발주 없이 저절로 채움
+	{"id": "umbrella", "name": "우산", "cost": 1500, "price": 3000},   # 우산꽂이: 비·눈 오는 날만 팔림, 저절로 채움
+	# 편의점 신상품 (대표님 2026-12-17): 편의점으로 넓힌 뒤 연구로 연다
+	{"id": "riceball", "name": "삼각김밥", "cost": 600, "price": 1200},
+	{"id": "sandwich", "name": "샌드위치", "cost": 1200, "price": 2400},
+	{"id": "lunchbox", "name": "도시락", "cost": 2000, "price": 4000},
+	{"id": "cupramen", "name": "컵라면", "cost": 600, "price": 1200},
+	{"id": "bananamilk", "name": "바나나우유", "cost": 700, "price": 1400},
+	{"id": "hotbar", "name": "핫바", "cost": 1000, "price": 2000},          # 온장고
+	{"id": "warm_coffee", "name": "따뜻한 캔커피", "cost": 600, "price": 1200},  # 온장고
+	{"id": "frozen", "name": "냉동만두", "cost": 2500, "price": 5000},
+	{"id": "jelly", "name": "젤리", "cost": 500, "price": 1000},
+	{"id": "tissue", "name": "휴지", "cost": 2000, "price": 4000},
+	{"id": "shampoo", "name": "샴푸", "cost": 3500, "price": 7000},
+	{"id": "battery", "name": "건전지", "cost": 1500, "price": 3000},
 ]
 ## 빈 매대(shelf_empty.png 88x114) 위 진열 칸 9개: 아이콘 바닥 가운데 좌표 (코덱스 측정). 0번부터 그린다(뒤 → 앞)
 ## 완전 꽉꽉: 층마다 앞뒤 두 줄 × 8개, 층 3개 = 48칸
@@ -91,6 +108,12 @@ var order_rows := {}
 const LEVEL_THRESHOLDS := [50, 150, 400, 1000, 2500]
 var units_sold := {}
 
+## 발주 목록 순서: 발주 가격이 싼 것부터 (대표님 2026-12-17). 같은 값이면 원래 순서
+func items_by_cost() -> Array:
+	var order := range(ITEMS.size())
+	order.sort_custom(func(a, b): return ITEMS[a].cost < ITEMS[b].cost or (ITEMS[a].cost == ITEMS[b].cost and a < b))
+	return order.map(func(i): return ITEMS[i])
+
 func product_level(id: String) -> int:
 	var sold: int = units_sold.get(id, 0)
 	var level := 1
@@ -114,7 +137,7 @@ var hint_label: Label
 
 ## 가구: {kind, cell, node}
 var furniture: Array = []
-var counter_cell := Vector2i(1, 4)
+var counter_cell := Vector2i(1, 6)  # 처음엔 앞벽 왼쪽 구석, 문 옆 (대표님 2026-12-17)
 ## 가구가 차지하는 칸 (뒤집지 않았을 때). 뒤집으면 가로세로가 바뀐다 (= 90도 회전)
 const SIZE := {"shelf": Vector2i(1, 1), "counter": Vector2i(1, 1), "fridge": Vector2i(1, 1)}
 ## 손님이 서는 앞쪽 방향 (뒤집지 않았을 때): 매대는 물건이 오른아래(c+), 계산대는 왼아래(r+)를 본다
@@ -343,6 +366,10 @@ func _layout_ok() -> bool:
 
 # ---------- 손님 ----------
 ## 인도 한쪽 끝에서 동물이 나타나 지나간다. 입구 앞에서 일부는 가게로 들어온다
+## 손님 오는 간격 배율 (3D 판은 매력도가 높을수록 짧아짐)
+func _spawn_scale() -> float:
+	return 1.0
+
 func _spawn_customer() -> void:
 	var a: String = ANIMALS[randi() % ANIMALS.size()]
 	var s := Sprite2D.new(); s.centered = false; s.offset = Vector2(-13, -29)
@@ -409,6 +436,10 @@ func _update_customer(cu: Dictionary, dt: float) -> bool:
 		"exit":   # 입구 밖으로 나와서 인도를 따라 떠남
 			cu.state = "away"; cu.path = [Vector2(DOOR.x, WALK_R), Vector2(cu.end, WALK_R)]
 		"in":
+			if not cu.has("want"):   # 살 개수: 1개 70%, 2개 20%, 3개 10% (대표님 2026-12-17)
+				var roll := randf()
+				cu.want = 1 if roll < 0.7 else (2 if roll < 0.9 else 3)
+				cu.bag = []
 			cu.state = "pick"; cu.wait = 1.0
 		"pick":
 			cu.wait -= dt
@@ -416,7 +447,9 @@ func _update_customer(cu: Dictionary, dt: float) -> bool:
 				var left := _stocked_slots(cu.shelf)
 				if left.is_empty():
 					var others := _stocked_shelves()
-					if others.is_empty():
+					if others.is_empty() and not cu.get("bag",[]).is_empty():
+						cu.state = "topay"; _go(cu, _stand_cell(_counter()))   # 더 살 게 없으면 집은 것만 계산
+					elif others.is_empty():
 						_float_text("텅 비었네…", s.position + Vector2(0, -36), Color("c9c4cf"))
 						_left_empty(cu)
 						cu.state = "exit"; cu.path = _path(cu.cell, DOOR)
@@ -429,13 +462,19 @@ func _update_customer(cu: Dictionary, dt: float) -> bool:
 					_take_product(cu, slot)
 					_refresh_ui()     # 진열대에서 하나 집어 감
 					_float_text(cu.item.name, s.position + Vector2(0, -36), Color("fff3c4"))
-					cu.state = "topay"; _go(cu, _stand_cell(_counter()))
+					cu.bag = cu.get("bag",[]) + [cu.item]
+					var more := _stocked_shelves()
+					if cu.bag.size() < cu.get("want",1) and not more.is_empty():
+						# 더 살 손님: 같은 진열대든 다른 진열대든 하나 더 집으러 감
+						cu.shelf = more[randi() % more.size()]; cu.state = "in"; _go(cu, _stand_cell(cu.shelf))
+					else:
+						cu.state = "topay"; _go(cu, _stand_cell(_counter()))
 		"topay":
 			cu.state = "pay"; cu.wait = 1.5  # 계산 1.5초 (대표님: 민첩 100점이면 최대 1초 단축)
 		"pay":
 			cu.wait -= dt
 			if cu.wait <= 0:
-				_complete_sale(cu.item, cu.pos)
+				for it in cu.get("bag",[cu.item]): _complete_sale(it, cu.pos)   # 산 개수만큼 계산
 				_refresh_ui()
 				cu.state = "exit"; cu.path = _path(cu.cell, DOOR)
 				if cu.path.size() > 0: cu.path.remove_at(0)
@@ -458,8 +497,8 @@ func _counter():
 func _process(dt: float) -> void:
 	if mode == "":
 		spawn_t -= dt
-		if spawn_t <= 0 and customers.size() < 9:
-			spawn_t = randf_range(1.5, 3.5)
+		if spawn_t <= 0:   # 최대 인원 제한 없음 (대표님 2026-12-17)
+			spawn_t = randf_range(1.5, 3.5) * _spawn_scale()
 			_spawn_customer()
 	var alive: Array = []
 	for cu in customers:
@@ -647,24 +686,38 @@ func _tick_orders(dt: float) -> void:
 ## 화면 높이(폰마다 다름: 가로 360 고정, 세로는 늘어남)와 상단 안전 영역(카메라·상태줄) 높이
 var SH := 640.0
 const BOT_H := 90.0
-const DROP_W := 132.0
+const Storefront = preload("res://shop3d/storefront.gd")
+const DROP_W := 268.0
 const MENU_ENTRIES := [
-	["note","물품 연구"], ["06_rating","평점"], ["menu_guest","손님"],
+	["note","연구"], ["06_rating","평점"], ["menu_guest","손님"],
 	["menu_record","기록"], ["menu_setting","설정"], ["menu_staff","직원 고용"],
 	["menu_decor","배치"]
 ]
-const DROP_STEP := 33
-const DROP_H := 18.0 + DROP_STEP * len(MENU_ENTRIES)
+const DROP_STEP := 44
+const DROP_H := 18.0 + DROP_STEP * ceili(len(MENU_ENTRIES)/2.0)
 const SAFE_MIN := 28.0  # 폰 카메라·상태줄 자리로 상단에 늘 비워 두는 최소 높이   # 하단 나무 바 높이
 var SAFE := 0.0
+var SW := 360.0  # 화면 폭 (가로 화면, 대표님 2026-12-17 확정)
+
+## 창(360 폭으로 짜인 것)을 가로 화면 가운데에 놓고, 양옆도 어둡게 칠한다
+func center_overlay(c: Control) -> void:
+	var off := floorf((SW-360.0)*0.5)
+	c.position.x = off
+	c.size = Vector2(360, SH)
+	if c is ColorRect and off > 0 and not c.has_meta("wide_dim"):
+		c.set_meta("wide_dim", true)
+		c.draw.connect(func():
+			c.draw_rect(Rect2(-off,0,off,SH), c.color)
+			c.draw_rect(Rect2(360,0,off,SH), c.color))
 
 func _screen_metrics() -> void:
 	SH = get_viewport().get_visible_rect().size.y
+	SW = maxf(360.0, get_viewport().get_visible_rect().size.x)
 	SAFE = 0.0
 	if OS.has_feature("mobile"):
 		var safe := DisplayServer.get_display_safe_area()
 		var win := DisplayServer.window_get_size()
-		if win.x > 0: SAFE = safe.position.y * 360.0 / win.x
+		if win.y > 0: SAFE = safe.position.y * SH / win.y
 	SAFE = maxf(SAFE, SAFE_MIN)   # 카메라 높이를 못 읽거나 컴퓨터에서도 늘 이만큼은 비워 둔다
 	for a in OS.get_cmdline_user_args():   # 시험용으로 바꿀 때: -- safe=40
 		if a.begins_with("safe="): SAFE = float(a.substr(5))
@@ -674,6 +727,12 @@ func _build_ui() -> void:
 	var ui := CanvasLayer.new(); add_child(ui)
 	var font: FontFile = load("res://fonts/NanumGothicBold.ttf")
 	var theme := Theme.new(); theme.default_font = font; theme.default_font_size = 16
+	for state in ["scroll","grabber","grabber_highlight","grabber_pressed"]:
+		var track := StyleBoxFlat.new()
+		track.bg_color = Color("d6e6e2") if state=="scroll" else Color("398579")
+		track.set_corner_radius_all(4)
+		track.set_content_margin_all(4)
+		theme.set_stylebox(state,"VScrollBar",track)
 	_build_hud(ui, theme)
 	_build_order_ui(ui, theme)
 	# 배치 중에만 보이는 '나가기' 버튼 (배치는 메뉴에서 시작)
@@ -688,17 +747,36 @@ func _build_ui() -> void:
 	hint_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	hint_label.add_theme_constant_override("outline_size", 4)
 	ui.add_child(hint_label)
+	get_viewport().size_changed.connect(_on_screen_resized)
 	_refresh_ui()
+
+## 화면 길이가 바뀌면(창 크기 변경, 폰 회전 직후) 오른쪽에 붙은 HUD를 새 오른쪽 끝으로 옮긴다 (대표님 2026-12-17)
+func _on_screen_resized() -> void:
+	if hud_root == null: return
+	var old_w := SW
+	var old_h := SH
+	_screen_metrics()
+	var dw := SW - old_w
+	var dh := SH - old_h
+	hud_root.size = Vector2(SW, SH)
+	for c in hud_root.get_children():
+		if not c is Control: continue
+		if c.position.x > old_w * 0.5: c.position.x += dw
+		if c.position.y > old_h * 0.5: c.position.y += dh   # 아래쪽 줄(발주·건설)
+		if c.position.y > old_h * 0.5 or c.get_child_count() > 0:
+			for b in c.get_children():   # 아래 줄 안의 건설 버튼처럼 오른쪽 끝에 붙은 것
+				if b is Control and c.position.x < 1.0 and b.position.x > old_w * 0.5: b.position.x += dw
+	_place_date()
 
 func _sbox(bg: String, border: String, bw := 2, r := 6) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new(); b.bg_color = Color(bg); b.border_color = Color(border)
-	b.set_border_width_all(bw); b.set_corner_radius_all(r)
+	b.set_border_width_all(mini(bw,1)); b.set_corner_radius_all(mini(r,6))
 	b.content_margin_left = 8; b.content_margin_right = 8; b.content_margin_top = 4; b.content_margin_bottom = 4
 	return b
 
 ## 발주 창
 const C_WOOD := "8a5a34"; const C_WOOD_D := "4a2a16"; const C_CREAM := "f7ead0"; const C_CARD := "fbf2dc"
-const C_LINE := "c9a77a"; const C_TEXT := "4a2a16"; const C_GOLD := "f5c542"; const C_GOLD_D := "a8761c"
+const C_LINE := "c9a77a"; const C_TEXT := "18354a"; const C_GOLD := "f5c542"; const C_GOLD_D := "a8761c"
 var order_dim: ColorRect
 
 func _inset(bg: String, edge: String, pad: Vector4) -> StyleBoxFlat:
@@ -710,126 +788,197 @@ func _inset(bg: String, edge: String, pad: Vector4) -> StyleBoxFlat:
 	return box
 
 func _soft(bg: String, depth: String, radius := 13) -> StyleBoxFlat:
-	var box := _sbox(bg,depth,0,radius)
-	box.set_content_margin_all(0)
-	box.border_width_bottom = 3
-	box.shadow_color = Color("56250f30")
-	box.shadow_size = 3
-	box.shadow_offset = Vector2(0,2)
-	return box
+	if depth in ["edc991","daa66b","deb584","c38555"]:
+		return Storefront.box(Color.WHITE if bg in ["fffaf0","fffdf6"] else Color(bg),10,0,Color("dce3dd"))
+	return Storefront.box(Color(bg),radius)
 
 func _gold_btn(btn: Button) -> void:
-	btn.add_theme_stylebox_override("normal",_soft("ffda78","d68b3e"))
-	btn.add_theme_stylebox_override("hover",_soft("ffe495","da9340"))
-	btn.add_theme_stylebox_override("pressed",_soft("f6bd5e","c37d38"))
-	btn.add_theme_stylebox_override("disabled",_soft("e6dbc7","c7b59e"))
+	var colors := {"normal":Storefront.SUN,"hover":Color("ffe484"),"pressed":Color("ffae53"),"disabled":Color("dde6e5")}
+	for state in colors:
+		var fill: Color = colors[state]
+		btn.add_theme_stylebox_override(state,Storefront.box(fill,11,1 if state=="pressed" else 2))
 	btn.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 	for k in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
-		btn.add_theme_color_override(k,Color(C_TEXT))
+		btn.add_theme_color_override(k,Storefront.INK)
 
-func _order_button(px: int, face: Texture2D) -> Button:
-	var button := _menu_row()
+func _tab_style(btn: Button, selected: bool) -> void:
+	for state in ["normal","hover","pressed"]:
+		var fill := Storefront.MINT if selected else (Color.WHITE if state=="normal" else Color("e7f5ef"))
+		btn.add_theme_stylebox_override(state,Storefront.box(fill,6,0,Color("65ac98" if selected else "d5ddd8")))
+
+func _window_header(panel: Control, title: String, close: Callable, help: Callable, help_name := "Help") -> void:
+	var w := panel.size.x
+	_caption(panel,title,Rect2(52,14,w-104,36),19)
+	for is_help in [true,false]:
+		var b := Button.new()
+		b.flat = true
+		b.position = Vector2(10 if is_help else w-50,12)
+		b.size = Vector2(40,40)
+		panel.add_child(b)
+		b.pressed.connect(help if is_help else close)
+		if is_help:
+			b.name = help_name
+			b.accessibility_name = title+" 도움말"
+			b.draw.connect(func():
+				b.draw_arc(Vector2(20,20),11,0,TAU,48,Color("46756e"),1.5,true))
+			_caption(b,"?",Rect2(0,0,40,40),16).add_theme_color_override("font_color",Color("46756e"))
+		else:
+			_icon(b,"close",5,5,30)
+
+# 부모의 글꼴을 적용한 뒤 크기를 설정해야 기본 글꼴의 최소 높이가 남지 않는다.
+func _catalog_caption(parent: Control, title: String, area: Rect2, px: int) -> Label:
+	var label := _hud_label(title,px)
+	label.add_theme_color_override("font_color",Storefront.TEXT)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	label.position = area.position
+	label.size = area.size
+	return label
+
+func _dialog(parent: Control, dimensions: Vector2) -> Panel:
+	var panel := Panel.new()
+	panel.size = dimensions
+	# 부모가 화면 전체 폭(가로 화면)이면 그 가운데, 아니면 360 폭 창의 가운데
+	var width := parent.size.x if parent.size.x >= 360.0 else 360.0
+	panel.position = ((Vector2(width,SH)-dimensions)/2).round()
+	panel.add_theme_stylebox_override("panel",Storefront.surface("fff7ea","ebddc6",22))
+	parent.add_child(panel)
+	return panel
+
+func _catalog_scroll(parent: Control, top := 57) -> ScrollContainer:
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(13,top)
+	scroll.size = Vector2(310,parent.size.y-top-13)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	parent.add_child(scroll)
+	return scroll
+
+func _catalog_sheet(panel: Control, title: String, close: Callable, help := Callable()) -> Label:
+	var top := 8.0 if SW > SH else _hud_top() + 82  # 가로 화면은 높이가 낮아 위까지 씀
+	# 가운데 놓인 창 안이 아니라 화면에 바로 붙는 창(발주)은 직접 가운데로
+	panel.position = Vector2(12 + (floorf((SW-360.0)*0.5) if panel.get_parent() is CanvasLayer else 0.0),top)
+	panel.size = Vector2(336,SH-top-12)
+	Storefront.decorate(panel,Storefront.surface("fff7ea","ebddc6",22))
+	return _sheet_header(panel,title,close,help)
+
+func _sheet_header(panel: Control, title: String, close: Callable, help := Callable()) -> Label:
+	var heading := _catalog_caption(panel,title,Rect2(17,1,panel.size.x-72,56),19)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_close_button(panel,close)
+	if not help.is_valid(): return heading
+	var info := Button.new()
+	info.name = "Help"
+	info.accessibility_name = title+" 도움말"
+	info.position = Vector2(54,11)
+	info.size = Vector2(36,36)
+	info.flat = true
+	panel.add_child(info)
+	info.draw.connect(func(): info.draw_arc(Vector2(18,18),11.5,0,TAU,48,Color("b79e84"),1,true))
+	_catalog_caption(info,"?",Rect2(0,0,36,36),13).add_theme_color_override("font_color",Color("b79e84"))
+	info.pressed.connect(help)
+	return heading
+
+func _close_button(panel: Control, close: Callable) -> void:
+	var x := Button.new()
+	x.accessibility_name = "닫기"
+	x.position = Vector2(panel.size.x-49,11)
+	x.size = Vector2(36,36)
+	Storefront.button(x)
+	panel.add_child(x)
+	x.draw.connect(func():
+		x.draw_line(Vector2(12,12),Vector2(24,24),Storefront.MUTED,1.6,true)
+		x.draw_line(Vector2(24,12),Vector2(12,24),Storefront.MUTED,1.6,true))
+	x.pressed.connect(close)
+
+func _order_button(px: int) -> Button:
+	var button := Button.new()
+	Storefront.button(button,"e3f4ee","bfe3d6",Color("2f8a74"))
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_filter = Control.MOUSE_FILTER_PASS
-	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.add_theme_font_size_override("font_size",px)
-	for state in ["normal","hover","pressed","disabled"]:
-		var style := button.get_theme_stylebox(state) as StyleBoxTexture
-		style.texture = face
-		style.set_content_margin_all(0)
-		style.content_margin_bottom = 2
 	return button
 
 func _build_order_ui(ui: CanvasLayer, theme: Theme) -> void:
 	# 창 뒤 가게를 어둡게 (누르면 닫힘)
-	order_dim = ColorRect.new(); order_dim.color = Color(0.05, 0.03, 0.08, 0.55)
-	order_dim.position = Vector2.ZERO; order_dim.size = Vector2(360, SH); order_dim.visible = false
+	order_dim = ColorRect.new(); order_dim.color = Storefront.DIM
+	order_dim.position = Vector2.ZERO; order_dim.size = Vector2(SW, SH); order_dim.visible = false
 	order_dim.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: _toggle_order())
 	ui.add_child(order_dim)
-	var height := minf(468, SH - SAFE - 96)
 	order_panel = Control.new(); order_panel.theme = theme; order_panel.visible = false
-	order_panel.position = Vector2(10, SH - 90 - height)
-	order_panel.size = Vector2(340, height)
 	ui.add_child(order_panel)
 	order_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_art(order_panel,"menu_panel",Rect2(Vector2.ZERO,order_panel.size))
-	_caption(order_panel,"발주",Rect2(0,14,340,36),20)
-	var close := Button.new()
-	close.flat = true
-	close.position = Vector2(284,14)
-	close.size = Vector2(38,38)
-	_icon(close,"close",4,4,30)
-	close.pressed.connect(_toggle_order)
-	order_panel.add_child(close)
+	_catalog_sheet(order_panel,"발주",_toggle_order,func(): get_parent().tutorial.show_tip("order"))
 	# 상품 카드 목록
 	var sc := ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	# 카드와 버튼에서 시작한 입력도 목록에 전달해 드래그 시 버튼 누름을 취소한다.
 	order_scroll = sc
 	sc.scroll_deadzone = 100000   # 기본 끌기는 끄고 _input에서 직접 처리
-	sc.position = Vector2(20,52)
-	sc.size = Vector2(300,height-78)
+	sc.position = Vector2(13,57)
+	sc.size = Vector2(310,order_panel.size.y-70)
 	order_panel.add_child(sc)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 4)
+	list.add_theme_constant_override("separation", Storefront.GAP)
 	sc.add_child(list)
-	# 메뉴용 아이콘 구분선이 가운데 정렬한 글자와 겹치지 않게 한다.
-	var surface := preload("res://art/blender_ui/menu_row.png").get_image()
-	surface.blit_rect(surface,Rect2i(202,0,16,surface.get_height()),Vector2i(185,0))
-	surface.generate_mipmaps()
-	var face := ImageTexture.create_from_image(surface)
-	for it in ITEMS:
+	for it in items_by_cost():
 		var card := PanelContainer.new()
 		card.mouse_filter = Control.MOUSE_FILTER_PASS
-		card.add_theme_stylebox_override("panel", _inset("fffaf0","edc991", Vector4(8, 6, 8, 8)))
+		var paper := Storefront.surface("fffdf8","ebddc6",14)
+		paper.set_content_margin_all(5)
+		card.add_theme_stylebox_override("panel",paper)
 		list.add_child(card)
 		var body := VBoxContainer.new()
-		body.add_theme_constant_override("separation", 6)
+		body.add_theme_constant_override("separation", Storefront.GAP)
 		card.add_child(body)
 		var header := Control.new()
-		header.custom_minimum_size.y = 46
+		header.custom_minimum_size.y = 38
 		body.add_child(header)
-		_art(header,it.id,Rect2(3,-3,38,38))
-		var badge := _art(header,"frame",Rect2(2,30,40,17))
-		var level := _caption(badge,"",Rect2(0,-2,40,17),11)
-		level.add_theme_constant_override("outline_size",0)
-		level.add_theme_color_override("font_color",Color("704221"))
-		_caption(header,it.name,Rect2(44,0,90,22),14)
-		var cnt := _caption(header,"",Rect2(132,0,86,22),13)
-		cnt.add_theme_constant_override("outline_size",0)
-		cnt.add_theme_color_override("font_color",Color("89603b"))
-		_price_row(header,Rect2(44,23,86,22),it.cost,"coin","1개",12)
-		var sale := _price_row(header,Rect2(130,23,90,22),sale_price(it),"coin","판매",12)
-		sale.get_node("Amount").add_theme_color_override("font_color",Color("28735c"))
-		var btn := _order_button(14,face)
-		btn.position = Vector2(222,2)
-		btn.size = Vector2(62,42)
+		_art(header,it.id,Rect2(2,1,36,36))
+		var title := _catalog_caption(header,it.name,Rect2(46,0,158,19),15)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var cnt := _catalog_caption(header,"",Rect2(46,19,72,19),12)
+		var sale := _price_row(header,Rect2(128,19,76,19),sale_price(it),"coin","",13)
+		sale.alignment = BoxContainer.ALIGNMENT_BEGIN
+		_catalog_price(sale)
+		var btn := _order_button(14)
+		btn.position = Vector2(228,3)
+		btn.size = Vector2(68,32)
 		header.add_child(btn)
 		btn.pressed.connect(_order_tap.bind(_order.bind(it.id)))
 		var hit := Button.new()
 		hit.flat = true
 		hit.focus_mode = Control.FOCUS_NONE
 		hit.mouse_filter = Control.MOUSE_FILTER_PASS
-		hit.size = Vector2(218,46)
+		hit.size = Vector2(228,38)
 		header.add_child(hit)
 		hit.pressed.connect(_order_tap.bind(_order.bind(it.id)))
+		var detail := Control.new()
+		detail.custom_minimum_size.y = 24
+		body.add_child(detail)
+		detail.name = "Detail"
+		var level := _catalog_caption(detail,"",Rect2(0,0,100,24),13)
+		var cost := _price_row(detail,Rect2(100,0,196,24),it.cost,"coin","매입",13)
+		_catalog_price(cost)
+		cost.alignment = BoxContainer.ALIGNMENT_END
 		var choices := HBoxContainer.new()
-		choices.add_theme_constant_override("separation", 6)
+		choices.add_theme_constant_override("separation", Storefront.GAP)
 		body.add_child(choices)
 		var buttons := {}
 		for option in [10, 20, 0]:
-			var pick := _order_button(13,face)
-			pick.custom_minimum_size = Vector2(0, 48)
+			var pick := _order_button(13)
+			pick.custom_minimum_size = Vector2(0, 42)
 			pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			pick.pressed.connect(_order_tap.bind(_place_order.bind(it.id, option)))
 			choices.add_child(pick)
-			_caption(pick,"",Rect2(0,3,0,20),13).name = "Quantity"
+			_catalog_caption(pick,"",Rect2(0,1,0,19),13).name = "Quantity"
 			pick.get_node("Quantity").set_anchor(SIDE_RIGHT,1.0,true)
-			_price_row(pick,Rect2(0,23,0,21),0,"coin","",12).set_anchor(SIDE_RIGHT,1.0,true)
+			_price_row(pick,Rect2(0,20,0,20),0,"coin","",12).set_anchor(SIDE_RIGHT,1.0,true)
+			_catalog_price(pick.get_node("Price"))
 			buttons[option] = pick
-		order_rows[it.id] = {"card":card, "cnt":cnt, "btn":btn,
-			"level":level, "sale":sale,
+		order_rows[it.id] = {"card":card, "cnt":cnt, "btn":btn, "title":title, "header":header,
+			"detail":detail, "level":level, "sale":sale,
 			"hit":hit, "choices":choices, "buttons":buttons}
 
 # ---------- 상단·하단 화면 ----------
@@ -837,27 +986,41 @@ func _build_order_ui(ui: CanvasLayer, theme: Theme) -> void:
 const DAY_LEN := 240.0
 const OPEN_H := 9.0
 const CLOSE_H := 21.0
-var year := 1
-var month := 3
+var year := 0   # 0년 1월부터 시작 (대표님 2026-12-17)
+var month := 1
 var day_t := 0.0
 var day_bar: ProgressBar
 var clock_label: Label
+const WEATHER_NAMES := {"sun":"맑음", "cloud":"흐림", "rain":"비", "snow":"눈"}
+var weather_icon: TextureRect
 var weather := "sun":
 	set(value):
-		weather = value
-		if weather_icon: _refresh_hud()
-var weather_icon: TextureRect
-var season_label: Label
+		weather = value if WEATHER_NAMES.has(value) else "sun"
+		if weather_icon:
+			_refresh_weather()
+
+func _refresh_weather() -> void:
+	weather_icon.texture = load(HUD_ART+"hud_"+weather+".png")
+	weather_icon.accessibility_name = "날씨 " + WEATHER_NAMES[weather]
 var date_label: Label
+var season_label: Label  # 계절 | 시간 바 | 날짜 (가운데 점 대신 바, 대표님 2026-12-17)
 var drop: Control
 var drop_open := false
+var drop_tween: Tween
 
 func _hud(name: String) -> Texture2D:
 	return load("res://art/soft/%s.svg" % name)
 
 func _icon(parent: Control, id: String, x: float, y: float, side: float) -> TextureRect:
 	var icon := TextureRect.new()
-	icon.texture = _hud(id)
+	if id=="close":
+		parent.accessibility_name = "닫기"
+		Storefront.skin(icon,Color("f5e9d8"),6,0)
+		icon.draw.connect(func():
+			icon.draw_line(Vector2(9,8),Vector2(21,20),Storefront.INK,2,true)
+			icon.draw_line(Vector2(21,8),Vector2(9,20),Storefront.INK,2,true))
+	else:
+		icon.texture = _hud(id)
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -871,6 +1034,9 @@ func _plate(parent: Control, area: Rect2, bg := "fff6dc", edge := "e4b880") -> P
 	panel.position = area.position
 	panel.size = area.size
 	panel.add_theme_stylebox_override("panel",_soft(bg,edge,16))
+	if edge=="b87042" and area.size.y>100:
+		panel.add_theme_stylebox_override("panel",Storefront.box(Storefront.PAPER,16,4))
+		Storefront.awning(panel)
 	parent.add_child(panel)
 	return panel
 
@@ -885,7 +1051,7 @@ func _caption(parent: Control, title: String, area: Rect2, px := 14) -> Label:
 var gem_label: Label
 
 func _hud_label(t: String, size := 15) -> Label:
-	var l := Label.new(); l.text = t; l.add_theme_constant_override("outline_size",1); l.add_theme_color_override("font_outline_color",Color(C_TEXT)); l.add_theme_font_size_override("font_size", size)
+	var l := Label.new(); l.text = t; l.add_theme_constant_override("outline_size",0); l.add_theme_color_override("font_outline_color",Color(C_TEXT)); l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", Color(C_TEXT))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return l
@@ -901,24 +1067,22 @@ func _pick_weather() -> void:
 		"가을": ["sun", "cloud", "cloud", "rain"], "겨울": ["snow", "snow", "cloud", "sun"]}[_season()]
 	weather = pool[randi() % pool.size()]
 
-func _money_short(v: int) -> String:
-	if v < 0: return "-" + _money_short(-v)
-	if v >= 100000000: return "%.1f억" % (v / 100000000.0)
-	if v >= 1000000: return "%s만" % _comma(v / 10000)
-	return _comma(v)
-
 const ArtButton = preload("res://shop3d/art_button.gd")
 const HUD_ART := "res://art/blender_ui/"
 var order_alert: TextureRect
 var build_alert: TextureRect
-var menu_alert: TextureRect
+var staff_alert: TextureRect
 var research_alert: TextureRect
 var guest_alert: TextureRect
 var hud_root: Control
 
 func _art(parent: Control, id: String, area: Rect2) -> TextureRect:
 	var art := TextureRect.new()
-	art.texture = load(HUD_ART+id+".png")
+	match id:
+		"menu_panel","contest_paper","staff_card": Storefront.sheet(art)
+		"menu_row": Storefront.skin(art,Color.WHITE,10,0)
+		"frame": Storefront.skin(art,Storefront.MINT,7,0)
+		_: art.texture = load(HUD_ART+id+".png")
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -939,106 +1103,193 @@ func _price_row(parent: Control, area: Rect2, amount: int, currency := "coin", t
 	parent.add_child(row)
 	if title: _caption(row,title,Rect2(),px)
 	var icon := _art(row,currency,Rect2())
+	icon.name = "Icon"
 	icon.custom_minimum_size = Vector2.ONE * minf(area.size.y,px+7)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var value := _caption(row,_comma(amount),Rect2(),px)
 	value.name = "Amount"
+	row.accessibility_name = title + (" 다이아 " if currency=="diamond" else " 동전 ") + value.text
 	value.add_theme_constant_override("outline_size",0)
 	return row
 
-func _hud_slot(parent: Control, area: Rect2, icon: String, side: float) -> Control:
-	var slot := Control.new()
-	slot.position = area.position
-	slot.size = area.size
-	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(slot)
-	var inset := roundf(side / 2)
-	_art(slot,"frame",Rect2(inset,2,area.size.x-inset,area.size.y-4))
-	_art(slot,icon,Rect2(0,(area.size.y-side)/2,side,side)).name = "Icon"
-	return slot
+func _catalog_price(row: HBoxContainer, side := 15) -> void:
+	row.add_theme_constant_override("separation",4)
+	row.get_node("Icon").custom_minimum_size = Vector2.ONE * side
+	for child in row.get_children():
+		if child is Label: child.add_theme_color_override("font_color",Storefront.TEXT)
+
+func _balance(root: Control, area: Rect2, currency: String) -> Label:
+	var panel := _plate(root,area)
+	panel.add_theme_stylebox_override("panel",Storefront.hud_pill())
+	var row := _price_row(panel,Rect2(27,0,area.size.x-37,area.size.y),0,currency,"",15)
+	row.alignment = BoxContainer.ALIGNMENT_BEGIN
+	# 동전·다이아 그림은 칸보다 크게, 왼쪽 끝에 걸쳐 삐져나오게
+	var coin := row.get_node("Icon") as Control
+	row.remove_child(coin)
+	panel.add_child(coin)
+	coin.position = Vector2(-9,-4)
+	coin.size = Vector2(34,34)
+	var amount := row.get_node("Amount") as Label
+	amount.add_theme_color_override("font_color",Color.WHITE)
+	amount.add_theme_color_override("font_outline_color",Color("2e2118"))
+	amount.add_theme_constant_override("outline_size",4)
+	row.get_node("Amount").text = ""  # 첫 갱신 때 칸 너비가 꼭 맞춰지게
+	return row.get_node("Amount")
+
+func _update_balance(label: Label, amount: int, currency: String) -> void:
+	var formatted := _comma(amount)
+	if label.text == formatted: return
+	label.text = formatted
+	var row := label.get_parent() as HBoxContainer
+	row.accessibility_name = currency + " " + formatted
+	# 칸 너비를 숫자 길이에 맞춰 줄인다 (여백이 너무 많다, 대표님 2026-12-17). 너무 길면 글씨를 줄임
+	var px := 15
+	var font := label.get_theme_font("font")
+	const MAX_W := 150.0
+	while px > 8 and 27+font.get_string_size(formatted,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+11 > MAX_W:
+		px -= 1
+	label.add_theme_font_size_override("font_size",px)
+	var panel := row.get_parent() as Control
+	panel.size.x = maxf(52.0, 27+font.get_string_size(formatted,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x+11)
+	row.size.x = panel.size.x-37
+	if money_label and gem_label:
+		var money_panel := money_label.get_parent().get_parent() as Control
+		gem_label.get_parent().get_parent().position.x = money_panel.position.x + money_panel.size.x + 16  # 다이아 그림이 왼쪽으로 삐져나오는 만큼 더 띄움
+	_place_date()
+
+## 돈 · 다이아 · 날짜를 윗줄 한 줄에 가로로 (대표님 2026-12-17). 너무 길어 메뉴 버튼에 닿으면 날짜만 아랫줄로
+func _place_date() -> void:
+	if not (money_label and gem_label and date_label): return
+	var gem_panel := gem_label.get_parent().get_parent() as Control
+	var date_panel := date_label.get_parent() as Control
+	if _landscape():
+		var money_panel := money_label.get_parent().get_parent() as Control
+		var right := _screen_w() - 40 - 6
+		gem_panel.position.x = right - gem_panel.size.x
+		money_panel.position.x = gem_panel.position.x - 16 - money_panel.size.x
+		date_panel.position = Vector2(22, money_panel.position.y)
+		return
+	var x := gem_panel.position.x + gem_panel.size.x + 6
+	if x + date_panel.size.x <= 314:
+		date_panel.position = Vector2(x, gem_panel.position.y)
+	else:
+		date_panel.position = Vector2(14, gem_panel.position.y + 31)
 
 func _action(parent: Control, id: String, area: Rect2, title: String, callback: Callable) -> ArtButton:
 	var button := ArtButton.new(id,area,HUD_ART)
+	if id == "hud_order": button.name = "07_order"
+	if id == "hud_build": button.name = "08_build"
 	parent.add_child(button)
-	var wide := area.size.x > area.size.y
-	var text_area := Rect2(68,0,82,57) if wide else Rect2(0,area.size.y*0.60,area.size.x,area.size.y*0.36)
-	var label := _caption(button.face,title,text_area,27 if wide else (9 if id=="04_menu" or area.size.x < 50 else 11))
-	label.add_theme_color_override("font_color",Color("fff4d6"))
-	label.add_theme_color_override("font_outline_color",Color("79401e"))
-	label.add_theme_constant_override("outline_size",3 if wide else 2)
+	button.face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if id == "04_menu":  # 메뉴 버튼은 2D로 깔끔하게 (대표님 2026-12-17)
+		button.face.texture = null
+		Storefront.menu_icon(button.face)
+	if id != "04_menu":
+		button.face.size = Vector2(72,72)
+		button.face.position.x = (area.size.x-72)/2
+		button.face.pivot_offset = Vector2(36,42)
+		var label := _caption(button.face,title,Rect2(0,58,72,22),16)
+		label.add_theme_color_override("font_color",Color("fffaf0"))
+		label.add_theme_color_override("font_outline_color",Storefront.TEXT)
+		label.add_theme_constant_override("outline_size",5)
+	button.accessibility_name = title
 	button.pressed.connect(callback)
 	return button
 
 func _menu_row() -> Button:
 	var button := Button.new()
 	_gold_btn(button)
-	# 기존 금색 버튼의 상태별 색 변화만 블렌더 그림에 적용한다.
-	var base: Color = button.get_theme_stylebox("normal").bg_color
-	for state in ["normal","hover","pressed","disabled"]:
-		var tint: Color = button.get_theme_stylebox(state).bg_color
-		var style := StyleBoxTexture.new()
-		style.texture = preload("res://art/blender_ui/menu_row.png")
-		style.modulate_color = tint / base
-		button.add_theme_stylebox_override(state,style)
 	return button
+
+func _hud_top() -> float:
+	return SAFE if OS.has_feature("mobile") or SAFE > SAFE_MIN else 14.0
+
+## 화면 폭 (세로 화면은 360 고정, 가로 화면이면 넓어짐)
+func _screen_w() -> float:
+	return SW
+
+## 가로 화면 (대표님 2026-12-17 시험): 날짜 왼쪽 위, 돈·다이아 메뉴 왼쪽, 메뉴 오른쪽 위, 발주 왼쪽 아래, 건설 오른쪽 아래
+func _landscape() -> bool:
+	return _screen_w() > SH
 
 func _build_hud(ui: CanvasLayer, theme: Theme) -> void:
 	var root := Control.new(); root.theme = theme; root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.size = Vector2(360, SH); ui.add_child(root)
+	var W := _screen_w()
+	root.size = Vector2(W, SH); ui.add_child(root)
 	hud_root = root
 	root.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var st := SAFE
-	var cash := _hud_slot(root,Rect2(10,st,126,33),"coin",37)
-	money_label = _caption(cash,"",Rect2(36,0,85,33),14)
-	var gems := _hud_slot(root,Rect2(142,st,99,33),"diamond",35)
-	gem_label = _caption(gems,"0",Rect2(35,0,59,33),15)
-	var bar := _hud_slot(root,Rect2(10,st+39,205,37),"03_calendar",39)
-	weather_icon = _icon(bar,"w_sun",64,8,21)
-	season_label = _caption(bar,"봄",Rect2(89,0,20,37),13)
-	date_label = _caption(bar,"",Rect2(111,0,74,37),13)
-	clock_label = _caption(bar,"",Rect2(0,0,1,1),12)
-	clock_label.visible = false
+	var st := _hud_top()
+	money_label = _balance(root,Rect2(14,st,134,26),"coin")   # 글씨는 그대로, 위아래·양옆 여백만 줄임 (대표님 2026-12-17)
+	gem_label = _balance(root,Rect2(156,st,102,26),"diamond")
+	var bar := _plate(root,Rect2(14,st+31,140,26))  # 시간 바를 세로로 세워 칸을 줄임 (대표님 2026-12-17)
+	bar.add_theme_stylebox_override("panel",Storefront.hud_pill())
+	weather_icon = _art(bar,"hud_"+weather,Rect2(-8,-4,34,34))  # 돈·다이아처럼 왼쪽 끝에 삐져나오게
+	_refresh_weather()
+	season_label = _caption(bar,"",Rect2(29,0,30,26),13)
+	season_label.add_theme_color_override("font_color",Color.WHITE)
+	season_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	date_label = _caption(bar,"",Rect2(60,0,70,26),13)
+	date_label.add_theme_color_override("font_color",Color.WHITE)
+	date_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	clock_label = _caption(bar,"",Rect2(),13)
+	clock_label.hide()
 	day_bar = ProgressBar.new()
-	day_bar.fill_mode = ProgressBar.FILL_BOTTOM_TO_TOP
-	day_bar.position = Vector2(54,10)
+	day_bar.position = Vector2(129,6)  # 칸 높이 26 가운데
+	day_bar.fill_mode = ProgressBar.FILL_BOTTOM_TO_TOP  # 위에서부터 줄어듦
 	day_bar.show_percentage = false
 	day_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	day_bar.max_value = DAY_LEN
 	day_bar.step = 0.0
 	for key in ["background","fill"]:
 		var style := StyleBoxFlat.new()
-		style.bg_color = Color("e9cfac" if key=="background" else "ed5146")
+		style.bg_color = Color("ebddc6" if key=="background" else "5dbfa6")
 		style.set_corner_radius_all(2)
 		day_bar.add_theme_stylebox_override(key,style)
 	bar.add_child(day_bar)
-	day_bar.size = Vector2(5,17)
+	day_bar.size = Vector2(4,14)
 	_refresh_clock()
-	var menu_button := _action(root,"04_menu",Rect2(300,st,50,50),"메뉴",_toggle_drop)
-	menu_alert = _art(menu_button.face,"09_alert",Rect2(37,-2,16,16))
-	menu_alert.hide()
-	var dock := _plate(root,Rect2(-3,SH-BOT_H+6,366,104),"b97a44","804724")
-	var order := _action(dock,"07_order",Rect2(15,11,163,59),"발주",_bottom_pick.bind("발주"))
-	var build := _action(dock,"08_build",Rect2(188,11,163,59),"건설",_bottom_pick.bind("건설"))
-	order_alert = _art(order.face,"09_alert",Rect2(145,-6,24,24))
-	build_alert = _art(build.face,"09_alert",Rect2(145,-6,24,24))
+	_action(root,"04_menu",Rect2(W-40,st,26,26),"메뉴",_toggle_drop)  # 돈·다이아 칸과 같은 높이·같은 모양
+	var dock := Control.new()
+	dock.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dock.position = Vector2(0,SH-94)
+	root.add_child(dock)
+	# 가로 화면이면 발주·건설을 양쪽 아래 끝까지 붙인다
+	var edge := 2.0 if _landscape() else 49.0
+	if _landscape(): dock.position.y = SH-86
+	var order := _action(dock,"hud_order",Rect2(edge,0,88,82),"발주",_bottom_pick.bind("발주"))
+	var build := _action(dock,"hud_build",Rect2(W-88-edge,0,88,82),"건설",_bottom_pick.bind("건설"))
+	build_button = build
+	order_alert = _art(order.face,"09_alert",Rect2(52,4,16,16))
+	build_alert = _art(build.face,"09_alert",Rect2(52,4,16,16))
 	order_alert.hide()
 	build_alert.hide()
 	drop = Control.new()
 	drop.clip_contents = true
-	drop.position = Vector2(350-DROP_W,st+55)
+	drop.position = Vector2(W-14-DROP_W,st+31)
 	drop.size = Vector2(DROP_W,0)
 	root.add_child(drop)
-	var menu := _art(drop,"menu_panel",Rect2(0,0,DROP_W,DROP_H))
-	var y := 9
-	for entry in MENU_ENTRIES:
+	if _landscape():
+		_build_side_menu(W, st)
+		_refresh_hud()
+		return
+	var menu := _plate(drop,Rect2(0,0,DROP_W,DROP_H))
+	menu.add_theme_stylebox_override("panel",Storefront.surface("fff7ea","ebddc6",16))
+	for i in MENU_ENTRIES.size():
+		var entry: Array = MENU_ENTRIES[i]
+		var last := i==MENU_ENTRIES.size()-1
 		var b := _menu_row()
-		b.position = Vector2(8,y)
-		b.size = Vector2(DROP_W-16,32)
+		b.position = Vector2(10+126*(i%2),11+DROP_STEP*floori(i/2.0))
+		b.size = Vector2(248 if last else 122,40)
+		b.accessibility_name = entry[1]
+		Storefront.button(b)
 		b.name = entry[0]
 		menu.add_child(b)
-		# 아래쪽 두 픽셀은 버튼 두께이므로 앞면 높이 30을 기준으로 정렬한다.
-		_art(b,entry[0],Rect2(4,2,26,26))
-		_caption(b,entry[1],Rect2(33,0,78,30),13)
+		var icon_id: String = {"note":"menu_research","06_rating":"menu_rating"}.get(entry[0],entry[0])
+		_art(b,icon_id,Rect2(65 if last else 6,3,34,34))
+		_catalog_caption(b,entry[1],Rect2(100 if last else 41,0,77,40),14)
+		if entry[0] == "menu_staff":
+			staff_alert = _art(b,"09_alert",Rect2(100,2,12,12))
+			staff_alert.hide()
 		if entry[0] == "note":
 			research_alert = _art(b,"09_alert",Rect2(100,2,12,12))
 			research_alert.hide()
@@ -1046,13 +1297,49 @@ func _build_hud(ui: CanvasLayer, theme: Theme) -> void:
 			guest_alert = _art(b,"09_alert",Rect2(100,2,12,12))
 			guest_alert.hide()
 		b.pressed.connect(_menu_pick.bind(entry[1]))
-		y += DROP_STEP
 	_refresh_hud()
 
+## 가로 화면 메뉴: 오른쪽 벽을 따라 세로 한 줄 (대표님 2026-12-17). 아이콘 + 이름 작은 칸
+const SIDE_W := 96.0
+const SIDE_STEP := 34.0
+var build_button: Control
+func _build_side_menu(W: float, st: float) -> void:
+	drop.position = Vector2(W-14-SIDE_W, st+32)
+	drop.size = Vector2(SIDE_W, 0)
+	for i in MENU_ENTRIES.size():
+		var entry: Array = MENU_ENTRIES[i]
+		var b := _menu_row()
+		b.position = Vector2(0, SIDE_STEP*i)
+		b.size = Vector2(SIDE_W, 30)
+		b.accessibility_name = entry[1]
+		Storefront.button(b)
+		b.add_theme_stylebox_override("normal",Storefront.surface(Storefront.HUD,"ebddc6",7))
+		b.name = entry[0]
+		drop.add_child(b)
+		var icon_id: String = {"note":"menu_research","06_rating":"menu_rating"}.get(entry[0],entry[0])
+		_art(b,icon_id,Rect2(4,2,26,26))
+		var cap: Label = _catalog_caption(b,entry[1],Rect2(32,0,SIDE_W-36,30),13)
+		cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var dot := _art(b,"09_alert",Rect2(SIDE_W-14,2,10,10))
+		dot.hide()
+		match entry[0]:
+			"menu_staff": staff_alert = dot
+			"note": research_alert = dot
+			"menu_guest": guest_alert = dot
+		b.pressed.connect(_menu_pick.bind(entry[1]))
+
+## 메뉴가 펼쳐지는 높이 (가로 화면은 세로 한 줄)
+func _drop_h() -> float:
+	return SIDE_STEP*MENU_ENTRIES.size()-4 if _landscape() else DROP_H
+
 func _refresh_hud() -> void:
-	weather_icon.texture = _hud("w_" + weather)
 	season_label.text = _season()
-	date_label.text = "%d년 %d월" % [year, month]
+	date_label.text = "%d년 %d월" % [year,month]
+	var x := 29.0 + season_label.get_minimum_size().x + 6.0
+	day_bar.position.x = x
+	date_label.position.x = x + 4.0 + 6.0
+	date_label.get_parent().size.x = date_label.position.x + date_label.get_minimum_size().x + 10.0
+	_place_date()
 
 func hour() -> float:
 	# 한 달(4분)에 아침·저녁 2번 (대표님): 2분마다 낮 1분(9시→16시) + 밤 1분(16→20시 해 짐, 20→24시 깜깜)
@@ -1067,6 +1354,7 @@ func _refresh_clock() -> void:
 	day_bar.value = DAY_LEN - day_t
 	var minutes := floori(hour()*60.0)
 	clock_label.text = "%02d:%02d" % [minutes / 60,minutes % 60]
+	date_label.get_parent().tooltip_text = WEATHER_NAMES[weather] + " · " + clock_label.text
 
 func _tick_calendar(dt: float) -> void:
 	day_t += dt
@@ -1075,12 +1363,16 @@ func _tick_calendar(dt: float) -> void:
 		month += 1
 		if month > 12: month = 1; year += 1
 		_pick_weather()
+		_refresh_hud()
 	_refresh_clock()
 
 func _toggle_drop() -> void:
 	drop_open = not drop_open
-	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(drop, "size:y", DROP_H if drop_open else 0.0, 0.3 if drop_open else 0.15)
+	if drop_tween: drop_tween.kill()
+	drop_tween = create_tween().set_ignore_time_scale(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	drop_tween.tween_property(drop, "size:y", _drop_h() if drop_open else 0.0, 0.3 if drop_open else 0.15)
+	# 가로 화면은 메뉴 줄이 오른쪽 아래 건설 버튼까지 내려와서, 펼친 동안 건설 버튼을 숨긴다
+	if _landscape() and build_button: build_button.visible = not drop_open
 
 func _menu_pick(what: String) -> void:
 	if drop_open: _toggle_drop()
@@ -1104,16 +1396,26 @@ func _refresh_ui() -> void:
 	for it in ITEMS:
 		var row: Dictionary = order_rows[it.id]
 		var price := sale_price(it)
-		row.level.text = "Lv.%d" % product_level(it.id)
+		row.level.text = "상품 레벨 %d" % product_level(it.id)
 		row.sale.get_node("Amount").text = _comma(price)
+		row.sale.accessibility_name = "판매 동전 " + _comma(price)
 		row.hit.accessibility_name = "%s 레벨 %d, 발주가 %s원, 판매가 %s원" % [it.name,product_level(it.id),_comma(it.cost),_comma(price)]
 		var have := _stock_count(it.id); var mx := _max_count(it.id)
 		row.cnt.text = "진열 %d/%d" % [have, mx]
+		var low := mx > 0 and have * 4 <= mx
+		if row.get("low") != low:
+			row.low = low
+			row.cnt.add_theme_stylebox_override("normal",Storefront.surface("fde9e0" if low else "f3e8d6","",6))
+			row.cnt.add_theme_color_override("font_color",Color("c8583a") if low else Storefront.MUTED)
+			if low: Storefront.button(row.btn,"ffd066","e9ae2e",Color("5a3d10"))
+			else: Storefront.button(row.btn,"e3f4ee","bfe3d6",Color("2f8a74"))
 		var going := pending.has(it.id)
 		var btn: Button = row.btn
+		btn.add_theme_font_size_override("font_size",11 if going else 14)
 		btn.disabled = going or have >= mx
 		row.hit.disabled = btn.disabled
 		row.choices.visible = selected_product == it.id and not btn.disabled
+		row.detail.visible = row.choices.visible
 		if going:
 			var shipment: Dictionary = pending[it.id]
 			btn.text = "%d개\n%d초" % [shipment.amount, ceili(shipment.time)]
@@ -1125,6 +1427,7 @@ func _refresh_ui() -> void:
 				var n := _order_amount(it.id, option)
 				pick.get_node("Quantity").text = ("최대 " if option == 0 else "") + "%s개" % _comma(n)
 				pick.get_node("Price/Amount").text = _comma(n * it.cost)
+				pick.get_node("Price").accessibility_name = "동전 " + _comma(n * it.cost)
 				pick.accessibility_name = "%s %d개 발주, %s원" % [it.name,n,_comma(n * it.cost)]
 				pick.disabled = n == 0 or n * it.cost > money
 				pick.modulate.a = 0.6 if pick.disabled else 1.0
@@ -1156,7 +1459,7 @@ func _hint(t: String) -> void:
 	hint_label.text = t
 
 func _refresh_money_label() -> void:
-	money_label.text = _money_short(money)
+	_update_balance(money_label,money,"동전")
 
 func _sale_reward(amount: int, cell: Vector2, _level_up := false) -> void:
 	_float_text("+%s" % _comma(amount), cellf_pos(cell) + Vector2(0, -36), Color("ffd447"))

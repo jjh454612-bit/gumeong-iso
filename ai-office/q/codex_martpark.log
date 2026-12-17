@@ -1,0 +1,3422 @@
+끝: codex_martpark
+중형마트 앞 정리와 차량 주차 작업을 완료했습니다.
+
+- 카트·차양·장바구니·외부 매대·포스터를 제거하고 주차칸과 충전기는 유지했습니다.
+- 차량 4대가 각각 다른 칸에 주차하고 하차·복귀하도록 수정했습니다. 부엉이 기사 연출도 유지했습니다.
+- 구멍가게·편의점 동작은 그대로 유지했습니다.
+
+요청하신 테스트 3개와 동시 주차 시험 모두 통과했습니다. 미리보기는 GUI 실행 승인 실패로 `preview_mart.gd`의 장면 데이터를 이용해 확인했습니다.
+
+APK�quest
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a284bc-7559-7a33-9dca-803aa650b998
+--------
+user
+gumeong-iso 중형마트 앞 정리 + 차 주차 (tools/preview_mart.gd 로 확인). 그 밖의 새 기능·장식 추가 금지.
+
+1) 중형마트 건물 앞(인도 쪽, 앞벽 바깥)에 있는 것들 다 치우기: 카트와 카트 차양, 장바구니, 바깥 과일·채소 매대, 앞벽 바깥에 붙은 포스터 등. 주차장 칸과 전기차 충전기는 남김.
+2) 중형마트 단계에서는 가게에 오는 차들이 전부 주차장 칸에 주차하고 거기서 내린다:
+   - 발주 배달 차(너구리 택배, shop3d/delivery.gd)
+   - 장사꾼 독수리 차(shop3d/merchant.gd)
+   - 부엉이 투자자 세단(shop3d/investor.gd) — 기사가 내려 뒷문 여는 연출은 그대로, 주차칸에서
+   - 갈매기 우편차(shop3d/post.gd)
+   길에서 주차칸으로 들어가 서고, 내려서 걸어가고, 일이 끝나면 다시 타고 나간다. 여러 대가 동시에 오면 서로 다른 칸을 쓴다. 구멍가게·편의점 단계의 기존 동작은 그대로 둔다.
+시험: test_mart.gd, test_merchant.gd, test_places.gd 통과. 끝나면 짧게 보고. APK 빌드 하지 마.
+
+codex
+중형마트 앞 구조와 네 차량의 이동 코드를 먼저 확인하겠습니다. 수정 후 요청하신 테스트 세 개와 `tools/preview_mart.gd`로 검증하고 APK는 빌드하지 않겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; Get-Command godot*; Get-ChildItem ..; rg -n 'park|주차|카트|포스터|장바구니' shop3d; Get-Content tools/preview_mart.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2601ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M ../ai-office/q/build_claude.log
+ M ../ai-office/q/codex_regulars.txt
+ M ../ai-office/q/run_one.sh
+ M ../ai-office/status.json
+ M art/blender_ui/04_menu.png
+ M art/blender_ui/menu_guest.png
+ M art/blender_ui/menu_record.png
+ M art/blender_ui/menu_setting.png
+ M art/blender_ui/menu_staff.png
+ M art/blender_ui/ramen.png
+ M export_presets.cfg
+ M main.gd
+ M outputs/contest_apply.png
+ M outputs/contest_result.png
+ M outputs/expand.png
+ M outputs/interview_result.png
+ M outputs/merchant.png
+ M outputs/staff_card.png
+ M outputs/staff_interview.png
+ M outputs/staff_menu.png
+ M outputs/staff_rates.png
+ M outputs/staff_work.png
+ M project.godot
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/decor.gd
+ M shop3d/delivery.gd
+ M shop3d/front.gd
+ M shop3d/layout.gd
+ M shop3d/lighting.gd
+ M shop3d/merchant.gd
+ M shop3d/models/ramen.glb
+ M "shop3d/models/store/\355\231\225\354\236\245\353\247\244\354\236\245.glb"
+ M shop3d/opening.gd
+ M shop3d/post.gd
+ M shop3d/records.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/snow.gdshaderinc
+ M shop3d/staff.gd
+ M shop3d/stocker.gd
+ M shop3d/tutorial.gd
+ M shop3d/walk.gd
+ M shop3d/weather.gd
+ M shop3d/works.gd
+ M tools/build_store.py
+ M tools/test_arrange.gd
+ M tools/test_box.gd
+ M tools/test_contest.gd
+ M tools/test_levels.gd
+ M tools/test_merchant.gd
+ M tools/test_order_scroll.gd
+ M tools/test_staff.gd
+ M tools/test_wall_decor.gd
+?? ../ai-office/q/balance.log
+?? ../ai-office/q/balance2.log
+?? ../ai-office/q/codex_buildcat.log
+?? ../ai-office/q/codex_buildcat.txt
+?? ../ai-office/q/codex_buildcat_a.txt
+?? ../ai-office/q/codex_cvscounter.log
+?? ../ai-office/q/codex_cvscounter.txt
+?? ../ai-office/q/codex_cvscounter_a.txt
+?? ../ai-office/q/codex_cvsext_apk.log
+?? ../ai-office/q/codex_cvsext_apk.txt
+?? ../ai-office/q/codex_cvsext_apk_a.txt
+?? ../ai-office/q/codex_cvswall.log
+?? ../ai-office/q/codex_cvswall.txt
+?? ../ai-office/q/codex_cvswall_a.txt
+?? ../ai-office/q/codex_front.log
+?? ../ai-office/q/codex_front.txt
+?? ../ai-office/q/codex_front_a.txt
+?? ../ai-office/q/codex_gull.log
+?? ../ai-office/q/codex_gull.txt
+?? ../ai-office/q/codex_gull_a.txt
+?? ../ai-office/q/codex_hud.log
+?? ../ai-office/q/codex_hud.txt
+?? ../ai-office/q/codex_hud_a.txt
+?? ../ai-office/q/codex_investor.log
+?? ../ai-office/q/codex_investor.txt
+?? ../ai-office/q/codex_investor_a.txt
+?? ../ai-office/q/codex_mailtruck.log
+?? ../ai-office/q/codex_mailtruck.txt
+?? ../ai-office/q/codex_mailtruck_a.txt
+?? ../ai-office/q/codex_martbal.log
+?? ../ai-office/q/codex_martbal.txt
+?? ../ai-office/q/codex_martbal_a.txt
+?? ../ai-office/q/codex_martfix.log
+?? ../ai-office/q/codex_martfix.txt
+?? ../ai-office/q/codex_martfix_a.txt
+?? ../ai-office/q/codex_martlink.log
+?? ../ai-office/q/codex_martlink.txt
+?? ../ai-office/q/codex_martlink_a.txt
+?? ../ai-office/q/codex_martpark.log
+?? ../ai-office/q/codex_martpark.txt
+?? ../ai-office/q/codex_martpark_a.txt
+?? ../ai-office/q/codex_menubtn.log
+?? ../ai-office/q/codex_menubtn.txt
+?? ../ai-office/q/codex_menubtn_a.txt
+?? ../ai-office/q/codex_menuicon.log
+?? ../ai-office/q/codex_menuicon.txt
+?? ../ai-office/q/codex_menuicon_a.txt
+?? ../ai-office/q/codex_midmart.log
+?? ../ai-office/q/codex_midmart.txt
+?? ../ai-office/q/codex_midmart_a.txt
+?? ../ai-office/q/codex_owlfix.log
+?? ../ai-office/q/codex_owlfix.txt
+?? ../ai-office/q/codex_owlfix_a.txt
+?? ../ai-office/q/codex_owls.log
+?? ../ai-office/q/codex_owls.txt
+?? ../ai-office/q/codex_owls_a.txt
+?? ../ai-office/q/codex_owlscene.log
+?? ../ai-office/q/codex_owlscene.txt
+?? ../ai-office/q/codex_owlscene_a.txt
+?? ../ai-office/q/codex_placeicon.log
+?? ../ai-office/q/codex_placeicon.txt
+?? ../ai-office/q/codex_placeicon_a.txt
+?? ../ai-office/q/codex_ramen.log
+?? ../ai-office/q/codex_ramen.txt
+?? ../ai-office/q/codex_ramen_a.txt
+?? ../ai-office/q/codex_recruit.log
+?? ../ai-office/q/codex_recruit.txt
+?? ../ai-office/q/codex_recruit_a.txt
+?? ../ai-office/q/codex_regulars2.log
+?? ../ai-office/q/codex_regulars2.txt
+?? ../ai-office/q/codex_regulars2_a.txt
+?? ../ai-office/q/codex_resize.log
+?? ../ai-office/q/codex_resize.txt
+?? ../ai-office/q/codex_resize_a.txt
+?? ../ai-office/q/codex_snowtrack.log
+?? ../ai-office/q/codex_snowtrack.txt
+?? ../ai-office/q/codex_snowtrack_a.txt
+?? ../ai-office/q/codex_star.log
+?? ../ai-office/q/codex_star.txt
+?? ../ai-office/q/codex_star_a.txt
+?? ../ai-office/q/codex_table.log
+?? ../ai-office/q/codex_table.txt
+?? ../ai-office/q/codex_table2.log
+?? ../ai-office/q/codex_table2.txt
+?? ../ai-office/q/codex_table2_a.txt
+?? ../ai-office/q/codex_table_a.txt
+?? ../ai-office/q/codex_tablefood.log
+?? ../ai-office/q/codex_tablefood.txt
+?? ../ai-office/q/codex_tablefood_a.txt
+?? ../ai-office/q/codex_ui.log
+?? ../ai-office/q/codex_ui.txt
+?? ../ai-office/q/codex_ui2.log
+?? ../ai-office/q/codex_ui2.txt
+?? ../ai-office/q/codex_ui2_a.txt
+?? ../ai-office/q/codex_ui3.log
+?? ../ai-office/q/codex_ui3.txt
+?? ../ai-office/q/codex_ui3_a.txt
+?? ../ai-office/q/codex_ui4.log
+?? ../ai-office/q/codex_ui4.txt
+?? ../ai-office/q/codex_ui4_a.txt
+?? ../ai-office/q/codex_ui5.log
+?? ../ai-office/q/codex_ui5.txt
+?? ../ai-office/q/codex_ui5_a.txt
+?? ../ai-office/q/codex_ui_a.txt
+?? ../ai-office/q/codex_walkjam.log
+?? ../ai-office/q/codex_walkjam.png
+?? ../ai-office/q/codex_walkjam.txt
+?? ../ai-office/q/codex_walkjam_a.txt
+?? ../ai-office/q/codex_warmcan.log
+?? ../ai-office/q/codex_warmcan.txt
+?? ../ai-office/q/codex_warmcan_a.txt
+?? ../ai-office/q/preview_all.log
+?? ../ai-office/q/preview_check.log
+?? ../ai-office/q/preview_cvs.log
+?? ../ai-office/q/preview_gull.log
+?? ../ai-office/q/preview_landscape.log
+?? ../ai-office/q/preview_m.log
+?? ../ai-office/q/preview_mart.log
+?? ../ai-office/q/preview_night.log
+?? ../ai-office/q/preview_nm.log
+?? ../ai-office/q/preview_owls.log
+?? ../ai-office/q/preview_snow.log
+?? ../ai-office/q/preview_start.log
+?? ../ai-office/q/tests_all.log
+?? .app_icon.png
+?? .app_icon.png.import
+?? .cvs_exterior.png
+?? .cvs_exterior.png.import
+?? art/MailTruck.blend
+?? art/SnackTable.blend
+?? art/blender_ui/hud_build.png
+?? art/blender_ui/hud_build.png.import
+?? art/blender_ui/hud_cloud.png
+?? art/blender_ui/hud_cloud.png.import
+?? art/blender_ui/hud_order.png
+?? art/blender_ui/hud_order.png.import
+?? art/blender_ui/hud_rain.png
+?? art/blender_ui/hud_rain.png.import
+?? art/blender_ui/hud_snow.png
+?? art/blender_ui/hud_snow.png.import
+?? art/blender_ui/hud_sun.png
+?? art/blender_ui/hud_sun.png.import
+?? art/blender_ui/menu_rating.png
+?? art/blender_ui/menu_rating.png.import
+?? art/blender_ui/menu_research.png
+?? art/blender_ui/menu_research.png.import
+?? art/blender_ui/recruit_flyer.png
+?? art/blender_ui/recruit_flyer.png.import
+?? art/blender_ui/recruit_social.png
+?? art/blender_ui/recruit_social.png.import
+?? art/blender_ui/recruit_web.png
+?? art/blender_ui/recruit_web.png.import
+?? art/blender_ui/snack_table.png
+?? art/blender_ui/snack_table.png.import
+?? art/blender_ui/warm_coffee.png
+?? art/blender_ui/warm_coffee.png.import
+?? art/gemini_raw/app_icon.webp
+?? art/gemini_raw/app_icon.webp.import
+?? art/gemini_raw/bag_ramen.webp
+?? art/gemini_raw/bag_ramen.webp.import
+?? art/gemini_raw/corners4.png
+?? art/gemini_raw/cvs_exterior.webp
+?? art/gemini_raw/cvs_exterior.webp.import
+?? art/gemini_raw/investor_owls.webp
+?? art/gemini_raw/investor_owls.webp.import
+?? art/gemini_raw/mid_mart.webp
+?? art/gemini_raw/mid_mart.webp.import
+?? art/ref3d/mail_truck.png
+?? art/ref3d/mail_truck.png.import
+?? art/ref3d/mail_truck.webp
+?? art/ref3d/mail_truck.webp.import
+?? art/ui/cat_decor.png
+?? art/ui/cat_decor.png.import
+?? art/ui/cat_fixture.png
+?? art/ui/cat_fixture.png.import
+?? art/ui/cat_yard.png
+?? art/ui/cat_yard.png.import
+?? art/ui/place_candy.png
+?? art/ui/place_candy.png.import
+?? art/ui/place_coffee.png
+?? art/ui/place_coffee.png.import
+?? art/ui/place_freezer.png
+?? art/ui/place_freezer.png.import
+?? art/ui/place_fridge.png
+?? art/ui/place_fridge.png.import
+?? art/ui/place_shelf.png
+?? art/ui/place_shelf.png.import
+?? art/ui/place_slush.png
+?? art/ui/place_slush.png.import
+?? art/ui/place_warmer.png
+?? art/ui/place_warmer.png.import
+?? outputs/charm_build.png
+?? outputs/charm_build.png.import
+?? outputs/charm_research.png
+?? outputs/charm_research.png.import
+?? outputs/cvs_place.png
+?? outputs/cvs_place.png.import
+?? outputs/cvsticket_build.png
+?? outputs/cvsticket_build.png.import
+?? outputs/cvsticket_merchant.png
+?? outputs/cvsticket_merchant.png.import
+?? outputs/cvsticket_research.png
+?? outputs/cvsticket_research.png.import
+?? outputs/cvsticket_research_done.png
+?? outputs/cvsticket_research_done.png.import
+?? outputs/edit_view.png
+?? outputs/edit_view.png.import
+?? outputs/far_snow.png
+?? outputs/far_snow.png.import
+?? outputs/far_sun.png
+?? outputs/far_sun.png.import
+?? outputs/hud_crop.png
+?? outputs/hud_crop.png.import
+?? outputs/hud_top.png
+?? outputs/hud_top.png.import
+?? outputs/investors.png
+?? outputs/investors.png.import
+?? outputs/lab_menu.png
+?? outputs/lab_menu.png.import
+?? outputs/lab_window.png
+?? outputs/lab_window.png.import
+?? outputs/land_build.png
+?? outputs/land_build.png.import
+?? outputs/land_main.png
+?? outputs/land_main.png.import
+?? outputs/land_menu.png
+?? outputs/land_menu.png.import
+?? outputs/land_order.png
+?? outputs/land_order.png.import
+?? outputs/land_research.png
+?? outputs/land_research.png.import
+?? outputs/land_settings.png
+?? outputs/land_settings.png.import
+?? outputs/land_staff.png
+?? outputs/land_staff.png.import
+?? outputs/landscape.png
+?? outputs/landscape.png.import
+?? outputs/machines.png
+?? outputs/machines.png.import
+?? outputs/mail_truck_preview.png
+?? outputs/mail_truck_preview.png.import
+?? outputs/menu_crop.png
+?? outputs/menu_crop.png.import
+?? outputs/menu_icons_preview.png
+?? outputs/menu_icons_preview.png.import
+?? outputs/mid_mart_front.png
+?? outputs/mid_mart_front.png.import
+?? outputs/mid_mart_top.png
+?? outputs/mid_mart_top.png.import
+?? outputs/place_icons.png
+?? outputs/place_icons.png.import
+?? outputs/settings.png
+?? outputs/settings.png.import
+?? outputs/staff_recruit_0.png
+?? outputs/staff_recruit_0.png.import
+?? outputs/staff_recruit_1.png
+?? outputs/staff_recruit_1.png.import
+?? outputs/staff_recruit_2.png
+?? outputs/staff_recruit_2.png.import
+?? outputs/ui_build.png
+?? outputs/ui_build.png.import
+?? outputs/ui_feedback/
+?? outputs/ui_hud_cloud.png
+?? outputs/ui_hud_cloud.png.import
+?? outputs/ui_hud_rain.png
+?? outputs/ui_hud_rain.png.import
+?? outputs/ui_hud_snow.png
+?? outputs/ui_hud_snow.png.import
+?? outputs/ui_hud_sun.png
+?? outputs/ui_hud_sun.png.import
+?? outputs/ui_main.png
+?? outputs/ui_main.png.import
+?? outputs/ui_mockup.html
+?? outputs/ui_mockup.png
+?? outputs/ui_mockup.png.import
+?? outputs/ui_notice.png
+?? outputs/ui_notice.png.import
+?? outputs/ui_order.png
+?? outputs/ui_order.png.import
+?? outputs/ui_research.png
+?? outputs/ui_research.png.import
+?? outputs/ui_staff.png
+?? outputs/ui_staff.png.import
+?? shop3d/cvs_exterior.gd
+?? shop3d/cvs_exterior.gd.uid
+?? shop3d/investor.gd
+?? shop3d/investor.gd.uid
+?? shop3d/models/furniture/snack_table.glb
+?? shop3d/models/furniture/snack_table.glb.import
+?? shop3d/models/investor_owl.glb
+?? shop3d/models/investor_owl.glb.import
+?? shop3d/models/luxury_sedan.glb
+?? shop3d/models/luxury_sedan.glb.import
+?? shop3d/models/secretary_owl.glb
+?? shop3d/models/secretary_owl.glb.import
+?? "shop3d/models/store/\354\244\221\355\230\225\353\247\210\355\212\270.glb"
+?? "shop3d/models/store/\354\244\221\355\230\225\353\247\210\355\212\270.glb.import"
+?? shop3d/models/warm_coffee.glb
+?? shop3d/models/warm_coffee.glb.import
+?? shop3d/models/works/MailTruck.glb
+?? shop3d/models/works/MailTruck.glb.import
+?? shop3d/quests.gd
+?? shop3d/quests.gd.uid
+?? shop3d/storefront.gd
+?? shop3d/storefront.gd.uid
+?? shop3d/tire.gdshader
+?? shop3d/tire.gdshader.uid
+?? tools/build_investors.py
+?? tools/build_ramen.py
+?? tools/build_snack_table.py
+?? tools/cap_charm.gd
+?? tools/cap_charm.gd.uid
+?? tools/cap_cvs_place.gd
+?? tools/cap_cvs_place.gd.uid
+?? tools/cap_cvs_ticket.gd
+?? tools/cap_cvs_ticket.gd.uid
+?? tools/cap_edit.gd
+?? tools/cap_edit.gd.uid
+?? tools/cap_far.gd
+?? tools/cap_far.gd.uid
+?? tools/cap_hud.gd
+?? tools/cap_hud.gd.uid
+?? tools/cap_lab.gd
+?? tools/cap_lab.gd.uid
+?? tools/cap_land.gd
+?? tools/cap_land.gd.uid
+?? tools/cap_settings.gd
+?? tools/cap_settings.gd.uid
+?? tools/cap_storefront.gd
+?? tools/cap_storefront.gd.uid
+?? tools/cap_ui_all.gd
+?? tools/cap_ui_all.gd.uid
+?? tools/make_mail_truck.py
+?? tools/mart_probe.gd
+?? tools/mart_probe.gd.uid
+?? tools/menu_stickers.py
+?? tools/preview_all.gd
+?? tools/preview_all.gd.uid
+?? tools/preview_checklist.gd
+?? tools/preview_checklist.gd.uid
+?? tools/preview_gull.gd
+?? tools/preview_gull.gd.uid
+?? tools/preview_landscape.gd
+?? tools/preview_landscape.gd.uid
+?? tools/preview_mart.gd
+?? tools/preview_merchant.gd
+?? tools/preview_merchant.gd.uid
+?? tools/preview_night_merchant.gd
+?? tools/preview_night_merchant.gd.uid
+?? tools/preview_night_order.gd
+?? tools/preview_night_order.gd.uid
+?? tools/preview_owls.gd
+?? tools/preview_owls.gd.uid
+?? tools/preview_snow_order.gd
+?? tools/preview_snow_order.gd.uid
+?? tools/preview_start.gd
+?? tools/preview_start.gd.uid
+?? tools/render_menu.py
+?? tools/render_recruit.py
+?? tools/sim_balance.gd
+?? tools/sim_balance.gd.uid
+?? tools/test_edit_delivery.gd
+?? tools/test_edit_delivery.gd.uid
+?? tools/test_investor.gd
+?? tools/test_investor.gd.uid
+?? tools/test_machines.gd
+?? tools/test_machines.gd.uid
+?? tools/test_mart.gd
+?? tools/test_places.gd
+?? tools/test_places.gd.uid
+?? tools/test_research.gd
+?? tools/test_research.gd.uid
+?? tools/test_street.gd
+?? tools/test_street.gd.uid
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2026-12-14   오전 1:10                .claude                                                              
+d-----        2026-12-14  오전 12:58                .codex-attachments                                                   
+d-----        2026-12-14   오후 9:11                ai-office                                                            
+d-----        2026-12-13  오후 11:26                gumeong                                                              
+d-----        2026-12-18  오전 12:11                gumeong-iso                                                          
+d-----        2026-12-14  오전 12:26                outputs                                                              
+d-----        2026-12-13  오후 11:26                templates                                                            
+d-----        2026-12-14  오전 10:26                work                                                                 
+-a----        2026-12-14   오전 3:36            214 .gitignore                                                           
+-a----        2026-12-14  오후 11:50           1844 README.md                                                            
+-a----        2026-12-13  오후 11:26          23683 참고_고양이_앞옆뒤.png                                                       
+-a----        2026-12-13  오후 11:26          28232 참고_물품.png                                                            
+-a----        2026-12-13  오후 11:26          56805 캐릭터_앞모습.png                                                          
+shop3d\front.gd:128:		# 주차면 윗면(-0.0905)을 기존 인도 경계석(0) 바로 위에 맞춘다.
+shop3d\front.gd:129:		for id in ["보도와주차장", "전기차충전기"]:
+shop3d\merchant.gd:25:	"basket_stack":["장바구니",500,"",0],
+shop3d\merchant.gd:147:	# 2월 투자자의 세단이 같은 주차 자리를 비운 뒤 진입한다.
+shop3d\precipitation.gdshader:7:varying float sparkle;
+shop3d\precipitation.gdshader:27:	sparkle = 0.5+0.5*sin(wave*2.4);
+shop3d\precipitation.gdshader:34:		ALPHA = strength*(1.0-smoothstep(0.44,1.0,d))*(0.77+0.23*sparkle);
+shop3d\works.gd:9:var park := PARK
+shop3d\works.gd:54:	park = PARK + Vector3.FORWARD * depth
+shop3d\works.gd:68:	truck.position = park + Vector3(0, 0, -38.0 * (1.0 - drive))
+shop3d\works.gd:80:		var start := park + Vector3(1.55, 0, 1.55 - i * 2.65)
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func run():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	shop.sim.layout_path = "res://.godot/preview_mart_layout.cfg"
+	shop.sim.decor_path = "res://.godot/preview_mart_decor.cfg"
+	var cfg := ConfigFile.new()
+	cfg.load(shop.sim.decor_path)
+	cfg.set_value("merchant", "expanded", true)
+	cfg.set_value("merchant", "mart", true)
+	if cfg.save(shop.sim.decor_path) != OK:
+		push_error("以묓삎留덊듃 誘몃━蹂닿린 ????ㅽ뙣")
+		quit(1)
+		return
+	root.add_child(shop)
+	shop.front.wanted_up = false
+	shop.front._place(false)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem C:\\Users\\jjh45\\Downloads,C:\\Users\\jjh45\\Documents, ..\\work -Filter *godot* -Name; rg -n '주차|카트|포스터|장바구니|과일' tools/*mart* tools -g '*.py' | Select-String 'mart'; rg -n 'func |position|rotation|STOP|PARK|Vector3|mart' shop3d/delivery.gd shop3d/merchant.gd shop3d/investor.gd shop3d/post.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 324ms:
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64.exe.zip
+rg: tools/*mart*: 파일 이름, 디렉터리 이름 또는 볼륨 레이블 구문이 잘못되었습니다. (os error 123)
+shop3d/post.gd:9:const MAILBOX_AT := Vector3(12.8, 0, 10.85)
+shop3d/post.gd:10:const PARK := Vector3(10.35, 0, 19.1)
+shop3d/post.gd:11:const SEAT := Vector3(1.12, 1.39, -0.47)
+shop3d/post.gd:12:const CURB := PARK + Vector3(0.48, 0, -3.08)
+shop3d/post.gd:13:const STAND := MAILBOX_AT + Vector3(0.76, 0, 2.08)
+shop3d/post.gd:32:func setup(game) -> void:
+shop3d/post.gd:38:	mailbox.position = MAILBOX_AT
+shop3d/post.gd:39:	mailbox.rotation.y = 0.0   # 투입구가 인도(+z) 쪽을 보게
+shop3d/post.gd:50:	mark.position = MAILBOX_AT + Vector3(0, 4.1, 0)
+shop3d/post.gd:68:		wing.position.y += 0.34
+shop3d/post.gd:69:		wing.get_child(0).position.y -= 0.34
+shop3d/post.gd:75:func deliver() -> void:
+shop3d/post.gd:83:func has_mail() -> bool:
+shop3d/post.gd:86:func _process(dt: float) -> void:
+shop3d/post.gd:92:		mark.position.y = MAILBOX_AT.y + 4.1 + sin(bob * 4.0) * 0.18
+shop3d/post.gd:93:		mark.scale = Vector3.ONE * (1.0 + 0.08 * sin(bob * 8.0))
+shop3d/post.gd:98:func _deliver_step(dt: float) -> void:
+shop3d/post.gd:127:			letter.position = MAILBOX_AT + Vector3(0.04, 1.08, 1.7).lerp(Vector3(0, 2.005, 1.04), lift)
+shop3d/post.gd:128:			letter.position.z -= push * 0.56
+shop3d/post.gd:129:			letter.rotation.x = -PI * 0.5 * smoothstep(0.22, 0.51, k)
+shop3d/post.gd:130:			letter.scale = Vector3.ONE.lerp(Vector3(0.57, 1, 0.46), lift)
+shop3d/post.gd:131:			gull_walk.torso.rotation.x += 0.06 * reach
+shop3d/post.gd:133:				if wing.position.x > 0:
+shop3d/post.gd:134:					wing.rotation.x = -2.22 * reach
+shop3d/post.gd:141:func _drive(t: float, arriving: bool, dt: float) -> void:
+shop3d/post.gd:143:	var start_x := -38.0 - position.x
+shop3d/post.gd:144:	var x := lerpf(PARK.x, start_x if arriving else 46.0, t * t)
+shop3d/post.gd:145:	var turn := smoothstep(2.6, PARK.x, x) if arriving else 1.0
+shop3d/post.gd:146:	truck.position = Vector3(x, PARK.y, PARK.z + 4.1 * (1.0 - turn))
+shop3d/post.gd:147:	truck.rotation.y = PI + 0.44 * sin(PI * turn)
+shop3d/post.gd:149:		wheel.rotation.z = (x - PARK.x) / 0.705
+shop3d/post.gd:150:	gull.position = truck.position + truck.basis * Vector3(-SEAT.x, SEAT.y, -SEAT.z)
+shop3d/post.gd:151:	gull.rotation.y = truck.rotation.y - PI / 2
+shop3d/post.gd:154:func _pose_driver(dt: float, seated: float) -> void:
+shop3d/post.gd:155:	gull.scale = Vector3.ONE * lerpf(1.0, 0.86, seated)
+shop3d/post.gd:158:		wing.rotation.x = -1.45 * seated
+shop3d/post.gd:160:func _walk_to_box(t: float, returning: bool, dt: float) -> void:
+shop3d/post.gd:162:	door.rotation.y = -1.48 * (smoothstep(0, 0.45, t) - smoothstep(1.0, 1.43, t))
+shop3d/post.gd:165:	var before := gull.position
+shop3d/post.gd:166:	gull.position = (PARK + SEAT).lerp(CURB, hop).lerp(STAND, walk)
+shop3d/post.gd:167:	gull.position.y += 0.16 * sin(PI * hop)
+shop3d/post.gd:170:	gull.rotation.y = lerp_angle(PI / 2, facing, smoothstep(0.14, 1.1, t))
+shop3d/post.gd:171:	gull.rotation.y = lerp_angle(gull.rotation.y, PI, smoothstep(1.94, WALK_TIME, t))
+shop3d/post.gd:175:		gull_walk.advance(minf(before.distance_to(gull.position), dt * 5.5), dt)
+shop3d/post.gd:178:func hit(point: Vector2) -> bool:
+shop3d/post.gd:180:	var center: Vector2 = shop.camera.unproject_position(mailbox.global_position + Vector3.UP * 1.6)
+shop3d/post.gd:183:		if not mark.visible or point.distance_to(shop.camera.unproject_position(mark.global_position)) > radius: return false
+shop3d/merchant.gd:34:const PARK := Vector3(7.8,0,19.22)
+shop3d/merchant.gd:35:const STAND := Vector3(6.85,0,13.75)
+shop3d/merchant.gd:50:var mart := false
+shop3d/merchant.gd:56:func restore(cfg: ConfigFile) -> void:
+shop3d/merchant.gd:62:	mart = cfg.get_value("merchant","mart",false)
+shop3d/merchant.gd:63:	expanded = mart or cfg.get_value("merchant","expanded",false)
+shop3d/merchant.gd:65:func write(cfg: ConfigFile) -> void:
+shop3d/merchant.gd:66:	for key in ["visit","offers","tickets","permit","remaining","expanded","mart"]:
+shop3d/merchant.gd:69:func setup(game) -> void:
+shop3d/merchant.gd:111:func cycle_speed() -> void:
+shop3d/merchant.gd:118:func _exit_tree() -> void:
+shop3d/merchant.gd:121:func new_month() -> void:
+shop3d/merchant.gd:143:func pose(dt: float) -> void:
+shop3d/merchant.gd:162:	car.position = PARK + Vector3.RIGHT * travel * (-49 if arriving else 43)
+shop3d/merchant.gd:165:		var turn := smoothstep(3.8 if shop.delivery.running else -12.0,PARK.x,car.position.x)
+shop3d/merchant.gd:166:		car.position.z += 4.0*(1.0-turn)
+shop3d/merchant.gd:167:		car.rotation.y = .30*sin(PI*turn)
+shop3d/merchant.gd:169:		car.rotation.y = 0
+shop3d/merchant.gd:171:		if part.name.begins_with("Wheel"): part.rotation.z = -car.position.x/.737
+shop3d/merchant.gd:172:	car.get_node("Door").rotation.y = -1.08*(smoothstep(3,3.55,stage)-smoothstep(4.1,4.74,stage))
+shop3d/merchant.gd:175:	var before := eagle.position
+shop3d/merchant.gd:177:	eagle.position = (PARK+Vector3(0,.1,-.77)).lerp(PARK+Vector3(-.52,0,-2.64),hop)
+shop3d/merchant.gd:178:	eagle.position.y += sin(hop*PI)*.48
+shop3d/merchant.gd:179:	eagle.position = eagle.position.lerp(STAND,smoothstep(4.14,5.4,stage))
+shop3d/merchant.gd:180:	eagle.scale = Vector3.ONE*lerpf(.44,1.16,hop)
+shop3d/merchant.gd:181:	eagle.rotation.y = lerpf(PI,0.12,smoothstep(4.76,5.4,stage)) if arriving else .18
+shop3d/merchant.gd:182:	eagle.get_node("Walk").advance(minf(before.distance_to(eagle.position),dt*5),dt)
+shop3d/merchant.gd:184:func _pose_mark(dt: float) -> void:
+shop3d/merchant.gd:188:	mark.position = eagle.position + Vector3.UP*(mark_height*eagle.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+shop3d/merchant.gd:189:	mark.scale = Vector3.ONE*(1.0 + 0.08*sin(mark_bob*8.0))
+shop3d/merchant.gd:191:func hit(point: Vector2) -> bool:
+shop3d/merchant.gd:193:	var center: Vector2 = shop.camera.unproject_position(STAND+Vector3.UP*1.65)
+shop3d/merchant.gd:199:func stage() -> int:
+shop3d/merchant.gd:200:	return 2 if mart else (1 if expanded else 0)
+shop3d/merchant.gd:202:func apply_size(game) -> void:
+shop3d/merchant.gd:206:func permit_price() -> int:
+shop3d/merchant.gd:209:func build_cost() -> int:
+shop3d/merchant.gd:212:func duration() -> float:
+shop3d/merchant.gd:215:func eligible() -> bool:
+shop3d/merchant.gd:216:	if sim.month!=3 or permit or mart or remaining>0: return false
+shop3d/merchant.gd:221:func fixtures_ready() -> bool:
+shop3d/merchant.gd:224:func open() -> void:
+shop3d/merchant.gd:250:			icon.position = Vector2(2,5)
+shop3d/merchant.gd:256:			ticket.position = Vector2(14,10)
+shop3d/merchant.gd:276:func refresh() -> void:
+shop3d/merchant.gd:292:func buy(id: String) -> void:
+shop3d/merchant.gd:322:func start() -> void:
+shop3d/merchant.gd:324:	if not permit or mart or remaining>0 or sim.money<cost: return
+shop3d/merchant.gd:341:func tick(dt: float) -> void:
+shop3d/merchant.gd:351:	mart = expanded
+shop3d/merchant.gd:362:func resize(amount: float) -> void:
+shop3d/merchant.gd:368:		part.position.z = -depth*.5
+shop3d/merchant.gd:372:	floor_node.position.x = width*.5
+shop3d/merchant.gd:374:	back.position.z = -depth
+shop3d/merchant.gd:376:	back.position.x = width*.5
+shop3d/merchant.gd:386:func scaffold() -> void:
+shop3d/merchant.gd:399:	shop.block(scaffolding, Vector3((old_width+width)/2,-0.035,rear+depth/2),Vector3(21.6+old_width+width,.1,depth),"c49970")
+shop3d/merchant.gd:400:	shop.block(scaffolding, Vector3(right-width/2,-0.035,-old_depth/2),Vector3(width,.1,21.6+old_depth),"c49970")
+shop3d/merchant.gd:405:		shop.block(scaffolding,Vector3(-10.8+(i+.5)*cell,1.85,rear),Vector3(cell-.04,3.7,.2),"60c4bc" if i%2 else "49aca9")
+shop3d/merchant.gd:407:func _side_frame(x: float, rear: float, rows: int) -> void:
+shop3d/merchant.gd:411:	frame.position = Vector3(x,0,rear)
+shop3d/merchant.gd:414:		shop.block(frame,Vector3(0,1.86,z),Vector3(.17,3.7,cell-.04),"49aca9" if i%2 else "60c4bc")
+shop3d/merchant.gd:415:		shop.block(frame,Vector3(0,.57,z),Vector3(.21,.44,cell),"ffb631")
+shop3d/merchant.gd:416:		shop.block(frame,Vector3(0,4.6,z),Vector3(.15,4.3,.15),"486478")
+shop3d/merchant.gd:417:		frame.get_child(-1).rotation.x = .77 if i%2 else -.77
+shop3d/merchant.gd:419:		shop.block(frame,Vector3(0,3.53,i*cell),Vector3(.21,7.06,.21),"d1dce2")
+shop3d/merchant.gd:421:		shop.block(frame,Vector3(0,h,rows*cell/2),Vector3(.38,.18,rows*cell+.4),"ffc355")
+shop3d/investor.gd:4:const PARK := Vector3(7.8, 0, 19.22)
+shop3d/investor.gd:5:const STAND := Vector3(8.75, 0, 13.75)
+shop3d/investor.gd:6:const BESIDE := STAND + Vector3(-2.5, 0, 0.25)
+shop3d/investor.gd:7:const DRIVER_OUT := Vector3(0.36, 0, 3.04)
+shop3d/investor.gd:8:const HANDLE := Vector3(-0.12, 0, -2.34)
+shop3d/investor.gd:9:const ASIDE := Vector3(-1.13, 0, -3.66)
+shop3d/investor.gd:10:const REAR_OUT := Vector3(0.45, 0, -3.5)
+shop3d/investor.gd:34:func restore(cfg: ConfigFile) -> void:
+shop3d/investor.gd:39:func write(cfg: ConfigFile) -> void:
+shop3d/investor.gd:43:func month_id() -> int:
+shop3d/investor.gd:46:func new_month() -> void:
+shop3d/investor.gd:54:func march_delay() -> float:
+shop3d/investor.gd:58:func age() -> float:
+shop3d/investor.gd:61:func hit(point: Vector2) -> bool:
+shop3d/investor.gd:63:	var center := camera.unproject_position(STAND + Vector3.UP * mark_height * 0.5)
+shop3d/investor.gd:65:	if point.distance_to(center)>radius and point.distance_to(camera.unproject_position(mark.position))>radius: return false
+shop3d/investor.gd:70:func recent_sales() -> int:
+shop3d/investor.gd:76:func open() -> void:
+shop3d/investor.gd:101:func refresh_prices() -> void:
+shop3d/investor.gd:111:func accept(multiplier: int) -> void:
+shop3d/investor.gd:120:func setup(shop) -> void:
+shop3d/investor.gd:153:	route.add_point(DRIVER_OUT, Vector3.ZERO, Vector3.LEFT * 2.0)
+shop3d/investor.gd:154:	route.add_point(Vector3(-3.85, 0, 3.04), Vector3.RIGHT, Vector3.LEFT * 1.45)
+shop3d/investor.gd:155:	route.add_point(Vector3(-5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+shop3d/investor.gd:156:	route.add_point(Vector3(-3.85, 0, -2.85), Vector3.LEFT * 1.45, Vector3.RIGHT)
+shop3d/investor.gd:157:	route.add_point(HANDLE, Vector3.LEFT * 1.5)
+shop3d/investor.gd:164:func _notification(what: int) -> void:
+shop3d/investor.gd:169:func tick(dt: float) -> void:
+shop3d/investor.gd:182:	car.position = PARK + Vector3.RIGHT * (-travel if leaving else travel)
+shop3d/investor.gd:184:		wheel.rotation.z = (travel if leaving else -travel) / wheel.position.y
+shop3d/investor.gd:185:	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+shop3d/investor.gd:187:	rear_door.rotation.y = -1.22 * (smoothstep(9.8, 10.54, t) - smoothstep(11.75, 12.3, t))
+shop3d/investor.gd:192:func _exit_seat(owl: Node3D, seat: Vector3, outside: Vector3, progress: float) -> void:
+shop3d/investor.gd:193:	owl.position = PARK + seat.lerp(outside, progress)
+shop3d/investor.gd:194:	owl.position.y += 0.32 * sin(PI * progress)
+shop3d/investor.gd:195:	owl.scale = Vector3.ONE * lerpf(0.45, 1.0, progress)
+shop3d/investor.gd:197:func _pose_aide(t: float, dt: float) -> void:
+shop3d/investor.gd:200:	var before := aide.position
+shop3d/investor.gd:201:	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+shop3d/investor.gd:203:		aide.rotation.y = (PI if leaving else -PI) * 0.5 * smoothstep(4.6, 5.14, t)
+shop3d/investor.gd:207:		aide.position = PARK + route.sample_baked(d)
+shop3d/investor.gd:211:		aide.rotation.y = lerp_angle(atan2(dir.x, dir.z), 0, smoothstep(9.1, 9.45, t))
+shop3d/investor.gd:216:		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+shop3d/investor.gd:217:		aide.rotation.y = 1.45 * pull + 1.46 * smoothstep(12.0, 12.45, t)
+shop3d/investor.gd:218:		aide.rotation.y = lerp_angle(aide.rotation.y, 0.24, smoothstep(12.85, 13.45, t))
+shop3d/investor.gd:220:		aide.rotation.y = lerp_angle(1.45,0.24,smoothstep(12.9,13.45,t))
+shop3d/investor.gd:222:	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+shop3d/investor.gd:226:			if arm.position.x > 0:
+shop3d/investor.gd:227:				arm.rotation.x = -2.05 * reach
+shop3d/investor.gd:229:func _pose_boss(t: float, dt: float) -> void:
+shop3d/investor.gd:232:	var before := boss.position
+shop3d/investor.gd:233:	_exit_seat(boss, Vector3(1.02, 0.65, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
+shop3d/investor.gd:234:	boss.position = boss.position.lerp(STAND, smoothstep(11.72, BOSS_ARRIVAL, t))
+shop3d/investor.gd:235:	boss.rotation.y = PI - 0.25 * smoothstep(11.5, 11.85, t)
+shop3d/investor.gd:236:	boss.rotation.y = lerp_angle(boss.rotation.y, -0.22, smoothstep(12.66, 13.36, t))
+shop3d/investor.gd:238:		boss.rotation.y = lerp_angle(0.24,-0.22,smoothstep(12.8,13.45,t))
+shop3d/investor.gd:239:	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
+shop3d/investor.gd:241:func _pose_mark(dt: float) -> void:
+shop3d/investor.gd:245:	mark.position = boss.position + Vector3.UP*(mark_height*boss.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+shop3d/investor.gd:246:	mark.scale = Vector3.ONE*(1.0 + 0.08*sin(mark_bob*8.0))
+shop3d/delivery.gd:3:const PARK := Vector3(-1.75,0.18,19.1)
+shop3d/delivery.gd:4:const SEAT := Vector3(1.72,0.59,0)
+shop3d/delivery.gd:5:const STEP := Vector3(0,0,21.69)
+shop3d/delivery.gd:6:const LOAD := Vector3(-3,0,21.69)
+shop3d/delivery.gd:7:const CORNER := Vector3(2.55,0,21.69)
+shop3d/delivery.gd:8:const CURB := Vector3(2.55,0,17.4)
+shop3d/delivery.gd:31:func setup(game) -> void:
+shop3d/delivery.gd:41:		pivot.position = Vector3(side*0.49,0.44,0.065)
+shop3d/delivery.gd:52:func block(p: Node, at: Vector3, size: Vector3, color: String) -> void:
+shop3d/delivery.gd:55:func build_van() -> void:
+shop3d/delivery.gd:62:	pane.size = Vector3(0.036,1.64,2.55)
+shop3d/delivery.gd:68:	glass.position = Vector3(3.18,2.57,0)
+shop3d/delivery.gd:71:		block(van,Vector3(3.46,0.93,side*1.02),Vector3(0.056,0.128,0.32),"ffbb18")
+shop3d/delivery.gd:75:			wheel.position = Vector3(x,0.419,side*1.406)
+shop3d/delivery.gd:78:	door.position = Vector3(3.05,1.31,1.41)
+shop3d/delivery.gd:79:	block(door,Vector3(-1.18,0.04,0),Vector3(2.34,0.92,0.13),red)
+shop3d/delivery.gd:80:	block(door,Vector3(-1.92,0.21,0.08),Vector3(0.44,0.091,0.075),ink)
+shop3d/delivery.gd:81:	block(van,Vector3(-1.33,2.13,1.4),Vector3(2.52,2.45,0.07),"67422e")
+shop3d/delivery.gd:83:	shutter.position = Vector3(-1.33,2.13,1.55)
+shop3d/delivery.gd:85:		block(shutter,Vector3(0,1.23-j*0.246,0.046),Vector3(2.48,0.018,0.006),"d6b37f")
+shop3d/delivery.gd:86:	block(shutter,Vector3.ZERO,Vector3(2.55,2.46,0.09),cream)
+shop3d/delivery.gd:87:	block(shutter,Vector3(0,-0.85,0.05),Vector3(2.56,0.32,0.022),red)
+shop3d/delivery.gd:88:	block(shutter,Vector3(0,0.15,0.06),Vector3(1.04,0.78,0.05),"c17a44")
+shop3d/delivery.gd:89:	block(shutter,Vector3(0,0.36,0.09),Vector3(0.2,0.35,0.04),cream)
+shop3d/delivery.gd:90:	block(shutter,Vector3(0,-0.49,0.09),Vector3(0.57,0.09,0.06),ink)
+shop3d/delivery.gd:92:func focus() -> Vector3:
+shop3d/delivery.gd:93:	if stocker.active(): return stocker.person.actor.position
+shop3d/delivery.gd:94:	if not running: return Vector3.ZERO
+shop3d/delivery.gd:95:	if driving: return Vector3(clampf(van.position.x,-10,10),0,19.1)
+shop3d/delivery.gd:96:	return driver.position
+shop3d/delivery.gd:98:func status(id: String) -> String:
+shop3d/delivery.gd:103:func enqueue() -> void:
+shop3d/delivery.gd:114:func _process(dt: float) -> void:
+shop3d/delivery.gd:119:func animate(seconds: float, action: Callable) -> void:
+shop3d/delivery.gd:124:func pose(angle: float) -> void:
+shop3d/delivery.gd:125:	for arm in shoulders: arm.rotation.x = angle
+shop3d/delivery.gd:127:func drive(x: float, arriving: bool) -> void:
+shop3d/delivery.gd:130:	var start := van.position.x
+shop3d/delivery.gd:133:		van.position.x = lerpf(start,x,u)
+shop3d/delivery.gd:135:			van.position.z = PARK.z+4.1*smoothstep(start,1.0,van.position.x)
+shop3d/delivery.gd:136:		driver.position = van.position+SEAT
+shop3d/delivery.gd:137:		for wheel in wheels: wheel.rotation.z = -(van.position.x-start)/0.60
+shop3d/delivery.gd:141:func board(leaving: bool) -> void:
+shop3d/delivery.gd:142:	await animate(0.35,func(t): door.rotation.y = smoothstep(0,1,t)*1.38)
+shop3d/delivery.gd:145:		driver.position = (PARK+SEAT).lerp(STEP,u)+Vector3.UP*sin(u*PI)*0.53
+shop3d/delivery.gd:146:		driver.scale = Vector3.ONE*lerpf(0.8,1.0,u)
+shop3d/delivery.gd:147:		driver.rotation.y = lerpf(PI/2,0,u)
+shop3d/delivery.gd:150:	await animate(0.35,func(t): door.rotation.y = (1.0-smoothstep(0,1,t))*1.38)
+shop3d/delivery.gd:152:func face(point: Vector3) -> void:
+shop3d/delivery.gd:153:	var v := point-driver.position
+shop3d/delivery.gd:154:	var yaw := driver.rotation.y
+shop3d/delivery.gd:155:	await animate(0.24,func(t): driver.rotation.y = lerp_angle(yaw,atan2(v.x,v.z),smoothstep(0,1,t)))
+shop3d/delivery.gd:157:func go(dest: Vector3) -> void:
+shop3d/delivery.gd:158:	var start := driver.position
+shop3d/delivery.gd:161:	var yaw := driver.rotation.y
+shop3d/delivery.gd:164:		var old := driver.position
+shop3d/delivery.gd:165:		driver.position = start.lerp(dest,t)
+shop3d/delivery.gd:166:		driver.rotation.y = lerp_angle(yaw,atan2(d.x,d.z),smoothstep(0,1,minf(1,t*duration/0.21)))
+shop3d/delivery.gd:167:		walk.advance(old.distance_to(driver.position),get_process_delta_time())
+shop3d/delivery.gd:169:			shoulders[0].rotation.x = 1.01+0.28*cos(TAU*walk.phase)
+shop3d/delivery.gd:170:			shoulders[1].rotation.x = 1.01-0.28*cos(TAU*walk.phase)
+shop3d/delivery.gd:173:func settle() -> void:
+shop3d/delivery.gd:179:func pickup() -> void:
+shop3d/delivery.gd:181:	await face(PARK+Vector3(-1.33,0,0))
+shop3d/delivery.gd:183:	var origin := PARK + Vector3(-1.33,1.08,1.57)
+shop3d/delivery.gd:185:	parcel.global_position = origin - parcel.global_basis*Vector3(0,0.794,0.964)
+shop3d/delivery.gd:186:	var initial := parcel.position
+shop3d/delivery.gd:189:		parcel.position = initial.lerp(Vector3.ZERO,smoothstep(0,1,t))
+shop3d/delivery.gd:194:func roll_up(amount: float) -> void:
+shop3d/delivery.gd:196:	shutter.position.y = 2.13+1.23*(1-shutter.scale.y)
+shop3d/delivery.gd:201:func run() -> void:
+shop3d/delivery.gd:208:		van.position = Vector3(-38,PARK.y,PARK.z)
+shop3d/delivery.gd:210:		driver.position = van.position+SEAT
+shop3d/delivery.gd:211:		driver.scale = Vector3.ONE*0.8
+shop3d/delivery.gd:212:		driver.rotation.y = PI/2
+shop3d/delivery.gd:216:		await drive(PARK.x,true)
+shop3d/delivery.gd:223:		await face(STEP+Vector3.BACK)
+shop3d/delivery.gd:232:func unload() -> void:
+shop3d/delivery.gd:239:		box.position = Vector3.UP*i*stocker.HEIGHT
+shop3d/delivery.gd:247:	await go(Vector3(2.55,0,16.51))
+shop3d/delivery.gd:248:	var spot: Vector3 = stocker.pile_position()
+shop3d/delivery.gd:249:	await go(spot+Vector3.BACK*1.18)
+shop3d/delivery.gd:252:	var start := parcel.global_position
+shop3d/delivery.gd:254:		parcel.global_position = start.lerp(spot-parcel.global_basis*stocker.CENTER,smoothstep(0,1,t))
+shop3d/delivery.gd:258:	parcel.position = Vector3.ZERO
+shop3d/delivery.gd:270:	await go(Vector3(2.55,0,16.51))
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot* -Recurse -Filter '*console.exe' | Select-Object FullName; Get-Content -Encoding utf8 shop3d/front.gd | Select-Object -First 150; Get-Content -Encoding utf8 tools/test_mart.gd; rg -n '보도와주차장|중형마트|카트' tools -g '*.py'; rg -n 'position|mart|expanded' shop3d/shop.gd | Select-String 'post|merchant|delivery|investor|mart'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 411ms:
+
+FullName                                                                                    
+--------                                                                                    
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
+extends Node3D
+# 가게 앞쪽 벽과 유리문 (대표님 요청).
+# 바깥 빈 바닥을 누르면 앞쪽 벽이 솟아오르고, 가게 안을 누르면 내려간다. 뒤쪽 두 벽은 고정.
+# 유리문은 늘 보이고, 손님·직원이 드나들 때 열렸다 닫힌다. 밤에 벽이 서 있으면 유리문으로 안쪽 불빛이 샌다.
+
+const DIR := "res://shop3d/models/front/"
+const SAVE := "user://front.cfg"
+const DOWN_Y := -6.6          # 내려간 벽 높이 (바닥 아래)
+const DOOR_AT := Vector3(0, 0, 10.916)
+const OPEN_ANGLE := -1.5      # 문짝이 바깥으로 약 86도 열림
+const OPEN_RANGE := 2.2       # 이 거리 안에 누가 있으면 문이 열림
+
+var shop
+var sim
+var rise := Node3D.new()      # 솟고 내려가는 부분: 앞벽, 오른쪽 벽, 간판
+var facade: MeshInstance3D
+var right_short: Node3D
+var right_long: Node3D
+var leaf: Node3D
+var glow := OmniLight3D.new()
+var dust := CPUParticles3D.new()
+var wanted_up := false        # 대표님이 마지막으로 고른 상태 (저장)
+var shown_up := false         # 지금 화면에 보이는 상태
+var tween: Tween
+var hold := 0.0
+var openness := 0.0
+var building: Node3D
+var installed_stage := 0
+var sliding_left: Node3D
+var sliding_right: Node3D
+
+func setup(game) -> void:
+	shop = game
+	sim = game.sim
+	name = "Front"
+	shop.get_node("Store").add_child(self)
+	add_child(rise)
+	for id in ["FrontWall", "ShopSign"]:
+		rise.add_child(_load(id))
+	facade = rise.get_node("FrontWall").find_children("*", "MeshInstance3D", true, false)[0]
+	right_short = _load("RightWall7x7")
+	right_long = _load("RightWall7x11")
+	rise.add_child(right_short)
+	rise.add_child(right_long)
+	add_child(_load("DoorFrame"))
+	leaf = _load("DoorLeaf")
+	add_child(leaf)
+	# 천장이 있다고 보고 앞벽·옆벽·문이 가게 바닥에 그림자를 드리우지 않게 (대표님 2026-12-17)
+	for part in find_children("*", "GeometryInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# 밤 불빛: 문 바로 안쪽의 따뜻한 빛
+	glow.position = DOOR_AT + Vector3(0, 2.6, -1.6)
+	glow.light_color = Color("ffc982")
+	glow.omni_range = 7.0
+	glow.shadow_enabled = false
+	glow.visible = false
+	add_child(glow)
+	# 벽이 솟을 때 바닥에서 이는 먼지·반짝이
+	var puff := StandardMaterial3D.new()
+	puff.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	puff.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	puff.vertex_color_use_as_albedo = true
+	puff.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	var dot := SphereMesh.new()
+	dot.radius = 0.16
+	dot.height = 0.32
+	dot.material = puff
+	dust.mesh = dot
+	dust.emitting = false
+	dust.one_shot = true
+	dust.amount = 70
+	dust.lifetime = 0.9
+	dust.explosiveness = 0.85
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	dust.direction = Vector3.UP
+	dust.spread = 55.0
+	dust.initial_velocity_min = 1.2
+	dust.initial_velocity_max = 3.4
+	dust.gravity = Vector3(0, -3.0, 0)
+	dust.scale_amount_min = 0.5
+	dust.scale_amount_max = 1.3
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1.0, 0.95, 0.82, 0.9))
+	fade.set_color(1, Color(1.0, 0.9, 0.7, 0.0))
+	dust.color_ramp = fade
+	add_child(dust)
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE) == OK: wanted_up = cfg.get_value("front", _wall_key(), false)
+	fit_size(shop.extension_x, shop.extension)
+	_place(wanted_up and not _busy())
+
+func _load(id: String) -> Node3D:
+	var node: Node3D = load(DIR + id + ".glb").instantiate()
+	node.name = id
+	match id:
+		"FrontWall", "ShopSign", "DoorFrame": node.position = DOOR_AT
+		"RightWall7x7", "RightWall7x11": node.position = Vector3(10.916, 0, 10.8)
+		"DoorLeaf": node.position = Vector3(-1.715, 0, 11.006)
+	return node
+
+# 문과 간판은 고정하고 앞벽 오른쪽 끝을 바닥과 함께 늘린다.
+func fit_size(width: float, depth: float) -> void:
+	if not facade: return
+	var target: int = sim.merchant.stage()
+	if target > installed_stage and width >= target * sim.merchant.EXTRA_COLS * shop.CELL:
+		_install_store(target)
+		return
+	if sliding_left:
+		return
+	# 공사 중 사용하는 원본 앞벽의 최대 변형은 2칸, 오른벽은 11칸 길이.
+	facade.set_blend_shape_value(0, width / (2 * shop.CELL))
+	right_short.visible = depth <= 0.0
+	right_long.visible = depth > 0.0
+	right_long.position.x = 10.916 + width
+	right_long.scale.z = (21.6 + depth) / (11 * shop.CELL)
+
+func _install_store(target: int) -> void:
+	if building:
+		for id in ["통유리와간판", "오른벽", "ConvenienceExterior"]:
+			rise.get_node(id).free()
+		building.free()
+	installed_stage = target
+	var mart := target == 2
+	var scene := preload("res://shop3d/models/store/중형마트.glb") if mart else preload("res://shop3d/models/store/확장매장.glb")
+	building = scene.instantiate()
+	add_child(building)
+	if mart:
+		# 주차면 윗면(-0.0905)을 기존 인도 경계석(0) 바로 위에 맞춘다.
+		for id in ["보도와주차장", "전기차충전기"]:
+			building.get_node(id).position.y += 0.1
+	for part in building.find_children("*", "MeshInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shop.indoor_surface(building)   # 편의점 바닥도 해 그림자를 받지 않음 (천장 형광등)
+	for part in rise.get_children(): part.hide()
+	for part in [$DoorFrame, leaf, $"../Floor", $"../LeftWall", $"../BackWall"]:
+		part.hide()
+	var moving := ["정면", "아치차양", "구멍마트"] if mart else ["통유리와간판", "오른벽"]
+	for id in moving:
+		building.get_node(id).reparent(rise, false)
+	if not mart: preload("res://shop3d/cvs_exterior.gd").new().install(rise)
+	sliding_left = building.get_node("왼문")
+	sliding_right = building.get_node("오른문")
+	_move_door()
+
+func _move_door() -> void:
+	var amount := smoothstep(0.0, 1.0, openness)
+	if sliding_left:
+		sliding_left.position.x = -1.62 * amount
+		sliding_right.position.x = 1.62 * amount
+	else:
+extends SceneTree
+
+var prefix := "res://.godot/test_mart_%s_" % Time.get_ticks_usec()
+var shop
+var sim
+var m
+var d
+var cells := [[Vector2i(1,6),1], [Vector2i(0,0),0], [Vector2i(0,2),0]]
+
+func _initialize():
+	run.call_deferred()
+
+func enter():
+	if shop: shop.free()
+	shop = load("res://shop3d/shop.tscn").instantiate()
+	sim = shop.sim
+	sim.layout_path = prefix+"layout.cfg"
+	sim.decor_path = prefix+"decor.cfg"
+	root.add_child(shop)
+	sim.set_process(false)
+	m = sim.merchant
+	d = sim.decor
+
+func check_mart():
+	assert(m.expanded and m.mart and not m.permit and m.remaining == 0)
+	assert(sim.COLS == 9 and sim.first_row == -4 and sim.ROWS == 7)
+	assert(sim.in_room(Vector2i(8,-4)) and not sim.in_room(Vector2i(9,-4)))
+	assert(not sim._path(sim.DOOR,Vector2i(8,-4)).is_empty())
+	assert(shop.front.building.scene_file_path == "res://shop3d/models/store/중형마트.glb")
+	assert(shop.front.rise.has_node("정면") and not shop.front.rise.has_node("ConvenienceExterior"))
+	assert(sim.snapshot() == cells)
+	assert(shop.get_node("Yard/Platform").position.x > 20.0 and shop.post.mailbox.global_position.x > 20.0)
+	var paving = shop.front.building.get_node("보도와주차장")
+	assert(paving.global_position.y - 0.0905 > 0.0)
+	for id in ["실내바닥","외벽"]:
+		var part = shop.front.building.get_node(id)
+		assert(part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		assert(part.get_active_material(0).disable_receive_shadows)
+	shop.layout.reset_selection()
+	assert(shop.layout.grid.filter(func(tile): return tile.visible).size() == 99)
+
+func run():
+	# 기존 편의점 저장에서 시작한다.
+	var cfg := ConfigFile.new()
+	cfg.set_value("merchant","expanded",true)
+	cfg.set_value("calendar","month",3)
+	assert(cfg.save(prefix+"decor.cfg") == OK)
+	cfg.clear()
+	cfg.set_value("shop","cells",cells)
+	cfg.set_value("shop","kinds",["counter","shelf","cvs_shelf"])
+	assert(cfg.save(prefix+"layout.cfg") == OK)
+	enter()
+	sim._tick_calendar(6)
+	assert(m.trading and not m.fixtures_ready() and sim.COLS == 8)
+	d.gems = 149
+	m.open()
+	assert(m.prices.permit.disabled)
+	d.gems = 150
+	m.refresh()
+	assert(m.prices.permit.get_meta("title") == "중형마트 확장권")
+	m.prices.permit.pressed.emit()
+	assert(d.gems == 0 and m.permit and not m.prices.has("permit"))
+	enter()
+	assert(m.permit and not m.mart and d.gems == 0)
+	sim.money = 1299999
+	d.open_research()
+	assert(d.buttons.keys()[0] == "permit" and d.buttons.permit.disabled)
+	assert(d.buttons.permit.get_node("Price/Amount").text == "1,300,000")
+	sim.money = 1300000
+	d.refresh()
+	assert(not d.buttons.permit.disabled)
+	d.buttons.permit.pressed.emit()
+	assert(sim.money == 0 and not m.permit and m.remaining == 4*sim.DAY_LEN)
+	sim._tick_calendar(sim.DAY_LEN)
+	assert(d.save())
+	enter()
+	assert(m.remaining == 3*sim.DAY_LEN and m.works.visible and not m.mart)
+	assert(sim.COLS == 8 and sim.first_row == -2)
+	assert(sim.snapshot() == cells)
+	sim._spawn_customer()
+	var guest = sim.customers.back()
+	guest.pos = Vector2(3,3)
+	shop._process(0.1)
+	var models = sim.furniture.map(func(f): return f.model)
+	models.append_array([shop.clerk, shop.actors[guest.node.get_instance_id()]])
+	var positions = models.map(func(node): return node.global_position)
+	sim._tick_calendar(sim.DAY_LEN)
+	sim._tick_calendar(sim.DAY_LEN)
+	sim._tick_calendar(sim.DAY_LEN-1)
+	d.open_research()
+	assert(d.buttons.permit.text == "공사 중" and not m.mart)
+	sim._tick_calendar(1)
+	assert(not m.works.visible and not d.buttons.has("permit"))
+	await create_timer(2).timeout
+	assert(not shop.front.wanted_up and not shop.front.rise.visible)
+	for i in models.size():
+		assert(models[i].is_visible_in_tree() and models[i].global_position.is_equal_approx(positions[i]))
+	check_mart()
+	enter()
+	check_mart()
+	sim.month = 3
+	assert(not m.eligible())
+	print("MART TEST PASS")
+	quit()
+                                                                                            
+                                                                                            
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 shop3d/delivery.gd | Select-Object -Skip 200; Get-Content shop3d/merchant.gd | Select-Object -Skip 142 -First 21; Get-Content shop3d/investor.gd | Select-Object -Skip 168 -First 23; Get-Content shop3d/post.gd | Select-Object -Skip 97 -First 24; Get-Content tools/preview_mart.gd -Tail 10; rg 'post.position|pile_position|extension_x =' shop3d; Get-Command python; Get-ChildItem .godot -Name | Select-Object -First 10" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1830ms:
+func run() -> void:
+	while not waiting.is_empty():
+		batch = waiting
+		waiting = {}
+		stage = "준비 중"
+		if prep_time > 0.0: await get_tree().create_timer(prep_time).timeout
+		stage = "가게로 오는 중"
+		van.position = Vector3(-38,PARK.y,PARK.z)
+		van.show()
+		driver.position = van.position+SEAT
+		driver.scale = Vector3.ONE*0.8
+		driver.rotation.y = PI/2
+		pose(0)
+		parcel.hide()
+		driver.show()
+		await drive(PARK.x,true)
+		stage = "하차 중"
+		await board(true)
+		while not batch.is_empty():
+			await unload()
+		await go(STEP)
+		await settle()
+		await face(STEP+Vector3.BACK)
+		await board(false)
+		stage = "출발"
+		await drive(40,false)
+		van.hide()
+		driver.hide()
+	stage = ""
+	running = false
+
+func unload() -> void:
+	await go(LOAD)
+	await settle()
+	var load_ids := batch.keys().slice(0,3)
+	var extra := []
+	for i in range(1,load_ids.size()):
+		var box: Node3D = parcel.duplicate()
+		box.position = Vector3.UP*i*stocker.HEIGHT
+		box.show()
+		extra.append(box)
+	for box in extra: parcel.add_child(box)
+	await pickup()
+	stage = "매장으로 이동 중"
+	await go(CORNER)
+	await go(CURB)
+	await go(Vector3(2.55,0,16.51))
+	var spot: Vector3 = stocker.pile_position()
+	await go(spot+Vector3.BACK*1.18)
+	await settle()
+	await face(spot)
+	var start := parcel.global_position
+	await animate(0.35,func(t):
+		parcel.global_position = start.lerp(spot-parcel.global_basis*stocker.CENTER,smoothstep(0,1,t))
+		pose(0.65*t)
+	)
+	parcel.hide()
+	parcel.position = Vector3.ZERO
+	carrying = false
+	for box in extra:
+		parcel.remove_child(box)
+		box.free()
+	for id in load_ids:
+		batch.erase(id)
+		sim.pending[id].box_cell = sim.DOOR
+		stocker.add_box(id)
+	sim._save_stock()
+	sim._refresh_ui()
+	stage = "배송 완료 · 복귀 중"
+	await go(Vector3(2.55,0,16.51))
+	await go(CURB)
+	await go(CORNER)
+func pose(dt: float) -> void:
+	_pose_mark(dt)
+	# 3??珥덉뿉 ??????ъ쓽 諛섏씠 吏?섎㈃ ?좊궓 (??쒕떂)
+	var half: float = sim.DAY_LEN*0.5
+	# 2???ъ옄?먯쓽 ?몃떒??媛숈? 二쇱감 ?먮━瑜?鍮꾩슫 ??吏꾩엯?쒕떎.
+	var delay: float = sim.investor.march_delay() if sim.month == 3 else 0.0
+	var arriving: bool = sim.month==3 and sim.day_t>=delay and sim.day_t<half
+	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4
+	var t: float = sim.day_t-delay if arriving else sim.day_t-half
+	if arriving and (t < dt or (dt == 0 and t == 0)): ShopAudio.play("sport_in")
+	if leaving and t >= 2.4 and t-dt < 2.4: ShopAudio.play("sport_out")
+	if not arriving and panel.visible: panel.hide()
+	car.visible = arriving or leaving
+	trading = arriving and t>=5.4
+	if not car.visible:
+		eagle.hide()
+		return
+	var stage := minf(t,5.4) if arriving else 5.4-t
+	var travel := pow(1.0-minf(stage/3.0,1.0),2)
+	car.position = PARK + Vector3.RIGHT * travel * (-49 if arriving else 43)
+	# 諛곗넚李④? ?뺤감?섎뒗 援ш컙? 諛붽묑 李⑥꽑?쇰줈 ?듦낵?쒕떎.
+func tick(dt: float) -> void:
+	var elapsed := age()
+	leaving = elapsed >= depart_at
+	waiting = elapsed >= READY_AT and not leaving
+	if not waiting: panel.hide()
+	car.visible = visit >= 0 and elapsed < depart_at + READY_AT
+	if not car.visible:
+		aide.hide()
+		boss.hide()
+		mark.hide()
+		return
+	var t := READY_AT - (elapsed-depart_at) if leaving else minf(elapsed,READY_AT)
+	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+	car.position = PARK + Vector3.RIGHT * (-travel if leaving else travel)
+	for wheel in wheels:
+		wheel.rotation.z = (travel if leaving else -travel) / wheel.position.y
+	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+	# ?ъ옄?먭? ?대━硫?鍮꾩꽌媛 ?룸Ц???ル뒗??(??쒕떂 2026-12-17)
+	rear_door.rotation.y = -1.22 * (smoothstep(9.8, 10.54, t) - smoothstep(11.75, 12.3, t))
+	_pose_aide(t, dt)
+	_pose_boss(t, dt)
+	_pose_mark(dt)
+
+		"coming", "going":
+			var arriving := stage == "coming"
+			var t := minf(stage_t / DRIVE_TIME, 1.0)
+			_drive(1.0 - t if arriving else t, arriving, dt)
+			if t >= 1.0:
+				stage_t = 0.0
+				stage = "walk" if arriving else ""
+				if not arriving:
+					truck.hide()
+					gull.hide()
+		"walk", "step_out":
+			var returning := stage == "step_out"
+			var t := minf(stage_t, WALK_TIME)
+			_walk_to_box(WALK_TIME - t if returning else t, returning, dt)
+			if t >= WALK_TIME:
+				stage_t = 0.0
+				stage = "going" if returning else "drop"
+		"drop":
+			gull_walk.advance(0, dt)
+			var k := clampf(stage_t / DROP_TIME, 0.0, 1.0)
+			# 媛諛⑹뿉??爰쇰궡 ?ъ엯援???뿉 留욎떠 ?뺥엺 ??諛???ｋ뒗??
+			var lift := smoothstep(0.0, 0.51, k)
+			var push := smoothstep(0.51, 0.84, k)
+			var reach := lift - smoothstep(0.81, 1.0, k)
+	cfg.load(shop.sim.decor_path)
+	cfg.set_value("merchant", "expanded", true)
+	cfg.set_value("merchant", "mart", true)
+	if cfg.save(shop.sim.decor_path) != OK:
+		push_error("以묓삎留덊듃 誘몃━蹂닿린 ????ㅽ뙣")
+		quit(1)
+		return
+	root.add_child(shop)
+	shop.front.wanted_up = false
+	shop.front._place(false)
+shop3d\delivery.gd:	var spot: Vector3 = stocker.pile_position()
+shop3d\merchant.gd:	shop.extension_x = width
+shop3d\shop.gd:	post.position.x = offset
+shop3d\stocker.gd:func pile_position(index := -1) -> Vector3:
+shop3d\stocker.gd:			boxes[key].position = pile_position(i)
+shop3d\stocker.gd:			var dest: Vector3 = pile_position() if cell==sim.DOOR else shop.cell_position(cell)+Vector3.RIGHT*0.81
+Get-Command : 'python' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다
+음 다시 시도하십시오.
+위치 줄:2 문자:372
++ ... ition|pile_position|extension_x =' shop3d; Get-Command python; Get-Ch ...
++                                                ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+arms
+audio_test
+bin
+boxweb
+capgame
+colorcheck
+cvscheck
+editor
+engine
+exported
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import json,struct,glob
+f=open(glob.glob(\"shop3d/models/store/*마트.glb\")[0],\"rb\")
+f.seek(12);j=json.loads(f.read(struct.unpack(\"<I\",f.read(8)[:4])[0]))
+for n in j['nodes']:
+ print(n['name'],n.get('translation'),end=' ')
+ if 'mesh' in n:
+  for p in j['meshes'][n['mesh']]['primitives']:
+   a=j['accessors'][p['attributes']['POSITION']]
+   print(p['material'],[round(x,2) for x in a['min']+a['max']],end=' ')
+ print()
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -X utf8 -
+rg -A4 'func pile_position|func drive|func _walk_to_box|func setup' shop3d/delivery.gd shop3d/post.gd shop3d/stocker.gd shop3d/investor.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 295ms:
+계산대본체 None 0 [-1.4, 0, -0.81, 1.4, 2.18, 0.63] 1 [-1.47, 0.14, -0.87, 1.47, 1.44, 1.0] 2 [-1.5, 0.24, -0.91, 1.5, 2.48, 1.01] 3 [0.14, 1.69, -0.29, 1.33, 2.44, 0.35] 4 [0.29, 1.66, 0.36, 0.34, 1.71, 0.5] 
+계산매대_1_1 [-0.3400000035762787, 0.3199999928474426, 0.7900000214576721] 
+계산매대_1_2 [0, 0.3199999928474426, 0.7900000214576721] 
+계산매대_1_3 [0.3400000035762787, 0.3199999928474426, 0.7900000214576721] 
+계산매대_2_1 [-0.3400000035762787, 0.6899999976158142, 0.7900000214576721] 
+계산매대_2_2 [0, 0.6899999976158142, 0.7900000214576721] 
+계산매대_2_3 [0.3400000035762787, 0.6899999976158142, 0.7900000214576721] 
+계산매대_3_1 [-0.3400000035762787, 1.059999942779541, 0.7900000214576721] 
+계산매대_3_2 [0, 1.059999942779541, 0.7900000214576721] 
+계산매대_3_3 [0.3400000035762787, 1.059999942779541, 0.7900000214576721] 
+shop3d/investor.gd:func setup(shop) -> void:
+shop3d/investor.gd-	sim = shop.sim
+shop3d/investor.gd-	camera = shop.camera
+shop3d/investor.gd-	panel.theme = sim.decor.modal.theme
+shop3d/investor.gd-	panel.color = sim.Storefront.DIM
+--
+shop3d/stocker.gd:func setup(source) -> void:
+shop3d/stocker.gd-	delivery = source
+shop3d/stocker.gd-	shop = source.shop
+shop3d/stocker.gd-	sim = source.sim
+shop3d/stocker.gd-
+--
+shop3d/stocker.gd:func pile_position(index := -1) -> Vector3:
+shop3d/stocker.gd-	if index<0:
+shop3d/stocker.gd-		index = 0
+shop3d/stocker.gd-		for key in boxes:
+shop3d/stocker.gd-			if sim.pending[key].box_cell==sim.DOOR and not held(key): index += 1
+--
+shop3d/delivery.gd:func setup(game) -> void:
+shop3d/delivery.gd-	shop = game
+shop3d/delivery.gd-	sim = shop.sim
+shop3d/delivery.gd-	driver = shop.courier
+shop3d/delivery.gd-	driver.hide()
+--
+shop3d/delivery.gd:func drive(x: float, arriving: bool) -> void:
+shop3d/delivery.gd-	driving = true
+shop3d/delivery.gd-	ShopAudio.play("truck_in" if arriving else "truck_out")
+shop3d/delivery.gd-	var start := van.position.x
+shop3d/delivery.gd-	await animate(4.5 if arriving else 3.1,func(t):
+--
+shop3d/post.gd:func setup(game) -> void:
+shop3d/post.gd-	shop = game
+shop3d/post.gd-	sim = game.sim
+shop3d/post.gd-	name = "Post"
+shop3d/post.gd-	shop.add_child(self)
+--
+shop3d/post.gd:func _walk_to_box(t: float, returning: bool, dt: float) -> void:
+shop3d/post.gd-	# 같은 경로를 반대로 따라가 승차한다.
+shop3d/post.gd-	door.rotation.y = -1.48 * (smoothstep(0, 0.45, t) - smoothstep(1.0, 1.43, t))
+shop3d/post.gd-	var hop := smoothstep(0.39, 1.08, t)
+shop3d/post.gd-	var walk := smoothstep(1.08, WALK_TIME, t)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import json,struct,glob
+f=open(\"shop3d/models/store/중형마트.glb\",\"rb\")
+f.seek(12);j=json.loads(f.read(struct.unpack(\"<I\",f.read(8)[:4])[0]))
+f.read(8);data=f.read()
+for n in j['nodes']:
+ if 'mesh' not in n:continue
+ ps=j['meshes'][n['mesh']]['primitives']
+ print(n['name'],len(ps),n.get('translation'))
+ if n['name'] in ('보도와주차장','정면','전기차충전기'):
+  for p in ps:
+   a=j['accessors'][p['attributes']['POSITION']]
+   print(j['materials'][p['material']]['name'],[round(x,2) for x in a['min']+a['max']])
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -X utf8 -; Get-Content shop3d/post.gd | Select-Object -Skip 167 -First 4; Get-Content shop3d/delivery.gd | Select-Object -Skip 131 -First 8; rg 'return Vector3|PILE' shop3d/stocker.gd; rg 'offset :=|offset =' shop3d/shop.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 343ms:
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+OSError: [Errno 22] Invalid argument: 'shop3d/models/store/????.glb'
+	if t < 1.08:
+		_pose_driver(dt, 1.0 - hop)
+	else:
+		gull_walk.advance(minf(before.distance_to(gull.position), dt * 5.5), dt)
+		var u: float = 1.0-(1.0-t)**2 if arriving else t*t
+		van.position.x = lerpf(start,x,u)
+		if not arriving and sim.merchant.car.visible:
+			van.position.z = PARK.z+4.1*smoothstep(start,1.0,van.position.x)
+		driver.position = van.position+SEAT
+		for wheel in wheels: wheel.rotation.z = -(van.position.x-start)/0.60
+	)
+	driving = false
+	return Vector3(side*(2.24+1.34*(index/4)),HEIGHT*(index%4),11.38)
+	var offset := width + (CELL if width > sim.merchant.EXTRA_COLS * CELL else 0.0)
+		icon.pivot_offset = icon.size * 0.5
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.Encoding]::UTF8; @'"'
+import json,struct,glob
+f=open(\"shop3d/models/store/중형마트.glb\",\"rb\")
+f.seek(12);j=json.loads(f.read(struct.unpack(\"<I\",f.read(8)[:4])[0]))
+f.read(8);data=f.read()
+for n in j['nodes']:
+ if 'mesh' not in n:continue
+ ps=j['meshes'][n['mesh']]['primitives']
+ print(n['name'],len(ps),n.get('translation'))
+ if n['name'] in ('보도와주차장','정면','전기차충전기'):
+  for p in ps:
+   a=j['accessors'][p['attributes']['POSITION']]
+   print(j['materials'][p['material']]['name'],[round(x,2) for x in a['min']+a['max']])
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -X utf8 -; Get-Content -Encoding utf8 shop3d/post.gd | Select-Object -Skip 165 -First 6" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 305ms:
+실내바닥 3 [0, 0, 10.800000190734863]
+외벽 8 [0, 0, 10.800000190734863]
+정면 12 [0, 0, 10.800000190734863]
+FFE7BC [-11.58, 0, 0, 17.75, 7.57, 1.63]
+CC4536 [-11.58, 1.48, -0.1, 17.75, 7.74, 1.86]
+FFBD41 [-11.58, 5.45, -0.09, 17.75, 5.63, 0.85]
+E35A43 [-11.58, 6.61, -0.12, 17.75, 6.81, 0.88]
+734832 [-11.58, 0, -0.06, 17.75, 0.18, 0.82]
+AD5944 [-11.57, 0.18, 0.75, 16.26, 1.33, 0.81]
+BF694D [-11.07, 0.18, 0.75, 17.74, 1.33, 0.81]
+B36148 [-11.57, 0.18, 0.75, 17.74, 1.33, 0.81]
+A4DFDD [-9.6, 0, 0.35, 14.8, 4.74, 0.43]
+535960 [-9.68, 0, 0.12, 14.88, 4.78, 0.73]
+34343C [-0.34, 4.01, 0.7, 0.34, 4.15, 0.88]
+ADB5B5 [-3.95, -0.07, -0.01, 3.95, -0.0, 0.85]
+왼문 3 [0, 0, 10.800000190734863]
+오른문 3 [0, 0, 10.800000190734863]
+아치차양 5 [0, 0, 10.800000190734863]
+구멍마트 10 [0, 0, 10.800000190734863]
+보도와주차장 6 [0, 0, 10.800000190734863]
+C1B8AC [-19.97, -0.41, -34.63, 32.31, 0.22, 12.68]
+DED4C5 [-19.97, -0.22, 0.64, 32.31, -0.01, 12.53]
+747477 [7.03, -0.15, 3.63, 29.79, -0.09, 12.63]
+FFF9EC [6.88, -0.09, 5.4, 29.9, -0.05, 12.53]
+FFBD41 [12.77, 0.21, 4.59, 28.47, 0.23, 4.99]
+4CAB72 [7.29, -0.09, 3.66, 11.65, -0.08, 12.6]
+전기차충전기 4 [0, 0, 10.800000190734863]
+535960 [8.56, -0.09, 3.89, 10.5, 2.69, 5.14]
+52AC58 [8.74, 0.11, 4.08, 10.2, 3.03, 5.08]
+FFF9EC [8.7, 0.45, 4.04, 10.24, 3.24, 4.99]
+34343C [8.93, 0.39, 4.77, 10.83, 2.94, 5.04]
+쇼핑카트 4 [0, 0, 10.800000190734863]
+청과진열대 12 [0, 0, 10.800000190734863]
+매장소품 10 [0, 0, 10.800000190734863]
+	gull.position = (PARK + SEAT).lerp(CURB, hop).lerp(STAND, walk)
+	gull.position.y += 0.16 * sin(PI * hop)
+	var heading := atan2(STAND.x - CURB.x, STAND.z - CURB.z)
+	var facing := heading - PI if returning else heading
+	gull.rotation.y = lerp_angle(PI / 2, facing, smoothstep(0.14, 1.1, t))
+	gull.rotation.y = lerp_angle(gull.rotation.y, PI, smoothstep(1.94, WALK_TIME, t))
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.Encoding]::UTF8; @'"'
+import json,struct,glob
+f=open(\"shop3d/models/store/중형마트.glb\",\"rb\")
+f.seek(12);j=json.loads(f.read(struct.unpack(\"<I\",f.read(8)[:4])[0]))
+f.read(8);data=f.read()
+for n in j['nodes']:
+ if 'mesh' not in n:continue
+ ps=j['meshes'][n['mesh']]['primitives']
+ if n['name']=='보도와주차장':
+  a=j['accessors'][ps[3]['attributes']['POSITION']];b=j['bufferViews'][a['bufferView']]
+  print(sorted(set(round(struct.unpack_from('f',data,b['byteOffset']+a.get('byteOffset',0)+i*b.get('byteStride',12))[0],2) for i in range(a['count'])) )[:100])
+ if n['name'] in ('매장소품','쇼핑카트','청과진열대','아치차양'):
+  for p in ps:
+   a=j['accessors'][p['attributes']['POSITION']]
+   print(n['name'],[round(x,2) for x in a['min']+a['max']])
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -X utf8 -; rg 'car =|truck =|scale|add_child\\(car|add_child\\(truck|\\.glb' shop3d/investor.gd shop3d/merchant.gd shop3d/post.gd; Get-Content shop3d/merchant.gd | Select-Object -Skip 163 -First 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 325ms:
+아치차양 [-12.43, 3.14, 1.4, 4.66, 6.12, 10.98]
+아치차양 [-12.22, 3.31, 5.59, 4.34, 5.9, 11.02]
+아치차양 [-12.43, 3.38, 1.36, 4.66, 6.17, 11.02]
+아치차양 [-12.18, 0, 1.51, 4.41, 4.65, 10.86]
+아치차양 [-12.26, 0, 1.43, 4.5, 0.42, 10.94]
+[6.88, 7.17, 7.31, 7.6, 8.34, 8.49, 9.24, 9.42, 9.69, 10.33, 10.47, 11.34, 11.63, 11.77, 12.06, 15.8, 16.09, 16.23, 16.52, 20.26, 20.55, 20.69, 20.98, 24.72, 25.01, 25.15, 25.44, 29.18, 29.47, 29.61, 29.9]
+쇼핑카트 [-11.76, 0.02, 3.46, -6.86, 0.36, 10.38]
+쇼핑카트 [-11.73, 0.34, 3.47, -6.89, 1.87, 10.57]
+쇼핑카트 [-11.71, 1.8, 5.25, -6.91, 1.92, 10.57]
+쇼핑카트 [-11.65, 0.85, 3.54, -6.97, 0.9, 10.3]
+청과진열대 [5.79, 0.02, 1.0, 14.69, 1.36, 2.72]
+청과진열대 [5.77, 1.02, 0.99, 14.72, 2.18, 3.33]
+청과진열대 [5.82, 0.09, 2.7, 14.67, 0.92, 2.91]
+청과진열대 [5.84, 1.35, 1.23, 11.29, 2.35, 3.19]
+청과진열대 [5.84, 1.31, 1.23, 11.29, 2.35, 3.19]
+청과진열대 [6.18, 1.16, 3.31, 14.3, 1.38, 3.34]
+청과진열대 [6.96, 1.31, 1.23, 12.41, 2.31, 3.19]
+청과진열대 [6.96, 1.32, 1.23, 12.41, 2.34, 3.19]
+청과진열대 [8.07, 1.34, 1.23, 13.53, 2.3, 3.19]
+청과진열대 [8.07, 1.32, 1.23, 13.53, 2.35, 3.19]
+청과진열대 [9.19, 1.31, 1.23, 14.65, 2.32, 3.19]
+청과진열대 [9.19, 1.23, 1.23, 14.65, 2.39, 3.19]
+매장소품 [-5.18, 0.01, -3.26, 18.85, 3.22, 2.49]
+매장소품 [-3.67, 0.51, 1.62, 3.67, 1.24, 2.54]
+매장소품 [-3.66, 0.02, -18.01, 18.37, 4.63, 9.96]
+매장소품 [-5.03, 0.01, -18.25, 18.79, 4.67, 9.91]
+매장소품 [-5.23, 1.51, -9.5, 18.85, 4.78, 1.72]
+매장소품 [-4.93, 0, -18.53, 18.85, 2.85, 2.04]
+매장소품 [16.2, -0.01, 1.23, 18.8, 1.63, 2.78]
+매장소품 [16.3, 1.6, 1.32, 18.7, 1.68, 2.68]
+매장소품 [18.77, -0.01, -2.62, 20.0, 2.85, 2.5]
+매장소품 [19.14, 0.95, 2.48, 19.86, 1.25, 2.54]
+shop3d/post.gd:	mailbox = load(DIR + "Mailbox.glb").instantiate()
+shop3d/post.gd:	truck = load(DIR + "MailTruck.glb").instantiate()
+shop3d/post.gd:	add_child(truck)
+shop3d/post.gd:	gull = load(DIR + "Seagull.glb").instantiate()
+shop3d/post.gd:	letter = load(DIR + "Letter.glb").instantiate()
+shop3d/post.gd:		mark.scale = Vector3.ONE * (1.0 + 0.08 * sin(bob * 8.0))
+shop3d/post.gd:			letter.scale = Vector3.ONE.lerp(Vector3(0.57, 1, 0.46), lift)
+shop3d/post.gd:	gull.scale = Vector3.ONE * lerpf(1.0, 0.86, seated)
+shop3d/merchant.gd:	car = shop.model("scarlet_gt",self)
+shop3d/merchant.gd:	var i := steps.find(Engine.time_scale)
+shop3d/merchant.gd:	Engine.time_scale = steps[(i+1) % steps.size()]
+shop3d/merchant.gd:	speed.text = ("%.1f×" % Engine.time_scale).replace(".0×","×")
+shop3d/merchant.gd:	if speed: Engine.time_scale = 1.0
+shop3d/merchant.gd:	eagle.scale = Vector3.ONE*lerpf(.44,1.16,hop)
+shop3d/merchant.gd:	mark.position = eagle.position + Vector3.UP*(mark_height*eagle.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+shop3d/merchant.gd:	mark.scale = Vector3.ONE*(1.0 + 0.08*sin(mark_bob*8.0))
+shop3d/merchant.gd:	panel.add_child(card)
+shop3d/merchant.gd:	create_tween().set_ignore_time_scale(true).set_trans(Tween.TRANS_SINE).tween_method(resize,float(stage()-1),float(stage()),1.65)
+shop3d/merchant.gd:		part.scale.z = 1.0+depth/21.6
+shop3d/merchant.gd:	floor_node.scale.x = 1.0+width/21.6
+shop3d/merchant.gd:	back.scale.x = 1.0+width/21.6
+shop3d/investor.gd:	card.scale = Vector2.ONE*0.62
+shop3d/investor.gd:	card.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(card,"scale",Vector2.ONE,0.22)
+shop3d/investor.gd:	car = shop.model("luxury_sedan", self)
+shop3d/investor.gd:	owl.scale = Vector3.ONE * lerpf(0.45, 1.0, progress)
+shop3d/investor.gd:	mark.position = boss.position + Vector3.UP*(mark_height*boss.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+shop3d/investor.gd:	mark.scale = Vector3.ONE*(1.0 + 0.08*sin(mark_bob*8.0))
+	if arriving and stage<3:
+		var turn := smoothstep(3.8 if shop.delivery.running else -12.0,PARK.x,car.position.x)
+		car.position.z += 4.0*(1.0-turn)
+		car.rotation.y = .30*sin(PI*turn)
+	else:
+		car.rotation.y = 0
+	for part in car.get_children():
+		if part.name.begins_with("Wheel"): part.rotation.z = -car.position.x/.737
+	car.get_node("Door").rotation.y = -1.08*(smoothstep(3,3.55,stage)-smoothstep(4.1,4.74,stage))
+	eagle.visible = stage>3.39
+	if not eagle.visible: return
+	var before := eagle.position
+
+codex
+모델에서 주차선과 충전기 위치를 확인했습니다. 일반 주차칸이 네 개라 차량별로 한 칸씩 지정하고, 충전기 앞 칸은 비워 두겠습니다. 실내 소품과 외부 포스터가 한 모델에 묶여 있어 앞벽 바깥 부분만 골라 제거하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 shop3d/investor.gd | Select-Object -Skip 196 -First 45; rg 'mart|아치차양|매장소품|구멍마트' shop3d/front.gd; rg 'func model' -A9 shop3d/shop.gd; rg 'WALK_TIME|DRIVE_TIME' shop3d/post.gd; Get-Content -Encoding utf8 shop3d/investor.gd -Head 20; rg 'CELL :=|EXTRA_COLS' shop3d/shop.gd shop3d/merchant.gd; Get-Content tools/preview_owls.gd -Tail 28" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 328ms:
+func _pose_aide(t: float, dt: float) -> void:
+	aide.visible = t >= 3.79
+	if not aide.visible: return
+	var before := aide.position
+	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+	if t < 5.14:
+		aide.rotation.y = (PI if leaving else -PI) * 0.5 * smoothstep(4.6, 5.14, t)
+	elif t < 9.45:
+		var length := route.get_baked_length()
+		var d := length * inverse_lerp(5.14, 9.45, t)
+		aide.position = PARK + route.sample_baked(d)
+		var dir := route.sample_baked(minf(length, d + 0.3)) - route.sample_baked(maxf(0, d - 0.3))
+		if leaving:
+			dir = -dir
+		aide.rotation.y = lerp_angle(atan2(dir.x, dir.z), 0, smoothstep(9.1, 9.45, t))
+	else:
+		# 문이 뒤쪽 경첩을 중심으로 열리는 동안 한 발 물러서 통로를 비운다.
+		var pull := smoothstep(9.8, 10.54, t)
+		var follow := smoothstep(12.25, 13.12, t)
+		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+		aide.rotation.y = 1.45 * pull + 1.46 * smoothstep(12.0, 12.45, t)
+		aide.rotation.y = lerp_angle(aide.rotation.y, 0.24, smoothstep(12.85, 13.45, t))
+	if leaving and t > 12.25:
+		aide.rotation.y = lerp_angle(1.45,0.24,smoothstep(12.9,13.45,t))
+	var walk: Walk = aide.get_node("Walk")
+	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t) + smoothstep(11.5, 11.75, t) - smoothstep(12.1, 12.4, t)
+	if reach > 0:
+		for arm in walk.arms:
+			if arm.position.x > 0:
+				arm.rotation.x = -2.05 * reach
+
+func _pose_boss(t: float, dt: float) -> void:
+	boss.visible = t >= 10.64
+	if not boss.visible: return
+	var before := boss.position
+	_exit_seat(boss, Vector3(1.02, 0.65, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
+	boss.position = boss.position.lerp(STAND, smoothstep(11.72, BOSS_ARRIVAL, t))
+	boss.rotation.y = PI - 0.25 * smoothstep(11.5, 11.85, t)
+	boss.rotation.y = lerp_angle(boss.rotation.y, -0.22, smoothstep(12.66, 13.36, t))
+	if leaving:
+		boss.rotation.y = lerp_angle(0.24,-0.22,smoothstep(12.8,13.45,t))
+	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
+
+func _pose_mark(dt: float) -> void:
+	var mart := target == 2
+	var scene := preload("res://shop3d/models/store/중형마트.glb") if mart else preload("res://shop3d/models/store/확장매장.glb")
+	if mart:
+	var moving := ["정면", "아치차양", "구멍마트"] if mart else ["통유리와간판", "오른벽"]
+	if not mart: preload("res://shop3d/cvs_exterior.gd").new().install(rise)
+	return "mart_up" if sim.merchant.mart else "up"
+func model(guest_id: String, parent: Node = self) -> Node3D:
+	var id := Variants.model_id(guest_id)
+	if not cache.has(id):
+		cache[id] = load("res://shop3d/models/" + id + ".glb")
+	var instance: Node3D = cache[id].instantiate()
+	Variants.dress(instance, guest_id)
+	parent.add_child(instance)
+	if instance.has_node("Tail"):
+		preload("res://shop3d/tail_motion.gd").new().attach(instance, id)
+	return instance
+const DRIVE_TIME := 3.3
+const WALK_TIME := 2.35 # 문 열기부터 우편함 앞에 서기까지
+			var t := minf(stage_t / DRIVE_TIME, 1.0)
+			var t := minf(stage_t, WALK_TIME)
+			_walk_to_box(WALK_TIME - t if returning else t, returning, dt)
+			if t >= WALK_TIME:
+	var walk := smoothstep(1.08, WALK_TIME, t)
+	gull.rotation.y = lerp_angle(gull.rotation.y, PI, smoothstep(1.94, WALK_TIME, t))
+extends Node3D
+
+const Walk := preload("res://shop3d/walk.gd")
+const PARK := Vector3(7.8, 0, 19.22)
+const STAND := Vector3(8.75, 0, 13.75)
+const BESIDE := STAND + Vector3(-2.5, 0, 0.25)
+const DRIVER_OUT := Vector3(0.36, 0, 3.04)
+const HANDLE := Vector3(-0.12, 0, -2.34)
+const ASIDE := Vector3(-1.13, 0, -3.66)
+const REAR_OUT := Vector3(0.45, 0, -3.5)
+const BOSS_ARRIVAL := 12.94
+
+var car: Node3D
+var aide: Node3D
+var boss: Node3D
+var driver_door: Node3D
+var rear_door: Node3D
+var wheels: Array[Node3D] = []
+var route := Curve3D.new()
+var sim
+shop3d/merchant.gd:const EXTRA_COLS := 1      # 뒤로 2줄 + 오른쪽 1칸 → 8×9
+shop3d/merchant.gd:	if expanded or remaining > 0: shop.move_right_yard((stage() + int(remaining > 0)) * EXTRA_COLS * shop.CELL)
+shop3d/merchant.gd:	game.COLS = 7 + stage() * EXTRA_COLS
+shop3d/merchant.gd:	shop.move_right_yard((stage() + 1) * EXTRA_COLS * shop.CELL)
+shop3d/merchant.gd:	var width: float = amount*EXTRA_COLS*shop.CELL
+shop3d/merchant.gd:	var width := EXTRA_COLS * cell
+shop3d/merchant.gd:	for i in range(3, shop.GRID + (stage()+1)*EXTRA_COLS):
+shop3d/shop.gd:const CELL := 21.6 / GRID
+shop3d/shop.gd:	var offset := width + (CELL if width > sim.merchant.EXTRA_COLS * CELL else 0.0)
+shop3d/shop.gd:	return site_width * sim.merchant.EXTRA_ROWS / sim.merchant.EXTRA_COLS
+	shop.orbit_distance = 17.0
+	shop.orbit_yaw = -36.0
+	shop.orbit_pitch = 49.0
+	shop.free_pan = Vector3(7.8, 0, 18.0)
+	shop.frame_shop()
+	await create_timer(0.6).timeout
+	var sim = shop.sim
+	var scene = sim.investor
+	sim.year = 1
+	sim.month = 1
+	sim.day_t = 0
+	sim.records._fresh_month()
+	sim.records.cur.sales = 15000
+	for i in 11:
+		sim.records.months.append({"sales":10000})
+	scene.checked = scene.month_id()
+	scene.visit = scene.checked
+	scene.depart_at = scene.READY_AT + sim.DAY_LEN
+	sim._refresh_hud()
+	while not scene.waiting: await process_frame
+	await create_timer(1).timeout
+	if scene.waiting and not scene.panel.visible: scene.open()
+	await create_timer(6).timeout
+	if scene.panel.visible:
+		scene.panel.find_child("Double",true,false).pressed.emit()
+	while scene.car.visible: await process_frame
+	print("OWL PREVIEW COMPLETE")
+	if DisplayServer.get_name()=="headless": quit()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/delivery.gd -First 60; rg 'READY_AT|march_delay' shop3d/investor.gd; rg 'renderer|driver' project.godot; Get-Content -Encoding utf8 shop3d/post.gd | Select-Object -Skip 50 -First 14; rg 'func _place' -A10 shop3d/front.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 319ms:
+extends Node3D
+
+const PARK := Vector3(-1.75,0.18,19.1)
+const SEAT := Vector3(1.72,0.59,0)
+const STEP := Vector3(0,0,21.69)
+const LOAD := Vector3(-3,0,21.69)
+const CORNER := Vector3(2.55,0,21.69)
+const CURB := Vector3(2.55,0,17.4)
+var shop
+var sim
+var driver: Node3D
+var parcel: Node3D
+var walk
+var van := Node3D.new()
+var door := Node3D.new()
+var shutter := Node3D.new()
+var wheels: Array[Node3D] = []
+var blinkers: Array[Node3D] = []
+var shoulders: Array[Node3D] = []
+var waiting := {}
+var batch := {}
+var stocker := preload("res://shop3d/stocker.gd").new()
+var running := false
+var busy: bool:
+	get: return running or not stocker.boxes.is_empty() or stocker.active()
+var driving := false
+var stage := ""
+var carrying := false
+var clock := 0.0
+
+func setup(game) -> void:
+	shop = game
+	sim = shop.sim
+	driver = shop.courier
+	driver.hide()
+	walk = driver.get_node("Walk")
+	parcel = walk.torso.get_node("Parcel")
+	for side in [-1,1]:
+		var pivot := Node3D.new()
+		walk.torso.add_child(pivot)
+		pivot.position = Vector3(side*0.49,0.44,0.065)
+		walk.torso.get_node("CarryL" if side<0 else "CarryR").reparent(pivot,true)
+		shoulders.append(pivot)
+	add_child(van)
+	van.hide()
+	build_van()
+	shop.weather_fx.lighting.add_headlights(van,["fff7dc"],["fd3029"])
+	shop.weather_fx.track_car(van, shop.weather_fx.lighting._aabb_of(van).size.z*0.36)
+	add_child(stocker)
+	stocker.setup(self)
+
+func block(p: Node, at: Vector3, size: Vector3, color: String) -> void:
+	shop.block(p,at,size,color)
+
+func build_van() -> void:
+	var red := "dc5034"
+	var cream := "fff0c8"
+	var ink := "313340"
+	shop.model("delivery_van",van)
+	var glass := MeshInstance3D.new()
+const READY_AT := 13.45
+		depart_at = READY_AT + sim.DAY_LEN
+func march_delay() -> float:
+	return maxf(0, depart_at + READY_AT - sim.DAY_LEN)
+	waiting = elapsed >= READY_AT and not leaving
+	car.visible = visit >= 0 and elapsed < depart_at + READY_AT
+	var t := READY_AT - (elapsed-depart_at) if leaving else minf(elapsed,READY_AT)
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+	mark.visible = false
+	add_child(mark)
+	truck = load(DIR + "MailTruck.glb").instantiate()
+	truck.hide()
+	add_child(truck)
+	shop.weather_fx.track_car(truck, shop.weather_fx.lighting._aabb_of(truck).size.z*0.36)
+	door = truck.get_node("Door")
+	for part in truck.get_children():
+		if part.name.begins_with("Wheel"):
+			wheels.append(part)
+	gull = load(DIR + "Seagull.glb").instantiate()
+	gull.visible = false
+	add_child(gull)
+	gull_walk = preload("res://shop3d/walk.gd").new()
+func _place(up: bool) -> void:
+	shown_up = up
+	rise.visible = up
+	rise.position.y = 0.0 if up else DOWN_Y
+
+func _animate(up: bool) -> void:
+	shown_up = up
+	if tween: tween.kill()
+	tween = create_tween()
+	if up:
+		rise.visible = true
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'road|Road|도로|차도' shop3d/shop.gd shop3d/street.gd; Get-Content -Encoding utf8 shop3d/investor.gd | Select-Object -Skip 52 -First 10; rg -n 'func _aabb_of' -A14 shop3d/lighting.gd; Get-Content -Encoding utf8 shop3d/delivery.gd | Select-Object -Skip 178 -First 15" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 316ms:
+rg: shop3d/street.gd: 지정된 파일을 찾을 수 없습니다. (os error 2)
+shop3d/shop.gd:347:	# 멀리 빠져도 인도·도로가 끊기지 않게 마당 바닥(잔디·인도·도로 한 덩어리)을 양옆으로 이어 붙인다 (대표님 2026-12-17)
+
+func march_delay() -> float:
+	if visit != month_id()-1: return 0.0
+	return maxf(0, depart_at + READY_AT - sim.DAY_LEN)
+
+func age() -> float:
+	return (month_id()-visit)*sim.DAY_LEN + sim.day_t
+
+func hit(point: Vector2) -> bool:
+	if not waiting or sim.edit_mode: return false
+68:func _aabb_of(root: Node3D) -> AABB:
+69-	var box := AABB()
+70-	var first := true
+71-	var inv := root.global_transform.affine_inverse()
+72-	for mi in root.find_children("*","MeshInstance3D",true,false):
+73-		var b: AABB = (inv*(mi as MeshInstance3D).global_transform)*(mi as MeshInstance3D).get_aabb()
+74-		box = b if first else box.merge(b)
+75-		first = false
+76-	return box
+77-
+78-# 모델 안의 실제 램프 면(재질 이름)을 찾아서 그 자리를 밤에 빛나게 하고, 그 자리에서 앞으로 빛을 쏨
+79-func add_headlights(root: Node3D, head_mats: Array, tail_mats: Array) -> void:
+80-	var inv := root.global_transform.affine_inverse()
+81-	var center := _aabb_of(root).get_center()
+82-	var head := StandardMaterial3D.new()
+func pickup() -> void:
+	stage = "상자 꺼내는 중"
+	await face(PARK+Vector3(-1.33,0,0))
+	await animate(0.42,func(t): roll_up(smoothstep(0,1,t)))
+	var origin := PARK + Vector3(-1.33,1.08,1.57)
+	parcel.show()
+	parcel.global_position = origin - parcel.global_basis*Vector3(0,0.794,0.964)
+	var initial := parcel.position
+	await animate(0.47,func(t):
+		pose(1.01*(1-t))
+		parcel.position = initial.lerp(Vector3.ZERO,smoothstep(0,1,t))
+	)
+	carrying = true
+	await animate(0.42,func(t): roll_up(1-smoothstep(0,1,t)))
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends \"res://tools/preview_mart.gd\"
+func run():
+	super.run()
+	var s = root.get_child(-1)
+	s.sim.set_process(false)
+	s.front.set_process(false)
+	s.orbit_distance = 42
+	s.orbit_yaw = 0
+	s.orbit_pitch = 52
+	s.free_pan = Vector3(9,0,16)
+	s.frame_shop()
+	for c in [s.sim.merchant.car,s.sim.investor.car,s.delivery.van,s.post.truck]:
+		print(c.name,s.weather_fx.lighting._aabb_of(c))
+	for up in [true,false]:
+		s.front._place(up)
+		await create_timer(.5).timeout
+		root.get_texture().get_image().save_png(\"res://.godot/lot%s.png\"%up)
+	quit()
+'@ | Set-Content -Encoding utf8 .godot/checklot.gd
+& 'C:\\Users\\jjh45\\Downloads\\Godot_v4.7.2-stable_win64.exe\\Godot_v4.7.2-stable_win64_console.exe' --log-file .godot/martcheck.log --resolution 960x600 --script .godot/checklot.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 232ms:
+Main executable C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe not found.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*\\*.exe; Get-ChildItem .godot/engine; Get-ChildItem .godot/bin" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 239ms:
+
+
+    디렉터리: C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-02   오후 6:59         198152 Godot_v4.7.2-stable_win64_console.exe                                
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\engine
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-08-17   오후 4:50      180858888 Godot_v4.7.2-stable_win64.exe                                        
+-a----        2026-08-17   오후 4:50         198152 Godot_v4.7.2-stable_win64_console.exe                                
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-08-17   오후 4:50      180858888 Godot_v4.7.2-stable_win64.exe                                        
+-a----        2026-08-17   오후 4:50         198152 Godot_v4.7.2-stable_win64_console.exe                                
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --resolution 960x600 --script .godot/checklot.gd --quit-after 300" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-17T16:03:17.450313Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-17T16:03:17.455983Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --headless --script tools/test_mart.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 5194ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:74)
+       [4] enter (res://tools/test_mart.gd:19)
+       [5] run (res://tools/test_mart.gd:52)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:74)
+       [4] enter (res://tools/test_mart.gd:19)
+       [5] run (res://tools/test_mart.gd:52)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:74)
+       [6] enter (res://tools/test_mart.gd:19)
+       [7] run (res://tools/test_mart.gd:52)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:74)
+       [6] enter (res://tools/test_mart.gd:19)
+       [7] run (res://tools/test_mart.gd:52)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:74)
+       [4] enter (res://tools/test_mart.gd:19)
+       [5] run (res://tools/test_mart.gd:63)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:74)
+       [4] enter (res://tools/test_mart.gd:19)
+       [5] run (res://tools/test_mart.gd:63)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:74)
+       [6] enter (res://tools/test_mart.gd:19)
+       [7] run (res://tools/test_mart.gd:63)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:74)
+       [6] enter (res://tools/test_mart.gd:19)
+       [7] run (res://tools/test_mart.gd:63)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:74)
+       [4] enter (res://tools/test_mart.gd:19)
+       [5] run (res://tools/test_mart.gd:76)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:74)
+       [4] enter (res://tools/test_mart.gd:19)
+       [5] run (res://tools/test_mart.gd:76)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:74)
+       [6] enter (res://tools/test_mart.gd:19)
+       [7] run (res://tools/test_mart.gd:76)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:74)
+       [6] enter (res://tools/test_mart.gd:19)
+       [7] run (res://tools/test_mart.gd:76)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:74)
+       [4] enter (res://tools/test_mart.gd:19)
+       [5] run (res://tools/test_mart.gd:99)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:74)
+       [4] enter (res://tools/test_mart.gd:19)
+       [5] run (res://tools/test_mart.gd:99)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:74)
+       [6] enter (res://tools/test_mart.gd:19)
+       [7] run (res://tools/test_mart.gd:99)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:74)
+       [6] enter (res://tools/test_mart.gd:19)
+       [7] run (res://tools/test_mart.gd:99)
+MART TEST PASS
+WARNING: 2 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 20 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --headless --script .godot/checklot.gd --quit-after 5 2>&1 | Select-String 'P:|SCRIPT ERROR|Invalid'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1794ms:
+
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+   at: _load (core/io/resource_loader.cpp:325)
+   at: _load (core/io/resource_loader.cpp:325)
+   at: _load (core/io/resource_loader.cpp:325)
+   at: _load (core/io/resource_loader.cpp:325)
+scarlet_gt[P: (-3.786, 0.0, -2.035), S: (7.547, 2.313004, 4.070001)]
+luxury_sedan[P: (-4.641, 0.0, -2.202), S: (9.282, 2.741, 4.404)]
+@Node3D@1562[P: (-3.374501, -0.256, -2.0255), S: (6.991001, 4.023, 4.051)]
+MailTruck[P: (-3.44, 0.0, -2.045), S: (6.6775, 4.79, 4.09)]
+   at: cleanup (core/object/object.cpp:2536)
+
+
+
+codex
+세단 길이가 주차칸보다 길어 중형마트에서만 차량 크기를 조정하겠습니다. 미리보기 창 실행은 승인 요청이 실패해, 우선 같은 미리보기 장면을 헤드리스로 실행해 차량 크기와 좌표를 확인했습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 shop3d/merchant.gd | Select-Object -Skip 68 -First 12; rg -n 'func indoor_surface' -A14 shop3d/shop.gd; rg -n 'func _process|sim.merchant|merchant.pose' shop3d/shop.gd; Get-Content -Encoding utf8 shop3d/post.gd | Select-Object -Skip 74 -First 14" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 299ms:
+func setup(game) -> void:
+	shop = game
+	sim = game.sim
+	decor = sim.decor
+	car = shop.model("scarlet_gt",self)
+	eagle = shop.model("merchant_eagle",self)
+	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+	preload("res://shop3d/walk.gd").new().bind(eagle,"eagle")
+	# 장사 중이면 독수리 머리 위 느낌표 (우편함 느낌표보다 작게, 대표님 2026-12-17)
+	mark.text = "!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+740:func indoor_surface(node: Node) -> void:
+741-	var meshes: Array = node.find_children("*","MeshInstance3D",true,false)
+742-	if node is MeshInstance3D: meshes.append(node)
+743-	for m in meshes:
+744-		if m.mesh == null: continue
+745-		for i in m.mesh.get_surface_count():
+746-			var mat = m.get_active_material(i)
+747-			if mat is BaseMaterial3D:
+748-				mat = mat.duplicate()
+749-				mat.disable_receive_shadows = true
+750-				m.set_surface_override_material(i, mat)
+751-
+752-## 발밑 그림자 한 장 (평평한 그림이라 가볍다)
+753-func blob(parent: Node3D, size: Vector2, center := Vector2.ZERO) -> MeshInstance3D:
+754-	if blob_mat == null:
+99:	add_child(sim.merchant)
+100:	sim.merchant.setup(self)
+114:	var offset := width + (CELL if width > sim.merchant.EXTRA_COLS * CELL else 0.0)
+170:	if f.kind in sim.STORE_FIXTURES or f.kind in sim.merchant.FURNITURE:
+326:	return site_width * sim.merchant.EXTRA_ROWS / sim.merchant.EXTRA_COLS
+360:	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+361:	var works = sim.merchant.works
+404:	front.wanted_up = not sim.merchant.mart
+429:	if sim.investor.panel.visible or sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+498:	if sim.investor.hit(point) or sim.merchant.hit(point): return
+594:func _process(delta: float) -> void:
+func deliver() -> void:
+	if stage != "": return
+	stage = "coming"
+	stage_t = 0.0
+	truck.show()
+	gull.visible = true
+	_deliver_step(0.0)
+
+func has_mail() -> bool:
+	return sim.contest.data.get("phase", "") == "apply" and stage in ["", "step_out", "going"]
+
+func _process(dt: float) -> void:
+	_deliver_step(dt)
+	var mail := has_mail()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends RefCounted
+
+# 보도와주차장의 충전기 오른쪽 네 칸. 도로는 +Z, 매장은 -Z.
+const SEDAN := 13.93
+const EAGLE := 18.39
+const MAIL := 22.85
+const VAN := 27.31
+const SIZE := 0.74
+const AISLE := 13.7
+
+# away는 주차 완료 시 0, 화면 밖에서 1. 출차 때 같은 곡선을 후진한 뒤 직진한다.
+static func drive(car: Node3D, bay: float, away: float, arriving: bool, from_right := false) -> float:
+	var side := -1.0 if from_right else 1.0
+	var bend := 0.48 if arriving else 0.58
+	var u := clampf(away / bend, 0, 1)
+	var angle := PI * 0.5 * smoothstep(0.42, 1, u)
+	var distance := 7.0 * u
+	var road := maxf(0, (away - bend) / (1 - bend))
+	var x := bay - side * 3.5 * (1 - cos(angle))
+	var z := 19.65 + 3.5 * minf(u / 0.42, 1) + 3.5 * sin(angle)
+	if arriving:
+		x = lerpf(x, 65 if from_right else -40, road)
+	else:
+		x = lerpf(x, -40 if from_right else 65, road * road)
+	car.position = Vector3(x, 0.01, z)
+	car.rotation.y = side * (PI / 2 - angle)
+	car.scale = Vector3.ONE * SIZE
+	return side * (-distance - 2.0 * angle + x - bay if arriving else -distance - 2.0 * angle + x - bay)
+
+# 옆문에서 차체를 따라 나온 다음 주차면 앞 보도를 걷는다.
+static func walk(start: Vector3, finish: Vector3, fraction: float) -> Vector3:
+	var corner := Vector3(start.x, 0, AISLE)
+	var first := start.distance_to(corner)
+	var d := (first + corner.distance_to(finish)) * fraction
+	return start.move_toward(corner, d) if d < first else corner.move_toward(finish, d - first)
+'@ | Set-Content -Encoding utf8 shop3d/mart_parking.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 235ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.Encoding]::UTF8; @'"'
+from pathlib import Path
+def read(name):
+ global p,s
+ p=Path('shop3d/'+name+'.gd')
+ s=p.read_text(encoding='utf-8-sig')
+def sub(a,b):
+ global s
+ assert a in s,a
+ s=s.replace(a,b)
+def save():
+ p.write_bytes(s.encode())
+def vehicle(name):
+ read(name)
+ sub('extends Node3D','extends Node3D\\n\\nconst Lot := preload(\"res://shop3d/mart_parking.gd\")')
+read('mart_parking')
+sub('var distance := 7.0 * u','var distance := 3.5 * (minf(u / 0.42, 1) + angle)')
+sub('if arriving:\\n','var turn_x := x\\n\\tif arriving:\\n')
+sub('return side * (-distance - 2.0 * angle + x - bay if arriving else -distance - 2.0 * angle + x - bay)','return x - turn_x - side * distance')
+save()
+read('front')
+sub('		# 주차면','''		for id in [\"쇼핑카트\", \"아치차양\", \"청과진열대\"]:
+			building.get_node(id).free()
+		_keep_indoor_props(building.get_node(\"매장소품\"))
+		# 주차면''')
+sub('\"정면\", \"아치차양\",','\"정면\",')
+sub('func _move_door()', '''# 매장소품에는 실내와 앞벽 바깥 물건이 합쳐져 있다. 원본 리소스는 공유한다.
+func _keep_indoor_props(part: MeshInstance3D) -> void:
+	var indoor := ArrayMesh.new()
+	for i in part.mesh.get_surface_count():
+		var arrays := part.mesh.surface_get_arrays(i)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var keep := PackedInt32Array()
+		for j in range(0, indices.size(), 3):
+			if vertices[indices[j]].z <= 0 and vertices[indices[j+1]].z <= 0 and vertices[indices[j+2]].z <= 0:
+				keep.append_array(indices.slice(j, j+3))
+		if keep.is_empty(): continue
+		arrays[Mesh.ARRAY_INDEX] = keep
+		indoor.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		indoor.surface_set_material(indoor.get_surface_count()-1, part.mesh.surface_get_material(i))
+	part.mesh = indoor
+
+func _move_door()''')
+save()
+vehicle('merchant')
+sub('if sim.month == 3 else 0.0','if sim.month == 3 and not mart else 0.0')
+sub('if arriving and stage<3:', '''var wheel_pos := car.position.x
+	if mart:
+		wheel_pos = Lot.drive(car, Lot.EAGLE, 1.0-minf(stage/3.0,1.0), arriving) / Lot.SIZE
+	elif arriving and stage<3:''')
+sub('-car.position.x/.737','-wheel_pos/.737')
+sub('	eagle.scale =','''	if mart:
+		var out := car.position + car.basis * Vector3(-.52,0,-2.9)
+		var progress := clampf((stage-4.14)/1.26,0,1)
+		eagle.position = Lot.walk((car.position + car.basis * Vector3(0,.1,-.77)).lerp(out,hop), STAND, progress)
+		eagle.position.y += sin(hop*PI)*.48
+	eagle.scale =''')
+sub('	eagle.get_node(\"Walk\").advance','''	if mart:
+		var yaw := PI if eagle.position.z > Lot.AISLE + .05 else -PI/2
+		eagle.rotation.y = lerp_angle(yaw + (0 if arriving else PI), .12, smoothstep(5.12,5.4,stage))
+	eagle.get_node(\"Walk\").advance''')
+save()
+vehicle('post')
+sub('	for wheel in wheels:\\n		wheel.rotation.z = (x - PARK.x) / 0.705','''	var travel := x - PARK.x
+	if sim.merchant.mart:
+		travel = Lot.drive(truck, Lot.MAIL, t, arriving) / Lot.SIZE
+		truck.position.x -= position.x
+		truck.rotation.y += PI
+	for wheel in wheels:
+		wheel.rotation.z = travel / 0.705''')
+sub('	gull.position.y +=','''	if sim.merchant.mart:
+		var seat := truck.position - truck.basis * SEAT
+		var out := truck.position + truck.basis * Vector3(-.48,0,3.08)
+		gull.position = Lot.walk(seat.lerp(out, hop), STAND, walk)
+	gull.position.y +=''')
+sub('	var facing :=','''	if sim.merchant.mart:
+		heading = PI if gull.position.z > Lot.AISLE + .05 else PI/2
+	var facing :=''')
+sub('lerp_angle(PI / 2, facing','lerp_angle(truck.rotation.y - PI/2, facing')
+save()
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -X utf8 -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 265ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git diff --stat -- shop3d/merchant.gd; Get-Content -Encoding utf8 shop3d/merchant.gd | Select-Object -Skip 172 -First 24; Get-Content -Encoding utf8 shop3d/investor.gd | Select-Object -Skip 43 -First 12; rg 'func go' -A5 shop3d/delivery.gd; rg 'func _process|_place' shop3d/front.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 362ms:
+warning: in the working copy of 'gumeong-iso/shop3d/merchant.gd', LF will be replaced by CRLF the next time Git touches it
+ gumeong-iso/shop3d/merchant.gd | 278 ++++++++++++++++++++++++++++-------------
+ 1 file changed, 190 insertions(+), 88 deletions(-)
+	else:
+		car.rotation.y = 0
+	for part in car.get_children():
+		if part.name.begins_with("Wheel"): part.rotation.z = -wheel_pos/.737
+	car.get_node("Door").rotation.y = -1.08*(smoothstep(3,3.55,stage)-smoothstep(4.1,4.74,stage))
+	eagle.visible = stage>3.39
+	if not eagle.visible: return
+	var before := eagle.position
+	var hop := smoothstep(3.39,4.14,stage)
+	eagle.position = (PARK+Vector3(0,.1,-.77)).lerp(PARK+Vector3(-.52,0,-2.64),hop)
+	eagle.position.y += sin(hop*PI)*.48
+	eagle.position = eagle.position.lerp(STAND,smoothstep(4.14,5.4,stage))
+	if mart:
+		var out := car.position + car.basis * Vector3(-.52,0,-2.9)
+		var progress := clampf((stage-4.14)/1.26,0,1)
+		eagle.position = Lot.walk((car.position + car.basis * Vector3(0,.1,-.77)).lerp(out,hop), STAND, progress)
+		eagle.position.y += sin(hop*PI)*.48
+	eagle.scale = Vector3.ONE*lerpf(.44,1.16,hop)
+	eagle.rotation.y = lerpf(PI,0.12,smoothstep(4.76,5.4,stage)) if arriving else .18
+	if mart:
+		var yaw := PI if eagle.position.z > Lot.AISLE + .05 else -PI/2
+		eagle.rotation.y = lerp_angle(yaw + (0 if arriving else PI), .12, smoothstep(5.12,5.4,stage))
+	eagle.get_node("Walk").advance(minf(before.distance_to(eagle.position),dt*5),dt)
+
+	return sim.year * 12 + sim.month
+
+func new_month() -> void:
+	if checked >= month_id(): return
+	checked = month_id()
+	if sim.year < 1 or sim.month == 3 or checked - visit <= 3: return
+	if randf() < 0.2:
+		visit = checked
+		depart_at = READY_AT + sim.DAY_LEN
+
+func march_delay() -> float:
+	if visit != month_id()-1: return 0.0
+func go(dest: Vector3) -> void:
+	var start := driver.position
+	var d := dest-start
+	if d.length()<0.01: return
+	var yaw := driver.rotation.y
+	var duration := d.length()/4.15
+	_place(wanted_up and not _busy())
+func _place(up: bool) -> void:
+func _process(dt: float) -> void:
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg 'READY_AT|5\\.4|march_delay' shop3d/investor.gd shop3d/merchant.gd tools/test_merchant.gd; Get-Content shop3d/delivery.gd | Select-Object -Skip 115 -First 9" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 278ms:
+shop3d/investor.gd:const READY_AT := 13.45
+shop3d/investor.gd:		depart_at = READY_AT + sim.DAY_LEN
+shop3d/investor.gd:func march_delay() -> float:
+shop3d/investor.gd:	return maxf(0, depart_at + READY_AT - sim.DAY_LEN)
+shop3d/investor.gd:	waiting = elapsed >= READY_AT and not leaving
+shop3d/investor.gd:	car.visible = visit >= 0 and elapsed < depart_at + READY_AT
+shop3d/investor.gd:	var t := READY_AT - (elapsed-depart_at) if leaving else minf(elapsed,READY_AT)
+shop3d/merchant.gd:	var delay: float = sim.investor.march_delay() if sim.month == 3 and not mart else 0.0
+shop3d/merchant.gd:	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4
+shop3d/merchant.gd:	trading = arriving and t>=5.4
+shop3d/merchant.gd:	var stage := minf(t,5.4) if arriving else 5.4-t
+shop3d/merchant.gd:	eagle.position = eagle.position.lerp(STAND,smoothstep(4.14,5.4,stage))
+shop3d/merchant.gd:	eagle.rotation.y = lerpf(PI,0.12,smoothstep(4.76,5.4,stage)) if arriving else .18
+shop3d/merchant.gd:		eagle.rotation.y = lerp_angle(yaw + (0 if arriving else PI), .12, smoothstep(5.12,5.4,stage))
+	clock += dt
+	for light in blinkers: light.visible = not driving and fmod(clock,0.8)<0.42
+
+func animate(seconds: float, action: Callable) -> void:
+	var tw := create_tween()
+	tw.tween_method(action,0.0,1.0,seconds)
+	await tw.finished
+
+func pose(angle: float) -> void:
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.Encoding]::UTF8; @'"'
+from pathlib import Path
+def read(name):
+ global p,s
+ p=Path('shop3d/'+name+'.gd')
+ s=p.read_text(encoding='utf-8-sig')
+def sub(a,b):
+ global s
+ assert a in s,a
+ s=s.replace(a,b)
+def save():
+ p.write_bytes(s.encode())
+def vehicle(name):
+ read(name)
+ sub('extends Node3D','extends Node3D\\n\\nconst Lot := preload(\"res://shop3d/mart_parking.gd\")')
+vehicle('delivery')
+sub('var driving := false','var driving := false\\nvar at_mart := false')
+sub('		van.position.x = lerpf','''		if at_mart:
+			var distance := Lot.drive(van, Lot.VAN, 1.0-t if arriving else t, arriving)
+			van.position.y += PARK.y * Lot.SIZE
+			driver.position = van.position + van.basis * SEAT
+			driver.rotation.y = PI/2 + van.rotation.y
+			for wheel in wheels: wheel.rotation.z = -distance / (0.60 * Lot.SIZE)
+			return
+		van.position.x = lerpf''')
+sub('func board(','''func _beside_van(point: Vector3) -> Vector3:
+	if not at_mart: return point
+	var pos := van.position + van.basis * (point - PARK)
+	pos.y = 0
+	return pos
+
+func board(''')
+sub('(PARK+SEAT).lerp(STEP,u)','(van.position+van.basis*SEAT).lerp(_beside_van(STEP),u)')
+sub('lerpf(PI/2,0,u)','lerpf(PI/2,0,u) + van.rotation.y')
+sub('await face(PARK+Vector3','await face(van.position+van.basis*Vector3')
+sub('var origin := PARK + Vector3','var origin := van.global_position + van.global_basis * Vector3')
+sub('		van.position = Vector3(-38','		at_mart = sim.merchant.mart\\n		van.position = Vector3(-38')
+sub('await go(STEP)','await go(_beside_van(STEP))')
+sub('await face(STEP+Vector3.BACK)','await face(_beside_van(STEP+Vector3.BACK))')
+sub('await go(LOAD)','await go(_beside_van(LOAD))')
+sub('''	await go(CORNER)
+	await go(CURB)
+	await go(Vector3(2.55,0,16.51))''','''	if at_mart:
+		await go(Vector3(driver.position.x,0,Lot.AISLE))
+	else:
+		await go(CORNER)
+		await go(CURB)
+		await go(Vector3(2.55,0,16.51))''')
+sub('''	await go(Vector3(2.55,0,16.51))
+	await go(CURB)
+	await go(CORNER)''','''	if at_mart:
+		await go(Vector3(_beside_van(LOAD).x,0,Lot.AISLE))
+	else:
+		await go(Vector3(2.55,0,16.51))
+		await go(CURB)
+		await go(CORNER)''')
+save()
+vehicle('investor')
+sub('	car.position = PARK + Vector3.RIGHT * (-travel if leaving else travel)','''	if sim.merchant.mart:
+		travel = Lot.drive(car, Lot.SEDAN, 1.0-minf(t/3.2,1.0), not leaving, true) / Lot.SIZE
+	else:
+		car.position = PARK + Vector3.RIGHT * (-travel if leaving else travel)''')
+sub('(travel if leaving else -travel)', '(travel if sim.merchant.mart or leaving else -travel)')
+sub('PARK + seat.lerp','car.position + car.basis * seat.lerp')
+sub('PARK + route.sample_baked(d)','car.position + car.basis * route.sample_baked(d)')
+sub('		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)','''		var start := car.position + car.basis * HANDLE.lerp(ASIDE, pull)
+		aide.position = Lot.walk(start, BESIDE, follow) if sim.merchant.mart else start.lerp(BESIDE, follow)''')
+sub('	var walk: Walk = aide','''	if sim.merchant.mart:
+		if t < 12.25:
+			aide.rotation.y += car.rotation.y
+		else:
+			aide.rotation.y = _walk_yaw(aide, t, 0.24)
+	var walk: Walk = aide''')
+sub('func _pose_boss(','''func _walk_yaw(owl: Node3D, t: float, final: float) -> float:
+	var yaw := PI if owl.position.z > Lot.AISLE + 0.05 else -PI/2
+	return lerp_angle(yaw + (PI if leaving else 0), final, smoothstep(12.96, READY_AT, t))
+
+func _pose_boss(''')
+sub('	boss.position = boss.position.lerp(STAND, smoothstep(11.72, BOSS_ARRIVAL, t))','''	var progress := smoothstep(11.72, BOSS_ARRIVAL, t)
+	boss.position = Lot.walk(boss.position, STAND, progress) if sim.merchant.mart else boss.position.lerp(STAND, progress)''')
+sub('	boss.get_node(\"Walk\").advance','''	if sim.merchant.mart:
+		boss.rotation.y = _walk_yaw(boss, t, -0.22) if t >= 11.72 else PI + car.rotation.y
+	boss.get_node(\"Walk\").advance''')
+save()
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -X utf8 -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 248ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'foreach ($test in '"'mart','merchant','places','investor') { & .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --headless --script \"tools/test_"'$test.gd" --quit-after 1500 2>&1 | Select-String '"'PASS|SCRIPT ERROR|Parse Error|Assertion|Invalid|ERROR:' | Sort-Object -Unique | Select-Object -First 12 }" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 14889ms:
+
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+ERROR: Failed to read the root certificate store.
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+MART TEST PASS
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+ERROR: Failed to read the root certificate store.
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+MERCHANT TEST PASS
+ERROR: Failed to read the root certificate store.
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+ERROR: Failed to read the root certificate store.
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+INVESTOR PASS
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content -Encoding utf8 tools/test_places.gd -Tail 48; Get-Content -Encoding utf8 tools/test_edit_delivery.gd -Head 65; Get-Content shop3d/mart_parking.gd; rg -n 'position|truck' shop3d/post.gd | Select-Object -Last 16" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 293ms:
+extends SceneTree
+# 물품별 진열 가구 우선순위: 사탕 → 사탕 진열대 먼저, 과자 → 일반 진열대 먼저, 음료 → 냉장고 먼저, 아이스크림 → 냉동고만
+func _initialize():
+	run.call_deferred()
+func where(sim, id) -> Array:
+	var out := []
+	for f in sim.furniture:
+		if f.has("slots") and f.slots.has(id): out.append(sim.place_of(f))
+	return out
+func run():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var tag := str(Time.get_ticks_usec())
+	shop.sim.layout_path = "res://.godot/pl_%s_layout.cfg" % tag
+	shop.sim.decor_path = "res://.godot/pl_%s_decor.cfg" % tag
+	root.add_child(shop)
+	await create_timer(0.6).timeout
+	var sim = shop.sim
+	sim.money = 100000
+	for kind in ["shelf_candy","shelf","fridge"]:
+		sim.decor.owned[kind] = true
+		sim._set_mode("edit")
+		shop.layout.add_fixture(kind)
+		shop.layout.confirm()
+		await create_timer(0.2).timeout
+		if sim.edit_mode: shop.layout.finish()
+	print("가구 ", sim.furniture.map(func(f): return sim.place_of(f)))
+	for id in ["candy","snack","drink","icecream"]: sim.decor.owned[id] = true
+	sim._put_stock("candy", 5)
+	assert(where(sim,"candy") == ["candy"])
+	sim._put_stock("snack", 5)
+	assert(where(sim,"snack")[0] == "shelf")
+	assert(sim._max_count("icecream") == 0 or where(sim,"icecream").is_empty())
+	var cap: int = sim._max_count("drink")
+	var left: int = sim._put_stock("drink", cap)
+	print("음료 자리 ", cap, " 남음 ", left, " 위치 ", where(sim,"drink"))
+	assert(left == 0 and "fridge" in where(sim,"drink") and "shelf" in where(sim,"drink"))
+	sim.order_panel.show()
+	sim._refresh_ui()
+	print("아이콘 사탕 ", sim.order_rows.candy.get("place_key"), " 과자 ", sim.order_rows.snack.get("place_key"), " 음료 ", sim.order_rows.drink.get("place_key"))
+	assert(sim.order_rows.candy.place_key == "candy,shelf")
+	await create_timer(0.3).timeout
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://outputs/place_icons.png"))
+	print("PLACES OK")
+	quit()
+extends SceneTree
+# 배송·진열 중에 배치를 바꿔도 상자가 끝까지 진열된다
+func _initialize():
+	run.call_deferred()
+func run():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var tag := str(Time.get_ticks_usec())
+	shop.sim.layout_path = "res://.godot/ed2_%s_layout.cfg" % tag
+	shop.sim.decor_path = "res://.godot/ed2_%s_decor.cfg" % tag
+	root.add_child(shop)
+	shop.delivery.prep_time = 0.0  # 시험은 배송 준비 시간 없이
+	await create_timer(0.6).timeout
+	var sim = shop.sim
+	sim.money = 50000
+	var n: int = sim._order_amount("candy", 10)
+	sim.pending["candy"] = {"amount":n, "remaining":n, "time":0.5, "free":true}
+	sim._send_truck()
+	Engine.time_scale = 4.0
+	var t := 0.0
+	while not shop.delivery.stocker.active() and t < 60.0:
+		await create_timer(0.5).timeout
+		t += 0.5
+	assert(shop.delivery.busy)
+	print("진열 시작 단계 ", shop.delivery.stocker.phase)
+	await create_timer(1.0).timeout
+	sim._set_mode("edit")
+	assert(sim.edit_mode)
+	sim.decor.owned["shelf"] = true
+	shop.layout.add_fixture("shelf")
+	shop.layout.confirm()
+	await create_timer(0.3).timeout
+	if sim.edit_mode: shop.layout.finish()
+	if sim.edit_mode: sim._set_mode("")
+	t = 0.0
+	while shop.delivery.busy and t < 120.0:
+		await create_timer(0.5).timeout
+		t += 0.5
+	Engine.time_scale = 1.0
+	print("남은 배송 ", sim.pending.keys(), " 사탕 재고 ", sim._stock_count("candy"), " busy ", shop.delivery.busy)
+	assert(not shop.delivery.busy and not sim.pending.has("candy") and sim._stock_count("candy") > 0)
+	print("EDIT DELIVERY OK")
+	quit()
+extends RefCounted
+
+# 蹂대룄?二쇱감?μ쓽 異⑹쟾湲??ㅻⅨ履???移? ?꾨줈??+Z, 留ㅼ옣? -Z.
+const SEDAN := 13.93
+const EAGLE := 18.39
+const MAIL := 22.85
+const VAN := 27.31
+const SIZE := 0.74
+const AISLE := 13.7
+
+# away??二쇱감 ?꾨즺 ??0, ?붾㈃ 諛뽰뿉??1. 異쒖감 ??媛숈? 怨≪꽑???꾩쭊????吏곸쭊?쒕떎.
+static func drive(car: Node3D, bay: float, away: float, arriving: bool, from_right := false) -> float:
+	var side := -1.0 if from_right else 1.0
+	var bend := 0.48 if arriving else 0.58
+	var u := clampf(away / bend, 0, 1)
+	var angle := PI * 0.5 * smoothstep(0.42, 1, u)
+	var distance := 3.5 * (minf(u / 0.42, 1) + angle)
+	var road := maxf(0, (away - bend) / (1 - bend))
+	var x := bay - side * 3.5 * (1 - cos(angle))
+	var z := 19.65 + 3.5 * minf(u / 0.42, 1) + 3.5 * sin(angle)
+	var turn_x := x
+	if arriving:
+		x = lerpf(x, 65 if from_right else -40, road)
+	else:
+		x = lerpf(x, -40 if from_right else 65, road * road)
+	car.position = Vector3(x, 0.01, z)
+	car.rotation.y = side * (PI / 2 - angle)
+	car.scale = Vector3.ONE * SIZE
+	return x - turn_x - side * distance
+
+# ?녿Ц?먯꽌 李⑥껜瑜??곕씪 ?섏삩 ?ㅼ쓬 二쇱감硫???蹂대룄瑜?嫄룸뒗??
+static func walk(start: Vector3, finish: Vector3, fraction: float) -> Vector3:
+	var corner := Vector3(start.x, 0, AISLE)
+	var first := start.distance_to(corner)
+	var d := (first + corner.distance_to(finish)) * fraction
+	return start.move_toward(corner, d) if d < first else corner.move_toward(finish, d - first)
+152:		travel = Lot.drive(truck, Lot.MAIL, t, arriving) / Lot.SIZE
+153:		truck.position.x -= position.x
+154:		truck.rotation.y += PI
+157:	gull.position = truck.position + truck.basis * Vector3(-SEAT.x, SEAT.y, -SEAT.z)
+158:	gull.rotation.y = truck.rotation.y - PI / 2
+172:	var before := gull.position
+173:	gull.position = (PARK + SEAT).lerp(CURB, hop).lerp(STAND, walk)
+175:		var seat := truck.position - truck.basis * SEAT
+176:		var out := truck.position + truck.basis * Vector3(-.48,0,3.08)
+177:		gull.position = Lot.walk(seat.lerp(out, hop), STAND, walk)
+178:	gull.position.y += 0.16 * sin(PI * hop)
+181:		heading = PI if gull.position.z > Lot.AISLE + .05 else PI/2
+183:	gull.rotation.y = lerp_angle(truck.rotation.y - PI/2, facing, smoothstep(0.14, 1.1, t))
+188:		gull_walk.advance(minf(before.distance_to(gull.position), dt * 5.5), dt)
+193:	var center: Vector2 = shop.camera.unproject_position(mailbox.global_position + Vector3.UP * 1.6)
+196:		if not mark.visible or point.distance_to(shop.camera.unproject_position(mark.global_position)) > radius: return false
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --resolution 960x600 --script .godot/checklot.gd --quit-after 300" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-17T16:05:38.705428Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-17T16:05:38.710904Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+codex
+`test_mart.gd`, `test_merchant.gd`, `test_investor.gd`에서 통과 메시지를 확인했습니다. `test_places.gd`는 성공 문구가 달라 다시 확인하고, 네 차량이 함께 주차한 상태에서 하차와 복귀 동선도 점검하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends \"res://tools/preview_mart.gd\"
+func run():
+	super.run()
+	var s = root.get_child(-1)
+	var sim = s.sim
+	sim.set_process(false)
+	s.post.set_process(false)
+	var m = sim.merchant
+	var i = sim.investor
+	sim.month = 3
+	i.visit = i.month_id()
+	i.depart_at = 40
+	s.delivery.prep_time = 0
+	sim.money = 50000
+	var n = sim._order_amount(\"candy\",10)
+	sim.pending.candy = {\"amount\":n,\"remaining\":n,\"time\":0.5,\"free\":true}
+	sim._send_truck()
+	Engine.time_scale = 5
+	s.post.deliver()
+	for k in 151:
+		sim.day_t = k*.1
+		m.pose(.1)
+		i.tick(.1)
+		if k < 57: s.post._deliver_step(.1)
+		if k == 101: assert(i.rear_door.rotation.y < 0)
+		if k == 150: print(\"WALK \",m.eagle.global_position,i.boss.global_position,i.aide.global_position,s.post.gull.global_position)
+	await create_timer(6).timeout
+	var slots = []
+	for car in [i.car,m.car,s.post.truck,s.delivery.van]:
+		print(\"CAR \",car.name,car.global_position,car.rotation.y,car.visible)
+		assert(car.visible and abs(car.global_position.z-19.65)<.01)
+		slots.append(snappedf(car.global_position.x,.01))
+	assert(slots == [13.93,18.39,22.85,27.31])
+	for k in 151:
+		sim.day_t = 40+k*.1
+		i.tick(.1)
+		sim.day_t = sim.DAY_LEN*.5+k*.1
+		m.pose(.1)
+		s.post._deliver_step(.1)
+	assert(not i.car.visible and not m.car.visible and not s.post.truck.visible)
+	await create_timer(30).timeout
+	print(\"END \",s.delivery.stage,s.delivery.running)
+	assert(not s.delivery.running)
+	print(\"PARKING OK\")
+	quit()
+'@ | Set-Content -Encoding utf8 .godot/lot_test.gd
+& .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --headless --script .godot/lot_test.gd --quit-after 800 2>&1 | Select-String 'SCRIPT ERROR|Assertion|CAR |WALK |END |PARKING|lot_test.gd:'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 7207ms:
+
+       [5] run (res://.godot/lot_test.gd:3)
+       [5] run (res://.godot/lot_test.gd:3)
+       [7] run (res://.godot/lot_test.gd:3)
+       [7] run (res://.godot/lot_test.gd:3)
+WALK (6.85, 0.0, 13.75)(8.75, 0.0, 13.75)(6.25, 0.0, 14.0)(22.81714, 0.0, 12.93)
+CAR luxury_sedan(13.93, 0.01, 19.65)-1.57079637050629true
+CAR scarlet_gt(18.39, 0.01, 19.65)1.57079637050629true
+CAR MailTruck(22.85, 0.01, 19.65)4.71238899230957true
+CAR @Node3D@1562(27.31, 0.1432, 19.65)1.57079637050629true
+SCRIPT ERROR: Assertion failed.
+   at: run (res://.godot/lot_test.gd:33)
+       [0] run (res://.godot/lot_test.gd:33)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content .godot/lot_test.gd | Select-Object -Skip 31 -First 3; & .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --headless --script tools/test_places.gd --quit-after 800 2>&1 | Select-String \"PLACES|SCRIPT ERROR\"; rg 'func _send_truck' -A12 main.gd; rg 'DAY_LEN :=' main.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 3107ms:
+		slots.append(snappedf(car.global_position.x,.01))
+	assert(slots == [13.93,18.39,22.85,27.31])
+	for k in 151:
+
+       [4] run (res://tools/test_places.gd:15)
+       [4] run (res://tools/test_places.gd:15)
+       [6] run (res://tools/test_places.gd:15)
+       [6] run (res://tools/test_places.gd:15)
+PLACES OK
+func _send_truck() -> void:
+	var sp := _sprite("truck_front", Vector2.ZERO, world)
+	var dist: float = DOOR.x - STREET_C[0]
+	trucks.append({"node": sp, "c": float(STREET_C[0]), "speed": dist / DELIVERY_TIME, "wait": TRUCK_WAIT})
+	sp.position = cellf_pos(Vector2(STREET_C[0], TRUCK_R))
+
+func _tick_trucks(dt: float) -> void:
+	for t in trucks.duplicate():
+		if t.c < DOOR.x or t.wait <= 0:
+			t.c += t.speed * dt * (1.0 if t.c < DOOR.x else 1.6)
+			if t.c >= DOOR.x and t.wait > 0: t.c = float(DOOR.x)
+		else:
+			t.wait -= dt
+const DAY_LEN := 240.0
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends \"res://tools/preview_mart.gd\"
+func run():
+	super.run()
+	var s = root.get_child(-1)
+	var sim = s.sim
+	sim.set_process(false)
+	s.post.set_process(false)
+	var m = sim.merchant
+	var i = sim.investor
+	sim.month = 3
+	i.visit = i.month_id()
+	i.depart_at = 40
+	s.delivery.prep_time = 0
+	sim.money = 50000
+	var n = sim._order_amount(\"candy\",10)
+	sim.pending.candy = {\"amount\":n,\"remaining\":n,\"time\":0.5,\"free\":true}
+	sim._send_truck()
+	Engine.time_scale = 5
+	s.post.deliver()
+	for k in 151:
+		sim.day_t = k*.1
+		m.pose(.1)
+		i.tick(.1)
+		if k < 57: s.post._deliver_step(.1)
+		if k == 101: assert(i.rear_door.rotation.y < 0)
+		if k == 150: print(\"WALK \",m.eagle.global_position,i.boss.global_position,i.aide.global_position,s.post.gull.global_position)
+	await create_timer(6).timeout
+	var slots = []
+	for car in [i.car,m.car,s.post.truck,s.delivery.van]:
+		print(\"CAR \",car.name,car.global_position,car.rotation.y,car.visible)
+		assert(car.visible and abs(car.global_position.z-19.65)<.01)
+		slots.append(roundi(car.global_position.x*100))
+	assert(slots == [1393,1839,2285,2731])
+	for k in 151:
+		sim.day_t = 40+k*.1
+		i.tick(.1)
+		sim.day_t = sim.DAY_LEN*.5+k*.1
+		m.pose(.1)
+		s.post._deliver_step(.1)
+	assert(not i.car.visible and not m.car.visible and not s.post.truck.visible)
+	await create_timer(30).timeout
+	print(\"END \",s.delivery.stage,s.delivery.running)
+	assert(not s.delivery.running)
+	print(\"PARKING OK\")
+	quit()
+'@ | Set-Content -Encoding utf8 .godot/lot_test.gd
+& .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --headless --script .godot/lot_test.gd --quit-after 800 2>&1 | Select-String 'SCRIPT ERROR|Assertion|CAR |WALK |END |PARKING|lot_test.gd:'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 7232ms:
+
+       [5] run (res://.godot/lot_test.gd:3)
+       [5] run (res://.godot/lot_test.gd:3)
+       [7] run (res://.godot/lot_test.gd:3)
+       [7] run (res://.godot/lot_test.gd:3)
+WALK (6.85, 0.0, 13.75)(8.75, 0.0, 13.75)(6.25, 0.0, 14.0)(22.81714, 0.0, 12.93)
+CAR luxury_sedan(13.93, 0.01, 19.65)-1.57079637050629true
+CAR scarlet_gt(18.39, 0.01, 19.65)1.57079637050629true
+CAR MailTruck(22.85, 0.01, 19.65)4.71238899230957true
+CAR @Node3D@1562(27.31, 0.1432, 19.65)1.57079637050629true
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends \"res://tools/preview_mart.gd\"
+func run():
+	super.run()
+	var s = root.get_child(-1)
+	var sim = s.sim
+	sim.set_process(false)
+	s.post.set_process(false)
+	var m = sim.merchant
+	var i = sim.investor
+	sim.month = 3
+	i.visit = i.month_id()
+	i.depart_at = 40
+	s.delivery.prep_time = 0
+	sim.money = 50000
+	var n = sim._order_amount(\"candy\",10)
+	sim.pending.candy = {\"amount\":n,\"remaining\":n,\"time\":0.5,\"free\":true}
+	sim._send_truck()
+	Engine.time_scale = 5
+	s.post.deliver()
+	for k in 151:
+		sim.day_t = k*.1
+		m.pose(.1)
+		i.tick(.1)
+		if k < 57: s.post._deliver_step(.1)
+		if k == 101: assert(i.rear_door.rotation.y < 0)
+		if k == 150: print(\"WALK \",m.eagle.global_position,i.boss.global_position,i.aide.global_position,s.post.gull.global_position)
+	await create_timer(6).timeout
+	var slots = []
+	for car in [i.car,m.car,s.post.truck,s.delivery.van]:
+		print(\"CAR \",car.name,car.global_position,car.rotation.y,car.visible)
+		assert(car.visible and abs(car.global_position.z-19.65)<.01)
+		slots.append(roundi(car.global_position.x*100))
+	assert(slots == [1393,1839,2285,2731])
+	for k in 151:
+		sim.day_t = 40+k*.1
+		i.tick(.1)
+		sim.day_t = sim.DAY_LEN*.5+k*.1
+		m.pose(.1)
+		s.post._deliver_step(.1)
+	assert(not i.car.visible and not m.car.visible and not s.post.truck.visible)
+	await create_timer(30).timeout
+	print(\"END \",s.delivery.stage,s.delivery.running)
+	assert(not s.delivery.running)
+	print(\"PARKING OK\")
+	quit()
+'@ | Set-Content -Encoding utf8 .godot/lot_test.gd
+& .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --headless --script .godot/lot_test.gd --fixed-fps 60 --quit-after 2000 2>&1 | Select-String 'SCRIPT ERROR|Assertion|CAR |WALK |END |PARKING|lot_test.gd:'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1760ms:
+
+       [5] run (res://.godot/lot_test.gd:3)
+       [5] run (res://.godot/lot_test.gd:3)
+       [7] run (res://.godot/lot_test.gd:3)
+       [7] run (res://.godot/lot_test.gd:3)
+WALK (6.85, 0.0, 13.75)(8.75, 0.0, 13.75)(6.25, 0.0, 14.0)(22.81714, 0.0, 12.93)
+CAR luxury_sedan(13.93, 0.01, 19.65)-1.57079637050629true
+CAR scarlet_gt(18.39, 0.01, 19.65)1.57079637050629true
+CAR MailTruck(22.85, 0.01, 19.65)4.71238899230957true
+CAR @Node3D@1562(27.31, 0.1432, 19.65)1.57079637050629true
+END false
+PARKING OK
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.Encoding]::UTF8; @'"'
+import json,struct,glob
+f=open(\"shop3d/models/store/중형마트.glb\",\"rb\")
+f.seek(12);j=json.loads(f.read(struct.unpack(\"<I\",f.read(8)[:4])[0]))
+f.read(8);data=f.read()
+for n in j['nodes']:
+ if 'mesh' not in n:continue
+ ps=j['meshes'][n['mesh']]['primitives']
+ if n['name']=='구멍마트':
+  for p in ps:
+   a=j['accessors'][p['attributes']['POSITION']]
+   print([round(x,2) for x in a['min']+a['max']])
+import PIL
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -X utf8 -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 250ms:
+[-3.82, 7.3, -0.14, 3.82, 10.03, 1.03]
+[-5.47, 8.27, 0.72, 5.47, 13.87, 1.28]
+[-5.38, 8.3, 1.23, 5.38, 13.81, 2.11]
+[-5.13, 8.38, 1.32, 5.13, 13.64, 1.42]
+[-2.98, 11.74, 1.28, -0.92, 13.5, 2.06]
+[-1.33, 12.5, 1.28, 1.06, 13.74, 2.06]
+[0.37, 12.5, 1.28, 1.15, 13.5, 2.06]
+[-1.66, 11.49, 1.92, 1.02, 13.02, 2.19]
+[-1.21, 11.37, 1.66, 0.58, 11.85, 2.12]
+[1.14, 11.6, 1.42, 2.34, 12.87, 1.89]
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends \"res://tools/preview_mart.gd\"
+func run():
+	super.run()
+	var s = root.get_child(-1)
+	var sim = s.sim
+	sim.set_process(false)
+	s.post.set_process(false)
+	var m = sim.merchant
+	var i = sim.investor
+	sim.month = 3
+	i.visit = i.month_id()
+	i.depart_at = 40
+	s.delivery.prep_time = 0
+	sim.money = 50000
+	var n = sim._order_amount(\"candy\",10)
+	sim.pending.candy = {\"amount\":n,\"remaining\":n,\"time\":0.5,\"free\":true}
+	sim._send_truck()
+	Engine.time_scale = 5
+	s.post.deliver()
+	for k in 151:
+		sim.day_t = k*.1
+		m.pose(.1)
+		i.tick(.1)
+		if k < 57: s.post._deliver_step(.1)
+		if k == 101: assert(i.rear_door.rotation.y < 0)
+		if k == 150: print(\"WALK \",m.eagle.global_position,i.boss.global_position,i.aide.global_position,s.post.gull.global_position)
+	await create_timer(6).timeout
+	var file = FileAccess.open(\"res://.godot/lot.bin\",FileAccess.WRITE)
+	s.front._place(true)
+	for node in [s.front,i.car,m.car,s.post.truck,s.delivery.van,s.delivery.driver,s.post.gull,i.boss,i.aide,m.eagle,s.post.mailbox]:
+		for part in node.find_children(\"*\",\"MeshInstance3D\",true,false):
+			if not part.is_visible_in_tree() or not part.mesh: continue
+			for idx in part.mesh.get_surface_count():
+				var a = part.mesh.surface_get_arrays(idx)
+				var points = part.global_transform * a[Mesh.ARRAY_VERTEX]
+				var mat = part.get_active_material(idx)
+				var color = mat.albedo_color if mat is BaseMaterial3D else Color.GRAY
+				var ids = a[Mesh.ARRAY_INDEX]
+				if ids == null: ids = range(points.size())
+				file.store_32(color.to_rgba32())
+				file.store_32(points.size())
+				file.store_buffer(points.to_byte_array())
+				file.store_32(ids.size())
+				file.store_buffer(PackedInt32Array(ids).to_byte_array())
+	file.close()
+	var slots = []
+	for car in [i.car,m.car,s.post.truck,s.delivery.van]:
+		print(\"CAR \",car.name,car.global_position,car.rotation.y,car.visible)
+		assert(car.visible and abs(car.global_position.z-19.65)<.01)
+		slots.append(roundi(car.global_position.x*100))
+	assert(slots == [1393,1839,2285,2731])
+	for k in 151:
+		sim.day_t = 40+k*.1
+		i.tick(.1)
+		sim.day_t = sim.DAY_LEN*.5+k*.1
+		m.pose(.1)
+		s.post._deliver_step(.1)
+	assert(not i.car.visible and not m.car.visible and not s.post.truck.visible)
+	await create_timer(30).timeout
+	print(\"END \",s.delivery.stage,s.delivery.running)
+	assert(not s.delivery.running)
+	print(\"PARKING OK\")
+	quit()
+'@ | Set-Content -Encoding utf8 .godot/lot_test.gd
+& .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --headless --script .godot/lot_test.gd --fixed-fps 60 --quit-after 2000 2>&1 | Select-String 'SCRIPT ERROR|Assertion|CAR |WALK |END |PARKING|lot_test.gd:'
+"'$OutputEncoding=[Text.Encoding]::UTF8; @'"'
+import numpy as np,struct
+from PIL import Image,ImageDraw
+f=open('.godot/lot.bin','rb')
+img=Image.new(\"RGB\",(1080,680),\"#bbbbbb\")
+d=ImageDraw.Draw(img)
+p=[]
+while b:=f.read(8):
+ c,n=struct.unpack('<II',b)
+ v=np.fromfile(f,'<f4',n*3).reshape(-1,3)
+ ids=np.fromfile(f,'<i4',struct.unpack('<I',f.read(4))[0]).reshape(-1,3)
+ tri=v[ids]
+ norm=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
+ l=.75-.25*norm[:,1]/np.maximum(1e-8,np.linalg.norm(norm,axis=1))
+ xy=(v@np.array([[23,0],[0,-16],[0,16]])+[340,160]).astype(int)
+ for z,pts,b in zip((tri.mean(axis=1)@[0,1,1]),xy[ids],l):
+  p.append((z,pts,tuple(int(b*((c>>i)&255)) for i in [24,16,8])))
+for _,pts,c in sorted(p,key=lambda x:x[0]):d.polygon(pts.flatten().tolist(),fill=c)
+img.save('.godot/lot.png')
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -X utf8 -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1803ms:
+
+       [5] run (res://.godot/lot_test.gd:3)
+       [5] run (res://.godot/lot_test.gd:3)
+       [7] run (res://.godot/lot_test.gd:3)
+       [7] run (res://.godot/lot_test.gd:3)
+WALK (6.85, 0.0, 13.75)(8.75, 0.0, 13.75)(6.25, 0.0, 14.0)(22.81714, 0.0, 12.93)
+CAR luxury_sedan(13.93, 0.01, 19.65)-1.57079637050629true
+CAR scarlet_gt(18.39, 0.01, 19.65)1.57079637050629true
+CAR MailTruck(22.85, 0.01, 19.65)4.71238899230957true
+CAR @Node3D@1562(27.31, 0.1432, 19.65)1.57079637050629true
+END false
+PARKING OK
+  File "<stdin>", line 1
+    ﻿import numpy as np,struct
+    ^
+SyntaxError: invalid non-printable character U+FEFF
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new($false); @'"'
+import numpy as np,struct
+from PIL import Image,ImageDraw
+f=open('.godot/lot.bin','rb')
+img=Image.new(\"RGB\",(1080,680),\"#bbbbbb\")
+d=ImageDraw.Draw(img)
+p=[]
+while b:=f.read(8):
+ c,n=struct.unpack('<II',b)
+ v=np.fromfile(f,'<f4',n*3).reshape(-1,3)
+ ids=np.fromfile(f,'<i4',struct.unpack('<I',f.read(4))[0]).reshape(-1,3)
+ tri=v[ids]
+ norm=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
+ l=.75-.25*norm[:,1]/np.maximum(1e-8,np.linalg.norm(norm,axis=1))
+ xy=(v@np.array([[23,0],[0,-16],[0,16]])+[340,160]).astype(int)
+ for z,pts,b in zip((tri.mean(axis=1)@[0,1,1]),xy[ids],l):
+  p.append((z,pts,tuple(int(b*((c>>i)&255)) for i in [24,16,8])))
+for _,pts,c in sorted(p,key=lambda x:x[0]):d.polygon(pts.flatten().tolist(),fill=c)
+img.save('.godot/lot.png')
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -X utf8 -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1862ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Resolve-Path .godot/lot.png).Path' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 210ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\lot.png
+
+codex
+요청하신 세 테스트가 모두 통과했습니다. 미리보기 장면의 3D 데이터를 별도로 그려 보니 네 차량은 각 칸에 들어갔지만, 동시에 방문할 때 독수리와 부엉이 기사가 겹쳤습니다. 중형마트에서만 두 캐릭터의 대기 위치를 벌리고 다시 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg 'STAND|day_t|depart_at' shop3d/merchant.gd shop3d/investor.gd; rg -n 'func move_right_yard' -A20 shop3d/shop.gd; Get-Content -Encoding utf8 shop3d/delivery.gd | Select-Object -Skip 207 -First 38" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 311ms:
+shop3d/investor.gd:const STAND := Vector3(8.75, 0, 13.75)
+shop3d/investor.gd:const BESIDE := STAND + Vector3(-2.5, 0, 0.25)
+shop3d/investor.gd:var depart_at := 0.0
+shop3d/investor.gd:	depart_at = cfg.get_value("investor","depart_at",0.0)
+shop3d/investor.gd:	for key in ["checked","visit","depart_at"]:
+shop3d/investor.gd:		depart_at = READY_AT + sim.DAY_LEN
+shop3d/investor.gd:	return maxf(0, depart_at + READY_AT - sim.DAY_LEN)
+shop3d/investor.gd:	return (month_id()-visit)*sim.DAY_LEN + sim.day_t
+shop3d/investor.gd:	var center := camera.unproject_position(STAND + Vector3.UP * mark_height * 0.5)
+shop3d/investor.gd:	if not waiting or not panel.visible or age() >= depart_at: return
+shop3d/investor.gd:	depart_at = age()
+shop3d/investor.gd:	if sim.year >= 1 and checked < month_id() and sim.day_t == 0:
+shop3d/investor.gd:	leaving = elapsed >= depart_at
+shop3d/investor.gd:	car.visible = visit >= 0 and elapsed < depart_at + READY_AT
+shop3d/investor.gd:	var t := READY_AT - (elapsed-depart_at) if leaving else minf(elapsed,READY_AT)
+shop3d/investor.gd:	boss.position = Lot.walk(boss.position, STAND, progress) if sim.merchant.mart else boss.position.lerp(STAND, progress)
+shop3d/merchant.gd:const STAND := Vector3(6.85,0,13.75)
+shop3d/merchant.gd:	var arriving: bool = sim.month==3 and sim.day_t>=delay and sim.day_t<half
+shop3d/merchant.gd:	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4
+shop3d/merchant.gd:	var t: float = sim.day_t-delay if arriving else sim.day_t-half
+shop3d/merchant.gd:	eagle.position = eagle.position.lerp(STAND,smoothstep(4.14,5.4,stage))
+shop3d/merchant.gd:		eagle.position = Lot.walk((car.position + car.basis * Vector3(0,.1,-.77)).lerp(out,hop), STAND, progress)
+shop3d/merchant.gd:	var center: Vector2 = shop.camera.unproject_position(STAND+Vector3.UP*1.65)
+111:func move_right_yard(width: float) -> void:
+112-	site_width = width
+113-	# 중형마트 오른쪽 외벽과 실외 설비가 차지하는 한 칸은 마당에서만 비운다.
+114-	var offset := width + (CELL if width > sim.merchant.EXTRA_COLS * CELL else 0.0)
+115-	var shift := offset - yard_shift
+116-	if is_zero_approx(shift): return
+117-	yard_shift = offset
+118-	for prop in $Yard.get_children():
+119-		if prop is MeshInstance3D and prop.mesh == $Yard/Lawn.mesh: continue
+120-		if prop.position.x >= 10.0:
+121-			prop.position.x += shift
+122-	post.position.x = offset
+123-	frame_shop()
+124-	sim.decor.move_seats(shift)
+125-
+126-func build_left_sidewalk() -> void:
+127-	# Continue the three courses of Yard/Lawn around the corner.
+128-	for prop in $Yard.get_children():
+129-		if prop.position.x < -11 and (prop.name.begins_with("Tree") or prop.name.begins_with("Bush")):
+130-			prop.position.x -= 6.7
+131-	$Yard/Streetlamp.position.x = -18.0
+	await animate(0.42,func(t): roll_up(1-smoothstep(0,1,t)))
+
+func roll_up(amount: float) -> void:
+	shutter.scale.y = 1.0-0.96*amount
+	shutter.position.y = 2.13+1.23*(1-shutter.scale.y)
+
+## 발주하고 배송차가 출발하기까지 기다리는 시간(게임 초) (대표님 2026-12-17: 30초)
+## 차에 실을 물건은 준비 시작할 때 정해진다. 그 뒤에 더 시킨 건 이 차가 다녀간 다음 차로 따로 온다
+var prep_time := 30.0
+func run() -> void:
+	while not waiting.is_empty():
+		batch = waiting
+		waiting = {}
+		stage = "준비 중"
+		if prep_time > 0.0: await get_tree().create_timer(prep_time).timeout
+		stage = "가게로 오는 중"
+		at_mart = sim.merchant.mart
+		van.position = Vector3(-38,PARK.y,PARK.z)
+		van.show()
+		driver.position = van.position+SEAT
+		driver.scale = Vector3.ONE*0.8
+		driver.rotation.y = PI/2
+		pose(0)
+		parcel.hide()
+		driver.show()
+		await drive(PARK.x,true)
+		stage = "하차 중"
+		await board(true)
+		while not batch.is_empty():
+			await unload()
+		await go(_beside_van(STEP))
+		await settle()
+		await face(_beside_van(STEP+Vector3.BACK))
+		await board(false)
+		stage = "출발"
+		await drive(40,false)
+		van.hide()
+		driver.hide()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new($false); @'"'
+from pathlib import Path
+def read(name):
+ global p,s
+ p=Path('shop3d/'+name+'.gd')
+ s=p.read_text(encoding='utf-8-sig')
+def sub(a,b):
+ global s
+ assert a in s,a
+ s=s.replace(a,b)
+def save():
+ p.write_bytes(s.encode())
+def vehicle(name):
+ read(name)
+ sub('extends Node3D','extends Node3D\\n\\nconst Lot := preload(\"res://shop3d/mart_parking.gd\")')
+read('merchant')
+sub('# 2월 투자자의 세단이 같은 주차 자리를 비운 뒤 진입한다.', '# 도로에 정차하는 단계에서만 투자자의 세단이 떠날 때까지 기다린다.')
+sub('	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4','''	var duration := 6.3 if mart else 5.4
+	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+duration''')
+sub('t >= 2.4 and t-dt < 2.4','t >= duration-3 and t-dt < duration-3')
+sub('and t>=5.4','and t>=duration')
+sub('minf(t,5.4) if arriving else 5.4-t','minf(t,duration) if arriving else duration-t')
+a=s.index('	eagle.position = (PARK')
+b=s.index('	eagle.get_node(\"Walk\")',a)
+s=s[:a]+'''	eagle.scale = Vector3.ONE*lerpf(.44,1.16,hop)
+	if mart:
+		var seat := car.position + car.basis * Vector3(0,.1,-.77)
+		var out := car.position + car.basis * Vector3(-.52,0,-2.9)
+		var progress := clampf((stage-4.14)/(duration-4.14),0,1)
+		eagle.position = Lot.walk(seat.lerp(out,hop), Vector3(13.25,0,13.4), progress)
+		eagle.position.y += sin(hop*PI)*.48
+		var yaw := PI if eagle.position.z > Lot.AISLE + .05 else -PI/2
+		eagle.rotation.y = lerp_angle(yaw + (0 if arriving else PI), .12, smoothstep(duration-.3,duration,stage))
+	else:
+		eagle.position = (PARK+Vector3(0,.1,-.77)).lerp(PARK+Vector3(-.52,0,-2.64),hop)
+		eagle.position.y += sin(hop*PI)*.48
+		eagle.position = eagle.position.lerp(STAND,smoothstep(4.14,5.4,stage))
+		eagle.rotation.y = lerpf(PI,0.12,smoothstep(4.76,5.4,stage)) if arriving else .18
+'''+s[b:]
+sub('unproject_position(STAND+','unproject_position(eagle.position+')
+save()
+read('investor')
+sub('	waiting = elapsed >= READY_AT','	var duration := READY_AT + (2.5 if sim.merchant.mart else 0.0)\\n	waiting = elapsed >= duration')
+sub('elapsed < depart_at + READY_AT','elapsed < depart_at + duration')
+sub('var t := READY_AT - (elapsed-depart_at) if leaving else minf(elapsed,READY_AT)','''var t := duration - (elapsed-depart_at) if leaving else minf(elapsed,duration)
+	# 뒷문을 닫은 뒤 보도를 걷는 구간만 늘린다.
+	if sim.merchant.mart and t > 12.3:
+		t = remap(t, 12.3, duration, 12.3, READY_AT)''')
+sub('var follow := smoothstep(12.25, 13.12, t)','var follow := clampf(inverse_lerp(12.3, 13.32, t), 0, 1) if sim.merchant.mart else smoothstep(12.25, 13.12, t)')
+sub('Lot.walk(start, BESIDE, follow)','Lot.walk(start, Vector3(4.6,0,13.4), follow)')
+sub('Lot.walk(boss.position, STAND, progress) if sim.merchant.mart else boss.position.lerp(STAND, progress)','boss.position.lerp(STAND, progress)')
+sub('	boss.position = boss.position.lerp(STAND, progress)','''	if sim.merchant.mart:
+		progress = clampf(inverse_lerp(11.72, 13.18, t), 0, 1)
+		boss.position = Lot.walk(boss.position, Vector3(7.1,0,13.4), progress)
+	else:
+		boss.position = boss.position.lerp(STAND, progress)''')
+sub('unproject_position(STAND +','unproject_position(boss.position +')
+save()
+read('mart_parking')
+sub('var angle := PI * 0.5 * smoothstep(0.42, 1, u)','var angle := PI * 0.5 * maxf(0, (u - 0.42) / 0.58)')
+sub('65 if from_right else -40, road)','65 if from_right else -40, road * (0.2 + 0.8 * road))')
+save()
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -X utf8 -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 263ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends \"res://tools/preview_mart.gd\"
+func run():
+	super.run()
+	var s = root.get_child(-1)
+	var sim = s.sim
+	sim.set_process(false)
+	s.post.set_process(false)
+	var m = sim.merchant
+	var i = sim.investor
+	sim.month = 3
+	i.visit = i.month_id()
+	i.depart_at = 40
+	s.delivery.prep_time = 0
+	sim.money = 50000
+	var n = sim._order_amount(\"candy\",10)
+	sim.pending.candy = {\"amount\":n,\"remaining\":n,\"time\":0.5,\"free\":true}
+	sim._send_truck()
+	Engine.time_scale = 5
+	s.post.deliver()
+	for k in 171:
+		sim.day_t = k*.1
+		m.pose(.1)
+		i.tick(.1)
+		if k < 57: s.post._deliver_step(.1)
+		if k == 101: assert(i.rear_door.rotation.y < 0)
+		if k == 170: print(\"WALK \",m.eagle.global_position,i.boss.global_position,i.aide.global_position,s.post.gull.global_position)
+	await create_timer(6).timeout
+	var file = FileAccess.open(\"res://.godot/lot.bin\",FileAccess.WRITE)
+	s.front._place(true)
+	for node in [s.get_node(\"Yard\"),s.front,i.car,m.car,s.post.truck,s.delivery.van,s.delivery.driver,s.post.gull,i.boss,i.aide,m.eagle,s.post.mailbox]:
+		for part in node.find_children(\"*\",\"MeshInstance3D\",true,false):
+			if not part.is_visible_in_tree() or not part.mesh: continue
+			for idx in part.mesh.get_surface_count():
+				var a = part.mesh.surface_get_arrays(idx)
+				var points = part.global_transform * a[Mesh.ARRAY_VERTEX]
+				var mat = part.get_active_material(idx)
+				var color = mat.albedo_color if mat is BaseMaterial3D else Color.GRAY
+				var ids = a[Mesh.ARRAY_INDEX]
+				if ids == null: ids = range(points.size())
+				file.store_32(color.to_rgba32())
+				file.store_32(points.size())
+				file.store_buffer(points.to_byte_array())
+				file.store_32(ids.size())
+				file.store_buffer(PackedInt32Array(ids).to_byte_array())
+	file.close()
+	var slots = []
+	for car in [i.car,m.car,s.post.truck,s.delivery.van]:
+		print(\"CAR \",car.name,car.global_position,car.rotation.y,car.visible)
+		assert(car.visible and abs(car.global_position.z-19.65)<.01)
+		slots.append(roundi(car.global_position.x*100))
+	assert(slots == [1393,1839,2285,2731])
+	for k in 171:
+		sim.day_t = 40+k*.1
+		i.tick(.1)
+		sim.day_t = sim.DAY_LEN*.5+k*.1
+		m.pose(.1)
+		s.post._deliver_step(.1)
+	assert(not i.car.visible and not m.car.visible and not s.post.truck.visible)
+	await create_timer(30).timeout
+	print(\"END \",s.delivery.stage,s.delivery.running)
+	assert(not s.delivery.running)
+	print(\"PARKING OK\")
+	quit()
+'@ | Set-Content -Encoding utf8 .godot/lot_test.gd
+& .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --headless --script .godot/lot_test.gd --fixed-fps 60 --quit-after 2000 2>&1 | Select-String 'SCRIPT ERROR|Assertion|CAR |WALK |END |PARKING|lot_test.gd:'
+"'$OutputEncoding=[Text.UTF8Encoding]::new($false); @'"'
+import numpy as np,struct
+from PIL import Image,ImageDraw
+f=open('.godot/lot.bin','rb')
+img=Image.new(\"RGB\",(1080,680),\"#bbbbbb\")
+d=ImageDraw.Draw(img)
+p=[]
+while b:=f.read(8):
+ c,n=struct.unpack('<II',b)
+ v=np.fromfile(f,'<f4',n*3).reshape(-1,3)
+ ids=np.fromfile(f,'<i4',struct.unpack('<I',f.read(4))[0]).reshape(-1,3)
+ tri=v[ids]
+ norm=np.cross(tri[:,1]-tri[:,0],tri[:,2]-tri[:,0])
+ l=.75-.25*norm[:,1]/np.maximum(1e-8,np.linalg.norm(norm,axis=1))
+ xy=(v@np.array([[23,0],[0,-16],[0,16]])+[340,160]).astype(int)
+ for z,pts,b in zip((tri.mean(axis=1)@[0,1,1]),xy[ids],l):
+  p.append((z,pts,tuple(int(b*((c>>i)&255)) for i in [24,16,8])))
+for _,pts,c in sorted(p,key=lambda x:x[0]):d.polygon(pts.flatten().tolist(),fill=c)
+img.save('.godot/lot.png')
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -X utf8 -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 3493ms:
+
+       [5] run (res://.godot/lot_test.gd:3)
+       [5] run (res://.godot/lot_test.gd:3)
+       [7] run (res://.godot/lot_test.gd:3)
+       [7] run (res://.godot/lot_test.gd:3)
+WALK (13.25, 0.0, 13.4)(7.1, 0.0, 13.4)(4.6, 0.0, 13.4)(22.81714, 0.0, 12.93)
+CAR luxury_sedan(13.93, 0.01, 19.65)-1.57079637050629true
+CAR scarlet_gt(18.39, 0.01, 19.65)1.57079637050629true
+CAR MailTruck(22.85, 0.01, 19.65)4.71238899230957true
+CAR @Node3D@1562(27.31, 0.1432, 19.65)1.57079637050629true
+END false
+PARKING OK
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Resolve-Path .godot/lot.png).Path' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 214ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\lot.png
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'mart|Lot|duration|wheel_pos|eagle.position' shop3d/merchant.gd | Select-Object -First 28; Get-Content -Encoding utf8 shop3d/mart_parking.gd; rg 'PREP|prep_time|func _send_truck' shop3d/simulation.gd; git status --short -- shop3d/mart_parking.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 342ms:
+3:const Lot := preload("res://shop3d/mart_parking.gd")
+52:var mart := false
+64:	mart = cfg.get_value("merchant","mart",false)
+65:	expanded = mart or cfg.get_value("merchant","expanded",false)
+68:	for key in ["visit","offers","tickets","permit","remaining","expanded","mart"]:
+97:	works.pose(remaining, duration(), 0.0)
+150:	var delay: float = sim.investor.march_delay() if sim.month == 3 and not mart else 0.0
+152:	var duration := 6.3 if mart else 5.4
+153:	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+duration
+156:	if leaving and t >= duration-3 and t-dt < duration-3: ShopAudio.play("sport_out")
+159:	trading = arriving and t>=duration
+163:	var stage := minf(t,duration) if arriving else duration-t
+167:	var wheel_pos := car.position.x
+168:	if mart:
+169:		wheel_pos = Lot.drive(car, Lot.EAGLE, 1.0-minf(stage/3.0,1.0), arriving) / Lot.SIZE
+177:		if part.name.begins_with("Wheel"): part.rotation.z = -wheel_pos/.737
+181:	var before := eagle.position
+184:	if mart:
+187:		var progress := clampf((stage-4.14)/(duration-4.14),0,1)
+188:		eagle.position = Lot.walk(seat.lerp(out,hop), Vector3(13.25,0,13.4), progress)
+189:		eagle.position.y += sin(hop*PI)*.48
+190:		var yaw := PI if eagle.position.z > Lot.AISLE + .05 else -PI/2
+191:		eagle.rotation.y = lerp_angle(yaw + (0 if arriving else PI), .12, smoothstep(duration-.3,duration,stage))
+193:		eagle.position = (PARK+Vector3(0,.1,-.77)).lerp(PARK+Vector3(-.52,0,-2.64),hop)
+194:		eagle.position.y += sin(hop*PI)*.48
+195:		eagle.position = eagle.position.lerp(STAND,smoothstep(4.14,5.4,stage))
+197:	eagle.get_node("Walk").advance(minf(before.distance_to(eagle.position),dt*5),dt)
+203:	mark.position = eagle.position + Vector3.UP*(mark_height*eagle.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+extends RefCounted
+
+# 보도와주차장의 충전기 오른쪽 네 칸. 도로는 +Z, 매장은 -Z.
+const SEDAN := 13.93
+const EAGLE := 18.39
+const MAIL := 22.85
+const VAN := 27.31
+const SIZE := 0.74
+const AISLE := 13.7
+
+# away는 주차 완료 시 0, 화면 밖에서 1. 출차 때 같은 곡선을 후진한 뒤 직진한다.
+static func drive(car: Node3D, bay: float, away: float, arriving: bool, from_right := false) -> float:
+	var side := -1.0 if from_right else 1.0
+	var bend := 0.48 if arriving else 0.58
+	var u := clampf(away / bend, 0, 1)
+	var angle := PI * 0.5 * maxf(0, (u - 0.42) / 0.58)
+	var distance := 3.5 * (minf(u / 0.42, 1) + angle)
+	var road := maxf(0, (away - bend) / (1 - bend))
+	var x := bay - side * 3.5 * (1 - cos(angle))
+	var z := 19.65 + 3.5 * minf(u / 0.42, 1) + 3.5 * sin(angle)
+	var turn_x := x
+	if arriving:
+		x = lerpf(x, 65 if from_right else -40, road * (0.2 + 0.8 * road))
+	else:
+		x = lerpf(x, -40 if from_right else 65, road * road)
+	car.position = Vector3(x, 0.01, z)
+	car.rotation.y = side * (PI / 2 - angle)
+	car.scale = Vector3.ONE * SIZE
+	return x - turn_x - side * distance
+
+# 옆문에서 차체를 따라 나온 다음 주차면 앞 보도를 걷는다.
+static func walk(start: Vector3, finish: Vector3, fraction: float) -> Vector3:
+	var corner := Vector3(start.x, 0, AISLE)
+	var first := start.distance_to(corner)
+	var d := (first + corner.distance_to(finish)) * fraction
+	return start.move_toward(corner, d) if d < first else corner.move_toward(finish, d - first)
+func _send_truck() -> void:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+?? shop3d/mart_parking.gd
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$OutputEncoding=[Text.UTF8Encoding]::new($false); @'"'
+from pathlib import Path
+def read(name):
+ global p,s
+ p=Path('shop3d/'+name+'.gd')
+ s=p.read_text(encoding='utf-8-sig')
+def sub(a,b):
+ global s
+ assert a in s,a
+ s=s.replace(a,b)
+def save():
+ p.write_bytes(s.encode())
+def vehicle(name):
+ read(name)
+ sub('extends Node3D','extends Node3D\\n\\nconst Lot := preload(\"res://shop3d/mart_parking.gd\")')
+read('mart_parking')
+sub('var angle := PI * 0.5 * maxf(0, (u - 0.42) / 0.58)\\n	var distance := 3.5 * (minf(u / 0.42, 1) + angle)','''var radius := 2.5
+	var straight := 2.9
+	var distance := u * (straight + radius * PI / 2)
+	var angle := maxf(0, distance - straight) / radius''')
+sub('side * 3.5 *','side * radius *')
+sub('3.5 * minf(u / 0.42, 1) + 3.5 * sin(angle)','minf(distance, straight) + radius * sin(angle)')
+save()
+read('merchant')
+a=s.index('	var duration := 6.3')
+b=s.index('func _pose_mark',a)
+s=s[:a]+s[a:b].replace('duration','visit_time')+s[b:]
+save()
+read('post')
+a=s.index('	var start_x := -38')
+b=s.index('	for wheel in wheels:',a)
+s=s[:a]+'''	var travel: float
+	if sim.merchant.mart:
+		travel = Lot.drive(truck, Lot.MAIL, t, arriving) / Lot.SIZE
+		truck.position.x -= position.x
+		truck.rotation.y += PI
+	else:
+		var start_x := -38.0 - position.x
+		var x := lerpf(PARK.x, start_x if arriving else 46.0, t * t)
+		var turn := smoothstep(2.6, PARK.x, x) if arriving else 1.0
+		truck.position = Vector3(x, PARK.y, PARK.z + 4.1 * (1.0 - turn))
+		truck.rotation.y = PI + 0.44 * sin(PI * turn)
+		travel = x - PARK.x
+'''+s[b:]
+sub('	gull.position = (PARK + SEAT).lerp(CURB, hop).lerp(STAND, walk)\\n','')
+sub('	gull.position.y +=','	else:\\n		gull.position = (PARK + SEAT).lerp(CURB, hop).lerp(STAND, walk)\\n	gull.position.y +=')
+save()
+'@ | & 'C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe' -X utf8 -" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 264ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'foreach ($test in '"'mart','merchant','places','investor') { & .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --headless --fixed-fps 60 --script \"tools/test_"'$test.gd" --quit-after 1500 2>&1 | Select-String '"'PASS|PLACES OK|SCRIPT ERROR|Parse Error|Assertion|Invalid' | Sort-Object -Unique | Select-Object -First 12 }
+@'
+extends \"res://tools/preview_mart.gd\"
+func run():
+	super.run()
+	var s = root.get_child(-1)
+	var sim = s.sim
+	sim.set_process(false)
+	s.post.set_process(false)
+	var m = sim.merchant
+	var i = sim.investor
+	sim.month = 3
+	i.visit = i.month_id()
+	i.depart_at = 40
+	s.delivery.prep_time = 0
+	sim.money = 50000
+	var n = sim._order_amount(\"candy\",10)
+	sim.pending.candy = {\"amount\":n,\"remaining\":n,\"time\":0.5,\"free\":true}
+	sim._send_truck()
+	Engine.time_scale = 5
+	s.post.deliver()
+	for k in 171:
+		sim.day_t = k*.1
+		m.pose(.1)
+		i.tick(.1)
+		if k < 57: s.post._deliver_step(.1)
+		if k == 101: assert(i.rear_door.rotation.y < 0)
+		if k == 170: print(\"WALK \",m.eagle.global_position,i.boss.global_position,i.aide.global_position,s.post.gull.global_position)
+	await create_timer(6).timeout
+	var file = FileAccess.open(\"res://.godot/lot.bin\",FileAccess.WRITE)
+	s.front._place(true)
+	for node in [s.get_node(\"Yard\"),s.front,i.car,m.car,s.post.truck,s.delivery.van,s.delivery.driver,s.post.gull,i.boss,i.aide,m.eagle,s.post.mailbox]:
+		for part in node.find_children(\"*\",\"MeshInstance3D\",true,false):
+			if not part.is_visible_in_tree() or not part.mesh: continue
+			for idx in part.mesh.get_surface_count():
+				var a = part.mesh.surface_get_arrays(idx)
+				var points = part.global_transform * a[Mesh.ARRAY_VERTEX]
+				var mat = part.get_active_material(idx)
+				var color = mat.albedo_color if mat is BaseMaterial3D else Color.GRAY
+				var ids = a[Mesh.ARRAY_INDEX]
+				if ids == null: ids = range(points.size())
+				file.store_32(color.to_rgba32())
+				file.store_32(points.size())
+				file.store_buffer(points.to_byte_array())
+				file.store_32(ids.size())
+				file.store_buffer(PackedInt32Array(ids).to_byte_array())
+	file.close()
+	var slots = []
+	for car in [i.car,m.car,s.post.truck,s.delivery.van]:
+		print(\"CAR \",car.name,car.global_position,car.rotation.y,car.visible)
+		assert(car.visible and abs(car.global_position.z-19.65)<.01)
+		slots.append(roundi(car.global_position.x*100))
+	assert(slots == [1393,1839,2285,2731])
+	for k in 171:
+		sim.day_t = 40+k*.1
+		i.tick(.1)
+		sim.day_t = sim.DAY_LEN*.5+k*.1
+		m.pose(.1)
+		s.post._deliver_step(.1)
+	assert(not i.car.visible and not m.car.visible and not s.post.truck.visible)
+	await create_timer(30).timeout
+	print(\"END \",s.delivery.stage,s.delivery.running)
+	assert(not s.delivery.running)
+	print(\"PARKING OK\")
+	quit()
+'@ | Set-Content -Encoding utf8 .godot/lot_test.gd
+& .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --headless --script .godot/lot_test.gd --fixed-fps 60 --quit-after 2000 2>&1 | Select-String 'SCRIPT ERROR|Assertion|CAR |WALK |END |PARKING|lot_test.gd:'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 13407ms:
+
+MART TEST PASS
+MERCHANT TEST PASS
+PLACES OK
+INVESTOR PASS
+       [5] run (res://.godot/lot_test.gd:3)
+       [5] run (res://.godot/lot_test.gd:3)
+       [7] run (res://.godot/lot_test.gd:3)
+       [7] run (res://.godot/lot_test.gd:3)
+WALK (13.25, 0.0, 13.4)(7.1, 0.0, 13.4)(4.6, 0.0, 13.4)(22.81714, 0.0, 12.93)
+CAR luxury_sedan(13.93, 0.01, 19.65)-1.57079637050629true
+CAR scarlet_gt(18.39, 0.01, 19.65)1.57079637050629true
+CAR MailTruck(22.85, 0.01, 19.65)4.71238899230957true
+CAR @Node3D@1562(27.31, 0.1432, 19.65)1.57079637050629true
+END false
+PARKING OK
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'foreach ($test in '"'tools/test_mart.gd','tools/test_merchant.gd','tools/test_places.gd','.godot/lot_test.gd') { & .\\.godot\\engine\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/martcheck.log --headless --fixed-fps 60 --script "'$test --quit-after 1000 2>&1 | Select-String '"'PASS|PLACES OK|PARKING OK|SCRIPT ERROR'; Write-Output \""'$test exit $LASTEXITCODE" }; exit $LASTEXITCODE' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 11859ms:
+
+MART TEST PASS
+tools/test_mart.gd exit 0
+MERCHANT TEST PASS
+tools/test_merchant.gd exit 0
+PLACES OK
+tools/test_places.gd exit 0
+PARKING OK
+.godot/lot_test.gd exit 0
+
+codex
+중형마트 앞 정리와 차량 주차 작업을 완료했습니다.
+
+- 카트·차양·장바구니·외부 매대·포스터를 제거하고 주차칸과 충전기는 유지했습니다.
+- 차량 4대가 각각 다른 칸에 주차하고 하차·복귀하도록 수정했습니다. 부엉이 기사 연출도 유지했습니다.
+- 구멍가게·편의점 동작은 그대로 유지했습니다.
+
+요청하신 테스트 3개와 동시 주차 시험 모두 통과했습니다. 미리보기는 GUI 실행 승인 실패로 `preview_mart.gd`의 장면 데이터를 이용해 확인했습니다.
+
+APK는 빌드하지 않았습니다.
+tokens used
+66,187
+중형마트 앞 정리와 차량 주차 작업을 완료했습니다.
+
+- 카트·차양·장바구니·외부 매대·포스터를 제거하고 주차칸과 충전기는 유지했습니다.
+- 차량 4대가 각각 다른 칸에 주차하고 하차·복귀하도록 수정했습니다. 부엉이 기사 연출도 유지했습니다.
+- 구멍가게·편의점 동작은 그대로 유지했습니다.
+
+요청하신 테스트 3개와 동시 주차 시험 모두 통과했습니다. 미리보기는 GUI 실행 승인 실패로 `preview_mart.gd`의 장면 데이터를 이용해 확인했습니다.
+
+APK는 빌드하지 않았습니다.
+FIN

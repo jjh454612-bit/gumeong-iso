@@ -4,6 +4,48 @@ const FALL := preload("res://shop3d/precipitation.gdshader")
 const COVER := preload("res://shop3d/blanket.gdshader")
 const WATER := preload("res://shop3d/puddle.gdshader")
 const PAW := preload("res://shop3d/paw.gdshader")
+const TIRE := preload("res://shop3d/tire.gdshader")
+const TRACK_STEP := 1.0      # 바퀴 자국 한 토막 길이
+const TRACK_LIFE := 18.0     # 12초쯤 그대로 있다가 6초 동안 다시 덮임
+var cars := []               # [차, 바퀴 사이 반폭, 마지막으로 찍은 자리]
+var track_mesh := PlaneMesh.new()
+
+## 눈 올 때 이 차가 도로를 지나가면 양쪽 바퀴 자리에 자국을 남긴다 (배송차·장사꾼 차·우편차)
+func track_car(car: Node3D, half: float) -> void:
+	cars.append([car, half, Vector3.INF])
+
+func _car_tracks() -> void:
+	for entry in cars:
+		var car: Node3D = entry[0]
+		if snow < 0.34 or not is_instance_valid(car) or not car.is_visible_in_tree():
+			entry[2] = Vector3.INF
+			continue
+		var at := car.global_position
+		if absf(at.z-19.15) > 2.0:
+			entry[2] = Vector3.INF
+			continue
+		var last: Vector3 = entry[2]
+		if last == Vector3.INF:
+			entry[2] = at
+			continue
+		var gap := Vector2(at.x-last.x, at.z-last.z).length()
+		if gap < TRACK_STEP: continue
+		var mid := (at+last)*0.5
+		var yaw := atan2(-(at.z-last.z), at.x-last.x)
+		for side in [-1.0, 1.0]:
+			var mark := MeshInstance3D.new()
+			mark.mesh = track_mesh
+			var across := Vector3(0,0,1).rotated(Vector3.UP, yaw)
+			mark.position = Vector3(mid.x,0.06,mid.z) + across*side*float(entry[1])  # 도로 위 눈 덮개(최대 0.045)보다 위
+			mark.rotation.y = yaw
+			# 눌린 중심부 양옆에 눈이 밀려 쌓일 여유를 둔다.
+			mark.scale = Vector3(gap+0.01, 1, 0.74)
+			mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mark.material_override = material(TIRE,4)
+			mark.set_meta("life",TRACK_LIFE)
+			add_child(mark)
+			prints.append(mark)
+		entry[2] = at
 
 var sim
 var sky: Environment
@@ -71,6 +113,7 @@ func setup(game, yard: Node3D, env: Environment, light: DirectionalLight3D) -> v
 	for part in yard.get_node("LeftSidewalk").get_children():
 		part.material_overlay = grass
 	stamp.size = Vector2(0.76,0.89)
+	track_mesh.size = Vector2.ONE
 	flakes = precipitation(true)
 	drops = precipitation(false)
 	update_light()
@@ -206,6 +249,7 @@ func _process(dt: float) -> void:
 	clouds = move_toward(clouds,float(sim.weather=="cloud"),dt)
 	update_light()
 	for pool in pools: update_pool(pool,dt)
+	_car_tracks()
 	for i in range(prints.size()-1,-1,-1):
 		var mark := prints[i]
 		var life: float = mark.get_meta("life")-dt

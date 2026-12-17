@@ -1,0 +1,2025 @@
+끝: codex_walkjam
+가게 앞 인도 보행 로직을 수정했습니다.
+
+- 앞사람이 느리면 좌우 빈 공간을 살펴 자연스럽게 추월합니다.
+- 손님마다 걷는 위치를 다르게 설정해 한 줄로 몰리지 않도록 했습니다.
+- 양옆이 모두 막혔을 때만 겹쳐서 통과하며, 크게 돌아가지 않습니다.
+
+Godot에서 추월·교행 15가지 상황과 손님 40명씩 3회 통행 테스트를 진행했습니다. 모두 통과했고, 인도 이탈이나 끝까지 남는 정체는 없었습니다.
+
+실제 게임 화면에서 움직임의 자연스러움까지는 아직 �equest
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a28398-99d0-70d1-b636-2f0bf43772f3
+--------
+user
+gumeong-iso 게임 가게 앞 인도에서 손님들이 줄줄이 막혀 정체가 생겨(사진: ai-office/q/codex_walkjam.png). 실제 길거리처럼 자연스럽게 고쳐줘.
+
+대표님 요청:
+- 앞사람이 느리면 그대로 따라가지 말고 옆으로 피해서 앞질러 가기.
+- 오른쪽 한 줄로만 딱딱 걷지 말고 실제 길거리처럼 흩어져 걷기.
+- 피할 길이 정말 없을 때(뒤로 돌아야 할 때)만 그냥 겹쳐서 통과. 크게 돌아가는 건 하지 말 것.
+
+코드: gumeong-iso/shop3d/simulation.gd 의 _spawn_customer, street_route, _lane_axis, _street_step, _crossing_step, _walk_step.
+
+codex
+먼저 사진과 이동 코드를 대조해 어디서 줄이 생기는지 확인하겠습니다. 수정한 뒤에는 느린 손님 추월, 보행 위치 분산, 막힌 길에서의 통과를 각각 테스트하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Location; git status --short; rg --files -g 'simulation.gd' -g '*walk*' -g 'AGENTS.md'; Get-ChildItem .. -Name; Get-Command godot*" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2439ms:
+
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M ../ai-office/q/build_claude.log
+ M ../ai-office/q/run_one.sh
+ M ../ai-office/status.json
+ M art/blender_ui/04_menu.png
+ M art/blender_ui/menu_guest.png
+ M art/blender_ui/menu_record.png
+ M art/blender_ui/menu_setting.png
+ M art/blender_ui/menu_staff.png
+ M main.gd
+ M outputs/contest_apply.png
+ M outputs/contest_result.png
+ M outputs/expand.png
+ M outputs/interview_result.png
+ M outputs/merchant.png
+ M outputs/staff_card.png
+ M outputs/staff_interview.png
+ M outputs/staff_menu.png
+ M outputs/staff_rates.png
+ M outputs/staff_work.png
+ M project.godot
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/decor.gd
+ M shop3d/delivery.gd
+ M shop3d/layout.gd
+ M shop3d/lighting.gd
+ M shop3d/merchant.gd
+ M shop3d/opening.gd
+ M shop3d/post.gd
+ M shop3d/records.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/snow.gdshaderinc
+ M shop3d/staff.gd
+ M shop3d/stocker.gd
+ M shop3d/tutorial.gd
+ M shop3d/walk.gd
+ M shop3d/weather.gd
+ M tools/test_arrange.gd
+ M tools/test_box.gd
+ M tools/test_contest.gd
+ M tools/test_levels.gd
+ M tools/test_merchant.gd
+ M tools/test_order_scroll.gd
+ M tools/test_staff.gd
+ M tools/test_wall_decor.gd
+?? ../ai-office/q/balance.log
+?? ../ai-office/q/codex_buildcat.log
+?? ../ai-office/q/codex_buildcat.txt
+?? ../ai-office/q/codex_buildcat_a.txt
+?? ../ai-office/q/codex_cvscounter.log
+?? ../ai-office/q/codex_cvscounter.txt
+?? ../ai-office/q/codex_cvscounter_a.txt
+?? ../ai-office/q/codex_front.log
+?? ../ai-office/q/codex_front.txt
+?? ../ai-office/q/codex_front_a.txt
+?? ../ai-office/q/codex_gull.log
+?? ../ai-office/q/codex_gull.txt
+?? ../ai-office/q/codex_gull_a.txt
+?? ../ai-office/q/codex_hud.log
+?? ../ai-office/q/codex_hud.txt
+?? ../ai-office/q/codex_hud_a.txt
+?? ../ai-office/q/codex_mailtruck.log
+?? ../ai-office/q/codex_mailtruck.txt
+?? ../ai-office/q/codex_mailtruck_a.txt
+?? ../ai-office/q/codex_menubtn.log
+?? ../ai-office/q/codex_menubtn.txt
+?? ../ai-office/q/codex_menubtn_a.txt
+?? ../ai-office/q/codex_menuicon.log
+?? ../ai-office/q/codex_menuicon.txt
+?? ../ai-office/q/codex_menuicon_a.txt
+?? ../ai-office/q/codex_owls.log
+?? ../ai-office/q/codex_owls.txt
+?? ../ai-office/q/codex_owls_a.txt
+?? ../ai-office/q/codex_placeicon.log
+?? ../ai-office/q/codex_placeicon.txt
+?? ../ai-office/q/codex_placeicon_a.txt
+?? ../ai-office/q/codex_recruit.log
+?? ../ai-office/q/codex_recruit.txt
+?? ../ai-office/q/codex_recruit_a.txt
+?? ../ai-office/q/codex_snowtrack.log
+?? ../ai-office/q/codex_snowtrack.txt
+?? ../ai-office/q/codex_snowtrack_a.txt
+?? ../ai-office/q/codex_star.log
+?? ../ai-office/q/codex_star.txt
+?? ../ai-office/q/codex_star_a.txt
+?? ../ai-office/q/codex_table.log
+?? ../ai-office/q/codex_table.txt
+?? ../ai-office/q/codex_table2.log
+?? ../ai-office/q/codex_table2.txt
+?? ../ai-office/q/codex_table2_a.txt
+?? ../ai-office/q/codex_table_a.txt
+?? ../ai-office/q/codex_tablefood.log
+?? ../ai-office/q/codex_tablefood.txt
+?? ../ai-office/q/codex_tablefood_a.txt
+?? ../ai-office/q/codex_ui.log
+?? ../ai-office/q/codex_ui.txt
+?? ../ai-office/q/codex_ui2.log
+?? ../ai-office/q/codex_ui2.txt
+?? ../ai-office/q/codex_ui2_a.txt
+?? ../ai-office/q/codex_ui3.log
+?? ../ai-office/q/codex_ui3.txt
+?? ../ai-office/q/codex_ui3_a.txt
+?? ../ai-office/q/codex_ui4.log
+?? ../ai-office/q/codex_ui4.txt
+?? ../ai-office/q/codex_ui4_a.txt
+?? ../ai-office/q/codex_ui5.log
+?? ../ai-office/q/codex_ui5.txt
+?? ../ai-office/q/codex_ui5_a.txt
+?? ../ai-office/q/codex_ui_a.txt
+?? ../ai-office/q/codex_walkjam.log
+?? ../ai-office/q/codex_walkjam.png
+?? ../ai-office/q/codex_walkjam.txt
+?? ../ai-office/q/codex_walkjam_a.txt
+?? ../ai-office/q/codex_warmcan.log
+?? ../ai-office/q/codex_warmcan.txt
+?? ../ai-office/q/codex_warmcan_a.txt
+?? ../ai-office/q/preview_all.log
+?? ../ai-office/q/preview_gull.log
+?? ../ai-office/q/preview_landscape.log
+?? ../ai-office/q/preview_m.log
+?? ../ai-office/q/preview_night.log
+?? ../ai-office/q/preview_nm.log
+?? ../ai-office/q/preview_snow.log
+?? ../ai-office/q/preview_start.log
+?? ../ai-office/q/tests_all.log
+?? art/MailTruck.blend
+?? art/SnackTable.blend
+?? art/blender_ui/hud_build.png
+?? art/blender_ui/hud_build.png.import
+?? art/blender_ui/hud_cloud.png
+?? art/blender_ui/hud_cloud.png.import
+?? art/blender_ui/hud_order.png
+?? art/blender_ui/hud_order.png.import
+?? art/blender_ui/hud_rain.png
+?? art/blender_ui/hud_rain.png.import
+?? art/blender_ui/hud_snow.png
+?? art/blender_ui/hud_snow.png.import
+?? art/blender_ui/hud_sun.png
+?? art/blender_ui/hud_sun.png.import
+?? art/blender_ui/menu_rating.png
+?? art/blender_ui/menu_rating.png.import
+?? art/blender_ui/menu_research.png
+?? art/blender_ui/menu_research.png.import
+?? art/blender_ui/recruit_flyer.png
+?? art/blender_ui/recruit_flyer.png.import
+?? art/blender_ui/recruit_social.png
+?? art/blender_ui/recruit_social.png.import
+?? art/blender_ui/recruit_web.png
+?? art/blender_ui/recruit_web.png.import
+?? art/blender_ui/snack_table.png
+?? art/blender_ui/snack_table.png.import
+?? art/blender_ui/warm_coffee.png
+?? art/blender_ui/warm_coffee.png.import
+?? art/gemini_raw/investor_owls.webp
+?? art/ref3d/mail_truck.png
+?? art/ref3d/mail_truck.png.import
+?? art/ref3d/mail_truck.webp
+?? art/ref3d/mail_truck.webp.import
+?? art/ui/cat_decor.png
+?? art/ui/cat_decor.png.import
+?? art/ui/cat_fixture.png
+?? art/ui/cat_fixture.png.import
+?? art/ui/cat_yard.png
+?? art/ui/cat_yard.png.import
+?? art/ui/place_candy.png
+?? art/ui/place_candy.png.import
+?? art/ui/place_coffee.png
+?? art/ui/place_coffee.png.import
+?? art/ui/place_freezer.png
+?? art/ui/place_freezer.png.import
+?? art/ui/place_fridge.png
+?? art/ui/place_fridge.png.import
+?? art/ui/place_shelf.png
+?? art/ui/place_shelf.png.import
+?? art/ui/place_slush.png
+?? art/ui/place_slush.png.import
+?? art/ui/place_warmer.png
+?? art/ui/place_warmer.png.import
+?? outputs/charm_build.png
+?? outputs/charm_build.png.import
+?? outputs/charm_research.png
+?? outputs/charm_research.png.import
+?? outputs/cvs_place.png
+?? outputs/cvs_place.png.import
+?? outputs/cvsticket_build.png
+?? outputs/cvsticket_build.png.import
+?? outputs/cvsticket_merchant.png
+?? outputs/cvsticket_merchant.png.import
+?? outputs/cvsticket_research.png
+?? outputs/cvsticket_research.png.import
+?? outputs/cvsticket_research_done.png
+?? outputs/cvsticket_research_done.png.import
+?? outputs/edit_view.png
+?? outputs/edit_view.png.import
+?? outputs/far_snow.png
+?? outputs/far_snow.png.import
+?? outputs/far_sun.png
+?? outputs/far_sun.png.import
+?? outputs/hud_crop.png
+?? outputs/hud_crop.png.import
+?? outputs/hud_top.png
+?? outputs/hud_top.png.import
+?? outputs/investors.png
+?? outputs/lab_menu.png
+?? outputs/lab_menu.png.import
+?? outputs/lab_window.png
+?? outputs/lab_window.png.import
+?? outputs/land_build.png
+?? outputs/land_build.png.import
+?? outputs/land_main.png
+?? outputs/land_main.png.import
+?? outputs/land_menu.png
+?? outputs/land_menu.png.import
+?? outputs/land_order.png
+?? outputs/land_order.png.import
+?? outputs/land_research.png
+?? outputs/land_research.png.import
+?? outputs/land_settings.png
+?? outputs/land_settings.png.import
+?? outputs/land_staff.png
+?? outputs/land_staff.png.import
+?? outputs/landscape.png
+?? outputs/landscape.png.import
+?? outputs/machines.png
+?? outputs/machines.png.import
+?? outputs/mail_truck_preview.png
+?? outputs/mail_truck_preview.png.import
+?? outputs/menu_crop.png
+?? outputs/menu_crop.png.import
+?? outputs/menu_icons_preview.png
+?? outputs/menu_icons_preview.png.import
+?? outputs/place_icons.png
+?? outputs/place_icons.png.import
+?? outputs/settings.png
+?? outputs/settings.png.import
+?? outputs/staff_recruit_0.png
+?? outputs/staff_recruit_0.png.import
+?? outputs/staff_recruit_1.png
+?? outputs/staff_recruit_1.png.import
+?? outputs/staff_recruit_2.png
+?? outputs/staff_recruit_2.png.import
+?? outputs/ui_build.png
+?? outputs/ui_build.png.import
+?? outputs/ui_feedback/
+?? outputs/ui_hud_cloud.png
+?? outputs/ui_hud_cloud.png.import
+?? outputs/ui_hud_rain.png
+?? outputs/ui_hud_rain.png.import
+?? outputs/ui_hud_snow.png
+?? outputs/ui_hud_snow.png.import
+?? outputs/ui_hud_sun.png
+?? outputs/ui_hud_sun.png.import
+?? outputs/ui_main.png
+?? outputs/ui_main.png.import
+?? outputs/ui_mockup.html
+?? outputs/ui_mockup.png
+?? outputs/ui_mockup.png.import
+?? outputs/ui_notice.png
+?? outputs/ui_notice.png.import
+?? outputs/ui_order.png
+?? outputs/ui_order.png.import
+?? outputs/ui_research.png
+?? outputs/ui_research.png.import
+?? outputs/ui_staff.png
+?? outputs/ui_staff.png.import
+?? shop3d/models/furniture/snack_table.glb
+?? shop3d/models/furniture/snack_table.glb.import
+?? shop3d/models/investor_owl.glb
+?? shop3d/models/investor_owl.glb.import
+?? shop3d/models/luxury_sedan.glb
+?? shop3d/models/luxury_sedan.glb.import
+?? shop3d/models/secretary_owl.glb
+?? shop3d/models/secretary_owl.glb.import
+?? shop3d/models/warm_coffee.glb
+?? shop3d/models/warm_coffee.glb.import
+?? shop3d/models/works/MailTruck.glb
+?? shop3d/models/works/MailTruck.glb.import
+?? shop3d/quests.gd
+?? shop3d/quests.gd.uid
+?? shop3d/storefront.gd
+?? shop3d/storefront.gd.uid
+?? shop3d/tire.gdshader
+?? shop3d/tire.gdshader.uid
+?? tools/build_investors.py
+?? tools/build_snack_table.py
+?? tools/cap_charm.gd
+?? tools/cap_charm.gd.uid
+?? tools/cap_cvs_place.gd
+?? tools/cap_cvs_place.gd.uid
+?? tools/cap_cvs_ticket.gd
+?? tools/cap_cvs_ticket.gd.uid
+?? tools/cap_edit.gd
+?? tools/cap_edit.gd.uid
+?? tools/cap_far.gd
+?? tools/cap_far.gd.uid
+?? tools/cap_hud.gd
+?? tools/cap_hud.gd.uid
+?? tools/cap_lab.gd
+?? tools/cap_lab.gd.uid
+?? tools/cap_land.gd
+?? tools/cap_land.gd.uid
+?? tools/cap_settings.gd
+?? tools/cap_settings.gd.uid
+?? tools/cap_storefront.gd
+?? tools/cap_storefront.gd.uid
+?? tools/cap_ui_all.gd
+?? tools/cap_ui_all.gd.uid
+?? tools/make_mail_truck.py
+?? tools/menu_stickers.py
+?? tools/preview_all.gd
+?? tools/preview_all.gd.uid
+?? tools/preview_gull.gd
+?? tools/preview_gull.gd.uid
+?? tools/preview_landscape.gd
+?? tools/preview_landscape.gd.uid
+?? tools/preview_merchant.gd
+?? tools/preview_merchant.gd.uid
+?? tools/preview_night_merchant.gd
+?? tools/preview_night_merchant.gd.uid
+?? tools/preview_night_order.gd
+?? tools/preview_night_order.gd.uid
+?? tools/preview_snow_order.gd
+?? tools/preview_snow_order.gd.uid
+?? tools/preview_start.gd
+?? tools/preview_start.gd.uid
+?? tools/render_menu.py
+?? tools/render_recruit.py
+?? tools/sim_balance.gd
+?? tools/test_edit_delivery.gd
+?? tools/test_edit_delivery.gd.uid
+?? tools/test_machines.gd
+?? tools/test_machines.gd.uid
+?? tools/test_places.gd
+?? tools/test_places.gd.uid
+?? tools/test_research.gd
+?? tools/test_research.gd.uid
+AGENTS.md
+shop3d\walk.gd.uid
+shop3d\walk.gd
+shop3d\simulation.gd
+outputs\sidewalk2.png
+outputs\sidewalk.png.import
+outputs\sidewalk.png
+outputs\post_walk.png.import
+outputs\post_walk.png
+outputs\sidewalk2_after.png.import
+outputs\sidewalk2_after.png
+outputs\sidewalk2.png.import
+outputs\sidewalk2_before.png
+outputs\sidewalk2_before.png.import
+art\out\walk.png.import
+art\out\walk.png
+Path                                                             
+----                                                             
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+.claude
+.codex-attachments
+ai-office
+gumeong
+gumeong-iso
+outputs
+templates
+work
+.gitignore
+README.md
+참고_고양이_앞옆뒤.png
+참고_물품.png
+캐릭터_앞모습.png
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'street|lane|crossing|_walk_step|_spawn_customer|sidewalk' shop3d/simulation.gd; Get-ChildItem C:\\Users\\jjh45\\Downloads,*tools*,..\\work -Filter '*godot*' | Select-Object FullName; Get-Content -Encoding UTF8 ../ai-office/q/codex_walkjam.txt -TotalCount 15" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 288ms:
+279:func _spawn_customer() -> void:
+288:	cu.lane_off = randf_range(0.0, 0.75)
+290:	var route := street_route(cu, true)
+305:func _side_x(lane: float) -> float:
+306:	return lane + (WALL_GAP if lane < MIDDLE else 0.0)
+312:func street_route(cu: Dictionary, arriving: bool) -> Array:
+315:	var lane_w: float = LANE_WIDTH - cu.get("lane_off",0.0)
+316:	var z := MIDDLE + (lane_w if rightward else -lane_w)
+321:		# Keep the through lane intact outside the short unloading zone.
+379:# The same lane frame applies before and after the bend.
+380:func _lane_axis(cu: Dictionary) -> Vector2:
+383:	var lane: float = MIDDLE + sign_x*(LANE_WIDTH - cu.get("lane_off",0.0))
+385:	if is_equal_approx(target.y,lane): return Vector2(sign_x,0)
+386:	if is_equal_approx(target.x,-_side_x(lane)): return Vector2(0,sign_x)
+389:# At a crossing, slide past the other walker along the contact tangent.
+391:func _crossing_step(cu: Dictionary, motion: Vector2) -> Vector2:
+407:func _street_step(cu: Dictionary, to: Vector2, step: float) -> Vector2:
+408:	var axis := _lane_axis(cu)
+415:		return _crossing_step(cu,to.limit_length(step))
+431:		if along>0 and along<gap and _lane_axis(other)==axis:
+445:		# A crossing can delay a pass. Rejoin behind the leader if necessary
+464:	return _crossing_step(cu,to.limit_length(step))
+528:func _walk_step(cu: Dictionary, to: Vector2, step: float) -> Vector2:
+553:		var stride := _street_step(cu,to,step)
+611:		# Slide along the edge until the next leg of the sidewalk opens up.
+623:# When a group closes around a crossing, take a full step into the clearest
+697:	if cu.state=="return_walk" and cu.path.size()==cu.street_count:
+706:			# Wait inside the doorway until there is a gap in the near lane.
+742:		cu.path = street_route(cu,false)
+1122:				cu.path=street_route(cu,false)
+
+FullName                                                  
+--------                                                  
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe    
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe.zip
+gumeong-iso 게임 가게 앞 인도에서 손님들이 줄줄이 막혀 정체가 생겨(사진: ai-office/q/codex_walkjam.png). 실제 길거리처럼 자연스럽게 고쳐줘.
+
+대표님 요청:
+- 앞사람이 느리면 그대로 따라가지 말고 옆으로 피해서 앞질러 가기.
+- 오른쪽 한 줄로만 딱딱 걷지 말고 실제 길거리처럼 흩어져 걷기.
+- 피할 길이 정말 없을 때(뒤로 돌아야 할 때)만 그냥 겹쳐서 통과. 크게 돌아가는 건 하지 말 것.
+
+코드: gumeong-iso/shop3d/simulation.gd 의 _spawn_customer, street_route, _lane_axis, _street_step, _crossing_step, _walk_step.
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/simulation.gd -Encoding UTF8 | Select-Object -Skip 278 -First 298; rg -n 'street|_walk_step|lane_off|passing|SIDEWALK' shop3d/walk.gd tools/test*.gd; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot* -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 291ms:
+func _spawn_customer() -> void:
+	super()
+	var cu: Dictionary = customers.back()
+	cu.animal = GUESTS[randi_range(0,19) if randf()<0.7 else randi_range(20,GUESTS.size()-1)]
+	cu.checkout_time = 0.0
+	cu.side_route = randf() < 0.56
+	# Keep pace variation independent of shopping rolls.
+	# 걷는 속도를 사람마다 더 다르게, 걷는 줄도 사람마다 안쪽으로 조금씩 흩어 놓음 (대표님 2026-12-17)
+	cu.pace = _base_pace(cu) * lerpf(0.75,1.3,fposmod(walker_number * 0.618034,1.0))
+	cu.lane_off = randf_range(0.0, 0.75)
+	walker_number += 1
+	var route := street_route(cu, true)
+	cu.pos = route.pop_front()
+	# A slower animal may still be at the same off-camera spawn point.
+	var outward := Vector2.UP if cu.pos.y<0 else Vector2(signf(cu.pos.x-3),0)
+	while not _clear_step(cu, Vector2.ZERO):
+		cu.pos += outward * GAP
+	cu.path = route
+
+var walker_number := 0
+var queue_number := 0
+const GAP := 0.63 # 1.94 world units between body centers
+const MIDDLE := 13.75
+const LANE_WIDTH := 5.9 / 3.0
+# 왼쪽 인도 안쪽 칸은 가게 벽에서 조금 떨어져 걷기 (머리가 벽 안으로 들어가 보임, 대표님)
+const WALL_GAP := 0.6
+func _side_x(lane: float) -> float:
+	return lane + (WALL_GAP if lane < MIDDLE else 0.0)
+
+func _base_pace(cu: Dictionary) -> float:
+	var species := preload("res://shop3d/guest_variants.gd").model_id(cu.animal)
+	return 0.30 if species == "turtle" else (0.46 if species in ["chick","hamster","penguin","duck","hen"] else 0.57)
+
+func street_route(cu: Dictionary, arriving: bool) -> Array:
+	var rightward: bool = cu.end > DOOR.x
+	var left_branch := rightward == arriving
+	var lane_w: float = LANE_WIDTH - cu.get("lane_off",0.0)
+	var z := MIDDLE + (lane_w if rightward else -lane_w)
+	var points := [Vector2(0 if arriving else (2.4 if rightward else -1.65),z)]
+	# Leave room for the sign and pots along the storefront.
+	var clear_z := z
+	if not rightward and get_parent().delivery.busy:
+		# Keep the through lane intact outside the short unloading zone.
+		points[0].y = 13.45
+		points.append(Vector2(-4.6 if left_branch else 5.0,13.45))
+	# 오른쪽 우편함은 장식 설치 여부와 관계없이 항상 있다.
+	var obstruction := not left_branch or decor.built.has("Flowerpot") or decor.built.has("SandwichBoard")
+	if not rightward and obstruction:
+		clear_z = 13.45
+		if left_branch:
+			if decor.built.has("SandwichBoard") and points.size()==1:
+				points.append_array([Vector2(-2.6,clear_z),Vector2(-4.3,clear_z)])
+			if decor.built.has("Flowerpot"):
+				points.append(Vector2(-8.4,clear_z))
+			else:
+				points.append(Vector2(-7,z))
+				clear_z = z
+			if not cu.side_route and clear_z!=z: points.append(Vector2(-10.8,clear_z))
+		else:
+			points.append_array([Vector2(6,z),Vector2(9,clear_z),Vector2(19.5 + get_parent().yard_shift,clear_z)])
+	if left_branch and cu.get("side_route",false):
+		var radius := _side_x(z) - 10.8
+		for i in 7:
+			var angle := PI * i / 12.0
+			points.append(Vector2(-10.8-radius*sin(angle), clear_z-(clear_z-10.8)*(1.0-cos(angle))))
+		points.append(Vector2(-_side_x(z),-38))
+	else:
+		if clear_z!=z: points.append(Vector2(-14 if left_branch else 22 + get_parent().yard_shift,z))
+		points.append(Vector2(-38 if left_branch else 38,z))
+	if arriving: points.reverse()
+	return points.map(func(p): return p/get_parent().CELL+Vector2(3,3))
+
+func _clear_step(cu: Dictionary, motion: Vector2) -> bool:
+	var start: Vector2 = cu.pos
+	for other in customers:
+		if is_same(other,cu): continue
+		if other.state == "use" and other.use.kind == "snack_table": continue
+		var nearest := start
+		if not motion.is_zero_approx():
+			nearest = Geometry2D.get_closest_point_to_segment(other.pos,start,start+motion)
+		if nearest.distance_squared_to(other.pos) < GAP*GAP:
+			# Allow separating motion even if rounding left the pair just inside the gap.
+			if motion.is_zero_approx() or motion.dot(start-other.pos)<=0: return false
+	return true
+
+func _on_walkway(cu: Dictionary, at: Vector2) -> bool:
+	var p: Vector2 = (at-Vector2(3,3))*get_parent().CELL
+	# 다른 행인을 피할 때에도 우편함 쪽으로 비켜서지 않는다.
+	var box: Vector3 = get_parent().post.mailbox.global_position
+	if p.distance_squared_to(Vector2(box.x, box.z)) < 1.8 * 1.8: return false
+	if cu.state in ["pass","away","return_walk","to_seat"]:
+		if cu.state in ["to_seat","return_walk"] and cu.path[0].x>6.8 and p.y<11.85:
+			# The path branches out to the two parasol chairs past the platform.
+			var local_x: float = p.x - get_parent().yard_shift
+			return local_x > (12.0 if p.y<4.5 else 14.0) and local_x<18.4
+		return (p.y >= 11.77 and p.y <= 15.73) or (p.x >= -15.73 and p.x <= -11.77 and p.y <= 15.73)
+	if p.y > 9.8: return (absf(p.x)<1.4 or p.y>11.85) and p.y<=15.7
+	var cell := Vector2i(at.round())
+	return astar.is_in_boundsv(cell) and not astar.is_point_solid(cell)
+
+# The same lane frame applies before and after the bend.
+func _lane_axis(cu: Dictionary) -> Vector2:
+	if cu.path.is_empty() or cu.state not in ["pass","away"]: return Vector2.ZERO
+	var sign_x := signf(cu.end-DOOR.x)
+	var lane: float = MIDDLE + sign_x*(LANE_WIDTH - cu.get("lane_off",0.0))
+	var target: Vector2 = (cu.path[0]-Vector2(3,3))*get_parent().CELL
+	if is_equal_approx(target.y,lane): return Vector2(sign_x,0)
+	if is_equal_approx(target.x,-_side_x(lane)): return Vector2(0,sign_x)
+	return Vector2.ZERO
+
+# At a crossing, slide past the other walker along the contact tangent.
+# Never alternate between random avoidance angles or back up in a queue.
+func _crossing_step(cu: Dictionary, motion: Vector2) -> Vector2:
+	if _clear_step(cu,motion): return motion
+	for other in customers:
+		if is_same(cu,other): continue
+		var diff: Vector2 = other.pos-cu.pos
+		if diff.distance_to(motion)>=GAP: continue
+		var tangent := diff.orthogonal().normalized()
+		var amount := motion.dot(tangent)
+		if absf(amount)<motion.length()*0.2: return Vector2.ZERO
+		if not other.path.is_empty():
+			var direction: Vector2 = Vector2(other.path[0])-other.pos
+			if direction.normalized().dot(motion.normalized())>0.8: return Vector2.ZERO
+		var slide := tangent*amount
+		if _on_walkway(cu,cu.pos+slide) and _clear_step(cu,slide): return slide
+	return Vector2.ZERO
+
+func _street_step(cu: Dictionary, to: Vector2, step: float) -> Vector2:
+	var axis := _lane_axis(cu)
+	var ahead := to.dot(axis)
+	var lateral := axis.orthogonal()
+	var width: float = LANE_WIDTH/get_parent().CELL
+	var offset := -to.dot(lateral)
+	if not cu.has("passing") and (ahead < 0.1 or absf(offset)>0.04):
+		# Door, corner or a join from the seating area.
+		return _crossing_step(cu,to.limit_length(step))
+	var leader: Dictionary = {}
+	var gap := INF
+	var middle_free := true
+	var can_merge := true
+	var passed := true
+	for other in customers:
+		if is_same(cu,other): continue
+		var diff: Vector2 = other.pos-cu.pos
+		var along := diff.dot(axis)
+		var across := offset+diff.dot(lateral)
+		if other.has("passing") or (absf(across-width)<width*0.6 and absf(along)<ahead+1.0):
+			middle_free = false
+		if other.node.get_instance_id() == cu.get("passing") and along > -0.76: passed = false
+		if absf(across)>0.55: continue
+		if absf(along)<0.76: can_merge = false
+		if along>0 and along<gap and _lane_axis(other)==axis:
+			leader = other
+			gap = along
+	if not cu.has("passing") and middle_free and gap<1.8 and cu.pace>leader.pace:
+		# 앞사람이 느리면 줄줄이 따라가지 말고 옆으로 앞질러 감 (정체 방지, 대표님 2026-12-17)
+		# 앞지르는 동안 조금 빨리 걸으므로 속도 차이를 넉넉히 잡는다.
+		var rel: float = maxf(cu.pace-leader.pace, cu.pace*0.3)
+		var needed: float = (gap+1.05)*cu.pace/rel+1.1
+		if ahead>needed and (leader.path[0]-cu.pos).dot(axis)>needed:
+			cu.passing = leader.node.get_instance_id()
+			passed = false
+			cu.merge = false
+			cu.shift = 0.0
+	if cu.has("passing"):
+		# A crossing can delay a pass. Rejoin behind the leader if necessary
+		# and always finish the lateral leg before consuming the waypoint.
+		if (passed and can_merge) or ahead<0.85: cu.merge = true
+		if not cu.merge: step *= 1.3   # 앞지르는 동안은 걸음을 조금 빨리
+		var phase := move_toward(cu.shift,0.0 if cu.merge else 1.0,step/1.25)
+		var side := clampf(width*smoothstep(0,1,phase)-offset,-step*0.8,step*0.8)
+		var forward := sqrt(maxf(0,step*step-side*side))
+		var motion := axis*clampf(ahead,0,forward)+lateral*side
+		if _clear_step(cu,motion):
+			cu.shift = phase
+			if phase==0: cu.erase("passing")
+			return motion
+		if cu.merge and ahead>0.85:
+			var straight := axis*step
+			if _clear_step(cu,straight): return straight
+		return Vector2.ZERO
+	if gap<1.35:
+		var follow: float = leader.pace/cu.pace + (gap-0.84)*2.5
+		step = minf(step*clampf(follow,0,1),maxf(0,gap-GAP-0.005))
+	return _crossing_step(cu,to.limit_length(step))
+
+var checkout: Array = []
+var places: Array[Vector2i] = []
+
+func _rebuild_nav() -> void:
+	super()
+	for f in furniture:
+		if is_counter(f): astar.set_point_solid(f.cell-_ffront(f))
+	places.clear()
+
+# Keep the entrance and every fixture accessible even with a full line.
+func _plan_line() -> void:
+	var head := _stand_cell(_counter())
+	var fronts := []
+	for f in furniture:
+		if two_sided(f): fronts.append_array(shelf_sides(f))
+		elif f.has("slots") or is_counter(f): fronts.append(_stand_cell(f))
+	places = [head]
+	for direction in DIRS:
+		var line: Array[Vector2i] = [head]
+		for i in range(1,4):
+			var cell: Vector2i = head + direction*i
+			if not in_room(cell) or cell==DOOR-Vector2i.DOWN or cell in fronts or astar.is_point_solid(cell): break
+			astar.set_point_solid(cell)
+			if _path(DOOR,head).is_empty() or fronts.any(func(p): return _path(DOOR,p).is_empty()):
+				astar.set_point_solid(cell,false)
+				break
+			line.append(cell)
+		for cell in line.slice(1): astar.set_point_solid(cell,false)
+		if line.size()>places.size(): places = line
+
+func _route_around_line(cu: Dictionary, target: Vector2i) -> void:
+	var reserved := []
+	for i in mini(places.size(),checkout.size()):
+		var cell := places[i]
+		if cell!=target and cell!=cu.cell:
+			astar.set_point_solid(cell)
+			reserved.append(cell)
+	var route := _path(cu.cell,target)
+	for cell in reserved: astar.set_point_solid(cell,false)
+	if route.is_empty(): route = _path(cu.cell,target)
+	cu.path = route.slice(1)
+	if cu.path.is_empty() and cu.pos!=Vector2(target): cu.path = [target]
+
+func _queue_step(cu: Dictionary) -> bool:
+	if cu.has("register"): return true
+	if not cu.has("rank"):
+		var desk: Dictionary = staff.idle_desk()
+		if not desk.is_empty():
+			cu.register = desk
+			_route_around_line(cu,_stand_cell(desk))
+			return true
+	if places.is_empty(): _plan_line()
+	if not cu.has("rank"):
+		checkout.append(cu)
+		cu.rank = -1
+	var rank := checkout.find_custom(func(other): return is_same(cu,other))
+	if rank>=places.size(): return false
+	if cu.rank!=rank:
+		cu.rank = rank
+		_route_around_line(cu,places[rank])
+	return rank==0 or not cu.path.is_empty()
+
+func _walk_step(cu: Dictionary, to: Vector2, step: float) -> Vector2:
+	# Measure progress toward this waypoint, including failed passes and
+	# oscillation. After a sustained deadlock yield body clearance for one leg.
+	var goal := Vector2(cu.path[0])
+	if cu.get("leg")!=goal:
+		cu.leg = goal
+		cu.erase("escape")
+		cu.best = INF
+	if to.length()<cu.best-0.08:
+		cu.best = to.length()
+		cu.stalled = 0.0
+	cu.stalled += step
+	# 길이 막혀 1초 넘게 못 가면 돌아가지 말고 사람을 그냥 통과해서 간다 (대표님 2026-12-17)
+	if cu.stalled>1.0 and not cu.has("escape"):
+		cu.escape = true
+		cu.erase("passing")
+		cu.erase("detour")
+	if cu.has("escape"): return to.limit_length(step)
+	if cu.state in ["pass","away"]:
+		if cu.has("detour"):
+			var shift: Vector2 = cu.detour.limit_length(step)
+			if shift.length()>0.001 and _clear_step(cu,shift):
+				cu.detour -= shift
+				return shift
+			cu.erase("detour")
+		var stride := _street_step(cu,to,step)
+		if cu.has("passing") or not stride.is_zero_approx():
+			cu.blocked = 0.0
+			return stride
+		cu.blocked = cu.get("blocked",0.0)+step
+		if cu.blocked<0.4: return Vector2.ZERO
+		# 인도에서 막히면 옆으로 비켜 돌지 않고 그대로 통과 (대표님 2026-12-17)
+		cu.blocked = 0.0
+		cu.escape = true
+		return to.limit_length(step)
+	var motion := to.limit_length(step)
+	# Reserve the last place at the fixture in arrival order.
+	if cu.state=="in" and cu.path.size()==1 and (to.length()<0.95 or cu.has("ticket")):
+		if not cu.has("ticket"):
+			cu.ticket = queue_number
+			queue_number += 1
+		for other in customers:
+			if other.get("ticket",queue_number) >= cu.ticket: continue
+			if other.path.size()==1 and other.path[0]==cu.path[0]:
+				return Vector2.ZERO
+	else:
+		cu.erase("ticket")
+	# Begin yielding before contact so both walkers have room to pass.
+	var forward := to.normalized()
+rg: tools/test*.gd: 파일 이름, 디렉터리 이름 또는 볼륨 레이블 구문이 잘못되었습니다. (os error 123)
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64.exe.zip
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'passing|lane_off|street_route|_walk_step|_street_step|_lane_axis|cu.end|cu.pace|const CELL' -g '*.gd' | Select-Object -First 90; Get-Content shop3d/simulation.gd -Encoding UTF8 | Select-Object -Skip 682 -First 71; Get-Content tools/test_places.gd -TotalCount 33; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*exe | Select-Object Length,Mode; Get-Content ../ai-office/q/codex_walkjam.txt -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 304ms:
+		use_count += 1
+		if randf() < USE_GEM_CHANCE: decor.give_gems(cu.pos,1)
+		cu.erase("use")
+		cu.erase("chair")
+		cu.state = "exit"
+		cu.path = _path(cu.cell,DOOR)
+		if cu.path.size() > 0: cu.path.remove_at(0)
+		return true
+	# 집은 직후부터 이동, 줄 서기, 계산을 모두 실제 영업 시간으로 잰다.
+	if cu.state in ["topay","pay"]:
+		cu.checkout_time += dt
+	if cu.state=="topay" and not _queue_step(cu): return true
+	if cu.state in ["topay","pay"] and not cu.has("register") and cu.path.is_empty() and get_parent().delivery.stocker.owner_away():
+		return true
+	if cu.state=="return_walk" and cu.path.size()==cu.street_count:
+		cu.state="away"
+	# Street bends are guides, not service points. Don't turn back to touch
+	# a marker when two walkers have already passed it abreast.
+	if not cu.path.is_empty() and cu.state in ["enter","exit","in","topay"]:
+		var target := Vector2(cu.path[0])
+		var entering: bool = cu.state=="enter" and absf(cu.pos.x-DOOR.x)<0.4
+		var exiting: bool = cu.state=="exit" and cu.pos.y>=DOOR.y
+		if cu.state=="exit" and target==Vector2(DOOR) and cu.pos.y<=6.14 and cu.get("door_wait",0.0)<1.5:
+			# Wait inside the doorway until there is a gap in the near lane.
+			for other in customers:
+				if is_same(cu,other) or other.pos.y<6.55: continue
+				if other.pos.x>2.27 and other.pos.x<4.4:
+					cu.door_wait = cu.get("door_wait",0.0)+dt
+					return true
+		if (cu.path.size()>1 or entering or exiting) and target.distance_to(cu.pos)<0.42:
+			cu.cell = Vector2i(target)
+			cu.path.pop_front()
+	if not cu.path.is_empty() and not cu.has("passing") and cu.state in ["pass","away","to_seat","return_walk"]:
+		var delta := Vector2(cu.path[0])-Vector2(cu.pos)
+		if cu.path.size()>1:
+			var onward := Vector2(cu.path[1])-Vector2(cu.path[0])
+			var joining: bool = cu.state=="return_walk" and cu.path[0].x>6.8 and cu.path[1].x==3
+			var reached := (delta.dot(onward)<=0 and delta.length()<0.7) or delta.length()<0.32
+			if cu.state in ["pass","away"]:
+				reached = delta.length()<0.09 or (delta.dot(onward)<0 and delta.length()<0.65)
+			if reached and (not joining or (cu.pos.y-3)*get_parent().CELL>=11.85):
+				cu.path.pop_front()
+		elif cu.state=="pass" and absf(delta.x)<0.32:
+			cu.path.pop_front()
+	if cu.path.is_empty():
+		if cu.state in ["to_seat","rest"]:
+			decor.rest_step(cu,dt)
+			return true
+		if cu.state=="return_walk": cu.state="away"
+	var previous: String = cu.state
+	if cu.get("taking",0.0)>0:
+		cu.taking-=dt
+		return true
+	if not cu.path.is_empty():
+		dt *= cu.pace if cu.state in ["pass","away"] else _base_pace(cu)
+	var alive := super(cu,dt)
+	if previous == "enter" and cu.state == "in": ShopAudio.play("bell")
+	if previous!=cu.state: cu.erase("ticket")
+	if previous in ["pass","exit"] and cu.state=="away":
+		cu.path = street_route(cu,false)
+		if previous=="pass": cu.path.pop_front()
+	if previous=="exit" and cu.state=="away" and cu.item!=null:
+		decor.reserve(cu)
+	if previous=="topay" and cu.state=="pay":
+		cu.wait = staff.seconds(cu,hour()>=19.0)
+	if previous=="pay" and cu.state=="exit":
+		contest.checkout(cu.checkout_time,cu.checkout_time <= PATIENCE * 0.30)
+		if not cu.has("register"): checkout.pop_front()
+		cu.erase("rank")
+		_route_around_line(cu,DOOR)
+		records.guest_left(cu.checkout_time <= PATIENCE * 0.30, cu)
+extends SceneTree
+# 臾쇳뭹蹂?吏꾩뿴 媛援??곗꽑?쒖쐞: ?ы깢 ???ы깢 吏꾩뿴? 癒쇱?, 怨쇱옄 ???쇰컲 吏꾩뿴? 癒쇱?, ?뚮즺 ???됱옣怨?癒쇱?, ?꾩씠?ㅽ겕由????됰룞怨좊쭔
+func _initialize():
+	run.call_deferred()
+func where(sim, id) -> Array:
+	var out := []
+	for f in sim.furniture:
+		if f.has("slots") and f.slots.has(id): out.append(sim.place_of(f))
+	return out
+func run():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var tag := str(Time.get_ticks_usec())
+	shop.sim.layout_path = "res://.godot/pl_%s_layout.cfg" % tag
+	shop.sim.decor_path = "res://.godot/pl_%s_decor.cfg" % tag
+	root.add_child(shop)
+	await create_timer(0.6).timeout
+	var sim = shop.sim
+	sim.money = 100000
+	for kind in ["shelf_candy","shelf","fridge"]:
+		sim.decor.owned[kind] = true
+		sim._set_mode("edit")
+		shop.layout.add_fixture(kind)
+		shop.layout.confirm()
+		await create_timer(0.2).timeout
+		if sim.edit_mode: shop.layout.finish()
+	print("媛援?", sim.furniture.map(func(f): return sim.place_of(f)))
+	for id in ["candy","snack","drink","icecream"]: sim.decor.owned[id] = true
+	sim._put_stock("candy", 5)
+	assert(where(sim,"candy") == ["candy"])
+	sim._put_stock("snack", 5)
+	assert(where(sim,"snack")[0] == "shelf")
+	assert(sim._max_count("icecream") == 0 or where(sim,"icecream").is_empty())
+	var cap: int = sim._max_count("drink")
+
+Length Mode  
+------ ----  
+       d-----
+gumeong-iso 寃뚯엫 媛寃????몃룄?먯꽌 ?먮떂?ㅼ씠 以꾩쨪??留됲? ?뺤껜媛 ?앷꺼(?ъ쭊: ai-office/q/codex_walkjam.png). ?ㅼ젣 湲멸굅由ъ쿂???먯뿰?ㅻ읇寃?怨좎퀜以?
+
+??쒕떂 ?붿껌:
+- ?욎궗?뚯씠 ?먮━硫?洹몃?濡??곕씪媛吏 留먭퀬 ?놁쑝濡??쇳빐???욎쭏??媛湲?
+- ?ㅻⅨ履???以꾨줈留??깅뵳 嫄룹? 留먭퀬 ?ㅼ젣 湲멸굅由ъ쿂???⑹뼱??嫄룰린.
+- ?쇳븷 湲몄씠 ?뺣쭚 ?놁쓣 ???ㅻ줈 ?뚯븘??????留?洹몃깷 寃뱀퀜???듦낵. ?ш쾶 ?뚯븘媛??嫄??섏? 留?寃?
+
+肄붾뱶: gumeong-iso/shop3d/simulation.gd ??_spawn_customer, street_route, _lane_axis, _street_step, _crossing_step, _walk_step.
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'passing|lane_off|street_route|_walk_step|cu.end|const CELL|_street_step|_lane_axis' main.gd shop3d tools -g '*.gd' | Select-Object -First 75; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*exe\\* -Name; Get-Content shop3d/simulation.gd -First 8; rg -n 'mailbox.position|mailbox.global_position' shop3d/post.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 301ms:
+main.gd:393:func _walk_step(_cu: Dictionary, to: Vector2, step: float) -> Vector2:
+main.gd:406:		var motion := _walk_step(cu, to, step)
+main.gd:431:				cu.state = "away"; cu.path = [Vector2(cu.end, WALK_R)]
+main.gd:437:			cu.state = "away"; cu.path = [Vector2(DOOR.x, WALK_R), Vector2(cu.end, WALK_R)]
+shop3d\decor.gd:924:	var street: Array = sim.street_route(cu,false)
+shop3d\decor.gd:926:	if cu.end > 3:
+shop3d\decor.gd:943:		if cu.end > 3: count += 1
+tools\cap_post.gd:16:	var route: Array = sim.street_route({"end": -10, "side_route": false}, true)
+shop3d\shop.gd:4:const CELL := 21.6 / GRID
+shop3d\simulation.gd:288:	cu.lane_off = randf_range(0.0, 0.75)
+shop3d\simulation.gd:290:	var route := street_route(cu, true)
+shop3d\simulation.gd:312:func street_route(cu: Dictionary, arriving: bool) -> Array:
+shop3d\simulation.gd:313:	var rightward: bool = cu.end > DOOR.x
+shop3d\simulation.gd:315:	var lane_w: float = LANE_WIDTH - cu.get("lane_off",0.0)
+shop3d\simulation.gd:380:func _lane_axis(cu: Dictionary) -> Vector2:
+shop3d\simulation.gd:382:	var sign_x := signf(cu.end-DOOR.x)
+shop3d\simulation.gd:383:	var lane: float = MIDDLE + sign_x*(LANE_WIDTH - cu.get("lane_off",0.0))
+shop3d\simulation.gd:407:func _street_step(cu: Dictionary, to: Vector2, step: float) -> Vector2:
+shop3d\simulation.gd:408:	var axis := _lane_axis(cu)
+shop3d\simulation.gd:413:	if not cu.has("passing") and (ahead < 0.1 or absf(offset)>0.04):
+shop3d\simulation.gd:426:		if other.has("passing") or (absf(across-width)<width*0.6 and absf(along)<ahead+1.0):
+shop3d\simulation.gd:428:		if other.node.get_instance_id() == cu.get("passing") and along > -0.76: passed = false
+shop3d\simulation.gd:431:		if along>0 and along<gap and _lane_axis(other)==axis:
+shop3d\simulation.gd:434:	if not cu.has("passing") and middle_free and gap<1.8 and cu.pace>leader.pace:
+shop3d\simulation.gd:440:			cu.passing = leader.node.get_instance_id()
+shop3d\simulation.gd:444:	if cu.has("passing"):
+shop3d\simulation.gd:455:			if phase==0: cu.erase("passing")
+shop3d\simulation.gd:528:func _walk_step(cu: Dictionary, to: Vector2, step: float) -> Vector2:
+shop3d\simulation.gd:543:		cu.erase("passing")
+shop3d\simulation.gd:553:		var stride := _street_step(cu,to,step)
+shop3d\simulation.gd:554:		if cu.has("passing") or not stride.is_zero_approx():
+shop3d\simulation.gd:715:	if not cu.path.is_empty() and not cu.has("passing") and cu.state in ["pass","away","to_seat","return_walk"]:
+shop3d\simulation.gd:742:		cu.path = street_route(cu,false)
+shop3d\simulation.gd:1122:				cu.path=street_route(cu,false)
+Godot_v4.7.2-stable_win64_console.exe
+extends "res://main.gd"
+
+var GUESTS := preload("res://shop3d/regulars.gd").NAMES.keys()
+var STAFF_CANDIDATES := GUESTS.filter(preload("res://shop3d/guest_variants.gd").can_hire)
+var staff := preload("res://shop3d/staff.gd").new()
+var merchant := preload("res://shop3d/merchant.gd").new()
+var contest := preload("res://shop3d/contest.gd").new()
+const Decor = preload("res://shop3d/decor.gd")
+38:	mailbox.position = MAILBOX_AT
+180:	var center: Vector2 = shop.camera.unproject_position(mailbox.global_position + Vector3.UP * 1.6)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content main.gd -Encoding UTF8 | Select-Object -Skip 375 -First 64; rg 'MAILBOX_AT' shop3d/post.gd; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*exe\\*; Get-Content ../ai-office/q/run_one.sh -First 15; rg -n 'GAP|street|sidewalk|_clear_step' tools -g 'test*.gd'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 321ms:
+	world.add_child(s)
+	var from_left := randf() < 0.5
+	var c0: float = STREET_C[0] if from_left else STREET_C[1]
+	var c1: float = STREET_C[1] if from_left else STREET_C[0]
+	var cu := {"animal": a, "node": s, "cell": Vector2i(int(c0), 8), "pos": Vector2(c0, WALK_R),
+		"path": [Vector2(DOOR.x, WALK_R)], "state": "pass", "end": c1, "wait": 0.0, "shelf": null, "item": null, "t": 0.0}
+	customers.append(cu)
+
+func _inside_count() -> int:
+	return customers.filter(func(cu): return not cu.state in ["pass", "away", "to_seat", "rest", "return_walk"]).size()
+
+func _go(cu: Dictionary, target: Vector2i) -> void:
+	var p := _path(cu.cell, target)
+	if p.size() > 0: p.remove_at(0)
+	cu.path = p
+	if p.is_empty() and cu.cell != target: cu.state = "exit"; cu.path = _path(cu.cell, DOOR)
+
+func _walk_step(_cu: Dictionary, to: Vector2, step: float) -> Vector2:
+	return to.limit_length(step)
+
+func _update_customer(cu: Dictionary, dt: float) -> bool:
+	cu.t += dt
+	var s: Sprite2D = cu.node
+	var moving := false
+	if cu.path.size() > 0:
+		var nxt: Vector2 = Vector2(cu.path[0])
+		var cur: Vector2 = cu.pos
+		var to: Vector2 = Vector2(nxt) - cur
+		var step := SPEED * dt
+		var dir: Vector2 = to.sign()
+		var motion := _walk_step(cu, to, step)
+		if motion.is_equal_approx(to):
+			cu.pos = nxt; cu.cell = Vector2i(roundi(nxt.x), roundi(nxt.y)); cu.path.remove_at(0)
+		else:
+			cu.pos += motion
+		moving = true
+		# 방향: c+ 오른아래·r+ 왼아래 = 앞모습, c- 왼위·r- 오른위 = 뒷모습 (좌우는 뒤집기로)
+		if dir.x > 0: cu.face = ["front", false]
+		elif dir.y > 0: cu.face = ["front", true]
+		elif dir.x < 0: cu.face = ["back", true]
+		elif dir.y < 0: cu.face = ["back", false]
+	var face: Array = cu.get("face", ["front", false])
+	var fr := (int(cu.t * 6.0) % 2) if moving else 0
+	s.texture = tex.get("%s_%s_%d" % [cu.animal, face[0], fr], tex.get("%s_front_0" % cu.animal))
+	s.flip_h = face[1]
+	s.position = cellf_pos(cu.pos)
+	if moving: return true
+	# 도착했을 때 할 일
+	match cu.state:
+		"pass":   # 입구 앞에 왔다: 들어갈까 그냥 지나갈까
+			var shelves := _stocked_shelves()
+			if mode == "" and not shelves.is_empty() and _inside_count() < 4 and randf() < 0.55:
+				cu.shelf = shelves[randi() % shelves.size()]
+				cu.state = "enter"; cu.path = [Vector2(DOOR)]
+			else:
+				cu.state = "away"; cu.path = [Vector2(cu.end, WALK_R)]
+		"enter":
+			cu.state = "in"; _go(cu, _stand_cell(cu.shelf))
+		"away":
+			s.queue_free(); return false
+		"exit":   # 입구 밖으로 나와서 인도를 따라 떠남
+			cu.state = "away"; cu.path = [Vector2(DOOR.x, WALK_R), Vector2(cu.end, WALK_R)]
+		"in":
+			if not cu.has("want"):   # 살 개수: 1개 70%, 2개 20%, 3개 10% (대표님 2026-12-17)
+const MAILBOX_AT := Vector3(12.8, 0, 10.85)
+const STAND := MAILBOX_AT + Vector3(0.76, 0, 2.08)
+	mailbox.position = MAILBOX_AT
+	mark.position = MAILBOX_AT + Vector3(0, 4.1, 0)
+		mark.position.y = MAILBOX_AT.y + 4.1 + sin(bob * 4.0) * 0.18
+			letter.position = MAILBOX_AT + Vector3(0.04, 1.08, 1.7).lerp(Vector3(0, 2.005, 1.04), lift)
+
+
+    디렉터리: C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-02   오후 6:59         198152 Godot_v4.7.2-stable_win64_console.exe                                
+#!/bin/bash
+cd "C:/Users/jjh45/Documents/Codex/2026-12-13/gumeong-iso"
+CODEX="$(powershell -NoProfile -Command "(Get-AppxPackage OpenAI.Codex | Sort-Object Version | Select-Object -Last 1).InstallLocation" | tr -d "\r")"
+CODEX="$(cygpath -u "$CODEX")/app/resources/codex.exe"  # 肄붾뜳?ㅺ? ?낅뜲?댄듃?쇰룄 ?먮룞?쇰줈 李얠쓬
+n="$1"; t="$2"
+node -e 'const fs=require("fs");const p="ai-office/status.json";const j=JSON.parse(fs.readFileSync(p,"utf8"));j.codex={t:new Date().toISOString(),text:process.argv[1],active:true};fs.writeFileSync(p,JSON.stringify(j));' "$t"
+node ai-office/log.js claude say "@ai-office/q/$n.txt" >/dev/null
+(cd gumeong-iso && "$CODEX" exec -m gpt-6.3-astra -c model_reasoning_effort=medium -s workspace-write --skip-git-repo-check -o "../ai-office/q/${n}_a.txt" - < "../ai-office/q/$n.txt" > "../ai-office/q/$n.log" 2>&1)
+node ai-office/log.js codex say "@ai-office/q/${n}_a.txt" >/dev/null 2>&1
+node -e 'const fs=require("fs");const p="ai-office/status.json";const j=JSON.parse(fs.readFileSync(p,"utf8"));j.codex={t:new Date().toISOString(),text:"?щ뒗 以?,active:false};fs.writeFileSync(p,JSON.stringify(j));'
+echo "?? $n"; [ -s "ai-office/q/${n}_a.txt" ] && head -c 600 "ai-office/q/${n}_a.txt" || tail -3 "ai-office/q/$n.log"
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem C:\\Users\\jjh45 -Filter '*godot*'; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*zip | Select-Object Length; rg -i 'godot.*exe' ../README.md tools -g '*.ps1' -g '*.md' | Select-Object -First 8; Get-Content shop3d/simulation.gd -Encoding UTF8 | Select-Object -Skip 575 -First 64; Get-Command python" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1758ms:
+Get-ChildItem : 'C:\Users\jjh45' 경로에 대한 액세스가 거부되었습니다.
+위치 줄:2 문자:1
++ Get-ChildItem C:\Users\jjh45 -Filter '*godot*'; Get-ChildItem C:\User ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (C:\Users\jjh45:String) [Get-ChildItem], UnauthorizedAccessException
+    + FullyQualifiedErrorId : DirUnauthorizedAccessError,Microsoft.PowerShell.Commands.GetChildItemCommand
+ 
+
+  Length
+  ------
+86013866
+	var forward := to.normalized()
+	if cu.state in ["return_walk","to_seat"] and not to.is_zero_approx():
+		if not cu.has("probe") or cu.probe.distance_to(cu.pos)>0.32:
+			cu.probe = cu.pos
+			cu.blocked = 0.0
+		cu.blocked += step
+		if cu.blocked>0.65:
+			cu.blocked = 0.0
+			cu.escape = true   # 비켜 돌지 않고 통과
+			return motion
+		if cu.has("detour"):
+			var shift: Vector2 = cu.detour.limit_length(step)
+			if shift.length()>0.001 and _on_walkway(cu,cu.pos+shift) and _clear_step(cu,shift):
+				cu.detour -= shift
+				return shift
+			cu.erase("detour")
+	var right := Vector2(-forward.y,forward.x)
+	var steer := 0.0
+	for other in customers:
+		if other.state == "use" and other.use.kind == "snack_table": continue
+		var diff: Vector2 = other.pos-cu.pos
+		var along := forward.dot(diff)
+		var lateral := right.dot(diff)
+		if along<=0 or along>minf(1.35,to.length()+0.2) or absf(lateral)>=GAP: continue
+		if other.path.is_empty():
+			if to.distance_to(diff)<0.1: return Vector2.ZERO
+		else:
+			var ahead := Vector2(other.path[0])-Vector2(other.pos)
+			if ahead.normalized().dot(forward)>0.8 or (ahead.normalized().dot(forward)>-0.65 and ahead.dot(diff)>0):
+				if (diff-motion).length()<GAP: return Vector2.ZERO
+				continue
+		var turn := atan2(GAP-absf(lateral),along)
+		if turn>absf(steer): steer = -turn if lateral>0.1 else turn
+	if steer==0 and _clear_step(cu,motion):
+		if _on_walkway(cu,cu.pos+motion): return motion
+		# Slide along the edge until the next leg of the sidewalk opens up.
+		for axis in [Vector2(motion.x,0),Vector2(0,motion.y)]:
+			var slide: Vector2 = axis.normalized()*step
+			if not slide.is_zero_approx() and _on_walkway(cu,cu.pos+slide) and _clear_step(cu,slide): return slide
+	# 살짝 비켜 갈 수 있을 때만 비키고, 크게 돌거나 뒤로 돌아야 하면 그냥 통과 (대표님 2026-12-17)
+	for angle in [steer,0.0,0.55,-0.55,1.05,-1.05]:
+		var offset := motion.rotated(angle)
+		if _on_walkway(cu,cu.pos+offset) and _clear_step(cu,offset):
+			return offset
+	if _on_walkway(cu,cu.pos+motion): return motion
+	return Vector2.ZERO
+
+# When a group closes around a crossing, take a full step into the clearest
+# gap instead of alternating between two blocked headings.
+func _make_room(cu: Dictionary, forward: Vector2) -> Vector2:
+	var best := Vector2.ZERO
+	var score := -INF
+	for i in 16:
+		var offset := forward.rotated(i*TAU/16)*GAP
+		if not _on_walkway(cu,cu.pos+offset) or not _clear_step(cu,offset): continue
+		var space := 1.4
+		for other in customers:
+			if not is_same(cu,other): space = minf(space,other.pos.distance_to(cu.pos+offset))
+		var value := space+offset.dot(forward)*0.25
+		if value>score:
+			score = value
+			best = offset
+	return best
+
+Get-Command : 'python' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다
+음 다시 시도하십시오.
+위치 줄:2 문자:292
++ ... Encoding UTF8 | Select-Object -Skip 575 -First 64; Get-Command python
++                                                        ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Test-Path .godot; Get-Command node; Get-ChildItem -Path .,..\\work,C:\\Users\\jjh45\\Desktop,'C:\\Users\\jjh45\\OneDrive\\바탕 화면' -Filter '*godot*' -ErrorAction SilentlyContinue | Select-Object FullName; rg 'const (DOOR|SPEED)' main.gd; rg -n 'detour|_make_room' shop3d/simulation.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 297ms:
+True
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     node.exe                                           24.19.0.0  C:\Program Files\nodejs\node.exe         
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\project.godot
+
+
+FullName : C:\Users\jjh45\OneDrive\바탕 화면\Godot_v4.7.2-stable_win64.exe
+
+const DOOR := Vector2i(3, 7)   # 가게 입구 바로 밖 인도 칸 (안쪽은 (3, 6))
+const SPEED := 1.7        # 손님 걸음 (칸/초)
+544:		cu.erase("detour")
+547:		if cu.has("detour"):
+548:			var shift: Vector2 = cu.detour.limit_length(step)
+550:				cu.detour -= shift
+552:			cu.erase("detour")
+586:		if cu.has("detour"):
+587:			var shift: Vector2 = cu.detour.limit_length(step)
+589:				cu.detour -= shift
+591:			cu.erase("detour")
+625:func _make_room(cu: Dictionary, forward: Vector2) -> Vector2:
+
+
+
+codex
+사진처럼 줄이 생기는 원인을 찾았습니다. 다른 곳에서 한 명만 추월 중이어도 새 추월이 막혔고, 우편함 앞에서는 한 방향 손님들이 모두 같은 선으로 모였습니다. 앞사람 주변의 빈 공간을 기준으로 양쪽을 살피고, 우편함 앞에서도 걷는 위치가 달라지도록 바꾸겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Item 'C:\\Users\\jjh45\\OneDrive\\바탕 화면\\Godot_v4.7.2-stable_win64.exe' | Select-Object Length,Mode; Get-Content shop3d/decor.gd -Encoding UTF8 | Select-Object -Skip 920 -First 30; Get-Content tools/cap_post.gd -Encoding UTF8 -First 32" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 269ms:
+
+   Length Mode  
+   ------ ----  
+180858888 -a---l
+	cu.backtrack.reverse()
+	cu.backtrack.pop_front()
+	cu.backtrack.pop_back()
+	var street: Array = sim.street_route(cu,false)
+	cu.backtrack[-1] = Vector2(14.85 + shift,12.9)/sim.get_parent().CELL+Vector2(3,3)
+	if cu.end > 3:
+		street[0] = Vector2(17.0 + shift,15.7)/sim.get_parent().CELL+Vector2(3,3)
+	cu.backtrack.append_array(street)
+	cu.street_count = street.size()
+
+# 착공 순간 이미 야외 좌석을 이용 중인 손님의 목적지와 남은 경로도 옮긴다.
+func move_seats(shift: float) -> void:
+	var cells: float = shift / sim.get_parent().CELL
+	for cu in sim.customers:
+		if cu.state not in ["to_seat", "rest", "return_walk"]: continue
+		cu.goal.x += shift
+		if cu.pos.x > 6.5: cu.pos.x += cells
+		if cu.state == "to_seat":
+			for i in cu.path.size():
+				if cu.path[i].x > 6.5: cu.path[i].x += cells
+		# 귀가 중에는 남은 경로와 복귀 경로가 같은 배열이다.
+		var count: int = cu.backtrack.size() - cu.street_count
+		if cu.end > 3: count += 1
+		for i in count:
+			cu.backtrack[i].x += cells
+
+func rest_step(cu: Dictionary, dt: float) -> void:
+	if cu.state=="to_seat":
+		cu.state = "rest"
+		cu.rest_time = 0.0
+extends SceneTree
+# 우편 배달 확인: 8월로 맞추고 갈매기 배달 → 느낌표 → 우편함 누르면 신청서
+var render := DisplayServer.get_name() != "headless"
+func _initialize():
+	run.call_deferred()
+func run():
+	var out: String = OS.get_cmdline_user_args()[0]
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var prefix := "res://.godot/post_%s_" % Time.get_ticks_usec()
+	shop.sim.layout_path = prefix + "layout.cfg"
+	shop.sim.decor_path = prefix + "decor.cfg"
+	root.add_child(shop)
+	await create_timer(0.5).timeout
+	var sim = shop.sim
+	var box := Vector2(shop.post.MAILBOX_AT.x, shop.post.MAILBOX_AT.z)
+	var route: Array = sim.street_route({"end": -10, "side_route": false}, true)
+	for i in range(1, route.size()):
+		var a: Vector2 = (route[i-1] - Vector2(3,3)) * shop.CELL
+		var b: Vector2 = (route[i] - Vector2(3,3)) * shop.CELL
+		if box.distance_to(Geometry2D.get_closest_point_to_segment(box, a, b)) < 1.8:
+			push_error("행인 경로가 우편함과 겹칩니다.")
+			quit(1)
+			return
+	sim.month = 8
+	sim.contest.draw(sim)
+	shop.post.deliver()
+	var t := 0.0
+	var walked := false
+	while not shop.post.mark.visible and t < 40.0:
+		await process_frame
+		t += shop.post.get_process_delta_time()
+		if not walked and shop.post.gull.position.x < shop.post.MAILBOX_AT.x + 8.0:
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$path='"'shop3d/simulation.gd'
+"'$s=[IO.File]::ReadAllText((Resolve-Path $path))
+$s=$s.Replace('"'0.0, 0.75)','0.08, 2.28)').Replace('return lane + (WALL_GAP if lane < MIDDLE else 0.0)','return maxf(lane, MIDDLE - LANE_WIDTH + WALL_GAP)')
+"'$s=$s.Replace('"'var clear_z := z','var clear_z := z
+	var bypass := lerpf(13.05,14.15,cu.get(\"lane_off\",0.0)/2.28)').Replace('points[0].y = 13.45','points[0].y = maxf(13.45,bypass)').Replace('5.0,13.45))','5.0,points[0].y))').Replace('clear_z = 13.45','clear_z = bypass if not left_branch else maxf(13.45,bypass)')
+"'$a=$s.IndexOf('"'# The same lane frame')
+"'$b=$s.IndexOf('"'var checkout:', "'$a)
+$s=$s.Substring(0,$a)+@'"'
+# 직선 구간에서는 추월로 옆으로 움직여도 진행축을 유지한다.
+func _lane_axis(cu: Dictionary) -> Vector2:
+	if cu.path.is_empty(): return Vector2.ZERO
+	var to := Vector2(cu.path[0])-Vector2(cu.pos)
+	if cu.state in [\"pass\",\"away\"]:
+		var direction := signf(cu.end-DOOR.x)
+		if to.x*direction > absf(to.y): return Vector2(direction,0)
+		if to.y*direction > absf(to.x) and cu.pos.x < 0: return Vector2(0,direction)
+	return to.normalized()
+
+# 앞쪽 부채꼴 안에서만 비킨다. 가로막힌 한 걸음에만 겹침을 허용한다.
+func _crossing_step(cu: Dictionary, motion: Vector2) -> Vector2:
+	var straight_ok := _on_walkway(cu,cu.pos+motion)
+	if straight_ok and _clear_step(cu,motion): return motion
+	for angle in [0.35,-0.35,0.7,-0.7,1.05,-1.05,1.4,-1.4,PI/2,-PI/2]:
+		var slide := motion.rotated(angle)
+		if _on_walkway(cu,cu.pos+slide) and _clear_step(cu,slide): return slide
+	return motion if straight_ok else Vector2.ZERO
+
+func _street_step(cu: Dictionary, to: Vector2, step: float) -> Vector2:
+	var axis := _lane_axis(cu)
+	var side := Vector2(-axis.y,axis.x)
+	var ahead := to.dot(axis)
+	var nearest := minf(1.55,ahead+0.15)
+	var across := 0.0
+	var passing := false
+	var found := false
+	for other in customers:
+		if is_same(cu,other) or (other.state==\"use\" and other.use.kind==\"snack_table\"): continue
+		var diff: Vector2 = other.pos-cu.pos
+		var along := diff.dot(axis)
+		if along<=0 or along>=nearest or absf(diff.dot(side))>=GAP+0.04: continue
+		var same_way := _lane_axis(other).dot(axis)>0.8
+		if same_way and other.get(\"pace\",0.0)>=cu.pace and along>GAP+step: continue
+		nearest = along
+		across = diff.dot(side)
+		passing = same_way
+		found = true
+	if found:
+		# 가까운 쪽부터 검사하고 정면으로 마주치면 서로의 오른편으로 비킨다.
+		var preferred := -1.0 if across>0.02 else 1.0
+		for direction: float in [preferred,-preferred]:
+			var shift := across+direction*(GAP+0.04)
+			if absf(shift)>GAP*1.35: continue
+			var offset := side*shift
+			if not _on_walkway(cu,cu.pos+offset+axis*minf(nearest,ahead)): continue
+			var stride := step*(1.25 if passing else 1.0)
+			var turn := clampf(shift/maxf(nearest-0.45,0.15),-2.0,2.0)
+			var motion := (axis+side*turn).normalized()*minf(stride,to.length())
+			if _on_walkway(cu,cu.pos+motion) and _clear_step(cu,motion): return motion
+	return _crossing_step(cu,to.limit_length(step))
+
+'@ + \""'`n" + $s.Substring($b)
+$a=$s.IndexOf('"'	# Measure progress')
+"'$b=$s.IndexOf('"'	var goal :=',"'$a)
+$s=$s.Substring(0,$a)+"	if cu.state in [`"pass`",`"away`"]:`n		return _street_step(cu,to,step)`n"+$s.Substring($b)
+$a=$s.IndexOf('"'		cu.erase(\"passing\")')
+"'$b=$s.IndexOf('"'	var motion := to.limit_length(step)',"'$a)
+$s=$s.Substring(0,$a)+"		cu.erase(`"detour`")`n	if cu.has(`"escape`"): return to.limit_length(step)`n"+$s.Substring($b)
+$s=$s.Replace('"' and not cu.has(\"passing\") and cu.state',' and cu.state').Replace('delta.dot(onward)<0 and delta.length()<0.65','delta.dot(onward)<=0 and delta.length()<0.95')
+[IO.File]::WriteAllText((Resolve-Path "'$path),$s)
+& '"'C:\\Users\\jjh45\\OneDrive\\바탕 화면\\Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file .godot/walk_check.log --check-only --script shop3d/simulation.gd | Out-String; Get-Content .godot/walk_check.log -Tail 15" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 735ms:
+SCRIPT ERROR: Compile Error: Identifier not found: ShopAudio
+   at: GDScript::reload (res://shop3d/simulation.gd:38)
+ERROR: Failed to load script "res://shop3d/simulation.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Compile Error: Identifier not found: ShopAudio
+   at: GDScript::reload (res://shop3d/simulation.gd:38)
+ERROR: Failed to load script "res://shop3d/simulation.gd" with error "Compilation failed".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg '2.28|bypass|passing' shop3d/simulation.gd; rg 'customers' main.gd | Select-Object -First 4; Get-Content project.godot -Encoding UTF8 | Select-String 'ShopAudio'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 278ms:
+	cu.lane_off = randf_range(0.08, 2.28)
+	var bypass := lerpf(13.05,14.15,cu.get("lane_off",0.0)/2.28)
+		points[0].y = maxf(13.45,bypass)
+		clear_z = bypass if not left_branch else maxf(13.45,bypass)
+	var passing := false
+		passing = same_way
+			var stride := step*(1.25 if passing else 1.0)
+	var card := _dialog(fixture_notice,Vector2(288,154))
+var customers: Array = []
+	customers.append(cu)
+	return customers.filter(func(cu): return not cu.state in ["pass", "away", "to_seat", "rest", "return_walk"]).size()
+	for cu in customers:
+
+ShopAudio="*res://shop3d/audio.gd"
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func walker(x, y, speed, direction=1):
+	return {\"pos\":Vector2(x,y), \"pace\":speed, \"state\":\"away\",
+		\"path\":[Vector2(3+direction*10,y)], \"end\":3+direction*10}
+
+func run():
+	var shop = load(\"res://shop3d/shop.tscn\").instantiate()
+	var sim = shop.sim
+	var prefix := \"res://.godot/street_%s_\" % Time.get_ticks_usec()
+	sim.layout_path = prefix+\"layout.cfg\"
+	sim.decor_path = prefix+\"decor.cfg\"
+	root.add_child(shop)
+	await process_frame
+	var failed := false
+	for y in [6.86,7.1,7.45,7.75,8.08]:
+		for direction in [1,-1]:
+			var slow := walker(3,y,0.3,direction)
+			var fast := walker(1.8,y,0.6)
+			sim.customers = [slow,fast]
+			var gap := INF
+			for frame in 240:
+				for cu in sim.customers:
+					var motion: Vector2 = sim._walk_step(cu,cu.path[0]-cu.pos,cu.pace/30)
+					cu.pos += motion
+					gap = minf(gap,fast.pos.distance_to(slow.pos))
+				if fast.pos.x>slow.pos.x+0.7: break
+			print(y,\" \",direction,\" \",fast.pos,\" \",slow.pos,\" gap \",gap)
+			if fast.pos.x<=slow.pos.x+0.7 or gap<sim.GAP-0.001: failed = true
+	sim.customers.clear()
+	quit(1 if failed else 0)
+'@ | Set-Content -Encoding ascii tools/test_street.gd
+& 'C:\\Users\\jjh45\\OneDrive\\바탕 화면\\Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file .godot/walk_check.log --script tools/test_street.gd --quit-after 300 | Out-String; Get-Content .godot/walk_check.log -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 607ms:
+SCRIPT ERROR: Parse Error: Cannot infer the type of "slow" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://tools/test_street.gd:21)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fast" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://tools/test_street.gd:22)
+ERROR: Failed to load script "res://tools/test_street.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+SCRIPT ERROR: Parse Error: Cannot infer the type of "slow" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://tools/test_street.gd:21)
+SCRIPT ERROR: Parse Error: Cannot infer the type of "fast" variable because the value doesn't have a set type.
+   at: GDScript::reload (res://tools/test_street.gd:22)
+ERROR: Failed to load script "res://tools/test_street.gd" with error "Parse error".
+   at: load (modules/gdscript/gdscript_resource_format.cpp:46)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content tools/test_street.gd).Replace('direction=1):','direction=1) -> Dictionary:') | Set-Content -Encoding ascii tools/test_street.gd
+& 'C:\\Users\\jjh45\\OneDrive\\바탕 화면\\Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file .godot/walk_check.log --script tools/test_street.gd --quit-after 300 | Out-String; Get-Content .godot/walk_check.log -Tail 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1530ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:33)
+       [3] _ready (res://shop3d/shop.gd:72)
+       [4] run (res://tools/test_street.gd:16)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:33)
+       [3] _ready (res://shop3d/shop.gd:72)
+       [4] run (res://tools/test_street.gd:16)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1066)
+       [1] _build_order_ui (res://main.gd:919)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:33)
+       [5] _ready (res://shop3d/shop.gd:72)
+       [6] run (res://tools/test_street.gd:16)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1066)
+       [1] _build_order_ui (res://main.gd:919)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:33)
+       [5] _ready (res://shop3d/shop.gd:72)
+       [6] run (res://tools/test_street.gd:16)
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+6.86 1 (5.479802, 7.416347) (4.776195, 6.832354) gap 0.66466331481934
+6.86 -1 (3.049957, 7.61365) (2.323243, 6.984882) gap 0.633644759655
+7.1 1 (5.739095, 7.637164) (5.034309, 6.995468) gap 0.66466331481934
+7.1 -1 (3.074898, 7.761218) (2.359361, 7.126182) gap 0.66549557447433
+7.45 1 (6.238734, 7.950282) (5.532547, 7.30902) gap 0.63000059127808
+7.45 -1 (3.069558, 7.872019) (2.361769, 7.233499) gap 0.63000059127808
+7.75 1 (5.739095, 7.212836) (5.034309, 7.854532) gap 0.66466331481934
+7.75 -1 (3.067466, 7.13136) (2.360298, 7.769335) gap 0.66644579172134
+8.08 1 (5.380073, 7.516276) (4.679844, 8.08584) gap 0.66466468572617
+8.08 -1 (3.044993, 7.318534) (2.316898, 7.946238) gap 0.63013684749603
+
+       [5] _ready (res://shop3d/shop.gd:72)
+       [6] run (res://tools/test_street.gd:16)
+6.86 1 (5.479802, 7.416347) (4.776195, 6.832354) gap 0.66466331481934
+6.86 -1 (3.049957, 7.61365) (2.323243, 6.984882) gap 0.633644759655
+7.1 1 (5.739095, 7.637164) (5.034309, 6.995468) gap 0.66466331481934
+7.1 -1 (3.074898, 7.761218) (2.359361, 7.126182) gap 0.66549557447433
+7.45 1 (6.238734, 7.950282) (5.532547, 7.30902) gap 0.63000059127808
+7.45 -1 (3.069558, 7.872019) (2.361769, 7.233499) gap 0.63000059127808
+7.75 1 (5.739095, 7.212836) (5.034309, 7.854532) gap 0.66466331481934
+7.75 -1 (3.067466, 7.13136) (2.360298, 7.769335) gap 0.66644579172134
+8.08 1 (5.380073, 7.516276) (4.679844, 8.08584) gap 0.66466468572617
+8.08 -1 (3.044993, 7.318534) (2.316898, 7.946238) gap 0.63013684749603
+
+codex
+인도 폭을 따라 다섯 위치에서 추월과 맞은편 교행을 시험했습니다. 열 경우 모두 몸 간격을 지키며 지나갔습니다. 이제 실제 가게 경로에 여러 손님을 보내 모퉁이와 입구에서도 정체가 풀리는지 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content .godot/walk_check.log | Select-String 'ERROR'; rg -n 'func _update_customer|func _spawn_customer' shop3d/simulation.gd; git diff --stat -- shop3d/simulation.gd; Get-Content shop3d/simulation.gd -Encoding UTF8 | Select-Object -Skip 578 -First 27" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 308ms:
+
+ERROR: Failed to read the root certificate store.
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+279:func _spawn_customer() -> void:
+627:func _update_customer(cu: Dictionary, dt: float) -> bool:
+warning: in the working copy of 'gumeong-iso/shop3d/simulation.gd', LF will be replaced by CRLF the next time Git touches it
+ gumeong-iso/shop3d/simulation.gd | 493 ++++++++++++++++++++++++++-------------
+ 1 file changed, 333 insertions(+), 160 deletions(-)
+		var space := 1.4
+		for other in customers:
+			if not is_same(cu,other): space = minf(space,other.pos.distance_to(cu.pos+offset))
+		var value := space+offset.dot(forward)*0.25
+		if value>score:
+			score = value
+			best = offset
+	return best
+
+func _auto_refill() -> void:
+	for f in furniture:
+		if not f.get("storage","") in AUTO_STORAGE: continue
+		var id: String = STORAGE.find_key(f.storage)
+		var cost: int = _item(id).cost
+		for j in f.slots.size():
+			if f.slots[j] != "" or money < cost: continue
+			f.slots[j] = id
+			money -= cost
+	_refresh_money_label()
+
+## 우산꽂이는 비나 눈이 올 때만 손님이 찾는다
+func _stocked_shelves() -> Array:
+	return super().filter(func(f): return f.get("storage","") != "umbrella" or weather in ["rain","snow"])
+
+## 계산 뒤 산 물건에 맞는 가구(전자레인지·분리수거함 등)에 들를지
+const MEAL_SECONDS := 4.0
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/simulation.gd -Encoding UTF8 | Select-Object -Skip 626 -First 16; rg 'var mode' main.gd; Get-Content shop3d/simulation.gd -Encoding UTF8 | Select-Object -Skip 708 -First 24" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 288ms:
+func _update_customer(cu: Dictionary, dt: float) -> bool:
+	if cu.state == "use":
+		cu.wait -= dt
+		if cu.wait > 0: return true
+		use_count += 1
+		if randf() < USE_GEM_CHANCE: decor.give_gems(cu.pos,1)
+		cu.erase("use")
+		cu.erase("chair")
+		cu.state = "exit"
+		cu.path = _path(cu.cell,DOOR)
+		if cu.path.size() > 0: cu.path.remove_at(0)
+		return true
+	# 집은 직후부터 이동, 줄 서기, 계산을 모두 실제 영업 시간으로 잰다.
+	if cu.state in ["topay","pay"]:
+		cu.checkout_time += dt
+	if cu.state=="topay" and not _queue_step(cu): return true
+var mode := ""               # "" 영업 / "edit" 배치
+var mode_btn: Button
+	if cu.state == "use_go" and cu.path.is_empty():
+		cu.state = "use"
+		cu.wait = MEAL_SECONDS if cu.use.kind == "snack_table" else 1.6
+	return alive
+
+func _charm_ratio() -> float:
+	var cap := 200.0 if merchant.expanded else 100.0
+	return clampf(staff.attraction() / cap, 0.0, 1.0)
+
+func _charm_bonus() -> float:
+	return 0.10 * _charm_ratio()
+
+# 매력도가 꽉 차면 손님 오는 간격이 절반 = 손님 2배 (대표님 2026-12-17)
+func _spawn_scale() -> float:
+	return 1.0 / (1.0 + _charm_ratio())
+
+func _satisfied_purchase(cu: Dictionary) -> void:
+	var id: String = cu.animal
+	purchases[id] = purchases.get(id,0) + 1
+	if randf() < 0.15 + staff.bonus(cu,4):
+		decor.give_gems(cu.pos,randi_range(1,2) if merchant.expanded else 1)
+	if members.has(id) or favorites.get(id,cu.item.id) != cu.item.id: return
+	var tier := floori(GUESTS.find(id)/10.0)
+	var extra := maxi(0,tier-4)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$s=Get-Content tools/test_street.gd -Raw
+$s=$s.Replace('"'	quit(1 if failed else 0)',@'
+	var test := walker(3,7.46,0.6)
+	sim.customers = [test,walker(3.62,7.46,0),walker(3.32,6.91,0),walker(3.32,8.01,0)]
+	if not sim._walk_step(test,Vector2.RIGHT,0.02).is_equal_approx(Vector2.RIGHT*0.02):
+		print(\"blocked fallback failed\")
+		failed = true
+	sim.customers.clear()
+	sim.mode = \"edit\"
+	seed(712)
+	var outside := 0
+	for frame in 3600:
+		if frame<1200 and frame%30==0: sim._spawn_customer()
+		for cu in sim.customers.duplicate():
+			if not sim._update_customer(cu,1.0/30):
+				sim.customers.erase(cu)
+			elif not cu.path.is_empty() and not sim._on_walkway(cu,cu.pos):
+				outside += 1
+	print(\"crowd remaining \",sim.customers.size(),\" outside \",outside)
+	for cu in sim.customers: print(\"left \",cu.pos,\" \",cu.path)
+	if not sim.customers.is_empty() or outside>0: failed = true
+	quit(1 if failed else 0)
+'@)
+Set-Content tools/test_street.gd -Encoding ascii -Value "'$s
+& '"'C:\\Users\\jjh45\\OneDrive\\바탕 화면\\Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file .godot/walk_check.log --script tools/test_street.gd --quit-after 300 2>&1 | Out-Null; Get-Content .godot/walk_check.log | Select-String 'SCRIPT ERROR|left|crowd|blocked|outside' | Select-Object -First 10" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2397ms:
+
+crowd remaining 0 outside 0
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/simulation.gd -Encoding UTF8 | Select-Object -Skip 278 -First 64; Get-Content tools/test_street.gd; git status --short -- tools/test_street*' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 286ms:
+func _spawn_customer() -> void:
+	super()
+	var cu: Dictionary = customers.back()
+	cu.animal = GUESTS[randi_range(0,19) if randf()<0.7 else randi_range(20,GUESTS.size()-1)]
+	cu.checkout_time = 0.0
+	cu.side_route = randf() < 0.56
+	# Keep pace variation independent of shopping rolls.
+	# 걷는 속도를 사람마다 더 다르게, 걷는 줄도 사람마다 안쪽으로 조금씩 흩어 놓음 (대표님 2026-12-17)
+	cu.pace = _base_pace(cu) * lerpf(0.75,1.3,fposmod(walker_number * 0.618034,1.0))
+	cu.lane_off = randf_range(0.08, 2.28)
+	walker_number += 1
+	var route := street_route(cu, true)
+	cu.pos = route.pop_front()
+	# A slower animal may still be at the same off-camera spawn point.
+	var outward := Vector2.UP if cu.pos.y<0 else Vector2(signf(cu.pos.x-3),0)
+	while not _clear_step(cu, Vector2.ZERO):
+		cu.pos += outward * GAP
+	cu.path = route
+
+var walker_number := 0
+var queue_number := 0
+const GAP := 0.63 # 1.94 world units between body centers
+const MIDDLE := 13.75
+const LANE_WIDTH := 5.9 / 3.0
+# 왼쪽 인도 안쪽 칸은 가게 벽에서 조금 떨어져 걷기 (머리가 벽 안으로 들어가 보임, 대표님)
+const WALL_GAP := 0.6
+func _side_x(lane: float) -> float:
+	return maxf(lane, MIDDLE - LANE_WIDTH + WALL_GAP)
+
+func _base_pace(cu: Dictionary) -> float:
+	var species := preload("res://shop3d/guest_variants.gd").model_id(cu.animal)
+	return 0.30 if species == "turtle" else (0.46 if species in ["chick","hamster","penguin","duck","hen"] else 0.57)
+
+func street_route(cu: Dictionary, arriving: bool) -> Array:
+	var rightward: bool = cu.end > DOOR.x
+	var left_branch := rightward == arriving
+	var lane_w: float = LANE_WIDTH - cu.get("lane_off",0.0)
+	var z := MIDDLE + (lane_w if rightward else -lane_w)
+	var points := [Vector2(0 if arriving else (2.4 if rightward else -1.65),z)]
+	# Leave room for the sign and pots along the storefront.
+	var clear_z := z
+	var bypass := lerpf(13.05,14.15,cu.get("lane_off",0.0)/2.28)
+	if not rightward and get_parent().delivery.busy:
+		# Keep the through lane intact outside the short unloading zone.
+		points[0].y = maxf(13.45,bypass)
+		points.append(Vector2(-4.6 if left_branch else 5.0,points[0].y))
+	# 오른쪽 우편함은 장식 설치 여부와 관계없이 항상 있다.
+	var obstruction := not left_branch or decor.built.has("Flowerpot") or decor.built.has("SandwichBoard")
+	if not rightward and obstruction:
+		clear_z = bypass if not left_branch else maxf(13.45,bypass)
+		if left_branch:
+			if decor.built.has("SandwichBoard") and points.size()==1:
+				points.append_array([Vector2(-2.6,clear_z),Vector2(-4.3,clear_z)])
+			if decor.built.has("Flowerpot"):
+				points.append(Vector2(-8.4,clear_z))
+			else:
+				points.append(Vector2(-7,z))
+				clear_z = z
+			if not cu.side_route and clear_z!=z: points.append(Vector2(-10.8,clear_z))
+		else:
+			points.append_array([Vector2(6,z),Vector2(9,clear_z),Vector2(19.5 + get_parent().yard_shift,clear_z)])
+	if left_branch and cu.get("side_route",false):
+		var radius := _side_x(z) - 10.8
+		for i in 7:
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func walker(x, y, speed, direction=1) -> Dictionary:
+	return {"pos":Vector2(x,y), "pace":speed, "state":"away",
+		"path":[Vector2(3+direction*10,y)], "end":3+direction*10}
+
+func run():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var sim = shop.sim
+	var prefix := "res://.godot/street_%s_" % Time.get_ticks_usec()
+	sim.layout_path = prefix+"layout.cfg"
+	sim.decor_path = prefix+"decor.cfg"
+	root.add_child(shop)
+	await process_frame
+	var failed := false
+	for y in [6.86,7.1,7.45,7.75,8.08]:
+		for direction in [1,-1]:
+			var slow := walker(3,y,0.3,direction)
+			var fast := walker(1.8,y,0.6)
+			sim.customers = [slow,fast]
+			var gap := INF
+			for frame in 240:
+				for cu in sim.customers:
+					var motion: Vector2 = sim._walk_step(cu,cu.path[0]-cu.pos,cu.pace/30)
+					cu.pos += motion
+					gap = minf(gap,fast.pos.distance_to(slow.pos))
+				if fast.pos.x>slow.pos.x+0.7: break
+			print(y," ",direction," ",fast.pos," ",slow.pos," gap ",gap)
+			if fast.pos.x<=slow.pos.x+0.7 or gap<sim.GAP-0.001: failed = true
+	sim.customers.clear()
+	var test := walker(3,7.46,0.6)
+	sim.customers = [test,walker(3.62,7.46,0),walker(3.32,6.91,0),walker(3.32,8.01,0)]
+	if not sim._walk_step(test,Vector2.RIGHT,0.02).is_equal_approx(Vector2.RIGHT*0.02):
+		print("blocked fallback failed")
+		failed = true
+	sim.customers.clear()
+	sim.mode = "edit"
+	seed(712)
+	var outside := 0
+	for frame in 3600:
+		if frame<1200 and frame%30==0: sim._spawn_customer()
+		for cu in sim.customers.duplicate():
+			if not sim._update_customer(cu,1.0/30):
+				sim.customers.erase(cu)
+			elif not cu.path.is_empty() and not sim._on_walkway(cu,cu.pos):
+				outside += 1
+	print("crowd remaining ",sim.customers.size()," outside ",outside)
+	for cu in sim.customers: print("left ",cu.pos," ",cu.path)
+	if not sim.customers.is_empty() or outside>0: failed = true
+	quit(1 if failed else 0)
+
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+?? tools/test_street.gd
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$s=Get-Content tools/test_street.gd -Raw
+$s=$s.Replace('"'for direction in [1,-1]:','for speed in [0.3,0.58,-0.3]:
+			var direction := signf(speed)').Replace('3,y,0.3,direction','3,y,absf(speed),direction').Replace('in 240:', 'in 600:').Replace('print(y,\" \",direction','print(y,\" \",speed')
+Set-Content tools/test_street.gd -Encoding ascii -Value "'$s
+& '"'C:\\Users\\jjh45\\OneDrive\\바탕 화면\\Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file .godot/walk_check.log --script tools/test_street.gd --quit-after 300 2>&1 | Out-Null; Get-Content .godot/walk_check.log | Select-String 'SCRIPT ERROR|left|crowd|blocked|outside' | Select-Object -First 10; Get-Content .godot/walk_check.log -Tail 16" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2461ms:
+
+crowd remaining 0 outside 0
+6.86 0.3 (5.479802, 7.416347) (4.776195, 6.832354) gap 0.66466331481934
+6.86 0.58 (13.0, 6.86) (13.45898, 7.17968) gap 0.44775223731995
+6.86 -0.3 (3.049957, 7.61365) (2.323243, 6.984882) gap 0.633644759655
+7.1 0.3 (5.739095, 7.637164) (5.034309, 6.995468) gap 0.66466331481934
+7.1 0.58 (13.49249, 6.821481) (12.93716, 7.122208) gap 0.63001018762589
+7.1 -0.3 (3.074898, 7.761218) (2.359361, 7.126182) gap 0.66549557447433
+7.45 0.3 (6.238734, 7.950282) (5.532547, 7.30902) gap 0.63000059127808
+7.45 0.58 (13.40845, 7.932579) (13.0, 7.45) gap 0.63001191616058
+7.45 -0.3 (3.069558, 7.872019) (2.361769, 7.233499) gap 0.63000059127808
+7.75 0.3 (5.739095, 7.212836) (5.034309, 7.854532) gap 0.66466331481934
+7.75 0.58 (12.55392, 7.291865) (13.0, 7.75) gap 0.63004887104034
+7.75 -0.3 (3.067466, 7.13136) (2.360298, 7.769335) gap 0.66644579172134
+8.08 0.3 (5.380073, 7.516276) (4.679844, 8.08584) gap 0.66466468572617
+8.08 0.58 (12.54314, 7.642843) (13.0, 8.08) gap 0.60179620981216
+8.08 -0.3 (3.044993, 7.318534) (2.316898, 7.946238) gap 0.63013684749603
+crowd remaining 0 outside 0
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$path=Resolve-Path shop3d/simulation.gd
+$s=[IO.File]::ReadAllText($path)
+$s=$s.Replace('"'cu.lane_off = randf_range(0.08, 2.28)','cu.lane_off = randf_range(0.08, MAX_LANE_OFFSET)').Replace('const LANE_WIDTH :=','const MAX_LANE_OFFSET := 2.28
+const LANE_WIDTH :=').Replace('/2.28)','/MAX_LANE_OFFSET)')
+"'$a=$s.IndexOf('"'		if along<=0 or along>=nearest')
+"'$b=$s.IndexOf('"'		nearest = along',"'$a)
+$s=$s.Substring(0,$a)+@'"'
+		var separation := absf(diff.dot(side))
+		if along < -GAP or along>=nearest or separation>GAP+0.1: continue
+		var same_way := _lane_axis(other).dot(axis)>0.8
+		if same_way and other.get(\"pace\",0.0)>=cu.pace: continue
+		# 어깨를 나란히 한 뒤에도 몸이 완전히 빠져나올 때까지 속도를 유지한다.
+		if along<=0:
+			if same_way: passing = true
+			continue
+		if separation>GAP+0.01 and not same_way: continue
+'@ + \""'`n"+$s.Substring($b)
+$s=$s.Replace('"'	if found:
+','	if passing: step *= 1.25
+	if found:
+').Replace('var shift := across+direction*(GAP+0.04)','var shift := across+direction*(GAP+0.01)
+			if absf(across)>GAP+0.01: shift = 0.0').Replace('			var stride := step*(1.25 if passing else 1.0)
+','').Replace('minf(stride,to.length())','minf(step,to.length())')
+[IO.File]::WriteAllText("'$path,$s)
+& '"'C:\\Users\\jjh45\\OneDrive\\바탕 화면\\Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file .godot/walk_check.log --script tools/test_street.gd --quit-after 300 2>&1 | Out-Null; Get-Content .godot/walk_check.log | Select-String 'SCRIPT ERROR|left|crowd|blocked|outside' | Select-Object -First 10; Get-Content .godot/walk_check.log -Tail 16" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2406ms:
+
+blocked fallback failed
+crowd remaining 0 outside 0
+6.86 0.58 (9.754701, 7.22687) (9.054521, 7.022979) gap 0.63013237714767
+6.86 -0.3 (3.059927, 7.606128) (2.351979, 7.003331) gap 0.63025510311127
+7.1 0.3 (5.100095, 7.65761) (4.400008, 7.1) gap 0.63594138622284
+7.1 0.58 (12.17461, 7.199967) (11.47453, 7.077329) gap 0.63008767366409
+7.1 -0.3 (3.095006, 7.74022) (2.370883, 7.133706) gap 0.63626450300217
+7.45 0.3 (5.100094, 8.007586) (4.400008, 7.45) gap 0.63593852519989
+7.45 0.58 (12.17461, 7.549965) (11.47453, 7.427329) gap 0.63008624315262
+7.45 -0.3 (3.071491, 7.863719) (2.364823, 7.249474) gap 0.63805121183395
+7.75 0.3 (5.100095, 7.19239) (4.400008, 7.75) gap 0.63594138622284
+7.75 0.58 (12.17461, 7.650033) (11.47453, 7.772671) gap 0.63008767366409
+7.75 -0.3 (3.086732, 7.153561) (2.370845, 7.7615) gap 0.6364119052887
+8.08 0.3 (5.100095, 7.52239) (4.400008, 8.08) gap 0.63594138622284
+8.08 0.58 (12.39664, 8.005889) (11.69643, 8.085643) gap 0.5871387720108
+8.08 -0.3 (3.057881, 7.333174) (2.348523, 7.93327) gap 0.6302547454834
+blocked fallback failed
+crowd remaining 0 outside 0
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$path=Resolve-Path shop3d/simulation.gd
+$s=[IO.File]::ReadAllText($path).Replace('"'	var found := false','	var alongside := false
+	var found := false').Replace('if same_way: passing = true','if same_way: alongside = true').Replace('	if passing: step *= 1.25','	if passing or alongside: step *= 1.25
+	if alongside and not found and ahead>step:
+		var straight := axis*step
+		if _on_walkway(cu,cu.pos+straight) and _clear_step(cu,straight): return straight')
+[IO.File]::WriteAllText("'$path,$s)
+$s=(Get-Content tools/test_street.gd -Raw).Replace('"'if not sim._walk_step(test,Vector2.RIGHT,0.02).is_equal_approx(Vector2.RIGHT*0.02):','if not sim._walk_step(test,Vector2.RIGHT,0.02).normalized().is_equal_approx(Vector2.RIGHT):')
+Set-Content tools/test_street.gd -Encoding ascii -Value "'$s.TrimEnd()
+& '"'C:\\Users\\jjh45\\OneDrive\\바탕 화면\\Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file .godot/walk_check.log --script tools/test_street.gd --quit-after 300 2>&1 | Out-Null; Get-Content .godot/walk_check.log | Select-String 'SCRIPT ERROR|left|crowd|blocked|outside' | Select-Object -First 10; Get-Content .godot/walk_check.log -Tail 16" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2471ms:
+
+crowd remaining 1 outside 0
+left (-2.097286, 6.637769) [(-9.314815, 7.035496)]
+6.86 0.58 (10.51397, 7.23791) (9.813558, 6.991003) gap 0.63013237714767
+6.86 -0.3 (3.059927, 7.606128) (2.351979, 7.003331) gap 0.63025510311127
+7.1 0.3 (5.102616, 7.730429) (4.400008, 7.1) gap 0.63997775316238
+7.1 0.58 (13.0, 7.1) (13.57986, 6.84833) gap 0.63002651929855
+7.1 -0.3 (3.095006, 7.74022) (2.370883, 7.133706) gap 0.63626450300217
+7.45 0.3 (5.102615, 8.080428) (4.400008, 7.45) gap 0.63997679948807
+7.45 0.58 (13.0, 7.45) (13.57986, 7.198331) gap 0.63002651929855
+7.45 -0.3 (3.071491, 7.863719) (2.364823, 7.249474) gap 0.63805121183395
+7.75 0.3 (5.102616, 7.119571) (4.400008, 7.75) gap 0.63997775316238
+7.75 0.58 (13.0, 7.75) (12.45584, 8.071034) gap 0.63000905513763
+7.75 -0.3 (3.086732, 7.153561) (2.370845, 7.7615) gap 0.6364119052887
+8.08 0.3 (5.102616, 7.449571) (4.400008, 8.08) gap 0.63997775316238
+8.08 0.58 (13.0, 8.08) (12.36829, 8.06907) gap 0.63000696897507
+8.08 -0.3 (3.057881, 7.333174) (2.348523, 7.93327) gap 0.6302547454834
+crowd remaining 1 outside 0
+left (-2.097286, 6.637769) [(-9.314815, 7.035496)]
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$s=Get-Content tools/test_street.gd -Raw
+$s=$s.Replace('"'				if fast.pos.x>', '				if speed==0.58 and y==7.1 and frame%30==0: print(\"trace \",fast.pos,\" \",slow.pos)
+				if fast.pos.x>')
+Set-Content tools/test_street.gd -Encoding ascii -Value "'$s.TrimEnd()
+& '"'C:\\Users\\jjh45\\OneDrive\\바탕 화면\\Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file .godot/walk_check.log --script tools/test_street.gd --quit-after 300 2>&1 | Out-Null; Get-Content .godot/walk_check.log | Select-String 'SCRIPT ERROR|left|crowd|blocked|outside' | Select-Object -First 10; Select-String 'trace ' .godot/walk_check.log" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2464ms:
+
+crowd remaining 1 outside 0
+left (-2.097286, 6.637769) [(-9.314815, 7.035496)]
+.godot\walk_check.log:7:   GDScript backtrace (most recent call first):
+.godot\walk_check.log:15:   GDScript backtrace (most recent call first):
+.godot\walk_check.log:23:   GDScript backtrace (most recent call first):
+.godot\walk_check.log:33:   GDScript backtrace (most recent call first):
+.godot\walk_check.log:45:trace (1.819219, 7.115988) (3.019333, 7.1)
+.godot\walk_check.log:46:trace (2.469376, 7.48293) (3.599334, 7.1)
+.godot\walk_check.log:47:trace (3.196454, 7.661096) (4.179335, 7.1)
+.godot\walk_check.log:48:trace (3.94341, 7.724759) (4.759336, 7.1)
+.godot\walk_check.log:49:trace (4.693237, 7.738932) (5.339337, 7.1)
+.godot\walk_check.log:50:trace (5.443238, 7.739993) (5.919338, 7.1)
+.godot\walk_check.log:51:trace (6.193241, 7.739999) (6.499339, 7.1)
+.godot\walk_check.log:52:trace (6.943244, 7.739999) (7.07934, 7.1)
+.godot\walk_check.log:53:trace (7.693247, 7.739999) (7.65934, 7.1)
+.godot\walk_check.log:54:trace (8.443241, 7.739999) (8.239335, 7.1)
+.godot\walk_check.log:55:trace (9.19323, 7.739999) (8.819322, 7.1)
+.godot\walk_check.log:56:trace (9.943218, 7.739999) (9.399308, 7.1)
+.godot\walk_check.log:57:trace (10.63174, 7.687064) (9.979295, 7.1)
+.godot\walk_check.log:58:trace (11.2141, 7.542697) (10.55928, 7.1)
+.godot\walk_check.log:59:trace (11.79647, 7.398334) (11.13927, 7.1)
+.godot\walk_check.log:60:trace (12.37883, 7.253977) (11.71925, 7.1)
+.godot\walk_check.log:61:trace (12.96119, 7.109621) (12.29924, 7.1)
+.godot\walk_check.log:62:trace (13.0, 7.1) (12.56716, 7.577041)
+.godot\walk_check.log:63:trace (13.0, 7.1) (13.11071, 7.721346)
+.godot\walk_check.log:64:trace (13.0, 7.1) (13.55962, 7.389636)
+
+
+
+codex
+속도가 거의 같은 두 손님을 추가로 시험해 보니, 추월 직후 원래 경로로 너무 빨리 복귀하는 문제가 있었습니다. 몸이 완전히 빠져나올 때까지 옆에서 직진하도록 고쳤습니다. 40명 통행 시험에서 한 명이 인도 모서리에 걸린 경우도 발견해 함께 수정하고 있습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$path=Resolve-Path shop3d/simulation.gd
+$s=[IO.File]::ReadAllText($path).Replace('"'	return motion if straight_ok else Vector2.ZERO','	if straight_ok: return motion
+	# ㄱ자 모서리에서는 경계를 따라 다음 인도까지 이동한다.
+	for edge: Vector2 in [Vector2(motion.x,0),Vector2(0,motion.y)]:
+		var slide := edge.normalized()*motion.length()
+		if not slide.is_zero_approx() and _on_walkway(cu,cu.pos+slide): return slide
+	return Vector2.ZERO')
+"'$s=$s.Replace('"'	if straight_ok: return motion
+	# ㄱ자','	if straight_ok: return motion
+	# ㄱ자')
+[IO.File]::WriteAllText("'$path,$s)
+$s=(Get-Content tools/test_street.gd | Where-Object {$_ -notmatch '"'trace '}) -join \""'`n"
+$s=$s.Replace('"'slow.pos.x+0.7','slow.pos.x+sim.GAP').Replace('for frame in 3600:', 'for frame in 4500:')
+Set-Content tools/test_street.gd -Encoding ascii -Value "'$s
+& '"'C:\\Users\\jjh45\\OneDrive\\바탕 화면\\Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file .godot/walk_check.log --script tools/test_street.gd --quit-after 300 2>&1 | Out-Null; Get-Content .godot/walk_check.log | Select-String 'SCRIPT ERROR|left|crowd|blocked|outside' | Select-Object -First 10; Get-Content .godot/walk_check.log -Tail 16" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2392ms:
+
+crowd remaining 0 outside 0
+6.86 0.3 (4.982996, 7.499979) (4.340007, 6.86) gap 0.63997775316238
+6.86 0.58 (8.283769, 7.565529) (7.650082, 7.079949) gap 0.63013237714767
+6.86 -0.3 (3.020039, 7.609122) (2.371977, 7.003637) gap 0.63025510311127
+7.1 0.3 (4.982996, 7.739979) (4.340007, 7.1) gap 0.63997775316238
+7.1 0.58 (10.34321, 7.739999) (9.708634, 7.1) gap 0.63999891281128
+7.1 -0.3 (3.035131, 7.74409) (2.400883, 7.133813) gap 0.63626450300217
+7.45 0.3 (4.982996, 8.089978) (4.340007, 7.45) gap 0.63997679948807
+7.45 0.58 (10.34321, 8.089997) (9.708634, 7.45) gap 0.6399974822998
+7.45 -0.3 (3.031526, 7.865384) (2.384818, 7.249045) gap 0.63805121183395
+7.75 0.3 (4.982996, 7.110021) (4.340007, 7.75) gap 0.63997775316238
+7.75 0.58 (10.34321, 7.110001) (9.708634, 7.75) gap 0.63999891281128
+7.75 -0.3 (3.046804, 7.151158) (2.390845, 7.761525) gap 0.6364119052887
+8.08 0.3 (4.982996, 7.440021) (4.340007, 8.08) gap 0.63997775316238
+8.08 0.58 (10.34321, 7.440001) (9.708634, 8.08) gap 0.63999891281128
+8.08 -0.3 (3.017993, 7.330178) (2.36852, 7.932956) gap 0.6302547454834
+crowd remaining 0 outside 0
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/simulation.gd -Encoding UTF8 | Select-Object -Skip 380 -First 75; git diff --check -- shop3d/simulation.gd' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 283ms:
+# 직선 구간에서는 추월로 옆으로 움직여도 진행축을 유지한다.
+func _lane_axis(cu: Dictionary) -> Vector2:
+	if cu.path.is_empty(): return Vector2.ZERO
+	var to := Vector2(cu.path[0])-Vector2(cu.pos)
+	if cu.state in ["pass","away"]:
+		var direction := signf(cu.end-DOOR.x)
+		if to.x*direction > absf(to.y): return Vector2(direction,0)
+		if to.y*direction > absf(to.x) and cu.pos.x < 0: return Vector2(0,direction)
+	return to.normalized()
+
+# 앞쪽 부채꼴 안에서만 비킨다. 가로막힌 한 걸음에만 겹침을 허용한다.
+func _crossing_step(cu: Dictionary, motion: Vector2) -> Vector2:
+	var straight_ok := _on_walkway(cu,cu.pos+motion)
+	if straight_ok and _clear_step(cu,motion): return motion
+	for angle in [0.35,-0.35,0.7,-0.7,1.05,-1.05,1.4,-1.4,PI/2,-PI/2]:
+		var slide := motion.rotated(angle)
+		if _on_walkway(cu,cu.pos+slide) and _clear_step(cu,slide): return slide
+	if straight_ok: return motion
+	# ㄱ자 모서리에서는 경계를 따라 다음 인도까지 이동한다.
+	for edge: Vector2 in [Vector2(motion.x,0),Vector2(0,motion.y)]:
+		var slide := edge.normalized()*motion.length()
+		if not slide.is_zero_approx() and _on_walkway(cu,cu.pos+slide): return slide
+	return Vector2.ZERO
+
+func _street_step(cu: Dictionary, to: Vector2, step: float) -> Vector2:
+	var axis := _lane_axis(cu)
+	var side := Vector2(-axis.y,axis.x)
+	var ahead := to.dot(axis)
+	var nearest := minf(1.55,ahead+0.15)
+	var across := 0.0
+	var passing := false
+	var alongside := false
+	var found := false
+	for other in customers:
+		if is_same(cu,other) or (other.state=="use" and other.use.kind=="snack_table"): continue
+		var diff: Vector2 = other.pos-cu.pos
+		var along := diff.dot(axis)
+		var separation := absf(diff.dot(side))
+		if along < -GAP or along>=nearest or separation>GAP+0.1: continue
+		var same_way := _lane_axis(other).dot(axis)>0.8
+		if same_way and other.get("pace",0.0)>=cu.pace: continue
+		# 어깨를 나란히 한 뒤에도 몸이 완전히 빠져나올 때까지 속도를 유지한다.
+		if along<=0:
+			if same_way: alongside = true
+			continue
+		if separation>GAP+0.01 and not same_way: continue
+		nearest = along
+		across = diff.dot(side)
+		passing = same_way
+		found = true
+	if passing or alongside: step *= 1.25
+	if alongside and not found and ahead>step:
+		var straight := axis*step
+		if _on_walkway(cu,cu.pos+straight) and _clear_step(cu,straight): return straight
+	if found:
+		# 가까운 쪽부터 검사하고 정면으로 마주치면 서로의 오른편으로 비킨다.
+		var preferred := -1.0 if across>0.02 else 1.0
+		for direction: float in [preferred,-preferred]:
+			var shift := across+direction*(GAP+0.01)
+			if absf(across)>GAP+0.01: shift = 0.0
+			if absf(shift)>GAP*1.35: continue
+			var offset := side*shift
+			if not _on_walkway(cu,cu.pos+offset+axis*minf(nearest,ahead)): continue
+			var turn := clampf(shift/maxf(nearest-0.45,0.15),-2.0,2.0)
+			var motion := (axis+side*turn).normalized()*minf(step,to.length())
+			if _on_walkway(cu,cu.pos+motion) and _clear_step(cu,motion): return motion
+	return _crossing_step(cu,to.limit_length(step))
+
+var checkout: Array = []
+var places: Array[Vector2i] = []
+
+func _rebuild_nav() -> void:
+	super()
+	for f in furniture:
+		if is_counter(f): astar.set_point_solid(f.cell-_ffront(f))
+warning: in the working copy of 'gumeong-iso/shop3d/simulation.gd', LF will be replaced by CRLF the next time Git touches it
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$path=Resolve-Path shop3d/simulation.gd
+$s=[IO.File]::ReadAllText($path).Replace('"'	if straight_ok: return motion
+	# ㄱ자','	var fallback := motion if straight_ok else Vector2.ZERO
+	# ㄱ자').Replace('		if not slide.is_zero_approx() and _on_walkway(cu,cu.pos+slide): return slide
+	return Vector2.ZERO','		if slide.is_zero_approx() or not _on_walkway(cu,cu.pos+slide): continue
+		if _clear_step(cu,slide): return slide
+		if fallback.is_zero_approx(): fallback = slide
+	return fallback')
+"'$s=$s.Replace('"'	# 걷는 속도를 사람마다 더 다르게, 걷는 줄도 사람마다 안쪽으로 조금씩 흩어 놓음 (대표님 2026-12-17)','	# 양방향 보행 범위가 중앙에서 일부 겹치도록 개인별 위치를 정한다.')
+[IO.File]::WriteAllText("'$path,$s)
+$path=Resolve-Path tools/test_street.gd
+$s=[IO.File]::ReadAllText($path)
+$a=$s.IndexOf('"'	seed(712)')
+"'$b=$s.IndexOf('"'	quit(1 if failed')
+"'$s=$s.Substring(0,$a)+"	for trial in [712,1001,365]:`n		seed(trial)`n"+(($s.Substring($a,$b-$a).TrimEnd().Split("`n") | Select-Object -Skip 1 | ForEach-Object {"	"+$_}) -join "`n")+"`n	print(`"street tests: `", `"FAIL`" if failed else `"PASS`")`n"+$s.Substring($b)
+[IO.File]::WriteAllText($path,$s)
+& '"'C:\\Users\\jjh45\\OneDrive\\바탕 화면\\Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file .godot/walk_check.log --script tools/test_street.gd --quit-after 300 2>&1 | Out-Null; Get-Content .godot/walk_check.log | Select-String 'SCRIPT ERROR|left|crowd|blocked|outside' | Select-Object -First 10; Get-Content .godot/walk_check.log -Tail 5; git diff --check -- shop3d/simulation.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 4174ms:
+
+crowd remaining 0 outside 0
+crowd remaining 0 outside 0
+crowd remaining 0 outside 0
+8.08 -0.3 (3.017993, 7.330178) (2.36852, 7.932956) gap 0.6302547454834
+crowd remaining 0 outside 0
+crowd remaining 0 outside 0
+crowd remaining 0 outside 0
+street tests: PASS
+warning: in the working copy of 'gumeong-iso/shop3d/simulation.gd', LF will be replaced by CRLF the next time Git touches it
+
+
+
+codex
+가게 앞 인도 보행 로직을 수정했습니다.
+
+- 앞사람이 느리면 좌우 빈 공간을 살펴 자연스럽게 추월합니다.
+- 손님마다 걷는 위치를 다르게 설정해 한 줄로 몰리지 않도록 했습니다.
+- 양옆이 모두 막혔을 때만 겹쳐서 통과하며, 크게 돌아가지 않습니다.
+
+Godot에서 추월·교행 15가지 상황과 손님 40명씩 3회 통행 테스트를 진행했습니다. 모두 통과했고, 인도 이탈이나 끝까지 남는 정체는 없었습니다.
+
+실제 게임 화면에서 움직임의 자연스러움까지는 아직 육안으로 확인하지 못했습니다.
+tokens used
+44,076
+가게 앞 인도 보행 로직을 수정했습니다.
+
+- 앞사람이 느리면 좌우 빈 공간을 살펴 자연스럽게 추월합니다.
+- 손님마다 걷는 위치를 다르게 설정해 한 줄로 몰리지 않도록 했습니다.
+- 양옆이 모두 막혔을 때만 겹쳐서 통과하며, 크게 돌아가지 않습니다.
+
+Godot에서 추월·교행 15가지 상황과 손님 40명씩 3회 통행 테스트를 진행했습니다. 모두 통과했고, 인도 이탈이나 끝까지 남는 정체는 없었습니다.
+
+실제 게임 화면에서 움직임의 자연스러움까지는 아직 육안으로 확인하지 못했습니다.

@@ -13,6 +13,7 @@ var arms: Array[Node3D] = []
 var cane: Node3D
 var grip: Node3D
 var breath := 0.0
+var morsel: MeshInstance3D
 
 func bind(actor: Node3D, kind: String) -> void:
 	name = "Walk"
@@ -46,7 +47,8 @@ func step_at(t: float, stance: float) -> Vector2:
 	var u := (t-stance)/(1.0-stance)
 	return Vector2(lerpf(-half,half,smoothstep(0,1,u)),sin(PI*u)**2)
 
-func advance(distance: float, dt: float, sit := 0.0, seconds := 0.0) -> void:
+func advance(distance: float, dt: float, sit := 0.0, seconds := 0.0, eating := false) -> void:
+	if morsel: morsel.visible = false
 	var previous := phase
 	if distance > 0.00001:
 		# Each half stride starts a new stance. Interpolate across long frames.
@@ -101,3 +103,23 @@ func advance(distance: float, dt: float, sit := 0.0, seconds := 0.0) -> void:
 			feet[j].position += Vector3(0,0.26+swing*0.055,0.49+swing*0.055)*sit
 			feet[j].rotation.x -= (0.64+swing*0.12)*sit
 		for arm in arms: arm.rotation.x -= 0.42*sit
+		if eating: _eat(sit,seconds)
+
+func _eat(sit: float, seconds: float) -> void:
+	if not morsel:
+		morsel = MeshInstance3D.new()
+		var snack := SphereMesh.new()
+		snack.radius = 0.15
+		snack.height = 0.24
+		var crust := StandardMaterial3D.new()
+		crust.albedo_color = Color("ffb343")
+		snack.material = crust
+		morsel.mesh = snack
+		torso.add_child(morsel)
+	var bite := smoothstep(0.1,0.9,0.5+0.5*cos(TAU*seconds/1.32))
+	torso.rotation.x += sit*(0.16+bite*(0.09+0.045*sin(seconds*19.0)))
+	for i in arms.size():
+		arms[i].rotation.x -= sit*(0.87 + bite*(0.88 if i==0 else 0.22))
+	morsel.visible = sit > 0.8
+	morsel.position = Vector3(-0.49,0.60,0.66).lerp(Vector3(-0.23,0.98,0.99),bite)
+	morsel.scale = Vector3.ONE * smoothstep(0.8,1.0,sit)*(1.0-0.35*bite)

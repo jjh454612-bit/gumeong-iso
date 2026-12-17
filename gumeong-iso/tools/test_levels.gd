@@ -11,6 +11,7 @@ func run():
 	sim.layout_path = prefix+"layout.cfg"
 	sim.decor_path = prefix+"decor.cfg"
 	root.add_child(shop)
+	shop.delivery.prep_time = 0.0  # 시험은 배송 준비 시간 없이
 	sim.set_process(false)
 	var original = sim.furniture.duplicate()
 	assert(sim._charm_bonus() == 0.0)

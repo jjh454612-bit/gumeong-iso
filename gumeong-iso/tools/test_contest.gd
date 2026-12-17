@@ -87,7 +87,7 @@ func run():
 	c.window.show_form(2)
 	c.window.close()
 	advance()
-	assert(sim.month==1 and sim.year==2 and not paused)
+	assert(sim.month==1 and sim.year==1 and not paused)
 	sim.month=7
 	sim.merchant.expanded=true
 	advance()

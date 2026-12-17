@@ -6,6 +6,8 @@ const DRIVE := 5.5
 const WALK := 2.5
 const STOPS := [Vector3(-1.5, 0, -17.3), Vector3(13.35, 0, 1.8)]
 
+var park := PARK
+var stops := STOPS.duplicate()
 var truck: Node3D
 var crew: Array[Node3D] = []
 var guides := Node3D.new()
@@ -48,6 +50,14 @@ func setup() -> void:
 			mole.add_child(chip)
 			chips.append(chip)
 
+func fit_site(width: float, depth: float) -> void:
+	park = PARK + Vector3.FORWARD * depth
+	stops[0] = STOPS[0] + Vector3.FORWARD * depth
+	stops[1] = STOPS[1] + Vector3.RIGHT * width
+	for part in guides.get_children():
+		if part.position.z < 0: part.position.z -= depth
+		else: part.position.x += width
+
 # 남은 시간에서 장면을 복원하므로 중간 저장이나 배속 변경 때도 따로 시계를 돌리지 않는다.
 func pose(remaining: float, duration: float, dt: float) -> void:
 	visible = remaining > 0
@@ -55,7 +65,7 @@ func pose(remaining: float, duration: float, dt: float) -> void:
 	var elapsed := duration - remaining
 	var leg := minf(elapsed, remaining)
 	var drive := smoothstep(0.0, DRIVE, leg)
-	truck.position = PARK + Vector3(0, 0, -38.0 * (1.0 - drive))
+	truck.position = park + Vector3(0, 0, -38.0 * (1.0 - drive))
 	truck.rotation.z = 0.012 * sin(leg * 15.0) * sin(PI * drive)
 	var size := smoothstep(DRIVE, DRIVE + WALK, leg)
 	guides.visible = size > 0
@@ -67,8 +77,8 @@ func pose(remaining: float, duration: float, dt: float) -> void:
 		var t := leg - DRIVE - i * 0.35
 		mole.visible = t > 0
 		if not mole.visible: continue
-		var start := PARK + Vector3(1.55, 0, 1.55 - i * 2.65)
-		var dest: Vector3 = STOPS[i]
+		var start := park + Vector3(1.55, 0, 1.55 - i * 2.65)
+		var dest: Vector3 = stops[i]
 		# 오른쪽 작업자는 뒷벽을 돌아서 이동하고 철수할 때도 같은 길을 따른다.
 		var corner := Vector3(dest.x, 0, start.z)
 		var distance := start.distance_to(dest) if i == 0 else start.distance_to(corner) + corner.distance_to(dest)

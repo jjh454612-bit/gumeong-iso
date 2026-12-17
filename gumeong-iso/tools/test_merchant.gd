@@ -15,9 +15,12 @@ func enter():
 	sim = shop.sim
 	sim.layout_path = prefix+"layout.cfg"
 	sim.decor_path = prefix+"decor.cfg"
+	if not FileAccess.file_exists(sim.decor_path): sim.month = 3  # 0년 1월 시작 → 장사꾼 오는 3월로
 	root.add_child(shop)
+	shop.delivery.prep_time = 0.0  # 시험은 배송 준비 시간 없이
 	sim.set_process(false)
 	d = sim.decor
+	for id in sim.STORE_FIXTURES: d.owned[id] = true  # 연구 끝난 것으로
 	m = sim.merchant
 	sim.weather = "sun"
 
@@ -32,9 +35,7 @@ func run():
 	seed(314)
 	enter()
 	sim.money = 10000
-	for rate in [1.5,2,1]:
-		m.speed.pressed.emit()
-		assert(Engine.time_scale==rate)
+	# 배속은 설정 창으로 옮김
 	for kind in ["shelf","shelf","fridge","freezer"]:
 		d.owned[kind] = true
 		sim._set_mode("edit")
@@ -65,18 +66,20 @@ func run():
 	assert(m.panel.visible and m.prices.size()==3)
 	d.gems = 100
 	var original: Array = sim.furniture.map(func(f): return f.model)
+	# 확장권은 가구 없이도 산다. 가구 3개는 착공 때 체크리스트 (대표님 2026-12-18)
+	assert(m.eligible() and not m.fixtures_ready())
 	for id in ["cvs_counter","cvs_shelf","cvs_fridge"]:
-		assert(not m.eligible())
+		assert(not m.fixtures_ready())
 		d.open_build_tab(0)
 		d.buttons[id].pressed.emit()
-		assert(shop.layout.selected.kind==id and not m.eligible())
+		assert(shop.layout.selected.kind==id)
 		shop.layout.cancel()
 		assert(not sim.installed(id))
 		d.open_build_tab(0)
 		d.buttons[id].pressed.emit()
 		shop.layout.confirm()
 		assert(sim.installed(id))
-	assert(sim.money==86999 and m.eligible())
+	assert(sim.money==86999 and m.eligible() and m.fixtures_ready())
 	assert(sim.staff.desks().size()==2)
 	for i in original.size(): assert(sim.furniture[i].model==original[i])
 	assert(sim.furniture[-2].markers.size()==40 and sim.furniture[-1].goods.size()==20)
@@ -106,7 +109,7 @@ func run():
 	shop.orbit_yaw=30
 	shop._process(2)
 	var before = await capture(".godot/expand_before")
-	d.open_build_tab(0)
+	d.open_research(0)   # 착공은 연구 창 맨 위 "편의점 확장 공사" (대표님 2026-12-18)
 	d.buttons.permit.pressed.emit()
 	assert(sim.money==100000-m.BUILD_COST and d.gems==balance and not m.permit and m.remaining==480)
 	sim._tick_calendar(234)
@@ -118,15 +121,16 @@ func run():
 	shop.free()
 	enter()
 	assert(m.remaining==240 and m.works.visible)
-	assert(is_equal_approx(shop.get_node("Yard/Platform").position.x,13.35+2*shop.CELL))
-	assert(is_equal_approx(shop.post.mailbox.global_position.x,12.8+2*shop.CELL))
+	assert(is_equal_approx(shop.get_node("Yard/Platform").position.x,13.35+shop.CELL))
+	assert(is_equal_approx(shop.post.mailbox.global_position.x,12.8+shop.CELL))
 	assert(shop.front.right_short.visible and not shop.front.right_long.visible)
 	sim._tick_calendar(239.99)
 	assert(not m.expanded)
 	assert(not shop.front.sliding_left and shop.get_node("Store/Floor").visible)
 	sim._tick_calendar(.02)
 	sim.weather = "sun"
-	assert(m.expanded and not m.works.visible and sim.in_room(Vector2i(3,-4)))
+	assert(m.expanded and not m.works.visible and sim.in_room(Vector2i(3,-2)))
+	assert(sim.COLS == 8 and sim.first_row == -2 and sim.ROWS == 7)
 	assert(sim._stock_count("candy")==16 and sim.furniture.size()==8 and sim.members.has("cat"))
 	if render:
 		shop.orbit_yaw=30
@@ -145,14 +149,14 @@ func run():
 		assert(d.buttons.has(id))
 		var f: Dictionary = sim.make_fixture(id)
 		shop.build_fixture(f)
-		assert(f.markers.size()>=f.slots.size())
+		assert(f.storage in sim.AUTO_STORAGE or f.markers.size()>=f.slots.size())  # 잡지·우산은 모델에 이미 꽂혀 있음
 		if f.storage=="shelf": sim._set_section(f,0,goods)
 		f.model.queue_free()
 	await capture(".godot/expanded_build")
 	d.modal.hide()
 	sim.money=4000
 	d.build("shelf_metal")
-	shop.layout.check(Vector2i(3,-4))
+	shop.layout.check(Vector2i(3,-2))
 	shop.layout.commit()
 	shop.layout.confirm()
 	shop.free()
@@ -166,10 +170,10 @@ func run():
 	assert(shop.front.sliding_left.position.x < -1.6 and shop.front.sliding_right.position.x > 1.6)
 	shop.front._process(1.0)
 	assert(is_zero_approx(shop.front.sliding_left.position.x) and is_zero_approx(shop.front.sliding_right.position.x))
-	assert(is_equal_approx(shop.get_node("Yard/Tree_001").position.x,14.48+2*shop.CELL))
-	assert(m.expanded and sim.furniture.back().cell==Vector2i(3,-4))
-	assert(not sim._path(sim.DOOR,Vector2i(3,-3)).is_empty())
+	assert(is_equal_approx(shop.get_node("Yard/Tree_001").position.x,14.48+shop.CELL))
+	assert(m.expanded and sim.furniture.back().cell==Vector2i(3,-2))
+	assert(not sim._path(sim.DOOR,Vector2i(3,-1)).is_empty())
 	for i in 10: sim._tick_calendar(240)
-	assert(m.visit==2 and sim.month==3 and m.offers.ticket>=3)
+	assert(m.visit==1 and sim.month==3 and m.offers.ticket>=3)
 	print("MERCHANT TEST PASS")
 	quit()

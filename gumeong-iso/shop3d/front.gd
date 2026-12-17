@@ -24,6 +24,8 @@ var shown_up := false         # 지금 화면에 보이는 상태
 var tween: Tween
 var hold := 0.0
 var openness := 0.0
+var building: Node3D
+var installed_stage := 0
 var sliding_left: Node3D
 var sliding_right: Node3D
 
@@ -43,6 +45,9 @@ func setup(game) -> void:
 	add_child(_load("DoorFrame"))
 	leaf = _load("DoorLeaf")
 	add_child(leaf)
+	# 천장이 있다고 보고 앞벽·옆벽·문이 가게 바닥에 그림자를 드리우지 않게 (대표님 2026-12-17)
+	for part in find_children("*", "GeometryInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# 밤 불빛: 문 바로 안쪽의 따뜻한 빛
 	glow.position = DOOR_AT + Vector3(0, 2.6, -1.6)
 	glow.light_color = Color("ffc982")
@@ -80,7 +85,8 @@ func setup(game) -> void:
 	dust.color_ramp = fade
 	add_child(dust)
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE) == OK: wanted_up = cfg.get_value("front", "up", false)
+	wanted_up = sim.merchant.mart
+	if cfg.load(SAVE) == OK: wanted_up = cfg.get_value("front", _wall_key(), wanted_up)
 	fit_size(shop.extension_x, shop.extension)
 	_place(wanted_up and not _busy())
 
@@ -95,26 +101,47 @@ func _load(id: String) -> Node3D:
 
 # 문과 간판은 고정하고 앞벽 오른쪽 끝을 바닥과 함께 늘린다.
 func fit_size(width: float, depth: float) -> void:
-	if not facade or sliding_left: return
-	if sim.merchant.expanded and width >= sim.merchant.EXTRA_COLS * shop.CELL:
-		_install_store()
+	if not facade: return
+	var target: int = sim.merchant.stage()
+	if target > installed_stage and width >= target * sim.merchant.EXTRA_COLS * shop.CELL:
+		_install_store(target)
 		return
-	facade.set_blend_shape_value(0, width / (sim.merchant.EXTRA_COLS * shop.CELL))
+	if sliding_left:
+		return
+	# 공사 중 사용하는 원본 앞벽의 최대 변형은 2칸, 오른벽은 11칸 길이.
+	facade.set_blend_shape_value(0, width / (2 * shop.CELL))
 	right_short.visible = depth <= 0.0
 	right_long.visible = depth > 0.0
 	right_long.position.x = 10.916 + width
-	right_long.scale.z = (21.6 + depth) / (21.6 + sim.merchant.EXTRA_ROWS * shop.CELL)
+	right_long.scale.z = (21.6 + depth) / (11 * shop.CELL)
 
-func _install_store() -> void:
-	var building := preload("res://shop3d/models/store/확장매장.glb").instantiate()
+func _install_store(target: int) -> void:
+	if building:
+		for id in ["통유리와간판", "오른벽", "ConvenienceExterior"]:
+			rise.get_node(id).free()
+		building.free()
+	installed_stage = target
+	var mart := target == 2
+	var scene := preload("res://shop3d/models/store/중형마트.glb") if mart else preload("res://shop3d/models/store/확장매장.glb")
+	building = scene.instantiate()
 	add_child(building)
+	if mart:
+		# 차양 안쪽 끝을 정면 유리에 맞추고 카트도 같은 거리만큼 옮긴다.
+		for id in ["카트차양", "카트한줄"]:
+			building.get_node(id).position.z -= 1.95
+		# 주차면 윗면(-0.0905)을 기존 인도 경계석(0) 바로 위에 맞춘다.
+		for id in ["보도와주차장", "전기차충전기"]:
+			building.get_node(id).position.y += 0.1
 	for part in building.find_children("*", "MeshInstance3D", true, false):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shop.indoor_surface(building)   # 편의점 바닥도 해 그림자를 받지 않음 (천장 형광등)
 	for part in rise.get_children(): part.hide()
 	for part in [$DoorFrame, leaf, $"../Floor", $"../LeftWall", $"../BackWall"]:
 		part.hide()
-	for id in ["통유리와간판", "오른벽"]:
+	var moving := ["정면", "구멍마트", "아치차양", "카트차양", "오른벽", "매장소품"] if mart else ["통유리와간판", "오른벽"]
+	for id in moving:
 		building.get_node(id).reparent(rise, false)
+	if not mart: preload("res://shop3d/cvs_exterior.gd").new().install(rise)
 	sliding_left = building.get_node("왼문")
 	sliding_right = building.get_node("오른문")
 	_move_door()
@@ -127,12 +154,16 @@ func _move_door() -> void:
 	else:
 		leaf.rotation.y = OPEN_ANGLE * amount
 
+func _wall_key() -> String:
+	return "mart_up" if sim.merchant.mart else "up"
+
 # 바깥/안 터치 (shop.focus_tap에서 다른 것이 안 눌렸을 때만 부름)
 func tap_floor(inside: bool) -> void:
 	if inside == not wanted_up: return
 	wanted_up = not inside
 	var cfg := ConfigFile.new()
-	cfg.set_value("front", "up", wanted_up)
+	cfg.load(SAVE)
+	cfg.set_value("front", _wall_key(), wanted_up)
 	cfg.save(SAVE)
 
 # 가게 안을 봐야 하는 화면에서는 벽을 잠깐 내림

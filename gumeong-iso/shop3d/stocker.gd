@@ -92,6 +92,24 @@ func route(goal: Vector2i, next: String) -> void:
 	person.path = cells
 	phase = next
 
+## 배치를 바꾼 뒤: 막힌 자리의 상자는 입구로, 들고 있던 상자는 내려놓고 처음부터 다시 진열
+func _reachable(cell: Vector2i) -> bool:
+	return sim.astar.is_in_boundsv(cell) and not sim.astar.is_point_solid(cell) and not sim._path(sim.DOOR,cell).is_empty()
+
+func after_edit() -> void:
+	if active():
+		if not _reachable(person.cell): person.cell = sim.DOOR
+		if held(id):
+			var c := nearest_cell()
+			sim.pending[id].box_cell = c if _reachable(c) else sim.DOOR
+			sim.pending[id].progress = 0.0
+		clear_plan()
+		go_home()
+	for key in boxes:
+		if not held(key) and not _reachable(sim.pending[key].box_cell): sim.pending[key].box_cell = sim.DOOR
+	stack()
+	sim._save_stock()
+
 func start() -> void:
 	var staff = sim.staff
 	if staff.workers.is_empty():

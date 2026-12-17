@@ -25,7 +25,8 @@ var grid: Array = []
 var spaces: Array = []
 var saved_cam: Transform3D
 # 배치 중 화면 이동: 빈 바닥을 끌면 화면이 밀리고, 두 손가락(또는 마우스 휠)으로 확대·축소
-const EDIT_PITCH := 32.0
+const EDIT_PITCH := 42.0
+const EDIT_YAW := 45.0  # 배치 화면도 대각선에서 (대표님 2026-12-17)
 var fit_size := 42.0
 var edit_pan := Vector3.ZERO
 var panning := false
@@ -52,7 +53,7 @@ func setup(game) -> void:
 	sim = shop.sim
 	cam = shop.camera
 	hide()
-	for row in range(8+sim.merchant.EXTRA_ROWS):
+	for row in range(8+2*sim.merchant.EXTRA_ROWS):
 		var z: int = row if row<8 else 7-row
 		for col in 7:
 			var c := Vector2i(col,z)
@@ -61,13 +62,15 @@ func setup(game) -> void:
 			if row==7: m.position.z-=0.48
 			if col==3 and z>=6: m.mesh.material.albedo_color=Color(0.22,0.3,0.39,0.6)
 			elif (row+col)%2: m.mesh.material.albedo_color=Color(0.61,0.86,0.80,0.42)
+			m.set_meta("cell",Vector2i(col,z))
 			grid.append(m)
-	# 확장 오른쪽 2칸 (grid 84번부터, 확장 뒤에만 보임)
-	for z in range(-sim.merchant.EXTRA_ROWS,7):
-		for col in range(7,7+sim.merchant.EXTRA_COLS):
+	# 오른쪽 확장 칸은 기존 격자와 뒤쪽 확장 줄 다음에 추가한다.
+	for z in range(-2*sim.merchant.EXTRA_ROWS,7):
+		for col in range(7,7+2*sim.merchant.EXTRA_COLS):
 			var m := tile(shop.CELL-0.15,Color(0.9,1,0.94,0.54))
 			m.position = shop.cell_position(Vector2i(col,z))+Vector3.UP*0.05
 			if (z+col)%2: m.mesh.material.albedo_color=Color(0.61,0.86,0.80,0.42)
+			m.set_meta("cell",Vector2i(col,z))
 			grid.append(m)
 	marker=tile(shop.CELL,Color.WHITE)
 	arrow=tile(0.62,Color.WHITE)
@@ -81,10 +84,9 @@ func setup(game) -> void:
 		button.tooltip_text=title
 		button.custom_minimum_size=Vector2(33,32)
 		button.theme=sim.mode_btn.theme
-		sim._gold_btn(button)
-		var colors: Array = {"배치 완료":["55cf85","217650"],"회전":["ffda56","b67620"],"취소":["ff7167","ae3836"]}[title]
-		for state in ["normal","hover","pressed"]:
-			button.add_theme_stylebox_override(state,sim._soft(colors[0],colors[1],10))
+		button.accessibility_name = title
+		if title=="배치 완료": sim.Storefront.button(button,"ffd066","e9ae2e")
+		else: sim.Storefront.button(button)
 		button.draw.connect(draw_symbol.bind(button,title))
 		panel.add_child(button)
 		match title:
@@ -97,7 +99,7 @@ func setup(game) -> void:
 				button.pressed.connect(confirm)
 	panel.hide()
 	back_button.theme=sim.mode_btn.theme
-	sim._gold_btn(back_button)
+	sim.Storefront.button(back_button)
 	back_button.text="나가기"
 	back_button.size=Vector2(94,40)
 	back_button.pressed.connect(cancel)
@@ -105,7 +107,7 @@ func setup(game) -> void:
 	back_button.hide()
 
 func draw_symbol(btn: Button,title: String) -> void:
-	var ink := Color("68431c") if title=="회전" else Color.WHITE
+	var ink: Color = sim.Storefront.TEXT
 	if btn.disabled: ink=Color("a99c88")
 	var c := btn.size*0.5
 	btn.draw_set_transform(c,0,Vector2.ONE*0.72)
@@ -167,15 +169,16 @@ func begin() -> void:
 
 func fit_shop() -> void:
 	var screen := get_viewport().get_visible_rect().size
-	var usable := maxf(1,screen.y-sim.SAFE-186)
-	fit_size=maxf(23.4*screen.y/(screen.x-12),25.5*screen.y/usable)
+	# 세로 화면은 아래 배치 창 자리(186)를 비우고, 가로 화면은 위아래 버튼 자리만 비운다 (대표님 2026-12-17: 너무 멀리서 봄)
+	var usable := maxf(1,screen.y-(70.0 if screen.x > screen.y else sim.SAFE+186))
+	fit_size=maxf(32.0*screen.y/(screen.x-12),27.0*screen.y/usable)
 	cam.size=fit_size
 	back_button.position=Vector2((screen.x-94)*0.5,screen.y-64)
 
 func apply_edit_cam() -> void:
 	edit_pan.x=clampf(edit_pan.x,-14,14)
 	edit_pan.z=clampf(edit_pan.z,-14,14)
-	cam.rotation_degrees=Vector3(-EDIT_PITCH,0,0)
+	cam.rotation_degrees=Vector3(-EDIT_PITCH,EDIT_YAW,0)
 	cam.position=edit_pan+cam.basis.z*52.0
 
 func zoom_edit(d: float) -> void:
@@ -229,26 +232,28 @@ func reset_selection() -> void:
 	marker.hide()
 	arrow.hide()
 	rotate_button.disabled=true
-	for j in grid.size(): grid[j].visible=j<49 or (j>=56 and sim.merchant.expanded)
+	for m in grid: m.visible = sim.in_room(m.get_meta("cell"))
 	show_spaces()
 	sim._hint("가구를 끌거나 선택한 뒤 빈칸을 누르세요")
 
 func show_spaces(blocked:=Vector2i(-99,-99)) -> void:
-	var seen := {}
-	var counters: Array = sim.staff.desks()
+	var cells := {}
+	for f in sim.furniture:
+		for cell in sim.shelf_sides(f) if sim.two_sided(f) else [f.cell+sim._ffront(f)]:
+			cells[cell]=Color("449fee")
+	for desk in sim.staff.desks():
+		cells[desk.cell-sim._ffront(desk)]=Color("ffce4c")
+	if blocked!=Vector2i(-99,-99): cells[blocked]=Color("ff3939")
+	var positions := cells.keys()
 	for i in spaces.size():
-		if i>=sim.furniture.size()+counters.size():
+		if i>=positions.size():
 			spaces[i].hide()
 			continue
-		var clerk: bool = i>=sim.furniture.size()
-		var f = counters[i-sim.furniture.size()] if clerk else sim.furniture[i]
-		var cell: Vector2i = f.cell-sim._ffront(f) if clerk else f.cell+sim._ffront(f)
+		var cell: Vector2i = positions[i]
 		var tile_node: MeshInstance3D=spaces[i]
-		tile_node.visible=not seen.has(cell)
-		seen[cell]=true
+		tile_node.show()
 		tile_node.position=shop.cell_position(cell)+Vector3.UP*0.105
-		var tint := Color("ffce4c") if clerk else Color("449fee")
-		if blocked==cell: tint=Color("ff3939")
+		var tint: Color = cells[cell]
 		tint.a=0.84
 		tile_node.mesh.material.albedo_color=tint
 
@@ -356,7 +361,7 @@ func check(c: Vector2i) -> void:
 	marker.position=shop.cell_position(c)+Vector3.UP*0.085
 	if selected.kind=="freezer" and c.y==7: marker.position.z-=0.48
 	marker.mesh.material.albedo_color=Color(0.12,0.82,0.46,0.88) if ok else Color(1,0.12,0.1,0.88)
-	arrow.show()
+	arrow.visible=not sim.two_sided(selected)
 	var front: Vector2i=sim.DIRS[turn]
 	arrow.position=marker.position+Vector3(front.x*1.55,0.04,front.y*1.55)
 	sim._hint(sim.label_of(selected.kind)+" · 배치 가능" if ok else error)
@@ -364,7 +369,7 @@ func check(c: Vector2i) -> void:
 func preview() -> void:
 	selected.model.visible=true
 	selected.model.position=shop.furniture_position(selected.kind,candidate,turn)+Vector3.UP*0.18
-	selected.model.rotation.y=turn*PI/2
+	selected.model.rotation.y=shop.fixture_yaw(selected.kind,turn)
 	back_button.hide()
 	panel.show()
 	var screen := get_viewport().get_visible_rect().size

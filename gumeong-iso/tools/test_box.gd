@@ -14,6 +14,7 @@ func create_shop():
 	sim.layout_path = path+"_layout.cfg"
 	sim.decor_path = path+"_decor.cfg"
 	root.add_child(shop)
+	shop.delivery.prep_time = 0.0  # 시험은 배송 준비 시간 없이
 	sim.set_process(false)
 	sim.weather = "sun"
 	sim.day_t = 48

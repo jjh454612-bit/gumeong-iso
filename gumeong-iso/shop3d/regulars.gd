@@ -33,40 +33,24 @@ const NAMES := {
 }
 
 var total: Label
-var scroll := ScrollContainer.new()
+var scroll: ScrollContainer
 var grid := GridContainer.new()
 
 func setup(sim) -> void:
 	hide()
 	theme = sim.mode_btn.theme
-	color = Color("31203580")
-	size = Vector2(360, sim.SH)
-	var height := minf(462, sim.SH - sim.SAFE - 24)
-	var board: TextureRect = sim._art(self, "menu_panel", Rect2(13, maxf(sim.SAFE, (sim.SH-height)/2), 334, height))
-	total = sim._caption(board, "", Rect2(0, 18, 334, 36), 19)
-	var close := Button.new()
-	close.flat = true
-	close.position = Vector2(278, 18)
-	close.size = Vector2(38, 38)
-	sim._icon(close, "close", 4, 4, 30)
-	close.pressed.connect(hide)
-	board.add_child(close)
-
-	scroll.position = Vector2(20, 59)
-	scroll.size = Vector2(296, height - 86)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	var bar := scroll.get_v_scroll_bar()
-	var track: StyleBoxFlat = sim._sbox("efdbb7", "efdbb7", 0, 4)
-	track.set_content_margin_all(3)
-	bar.add_theme_stylebox_override("scroll", track)
-	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
-		var style: StyleBoxFlat = sim._sbox("c68b57", "c68b57", 0, 4)
-		style.set_content_margin_all(4)
-		bar.add_theme_stylebox_override(state, style)
-	board.add_child(scroll)
+	color = sim.Storefront.DIM
+	sim.center_overlay(self)
+	var board := Control.new()
+	add_child(board)
+	sim._catalog_sheet(board,"손님",hide)
+	total = sim._catalog_caption(board,"",Rect2(76,1,198,56),13)
+	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	total.add_theme_color_override("font_color",sim.Storefront.MUTED)
+	scroll = sim._catalog_scroll(board)
 	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 7)
-	grid.add_theme_constant_override("v_separation", 10)
+	grid.add_theme_constant_override("h_separation", 5) # 100 × 3 + 5 × 2 = 310
+	grid.add_theme_constant_override("v_separation", sim.Storefront.GAP)
 	scroll.add_child(grid)
 
 func open(sim) -> void:
@@ -91,27 +75,27 @@ func refresh(sim) -> void:
 func _card(sim, id: String, known: bool) -> Panel:
 	var frame := Panel.new()
 	frame.set_meta("known", known)
-	frame.custom_minimum_size = Vector2(90, 116)
+	frame.custom_minimum_size = Vector2(100, 100)
 	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.add_theme_stylebox_override("panel", sim._soft("fffaf0","daa66b",10))
+	frame.add_theme_stylebox_override("panel", sim.Storefront.surface("fffdf8","ebddc6",16))
 	var photo := Panel.new()
 	photo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	photo.position = Vector2(3,3)
-	photo.size = Vector2(84,84)
-	photo.add_theme_stylebox_override("panel", sim._sbox("ffe6ae" if known else "f1dfc3","e6c699",1,8))
+	photo.position = Vector2(14,4)
+	photo.size = Vector2(72,72)
+	photo.add_theme_stylebox_override("panel", sim.Storefront.surface("fff7ea" if known else "f3e8d6","",10))
 	frame.add_child(photo)
 	if known:
 		var face := TextureRect.new()
 		face.texture = load("res://art/regulars/"+id+".png")
 		face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		face.position = Vector2(2,3)
-		face.size = Vector2(80,80)
+		face.size = Vector2(68,68)
 		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		photo.add_child(face)
 	else:
-		var mark: Label = sim._caption(photo, "?", Rect2(0,0,84,84), 36)
-		mark.add_theme_color_override("font_color", Color("ba9166"))
-		mark.add_theme_color_override("font_outline_color", Color("ba9166"))
-	var label: Label = sim._caption(frame, NAMES[id] if known else "???", Rect2(0,87,90,26), 14)
+		var mark: Label = sim._catalog_caption(photo, "?", Rect2(0,0,72,72), 36)
+		mark.add_theme_color_override("font_color", sim.Storefront.MUTED)
+		mark.add_theme_color_override("font_outline_color", sim.Storefront.MUTED)
+	var label: Label = sim._catalog_caption(frame, NAMES[id] if known else "???", Rect2(0,76,100,22), 14)
 	if not known: label.modulate.a = 0.65
 	return frame

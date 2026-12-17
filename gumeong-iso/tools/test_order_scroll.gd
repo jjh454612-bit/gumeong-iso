@@ -21,6 +21,7 @@ func run():
 	shop.sim.layout_path = "res://.godot/os_layout.cfg"
 	shop.sim.decor_path = "res://.godot/os_decor.cfg"
 	root.add_child(shop)
+	shop.delivery.prep_time = 0.0  # 시험은 배송 준비 시간 없이
 	await create_timer(0.5).timeout
 	var sim = shop.sim
 	sim.money = 5000

@@ -1,0 +1,1162 @@
+끝: codex_snowtrack
+눈 표현 두 가지를 수정했습니다.
+
+- **바퀴 자국**은 실제 아스팔트가 군데군데 드러나고, 눌린 눈과 가장자리로 밀려난 눈이 불규칙하게 남도록 변경했습니다. 시간이 지나면 다시 눈으로 덮입니다.
+- **인도와 가게 입구**는 네모나게 눈이 치워지는 현상을 없애고, 눈이 대부분 쌓인 상태에서 드문드문 눌린 흔적만 남도록 조정했습니다.
+
+Godot 테스트에서 바퀴 자국 104개가 생성되고 수명이 끝나면 모두 사라지는 것까지 확인했습니다. 다만 그래픽 실행uest
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2836a-5f03-7341-bba5-f8ba61353ae2
+--------
+user
+gumeong-iso 게임의 눈 표현을 자연스럽게 고쳐줘.
+1. 차가 지나간 바퀴 자국(shop3d/tire.gdshader, shop3d/weather.gd의 _car_tracks): 지금은 검은색으로 칠한 것처럼 보임. 바퀴가 지나간 자리에 눈이 눌리고 밀려서 아스팔트가 군데군데 자연스럽게 드러나게. 완벽하게 다 사라지지 말고 눈이 조금씩 남거나 떨어져 있게.
+2. 바닥 눈이 각지게 사라져 있는 곳(shop3d/snow.gdshaderinc의 traffic, 인도 줄·가게 입구): 손님이 거의 안 다니는데 네모나게 치워져 있음. 자연스럽게.
+
+codex
+먼저 눈과 바퀴 자국이 도로 위에 어떻게 겹쳐지는지 확인하고, 인도와 입구에서 눈이 네모나게 비는 원인도 함께 살펴볼게요.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; Get-Content shop3d/tire.gdshader,shop3d/snow.gdshaderinc -Encoding UTF8; Select-String -Path shop3d/weather.gd -Pattern 'track|tire' -Context 3,6; Get-Command godot*; Get-ChildItem -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1919ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M ../ai-office/q/build_claude.log
+ M ../ai-office/q/run_one.sh
+ M ../ai-office/status.json
+ M art/blender_ui/04_menu.png
+ M art/blender_ui/menu_guest.png
+ M art/blender_ui/menu_record.png
+ M art/blender_ui/menu_setting.png
+ M art/blender_ui/menu_staff.png
+ M main.gd
+ M outputs/contest_apply.png
+ M outputs/contest_result.png
+ M outputs/expand.png
+ M outputs/interview_result.png
+ M outputs/merchant.png
+ M outputs/staff_card.png
+ M outputs/staff_interview.png
+ M outputs/staff_menu.png
+ M outputs/staff_rates.png
+ M outputs/staff_work.png
+ M project.godot
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/decor.gd
+ M shop3d/delivery.gd
+ M shop3d/layout.gd
+ M shop3d/lighting.gd
+ M shop3d/merchant.gd
+ M shop3d/opening.gd
+ M shop3d/post.gd
+ M shop3d/records.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/snow.gdshaderinc
+ M shop3d/staff.gd
+ M shop3d/stocker.gd
+ M shop3d/tutorial.gd
+ M shop3d/walk.gd
+ M shop3d/weather.gd
+ M tools/test_arrange.gd
+ M tools/test_box.gd
+ M tools/test_contest.gd
+ M tools/test_levels.gd
+ M tools/test_merchant.gd
+ M tools/test_order_scroll.gd
+ M tools/test_staff.gd
+ M tools/test_wall_decor.gd
+?? ../ai-office/q/codex_buildcat.log
+?? ../ai-office/q/codex_buildcat.txt
+?? ../ai-office/q/codex_buildcat_a.txt
+?? ../ai-office/q/codex_cvscounter.log
+?? ../ai-office/q/codex_cvscounter.txt
+?? ../ai-office/q/codex_cvscounter_a.txt
+?? ../ai-office/q/codex_front.log
+?? ../ai-office/q/codex_front.txt
+?? ../ai-office/q/codex_front_a.txt
+?? ../ai-office/q/codex_gull.log
+?? ../ai-office/q/codex_gull.txt
+?? ../ai-office/q/codex_gull_a.txt
+?? ../ai-office/q/codex_hud.log
+?? ../ai-office/q/codex_hud.txt
+?? ../ai-office/q/codex_hud_a.txt
+?? ../ai-office/q/codex_mailtruck.log
+?? ../ai-office/q/codex_mailtruck.txt
+?? ../ai-office/q/codex_mailtruck_a.txt
+?? ../ai-office/q/codex_menubtn.log
+?? ../ai-office/q/codex_menubtn.txt
+?? ../ai-office/q/codex_menubtn_a.txt
+?? ../ai-office/q/codex_menuicon.log
+?? ../ai-office/q/codex_menuicon.txt
+?? ../ai-office/q/codex_menuicon_a.txt
+?? ../ai-office/q/codex_placeicon.log
+?? ../ai-office/q/codex_placeicon.txt
+?? ../ai-office/q/codex_placeicon_a.txt
+?? ../ai-office/q/codex_recruit.log
+?? ../ai-office/q/codex_recruit.txt
+?? ../ai-office/q/codex_recruit_a.txt
+?? ../ai-office/q/codex_snowtrack.log
+?? ../ai-office/q/codex_snowtrack.txt
+?? ../ai-office/q/codex_snowtrack_a.txt
+?? ../ai-office/q/codex_star.log
+?? ../ai-office/q/codex_star.txt
+?? ../ai-office/q/codex_star_a.txt
+?? ../ai-office/q/codex_table.log
+?? ../ai-office/q/codex_table.txt
+?? ../ai-office/q/codex_table2.log
+?? ../ai-office/q/codex_table2.txt
+?? ../ai-office/q/codex_table2_a.txt
+?? ../ai-office/q/codex_table_a.txt
+?? ../ai-office/q/codex_ui.log
+?? ../ai-office/q/codex_ui.txt
+?? ../ai-office/q/codex_ui2.log
+?? ../ai-office/q/codex_ui2.txt
+?? ../ai-office/q/codex_ui2_a.txt
+?? ../ai-office/q/codex_ui3.log
+?? ../ai-office/q/codex_ui3.txt
+?? ../ai-office/q/codex_ui3_a.txt
+?? ../ai-office/q/codex_ui4.log
+?? ../ai-office/q/codex_ui4.txt
+?? ../ai-office/q/codex_ui4_a.txt
+?? ../ai-office/q/codex_ui5.log
+?? ../ai-office/q/codex_ui5.txt
+?? ../ai-office/q/codex_ui5_a.txt
+?? ../ai-office/q/codex_ui_a.txt
+?? ../ai-office/q/preview_all.log
+?? ../ai-office/q/preview_gull.log
+?? ../ai-office/q/preview_landscape.log
+?? ../ai-office/q/preview_night.log
+?? ../ai-office/q/preview_nm.log
+?? ../ai-office/q/preview_snow.log
+?? ../ai-office/q/preview_start.log
+?? art/MailTruck.blend
+?? art/SnackTable.blend
+?? art/blender_ui/hud_build.png
+?? art/blender_ui/hud_build.png.import
+?? art/blender_ui/hud_cloud.png
+?? art/blender_ui/hud_cloud.png.import
+?? art/blender_ui/hud_order.png
+?? art/blender_ui/hud_order.png.import
+?? art/blender_ui/hud_rain.png
+?? art/blender_ui/hud_rain.png.import
+?? art/blender_ui/hud_snow.png
+?? art/blender_ui/hud_snow.png.import
+?? art/blender_ui/hud_sun.png
+?? art/blender_ui/hud_sun.png.import
+?? art/blender_ui/menu_rating.png
+?? art/blender_ui/menu_rating.png.import
+?? art/blender_ui/menu_research.png
+?? art/blender_ui/menu_research.png.import
+?? art/blender_ui/recruit_flyer.png
+?? art/blender_ui/recruit_flyer.png.import
+?? art/blender_ui/recruit_social.png
+?? art/blender_ui/recruit_social.png.import
+?? art/blender_ui/recruit_web.png
+?? art/blender_ui/recruit_web.png.import
+?? art/blender_ui/snack_table.png
+?? art/blender_ui/snack_table.png.import
+?? art/ref3d/mail_truck.png
+?? art/ref3d/mail_truck.png.import
+?? art/ref3d/mail_truck.webp
+?? art/ref3d/mail_truck.webp.import
+?? art/ui/cat_decor.png
+?? art/ui/cat_decor.png.import
+?? art/ui/cat_fixture.png
+?? art/ui/cat_fixture.png.import
+?? art/ui/cat_yard.png
+?? art/ui/cat_yard.png.import
+?? art/ui/place_candy.png
+?? art/ui/place_candy.png.import
+?? art/ui/place_coffee.png
+?? art/ui/place_coffee.png.import
+?? art/ui/place_freezer.png
+?? art/ui/place_freezer.png.import
+?? art/ui/place_fridge.png
+?? art/ui/place_fridge.png.import
+?? art/ui/place_shelf.png
+?? art/ui/place_shelf.png.import
+?? art/ui/place_slush.png
+?? art/ui/place_slush.png.import
+?? outputs/charm_build.png
+?? outputs/charm_build.png.import
+?? outputs/charm_research.png
+?? outputs/charm_research.png.import
+?? outputs/cvs_place.png
+?? outputs/cvs_place.png.import
+?? outputs/cvsticket_build.png
+?? outputs/cvsticket_build.png.import
+?? outputs/cvsticket_merchant.png
+?? outputs/cvsticket_merchant.png.import
+?? outputs/cvsticket_research.png
+?? outputs/cvsticket_research.png.import
+?? outputs/cvsticket_research_done.png
+?? outputs/cvsticket_research_done.png.import
+?? outputs/edit_view.png
+?? outputs/edit_view.png.import
+?? outputs/far_snow.png
+?? outputs/far_snow.png.import
+?? outputs/far_sun.png
+?? outputs/far_sun.png.import
+?? outputs/hud_crop.png
+?? outputs/hud_crop.png.import
+?? outputs/hud_top.png
+?? outputs/hud_top.png.import
+?? outputs/lab_menu.png
+?? outputs/lab_menu.png.import
+?? outputs/lab_window.png
+?? outputs/lab_window.png.import
+?? outputs/land_build.png
+?? outputs/land_build.png.import
+?? outputs/land_main.png
+?? outputs/land_main.png.import
+?? outputs/land_menu.png
+?? outputs/land_menu.png.import
+?? outputs/land_order.png
+?? outputs/land_order.png.import
+?? outputs/land_research.png
+?? outputs/land_research.png.import
+?? outputs/land_settings.png
+?? outputs/land_settings.png.import
+?? outputs/land_staff.png
+?? outputs/land_staff.png.import
+?? outputs/landscape.png
+?? outputs/landscape.png.import
+?? outputs/machines.png
+?? outputs/machines.png.import
+?? outputs/mail_truck_preview.png
+?? outputs/mail_truck_preview.png.import
+?? outputs/menu_crop.png
+?? outputs/menu_crop.png.import
+?? outputs/menu_icons_preview.png
+?? outputs/menu_icons_preview.png.import
+?? outputs/place_icons.png
+?? outputs/place_icons.png.import
+?? outputs/settings.png
+?? outputs/settings.png.import
+?? outputs/staff_recruit_0.png
+?? outputs/staff_recruit_0.png.import
+?? outputs/staff_recruit_1.png
+?? outputs/staff_recruit_1.png.import
+?? outputs/staff_recruit_2.png
+?? outputs/staff_recruit_2.png.import
+?? outputs/ui_build.png
+?? outputs/ui_build.png.import
+?? outputs/ui_feedback/
+?? outputs/ui_hud_cloud.png
+?? outputs/ui_hud_cloud.png.import
+?? outputs/ui_hud_rain.png
+?? outputs/ui_hud_rain.png.import
+?? outputs/ui_hud_snow.png
+?? outputs/ui_hud_snow.png.import
+?? outputs/ui_hud_sun.png
+?? outputs/ui_hud_sun.png.import
+?? outputs/ui_main.png
+?? outputs/ui_main.png.import
+?? outputs/ui_mockup.html
+?? outputs/ui_mockup.png
+?? outputs/ui_mockup.png.import
+?? outputs/ui_notice.png
+?? outputs/ui_notice.png.import
+?? outputs/ui_order.png
+?? outputs/ui_order.png.import
+?? outputs/ui_research.png
+?? outputs/ui_research.png.import
+?? outputs/ui_staff.png
+?? outputs/ui_staff.png.import
+?? shop3d/models/furniture/snack_table.glb
+?? shop3d/models/furniture/snack_table.glb.import
+?? shop3d/models/works/MailTruck.glb
+?? shop3d/models/works/MailTruck.glb.import
+?? shop3d/storefront.gd
+?? shop3d/storefront.gd.uid
+?? shop3d/tire.gdshader
+?? tools/build_snack_table.py
+?? tools/cap_charm.gd
+?? tools/cap_charm.gd.uid
+?? tools/cap_cvs_place.gd
+?? tools/cap_cvs_place.gd.uid
+?? tools/cap_cvs_ticket.gd
+?? tools/cap_cvs_ticket.gd.uid
+?? tools/cap_edit.gd
+?? tools/cap_edit.gd.uid
+?? tools/cap_far.gd
+?? tools/cap_far.gd.uid
+?? tools/cap_hud.gd
+?? tools/cap_hud.gd.uid
+?? tools/cap_lab.gd
+?? tools/cap_lab.gd.uid
+?? tools/cap_land.gd
+?? tools/cap_land.gd.uid
+?? tools/cap_settings.gd
+?? tools/cap_settings.gd.uid
+?? tools/cap_storefront.gd
+?? tools/cap_storefront.gd.uid
+?? tools/cap_ui_all.gd
+?? tools/cap_ui_all.gd.uid
+?? tools/make_mail_truck.py
+?? tools/menu_stickers.py
+?? tools/preview_all.gd
+?? tools/preview_all.gd.uid
+?? tools/preview_gull.gd
+?? tools/preview_landscape.gd
+?? tools/preview_landscape.gd.uid
+?? tools/preview_night_merchant.gd
+?? tools/preview_night_order.gd
+?? tools/preview_snow_order.gd
+?? tools/preview_start.gd
+?? tools/preview_start.gd.uid
+?? tools/render_menu.py
+?? tools/render_recruit.py
+?? tools/test_edit_delivery.gd
+?? tools/test_edit_delivery.gd.uid
+?? tools/test_machines.gd
+?? tools/test_machines.gd.uid
+?? tools/test_places.gd
+?? tools/test_places.gd.uid
+?? tools/test_research.gd
+?? tools/test_research.gd.uid
+shader_type spatial;
+render_mode depth_draw_never;
+// 눈 위 바퀴 자국 (대표님 2026-12-17): 바퀴가 지나간 자리는 눈이 밀려 아스팔트가 드러남. 시간이 지나면 다시 덮임
+uniform float fade;
+uniform float snow;
+#include "res://shop3d/snow.gdshaderinc"
+varying vec2 ground;
+void vertex(){
+	ground = (MODEL_MATRIX*vec4(VERTEX,1.0)).xz;
+}
+void fragment(){
+	// UV.x: 길이 방향, UV.y: 폭 방향. 가운데는 아스팔트, 가장자리는 눈이 조금씩 남음
+	float across = abs(UV.y-0.5)*2.0;
+	float ragged = noise(ground*5.0)*0.35;
+	float bare = 1.0-smoothstep(0.45-ragged*0.5,0.95-ragged*0.3,across);
+	ALBEDO = vec3(0.16,0.17,0.20);
+	ROUGHNESS = 0.45;   // 눈 녹은 물기로 살짝 젖은 느낌
+	float cover = smoothstep(0.0,0.2,snow*1.23-snow_drift(ground));
+	ALPHA = fade*cover*bare;
+}
+float hash(vec2 p) {
+	vec3 p3 = fract(p.xyx*0.1031);
+	p3 += dot(p3,p3.yzx+33.33);
+	return fract((p3.x+p3.y)*p3.z);
+}
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = smoothstep(vec2(0.0),vec2(1.0),fract(p));
+	return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+		mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);
+}
+float snow_drift(vec2 p) { return noise(p*0.48)*0.57 + noise(p*1.8)*0.31 + noise(p*6.0)*0.12; }
+float traffic(vec2 p) {
+	float lane = min(abs(p.y-14.55),max(abs(p.x+13.75),p.y-14.55));
+	float entry = max(abs(p.x),abs(p.y-12.8)-1.4);
+	// 도로의 바퀴 자국은 늘 그려 두지 않고, 차가 지나갈 때 weather.gd의 car_tracks가 찍는다 (대표님 2026-12-17)
+	return max(1.0-smoothstep(1.06,2.03,lane),1.0-smoothstep(0.8,1.7,entry));
+}
+
+  shop3d\weather.gd:4:const COVER := preload("res://shop3d/blanket.gdshader")
+  shop3d\weather.gd:5:const WATER := preload("res://shop3d/puddle.gdshader")
+  shop3d\weather.gd:6:const PAW := preload("res://shop3d/paw.gdshader")
+> shop3d\weather.gd:7:const TIRE := preload("res://shop3d/tire.gdshader")
+> shop3d\weather.gd:8:const TRACK_STEP := 1.0      # 바퀴 자국 한 토막 길이
+> shop3d\weather.gd:9:const TRACK_LIFE := 18.0     # 12초쯤 그대로 있다가 6초 동안 다시 덮임
+  shop3d\weather.gd:10:var cars := []               # [차, 바퀴 사이 반폭, 마지막으로 찍은 자리]
+> shop3d\weather.gd:11:var track_mesh := PlaneMesh.new()
+  shop3d\weather.gd:12:
+  shop3d\weather.gd:13:## 눈 올 때 이 차가 도로를 지나가면 양쪽 바퀴 자리에 자국을 남긴다 (배송차·장사꾼 차·우편차)
+> shop3d\weather.gd:14:func track_car(car: Node3D, half: float) -> void:
+  shop3d\weather.gd:15:	cars.append([car, half, Vector3.INF])
+  shop3d\weather.gd:16:
+> shop3d\weather.gd:17:func _car_tracks() -> void:
+  shop3d\weather.gd:18:	if snow < 0.34: return
+  shop3d\weather.gd:19:	for entry in cars:
+  shop3d\weather.gd:20:		var car: Node3D = entry[0]
+  shop3d\weather.gd:21:		if not is_instance_valid(car) or not car.is_visible_in_tree():
+  shop3d\weather.gd:22:			entry[2] = Vector3.INF
+  shop3d\weather.gd:23:			continue
+  shop3d\weather.gd:28:			entry[2] = at
+  shop3d\weather.gd:29:			continue
+  shop3d\weather.gd:30:		var gap := Vector2(at.x-last.x, at.z-last.z).length()
+> shop3d\weather.gd:31:		if gap < TRACK_STEP: continue
+  shop3d\weather.gd:32:		var mid := (at+last)*0.5
+  shop3d\weather.gd:33:		var yaw := atan2(-(at.z-last.z), at.x-last.x)
+  shop3d\weather.gd:34:		for side in [-1.0, 1.0]:
+  shop3d\weather.gd:35:			var mark := MeshInstance3D.new()
+> shop3d\weather.gd:36:			mark.mesh = track_mesh
+  shop3d\weather.gd:37:			var across := Vector3(0,0,1).rotated(Vector3.UP, yaw)
+  shop3d\weather.gd:38:			mark.position = Vector3(mid.x,0.06,mid.z) + across*side*float(entry[1])  # 도로 위 눈 덮개(최대 0.045
+)보다 위
+  shop3d\weather.gd:39:			mark.rotation.y = yaw
+  shop3d\weather.gd:40:			mark.scale = Vector3(gap+0.08, 1, 0.55)
+  shop3d\weather.gd:41:			mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+> shop3d\weather.gd:42:			mark.material_override = material(TIRE,4)
+> shop3d\weather.gd:43:			mark.set_meta("life",TRACK_LIFE)
+  shop3d\weather.gd:44:			add_child(mark)
+  shop3d\weather.gd:45:			prints.append(mark)
+  shop3d\weather.gd:46:		entry[2] = at
+  shop3d\weather.gd:47:
+  shop3d\weather.gd:48:var sim
+  shop3d\weather.gd:49:var sky: Environment
+  shop3d\weather.gd:111:	for part in yard.get_node("LeftSidewalk").get_children():
+  shop3d\weather.gd:112:		part.material_overlay = grass
+  shop3d\weather.gd:113:	stamp.size = Vector2(0.76,0.89)
+> shop3d\weather.gd:114:	track_mesh.size = Vector2.ONE
+  shop3d\weather.gd:115:	flakes = precipitation(true)
+  shop3d\weather.gd:116:	drops = precipitation(false)
+  shop3d\weather.gd:117:	update_light()
+  shop3d\weather.gd:118:	for point in [Vector2(-15,14),Vector2(-2,15.2),Vector2(11,15),
+  shop3d\weather.gd:119:			Vector2(1.5,19),Vector2(-13.6,3.8),Vector2(18,6.7)]:
+  shop3d\weather.gd:120:		add_pool(point)
+  shop3d\weather.gd:247:	clouds = move_toward(clouds,float(sim.weather=="cloud"),dt)
+  shop3d\weather.gd:248:	update_light()
+  shop3d\weather.gd:249:	for pool in pools: update_pool(pool,dt)
+> shop3d\weather.gd:250:	_car_tracks()
+  shop3d\weather.gd:251:	for i in range(prints.size()-1,-1,-1):
+  shop3d\weather.gd:252:		var mark := prints[i]
+  shop3d\weather.gd:253:		var life: float = mark.get_meta("life")-dt
+  shop3d\weather.gd:254:		if life<=0 or snow<=0.3:
+  shop3d\weather.gd:255:			prints.remove_at(i)
+  shop3d\weather.gd:256:			mark.queue_free()
+.godot
+art
+audio
+build
+docs
+fonts
+gumeong-iso
+outputs
+shop3d
+tools
+web
+.gitignore
+AGENTS.md
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+slot_capture.gd
+slot_capture.gd.uid
+slot_capture.tscn
+staff_probe.gd
+staff_probe.gd.uid
+staff_probe.tscn
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/blanket.gdshader -Encoding utf8; (Get-Content shop3d/weather.gd -Encoding utf8)[23..28+50..113+251..265]; rg 'traffic\\(|Road|track_car\\(' shop3d -g '*.gd*'; Get-ChildItem C:\\Users\\jjh45 -Filter '*godot*.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 6 FullName" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 307ms:
+shader_type spatial;
+render_mode depth_draw_never;
+uniform float snow;
+uniform float wet;
+uniform bool lawn;
+uniform vec4 horizon : source_color;
+varying vec3 world;
+varying float slope;
+#include "res://shop3d/snow.gdshaderinc"
+void vertex(){
+	VERTEX += NORMAL*(lawn ? 0.002 : 0.045*snow);
+ world = (MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
+	slope = (MODEL_NORMAL_MATRIX*NORMAL).y;
+}
+void fragment(){
+	vec2 p = world.xz + world.y*0.37;
+	float drift = snow_drift(p);
+	float cover = smoothstep(0.0,0.2,snow*1.23-drift-(1.0-slope)*0.94);
+	if(world.y<0.09) cover *= 1.0-traffic(world.xz)*smoothstep(0.17,0.64,drift);
+	float glint = pow(noise(p*3.8),12.0)*(0.5+0.5*sin(TIME*3.3+p.x*11.0));
+	vec3 ice = mix(vec3(0.68,0.82,0.96),vec3(1.0,0.99,1.0),drift);
+	float damp = lawn ? wet*0.43 : 0.0;
+	ALBEDO = mix(vec3(0.16,0.36,0.42),ice,cover);
+	EMISSION = vec3(glint*0.44+0.055)*cover;
+	ROUGHNESS = mix(0.34,0.89,cover);
+	ALPHA = max(cover,damp)*smoothstep(0.12,0.49,slope);
+	if (lawn) {
+		float haze = smoothstep(20.0,52.0,length(vec2(world.x,min(world.z,0.0))))*0.86;
+		float blend = haze/max(0.001, mix(ALPHA,1.0,haze));
+		ALBEDO *= 1.0-blend;
+		EMISSION = mix(EMISSION,horizon.rgb,blend);
+		ALPHA = mix(ALPHA,1.0,haze);
+	}
+}
+
+		var at := car.global_position
+		if absf(at.z-19.15) > 2.0: continue   # 도로 위에서만
+		var last: Vector3 = entry[2]
+		if last == Vector3.INF:
+			entry[2] = at
+			continue
+var daylight: Color
+var ambient: Color
+var background: Color
+var lighting := preload("res://shop3d/lighting.gd").new()
+var clouds := 0.0
+var reflection := Color.WHITE
+var sun_power: float
+var ambient_power: float
+var grass := material(COVER, 1)
+var caps := material(COVER, 1)
+var flakes: MultiMeshInstance3D
+var drops: MultiMeshInstance3D
+var snow := 0.0
+var wet := 0.0
+var rain := 0.0
+var flurry := 0.0
+var pools: Array[Pool] = []
+var prints: Array[MeshInstance3D] = []
+var rng := RandomNumberGenerator.new()
+var stamp := PlaneMesh.new()
+
+class Pool:
+	var surface := MeshInstance3D.new()
+	var full_size: Vector2
+	var axes: Vector2
+	var seed: float
+	var rings := PackedVector3Array()
+	var cursor := 0
+	var interval := 0.0
+
+	func hit(p: Vector2, foot: bool) -> void:
+		rings[cursor] = Vector3(p.x,p.y,-0.001 if foot else 0.001)
+		cursor = (cursor+1)%rings.size()
+
+	# Same shoreline as puddle.gdshader, including during evaporation.
+	func contains(p: Vector2) -> bool:
+		var q := p/axes
+		var a := q.angle()
+		return q.length() < 0.8+0.13*sin(3*a+seed)+0.085*cos(5*a-seed)+0.045*sin(8*a+seed*1.7)
+
+static func material(shader: Shader, priority: int) -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	mat.render_priority = priority
+	return mat
+
+func setup(game, yard: Node3D, env: Environment, light: DirectionalLight3D) -> void:
+	sim = game
+	sky = env
+	sun = light
+	daylight = sun.light_color
+	ambient = sky.ambient_light_color
+	background = sky.background_color
+	sun_power = sun.light_energy
+	ambient_power = sky.ambient_light_energy
+	lighting.setup(yard.get_node("../Store"),yard)
+	rng.seed = 3217
+	grass.set_shader_parameter("lawn",true)
+	for part in yard.find_children("*","MeshInstance3D",true,false):
+		part.material_overlay = grass if part.name == &"Lawn" else caps
+	for part in yard.get_node("LeftSidewalk").get_children():
+		part.material_overlay = grass
+	stamp.size = Vector2(0.76,0.89)
+	track_mesh.size = Vector2.ONE
+		var mark := prints[i]
+		var life: float = mark.get_meta("life")-dt
+		if life<=0 or snow<=0.3:
+			prints.remove_at(i)
+			mark.queue_free()
+		else:
+			mark.set_meta("life",life)
+			mark.material_override.set_shader_parameter("snow",snow)
+			mark.material_override.set_shader_parameter("fade",smoothstep(0.0,6.0,life)*smoothstep(0.3,0.78,snow))
+
+shop3d\blanket.gdshader:	if(world.y<0.09) cover *= 1.0-traffic(world.xz)*smoothstep(0.17,0.64,drift);
+shop3d\delivery.gd:	shop.weather_fx.track_car(van, shop.weather_fx.lighting._aabb_of(van).size.z*0.36)
+shop3d\merchant.gd:	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+shop3d\paw.gdshader:	cover *= 1.0-traffic(ground)*smoothstep(0.17,0.64,snow_drift(ground));
+shop3d\post.gd:	shop.weather_fx.track_car(truck, shop.weather_fx.lighting._aabb_of(truck).size.z*0.36)
+shop3d\snow.gdshaderinc:float traffic(vec2 p) {
+shop3d\weather.gd:func track_car(car: Node3D, half: float) -> void:
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n '19\\.15|도로|asphalt|road' shop3d -g '*.gd'; Get-Content shop3d/paw.gdshader,tools/cap_far.gd -Encoding UTF8; Get-ChildItem ..,C:\\,C:\\Users\\jjh45\\Downloads -Filter '*godot*' | Select-Object FullName; Get-Content ../ai-office/q/preview_snow.log -Tail 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 284ms:
+shop3d\shop.gd:335:	# 멀리 빠져도 인도·도로가 끊기지 않게 마당 바닥(잔디·인도·도로 한 덩어리)을 양옆으로 이어 붙인다 (대표님 2026-12-17)
+shop3d\weather.gd:13:## 눈 올 때 이 차가 도로를 지나가면 양쪽 바퀴 자리에 자국을 남긴다 (배송차·장사꾼 차·우편차)
+shop3d\weather.gd:25:		if absf(at.z-19.15) > 2.0: continue   # 도로 위에서만
+shop3d\weather.gd:38:			mark.position = Vector3(mid.x,0.06,mid.z) + across*side*float(entry[1])  # 도로 위 눈 덮개(최대 0.045)보다 위
+shader_type spatial;
+render_mode unshaded, depth_draw_never;
+uniform float fade;
+uniform float snow;
+#include "res://shop3d/snow.gdshaderinc"
+varying vec2 ground;
+void vertex(){
+	ground = (MODEL_MATRIX*vec4(VERTEX,1.0)).xz;
+}
+float pad(vec2 p) {
+	float d = length((p-vec2(0,-0.14))*vec2(0.87,1.1))-0.215;
+	p.x = abs(p.x);
+	d = min(d,length(p-vec2(0.119,0.205))-0.10);
+	return min(d,length(p-vec2(0.31,0.065))-0.091);
+}
+void fragment(){
+	vec2 p = UV-0.5;
+	float d = pad(p);
+	float ridge = pad(p-vec2(0.0,0.055));
+	ALBEDO = mix(vec3(0.28,0.44,0.64),vec3(1.0),smoothstep(-0.02,0.045,d));
+	float cover = smoothstep(0.0,0.2,snow*1.23-snow_drift(ground));
+	cover *= 1.0-traffic(ground)*smoothstep(0.17,0.64,snow_drift(ground));
+	ALPHA = fade*cover*(1.0-smoothstep(-0.02,0.03,min(d,ridge)));
+}
+extends SceneTree
+func _initialize():
+	run.call_deferred()
+func run():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var tag := str(Time.get_ticks_usec())
+	shop.sim.layout_path = "res://.godot/far_%s_layout.cfg" % tag
+	shop.sim.decor_path = "res://.godot/far_%s_decor.cfg" % tag
+	root.add_child(shop)
+	await create_timer(0.6).timeout
+	for w in ["sun","snow"]:
+		shop.sim.weather = w
+		shop.weather_fx.snow = 1.0 if w=="snow" else 0.0
+		shop.orbit_distance = 62.0
+		shop.frame_shop()
+		await create_timer(1.0).timeout
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://outputs/far_%s.png" % w))
+	quit()
+
+FullName                                                  
+--------                                                  
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe    
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe.zip
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1031)
+       [1] _build_order_ui (res://main.gd:884)
+       [2] _build_ui (res://main.gd:702)
+       [3] _ready (res://main.gd:151)
+       [4] _ready (res://shop3d/simulation.gd:33)
+       [5] _ready (res://shop3d/shop.gd:72)
+       [6] run (res://tools/preview_snow_order.gd:10)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content shop3d/shop.gd -Encoding utf8)[330..357]; rg -n 'position|19\\.|18\\.|20\\.' shop3d/delivery.gd shop3d/merchant.gd shop3d/post.gd; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot_v4.7.2-stable_win64.exe; rg 'renderer|rendering_method' project.godot" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 266ms:
+	ground.position = Vector3(0,-0.45,0)
+	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ground.material_overlay = weather_fx.grass  # 눈 오면 먼 잔디도 같이 하얘지게
+	add_child(ground)
+	# 멀리 빠져도 인도·도로가 끊기지 않게 마당 바닥(잔디·인도·도로 한 덩어리)을 양옆으로 이어 붙인다 (대표님 2026-12-17)
+	var lawn_node: MeshInstance3D = $Yard/Lawn
+	for k in [-2,-1,1,2]:
+		var strip := MeshInstance3D.new()
+		strip.mesh = lawn_node.mesh
+		strip.position = lawn_node.position + Vector3(160.0*k,0,0)
+		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		strip.material_overlay = weather_fx.grass
+		$Yard.add_child(strip)
+
+func warm_up() -> void:
+	var holder := Node3D.new()
+	add_child(holder)
+	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+	var works = sim.merchant.works
+	if works.get("truck"): sources.append(works.truck)
+	for mole in works.get("crew") if works.get("crew") else []: sources.append(mole)
+	var i := 0
+	for source in sources:
+		if source == null: continue
+		var copy: Node3D = source.duplicate()
+		for child in copy.find_children("*","Node3D",true,false): child.visible = true
+		copy.visible = true
+		copy.scale = Vector3.ONE*0.02
+shop3d/merchant.gd:32:const PARK := Vector3(7.8,0,19.22)
+shop3d/merchant.gd:138:	car.position = PARK + Vector3.RIGHT * travel * (-49 if arriving else 43)
+shop3d/merchant.gd:141:		var turn := smoothstep(3.8 if shop.delivery.running else -12.0,PARK.x,car.position.x)
+shop3d/merchant.gd:142:		car.position.z += 4.0*(1.0-turn)
+shop3d/merchant.gd:147:		if part.name.begins_with("Wheel"): part.rotation.z = -car.position.x/.737
+shop3d/merchant.gd:151:	var before := eagle.position
+shop3d/merchant.gd:153:	eagle.position = (PARK+Vector3(0,.1,-.77)).lerp(PARK+Vector3(-.52,0,-2.64),hop)
+shop3d/merchant.gd:154:	eagle.position.y += sin(hop*PI)*.48
+shop3d/merchant.gd:155:	eagle.position = eagle.position.lerp(STAND,smoothstep(4.14,5.4,stage))
+shop3d/merchant.gd:158:	eagle.get_node("Walk").advance(minf(before.distance_to(eagle.position),dt*5),dt)
+shop3d/merchant.gd:162:	var center: Vector2 = shop.camera.unproject_position(STAND+Vector3.UP*1.65)
+shop3d/merchant.gd:198:			icon.position = Vector2(2,5)
+shop3d/merchant.gd:204:			ticket.position = Vector2(14,10)
+shop3d/merchant.gd:311:		part.position.z = -depth*.5
+shop3d/merchant.gd:315:	floor_node.position.x = width*.5
+shop3d/merchant.gd:317:	back.position.z = -depth
+shop3d/merchant.gd:319:	back.position.x = width*.5
+shop3d/merchant.gd:346:	frame.position = Vector3(x,0,rear)
+shop3d/post.gd:10:const PARK := Vector3(10.35, 0, 19.1)
+shop3d/post.gd:38:	mailbox.position = MAILBOX_AT
+shop3d/post.gd:50:	mark.position = MAILBOX_AT + Vector3(0, 4.1, 0)
+shop3d/post.gd:68:		wing.position.y += 0.34
+shop3d/post.gd:69:		wing.get_child(0).position.y -= 0.34
+shop3d/post.gd:92:		mark.position.y = MAILBOX_AT.y + 4.1 + sin(bob * 4.0) * 0.18
+shop3d/post.gd:127:			letter.position = MAILBOX_AT + Vector3(0.04, 1.08, 1.7).lerp(Vector3(0, 2.005, 1.04), lift)
+shop3d/post.gd:128:			letter.position.z -= push * 0.56
+shop3d/post.gd:133:				if wing.position.x > 0:
+shop3d/post.gd:143:	var start_x := -38.0 - position.x
+shop3d/post.gd:146:	truck.position = Vector3(x, PARK.y, PARK.z + 4.1 * (1.0 - turn))
+shop3d/post.gd:150:	gull.position = truck.position + truck.basis * Vector3(-SEAT.x, SEAT.y, -SEAT.z)
+shop3d/post.gd:165:	var before := gull.position
+shop3d/post.gd:166:	gull.position = (PARK + SEAT).lerp(CURB, hop).lerp(STAND, walk)
+shop3d/post.gd:167:	gull.position.y += 0.16 * sin(PI * hop)
+shop3d/post.gd:175:		gull_walk.advance(minf(before.distance_to(gull.position), dt * 5.5), dt)
+shop3d/post.gd:180:	var center: Vector2 = shop.camera.unproject_position(mailbox.global_position + Vector3.UP * 1.6)
+shop3d/post.gd:181:	var radius := maxf(18.0, shop.get_viewport().get_visible_rect().size.y * 1.6 / shop.camera.size)
+shop3d/post.gd:183:		if not mark.visible or point.distance_to(shop.camera.unproject_position(mark.global_position)) > radius: return false
+shop3d/delivery.gd:3:const PARK := Vector3(-1.75,0.18,19.1)
+shop3d/delivery.gd:41:		pivot.position = Vector3(side*0.49,0.44,0.065)
+shop3d/delivery.gd:68:	glass.position = Vector3(3.18,2.57,0)
+shop3d/delivery.gd:75:			wheel.position = Vector3(x,0.419,side*1.406)
+shop3d/delivery.gd:78:	door.position = Vector3(3.05,1.31,1.41)
+shop3d/delivery.gd:83:	shutter.position = Vector3(-1.33,2.13,1.55)
+shop3d/delivery.gd:93:	if stocker.active(): return stocker.person.actor.position
+shop3d/delivery.gd:95:	if driving: return Vector3(clampf(van.position.x,-10,10),0,19.1)
+shop3d/delivery.gd:96:	return driver.position
+shop3d/delivery.gd:130:	var start := van.position.x
+shop3d/delivery.gd:133:		van.position.x = lerpf(start,x,u)
+shop3d/delivery.gd:135:			van.position.z = PARK.z+4.1*smoothstep(start,1.0,van.position.x)
+shop3d/delivery.gd:136:		driver.position = van.position+SEAT
+shop3d/delivery.gd:137:		for wheel in wheels: wheel.rotation.z = -(van.position.x-start)/0.60
+shop3d/delivery.gd:145:		driver.position = (PARK+SEAT).lerp(STEP,u)+Vector3.UP*sin(u*PI)*0.53
+shop3d/delivery.gd:153:	var v := point-driver.position
+shop3d/delivery.gd:158:	var start := driver.position
+shop3d/delivery.gd:164:		var old := driver.position
+shop3d/delivery.gd:165:		driver.position = start.lerp(dest,t)
+shop3d/delivery.gd:167:		walk.advance(old.distance_to(driver.position),get_process_delta_time())
+shop3d/delivery.gd:185:	parcel.global_position = origin - parcel.global_basis*Vector3(0,0.794,0.964)
+shop3d/delivery.gd:186:	var initial := parcel.position
+shop3d/delivery.gd:189:		parcel.position = initial.lerp(Vector3.ZERO,smoothstep(0,1,t))
+shop3d/delivery.gd:196:	shutter.position.y = 2.13+1.23*(1-shutter.scale.y)
+shop3d/delivery.gd:208:		van.position = Vector3(-38,PARK.y,PARK.z)
+shop3d/delivery.gd:210:		driver.position = van.position+SEAT
+shop3d/delivery.gd:239:		box.position = Vector3.UP*i*stocker.HEIGHT
+shop3d/delivery.gd:248:	var spot: Vector3 = stocker.pile_position()
+shop3d/delivery.gd:252:	var start := parcel.global_position
+shop3d/delivery.gd:254:		parcel.global_position = start.lerp(spot-parcel.global_basis*stocker.CENTER,smoothstep(0,1,t))
+shop3d/delivery.gd:258:	parcel.position = Vector3.ZERO
+
+
+    디렉터리: C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-02   오후 6:59         198152 Godot_v4.7.2-stable_win64_console.exe                                
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem C:\\Users\\jjh45\\Downloads,C:\\Users\\jjh45\\Documents,C:\\Users\\jjh45\\Desktop,C:\\Users\\jjh45\\OneDrive -Filter '*godot*.exe' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 10 FullName; Get-Content ../ai-office/q/preview_snow.log -First 6; Get-Content shop3d/weather.gd -First 4" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 9679ms:
+
+FullName                                                                                    
+--------                                                                                    
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
+C:\Users\jjh45\Documents\Codex\2026-12-09\rlt\work\godot\Godot_v4.7.2-stable_win64.exe      
+C:\Users\jjh45\Documents\Codex\2026-12-09\rlt\work\godot\Godot_v4.7.2-stable_win64_consol...
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2...
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2...
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\colorcheck\Godot...
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\colorcheck\Godot...
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\engine\Godot_v4....
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\engine\Godot_v4....
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\localengine\Godo...
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+extends Node3D
+
+const FALL := preload("res://shop3d/precipitation.gdshader")
+const COVER := preload("res://shop3d/blanket.gdshader")
+
+
+
+codex
+바퀴 자국은 고정된 짙은 색을 덧칠하고 있었고, 인도와 입구는 통행량과 관계없이 정해진 폭으로 눈을 걷어내고 있었습니다. 바퀴 아래에는 실제 도로가 군데군데 비치게 하고, 인도와 입구에는 눈이 얕게 눌린 흔적만 드문드문 남기겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem .godot/bin; rg 'camera|frame_shop' shop3d/shop.gd | Select-Object -First 30; rg 'snow|wet' shop3d/weather.gd | Select-Object -Last 20" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 300ms:
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-08-17   오후 4:50      180858888 Godot_v4.7.2-stable_win64.exe                                        
+-a----        2026-08-17   오후 4:50         198152 Godot_v4.7.2-stable_win64_console.exe                                
+@onready var camera: Camera3D = $Camera
+	get_viewport().size_changed.connect(frame_shop)
+	frame_shop()
+	frame_shop()
+		var forward := -camera.global_transform.basis.z
+			copy.global_position = camera.global_position + forward*(camera.near+2.0) + camera.global_transform.basis.x*(slot-i*0.5)*0.05
+func frame_shop() -> void:
+	camera.size = orbit_distance + extra * smoothstep(31,59,orbit_distance)
+	frame_shop()
+	frame_shop()
+	return Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+			frame_shop()
+			frame_shop()
+		pan_camera(event.relative)
+		orbit_camera(event.relative)
+				frame_shop()
+		pan_camera(event.relative)
+		frame_shop()
+		if camera.unproject_position(center).distance_to(point)<get_viewport().get_visible_rect().size.y*3.2/camera.size:
+			frame_shop()
+	var origin := camera.unproject_position(world_point(cell) + Vector3.UP * 3.3)
+	label.position = camera.unproject_position(cell_position(cell)+Vector3.UP*3.3)-Vector2(75,16)
+	var reach:=maxf(orbit_distance,camera.size*0.5/maxf(tan(pitch),0.05)+3.0)
+	camera.position=camera.position.lerp(desired,1.0-exp(-7*delta))
+	camera.look_at(target)
+# 화면을 끈 만큼 땅이 따라 움직이게 (직교 카메라라 화면 1픽셀 = camera.size/화면높이)
+func pan_camera(delta: Vector2) -> void:
+	var per_pixel: float = camera.size / get_viewport().get_visible_rect().size.y
+	var right := camera.global_transform.basis.x
+	var forward := -camera.global_transform.basis.z
+	if snow < 0.34: return
+var snow := 0.0
+var wet := 0.0
+func precipitation(is_snow: bool) -> MultiMeshInstance3D:
+	batch.instance_count = 5000 if is_snow else 8400
+	field.material_override.set_shader_parameter("flakes",is_snow)
+	var amount := smoothstep(pool.seed*0.033,1.0,wet)
+	if wet>0:
+	if snow < 0.34: return
+	var snowing: bool = sim.weather == "snow"
+	flurry = move_toward(flurry,float(snowing),dt)
+	wet = move_toward(wet,float(raining),dt/(5.0 if raining else (4.0 if snowing else 13.0)))
+	snow = move_toward(snow,float(snowing),dt/(10.0 if snowing else (5.0 if raining else 24.0)))
+	grass.set_shader_parameter("snow",snow)
+	grass.set_shader_parameter("wet",wet)
+	caps.set_shader_parameter("snow",snow)
+		if life<=0 or snow<=0.3:
+			mark.material_override.set_shader_parameter("snow",snow)
+			mark.material_override.set_shader_parameter("fade",smoothstep(0.0,6.0,life)*smoothstep(0.3,0.78,snow))
+
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\snow.gdshaderinc
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\tire.gdshader
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\weather.gd
+diff --git a/gumeong-iso/shop3d/snow.gdshaderinc b/gumeong-iso/shop3d/snow.gdshaderinc
+index 4174fe584326b01cc1dc3744a21910d4f6f73f1d..fe6ca8710f6194b8f5c0c2cc8dbcf85424b69778
+--- a/gumeong-iso/shop3d/snow.gdshaderinc
++++ b/gumeong-iso/shop3d/snow.gdshaderinc
+@@ -11,8 +11,11 @@
+ }
+ float snow_drift(vec2 p) { return noise(p*0.48)*0.57 + noise(p*1.8)*0.31 + noise(p*6.0)*0.12; }
+ float traffic(vec2 p) {
+-	float lane = min(abs(p.y-14.55),max(abs(p.x+13.75),p.y-14.55));
+-	float entry = max(abs(p.x),abs(p.y-12.8)-1.4);
+-	// 도로의 바퀴 자국은 늘 그려 두지 않고, 차가 지나갈 때 weather.gd의 car_tracks가 찍는다 (대표님 2026-12-17)
+-	return max(1.0-smoothstep(1.06,2.03,lane),1.0-smoothstep(0.8,1.7,entry));
++	// 한산한 인도에는 군데군데 얕게 눌린 눈만 남긴다.
++	vec2 q = p + (noise(p*0.76)-0.5)*0.94;
++	float lane = min(abs(q.y-14.55),length(vec2(q.x+13.75,max(q.y-14.55,0.0))));
++	float entry = length((q-vec2(0.0,12.8))*vec2(1.0,0.48));
++	float wear = max(0.22*(1.0-smoothstep(0.0,1.12,lane)),
++	                 0.34*(1.0-smoothstep(0.0,1.20,entry)));
++	return wear*smoothstep(0.38,0.76,noise(p*2.3));
+ }
+diff --git a/gumeong-iso/shop3d/tire.gdshader b/gumeong-iso/shop3d/tire.gdshader
+index 98d36a1e16e07888d239f6f1bec0e65ff740bf0f..7bde47ac190aa136d62d66be240de85c577437e6
+--- a/gumeong-iso/shop3d/tire.gdshader
++++ b/gumeong-iso/shop3d/tire.gdshader
+@@ -3,18 +3,29 @@
+ // 눈 위 바퀴 자국 (대표님 2026-12-17): 바퀴가 지나간 자리는 눈이 밀려 아스팔트가 드러남. 시간이 지나면 다시 덮임
+ uniform float fade;
+ uniform float snow;
++// 불투명 패스에 그려진 도로의 질감과 그림자를 그대로 사용한다.
++uniform sampler2D road : hint_screen_texture, repeat_disable, filter_nearest;
+ #include "res://shop3d/snow.gdshaderinc"
+ varying vec2 ground;
+ void vertex(){
+ 	ground = (MODEL_MATRIX*vec4(VERTEX,1.0)).xz;
+ }
+ void fragment(){
+-	// UV.x: 길이 방향, UV.y: 폭 방향. 가운데는 아스팔트, 가장자리는 눈이 조금씩 남음
++	// 토막 경계에서도 같은 눈 덩어리가 이어지도록 월드 좌표로 계산한다.
++	float clump = noise(ground*vec2(1.45,3.7));
++	float grain = noise(ground*11.0);
++	float scatter = 0.64*clump + 0.36*grain;
+ 	float across = abs(UV.y-0.5)*2.0;
+-	float ragged = noise(ground*5.0)*0.35;
+-	float bare = 1.0-smoothstep(0.45-ragged*0.5,0.95-ragged*0.3,across);
+-	ALBEDO = vec3(0.16,0.17,0.20);
+-	ROUGHNESS = 0.45;   // 눈 녹은 물기로 살짝 젖은 느낌
++	float edge = across + (grain-0.5)*0.25 + (clump-0.5)*0.16;
++	float pressed = 1.0-smoothstep(0.36,0.68,edge);
++	float bare = pressed*smoothstep(0.32,0.67,scatter-0.16*across);
++	float ridge = smoothstep(0.46,0.69,edge)*(1.0-smoothstep(0.69,0.94,edge));
++	ridge *= smoothstep(0.22,0.67,grain);
++
++	vec3 ice = mix(vec3(0.48,0.61,0.75),vec3(0.78,0.87,0.94),1.0-scatter);
++	ALBEDO = mix(ice,vec3(1.0),ridge)*(1.0-bare);
++	EMISSION = texture(road,SCREEN_UV).rgb*bare + vec3(0.12*ridge);
++	ROUGHNESS = 0.86;
+ 	float cover = smoothstep(0.0,0.2,snow*1.23-snow_drift(ground));
+-	ALPHA = fade*cover*bare;
++	ALPHA = fade*cover*max(pressed,0.76*ridge)*(1.0-smoothstep(0.85,1.0,across));
+ }
+diff --git a/gumeong-iso/shop3d/weather.gd b/gumeong-iso/shop3d/weather.gd
+index def3ab90b38d63f85ef56b7dd9c29a5dc3ac06a0..70745e2f56d70655dbedf012349c60d9576013a2
+--- a/gumeong-iso/shop3d/weather.gd
++++ b/gumeong-iso/shop3d/weather.gd
+@@ -15,14 +15,15 @@
+ 	cars.append([car, half, Vector3.INF])
+ 
+ func _car_tracks() -> void:
+-	if snow < 0.34: return
+ 	for entry in cars:
+ 		var car: Node3D = entry[0]
+-		if not is_instance_valid(car) or not car.is_visible_in_tree():
++		if snow < 0.34 or not is_instance_valid(car) or not car.is_visible_in_tree():
+ 			entry[2] = Vector3.INF
+ 			continue
+ 		var at := car.global_position
+-		if absf(at.z-19.15) > 2.0: continue   # 도로 위에서만
++		if absf(at.z-19.15) > 2.0:
++			entry[2] = Vector3.INF
++			continue
+ 		var last: Vector3 = entry[2]
+ 		if last == Vector3.INF:
+ 			entry[2] = at
+@@ -37,7 +38,8 @@
+ 			var across := Vector3(0,0,1).rotated(Vector3.UP, yaw)
+ 			mark.position = Vector3(mid.x,0.06,mid.z) + across*side*float(entry[1])  # 도로 위 눈 덮개(최대 0.045)보다 위
+ 			mark.rotation.y = yaw
+-			mark.scale = Vector3(gap+0.08, 1, 0.55)
++			# 눌린 중심부 양옆에 눈이 밀려 쌓일 여유를 둔다.
++			mark.scale = Vector3(gap+0.01, 1, 0.74)
+ 			mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+ 			mark.material_override = material(TIRE,4)
+ 			mark.set_meta("life",TRACK_LIFE)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg '"'^func '"' shop3d/weather.gd; Get-Content tools/cap_far.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 227ms:
+func track_car(car: Node3D, half: float) -> void:
+func _car_tracks() -> void:
+func setup(game, yard: Node3D, env: Environment, light: DirectionalLight3D) -> void:
+func precipitation(is_snow: bool) -> MultiMeshInstance3D:
+func add_pool(center: Vector2) -> void:
+func update_pool(pool: Pool, dt: float) -> void:
+func footfall(point: Vector3, yaw: float, size: float) -> void:
+func update_light() -> void:
+func _process(dt: float) -> void:
+extends SceneTree
+func _initialize():
+	run.call_deferred()
+func run():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var tag := str(Time.get_ticks_usec())
+	shop.sim.layout_path = "res://.godot/far_%s_layout.cfg" % tag
+	shop.sim.decor_path = "res://.godot/far_%s_decor.cfg" % tag
+	root.add_child(shop)
+	await create_timer(0.6).timeout
+	for w in ["sun","snow"]:
+		shop.sim.weather = w
+		shop.weather_fx.snow = 1.0 if w=="snow" else 0.0
+		shop.orbit_distance = 62.0
+		shop.frame_shop()
+		await create_timer(1.0).timeout
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(ProjectSettings.globalize_path("res://outputs/far_%s.png" % w))
+	quit()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends SceneTree
+func _initialize():
+	run.call_deferred()
+func run():
+	var shop = load(\"res://shop3d/shop.tscn\").instantiate()
+	shop.sim.layout_path = \"res://.godot/check_tracks_layout.cfg\"
+	shop.sim.decor_path = \"res://.godot/check_tracks_decor.cfg\"
+	root.add_child(shop)
+	await create_timer(0.5).timeout
+	shop.sim.weather = \"snow\"
+	var fx = shop.weather_fx
+	fx.snow = 1.0
+	var car = Node3D.new()
+	root.add_child(car)
+	fx.track_car(car,1.32)
+	for x in range(-26,27):
+		car.position = Vector3(x,0,19.1)
+		fx._car_tracks()
+	fx._process(0.01)
+	print(\"marks \",fx.prints.size())
+	shop.process_mode = Node.PROCESS_MODE_DISABLED
+	shop.camera.size = 14
+	shop.camera.position = Vector3(3,25,29)
+	shop.camera.look_at(Vector3(0,0,16))
+	for n in [0,1]:
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(\"res://.godot/track%d.png\"%n)
+		for m in fx.prints: m.set_meta(\"life\",0.001)
+		fx._process(0.01)
+		print(\"marks \",fx.prints.size())
+	quit()
+'@ | Set-Content .godot/check_tracks.gd -Encoding ASCII
+& .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --path . --resolution 960x640 --disable-extensions --script .godot/check_tracks.gd --log-file .godot/check_tracks.log 2>&1 | Select-String 'ERROR|SHADER|marks|Godot Engine' | Select-Object -First 15" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-17T09:53:37.293262Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-17T09:53:37.329880Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+codex
+코드 수정은 마쳤습니다. Godot 화면 실행 승인 요청이 처리되지 않아, 우선 창 없이 차량을 이동시켜 자국이 생기고 사라지는지 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends SceneTree
+func _initialize():
+	run.call_deferred()
+func run():
+	var shop = load(\"res://shop3d/shop.tscn\").instantiate()
+	shop.sim.layout_path = \"res://.godot/check_tracks_layout.cfg\"
+	shop.sim.decor_path = \"res://.godot/check_tracks_decor.cfg\"
+	root.add_child(shop)
+	await process_frame
+	shop.sim.weather = \"snow\"
+	var fx = shop.weather_fx
+	fx.snow = 1.0
+	var car = Node3D.new()
+	root.add_child(car)
+	fx.track_car(car,1.32)
+	for x in range(-26,27):
+		car.position = Vector3(x,0,19.1)
+		fx._car_tracks()
+	fx._process(0.01)
+	print(\"marks \",fx.prints.size())
+	shop.process_mode = Node.PROCESS_MODE_DISABLED
+	shop.camera.size = 14
+	shop.camera.position = Vector3(3,25,29)
+	shop.camera.look_at(Vector3(0,0,16))
+	for n in [0,1]:
+		if DisplayServer.get_name() "'!= "headless":
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("res://.godot/track%d.png"%n)
+		for m in fx.prints: m.set_meta("life",0.001)
+		fx._process(0.01)
+		print("marks ",fx.prints.size())
+	quit()
+'"'@ | Set-Content .godot/check_tracks.gd -Encoding ASCII
+& .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --path . --script .godot/check_tracks.gd --log-file .godot/check_tracks.log --quit-after 100" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1644ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:171)
+       [1] _ready (res://main.gd:140)
+       [2] _ready (res://shop3d/simulation.gd:33)
+       [3] _ready (res://shop3d/shop.gd:72)
+       [4] run (res://.godot/check_tracks.gd:8)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:171)
+       [1] _ready (res://main.gd:140)
+       [2] _ready (res://shop3d/simulation.gd:33)
+       [3] _ready (res://shop3d/shop.gd:72)
+       [4] run (res://.godot/check_tracks.gd:8)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1031)
+       [1] _build_order_ui (res://main.gd:884)
+       [2] _build_ui (res://main.gd:702)
+       [3] _ready (res://main.gd:151)
+       [4] _ready (res://shop3d/simulation.gd:33)
+       [5] _ready (res://shop3d/shop.gd:72)
+       [6] run (res://.godot/check_tracks.gd:8)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1031)
+       [1] _build_order_ui (res://main.gd:884)
+       [2] _build_ui (res://main.gd:702)
+       [3] _ready (res://main.gd:151)
+       [4] _ready (res://shop3d/simulation.gd:33)
+       [5] _ready (res://shop3d/shop.gd:72)
+       [6] run (res://.godot/check_tracks.gd:8)
+marks 104
+marks 0
+marks 0
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command ".\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --path . --resolution 960x640 --script .godot/check_tracks.gd --log-file .godot/check_render.log --quit-after 100" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-17T09:53:56.159529Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-17T09:53:56.164583Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git diff --check -- shop3d/weather.gd shop3d/snow.gdshaderinc; Get-Content shop3d/tire.gdshader -Encoding utf8; Get-Command glslangValidator -ErrorAction SilentlyContinue' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1706ms:
+warning: in the working copy of 'gumeong-iso/shop3d/weather.gd', LF will be replaced by CRLF the next time Git touches it
+shader_type spatial;
+render_mode depth_draw_never;
+// 눈 위 바퀴 자국 (대표님 2026-12-17): 바퀴가 지나간 자리는 눈이 밀려 아스팔트가 드러남. 시간이 지나면 다시 덮임
+uniform float fade;
+uniform float snow;
+// 불투명 패스에 그려진 도로의 질감과 그림자를 그대로 사용한다.
+uniform sampler2D road : hint_screen_texture, repeat_disable, filter_nearest;
+#include "res://shop3d/snow.gdshaderinc"
+varying vec2 ground;
+void vertex(){
+	ground = (MODEL_MATRIX*vec4(VERTEX,1.0)).xz;
+}
+void fragment(){
+	// 토막 경계에서도 같은 눈 덩어리가 이어지도록 월드 좌표로 계산한다.
+	float clump = noise(ground*vec2(1.45,3.7));
+	float grain = noise(ground*11.0);
+	float scatter = 0.64*clump + 0.36*grain;
+	float across = abs(UV.y-0.5)*2.0;
+	float edge = across + (grain-0.5)*0.25 + (clump-0.5)*0.16;
+	float pressed = 1.0-smoothstep(0.36,0.68,edge);
+	float bare = pressed*smoothstep(0.32,0.67,scatter-0.16*across);
+	float ridge = smoothstep(0.46,0.69,edge)*(1.0-smoothstep(0.69,0.94,edge));
+	ridge *= smoothstep(0.22,0.67,grain);
+
+	vec3 ice = mix(vec3(0.48,0.61,0.75),vec3(0.78,0.87,0.94),1.0-scatter);
+	ALBEDO = mix(ice,vec3(1.0),ridge)*(1.0-bare);
+	EMISSION = texture(road,SCREEN_UV).rgb*bare + vec3(0.12*ridge);
+	ROUGHNESS = 0.86;
+	float cover = smoothstep(0.0,0.2,snow*1.23-snow_drift(ground));
+	ALPHA = fade*cover*max(pressed,0.76*ridge)*(1.0-smoothstep(0.85,1.0,across));
+}
+
+codex
+눈 표현 두 가지를 수정했습니다.
+
+- **바퀴 자국**은 실제 아스팔트가 군데군데 드러나고, 눌린 눈과 가장자리로 밀려난 눈이 불규칙하게 남도록 변경했습니다. 시간이 지나면 다시 눈으로 덮입니다.
+- **인도와 가게 입구**는 네모나게 눈이 치워지는 현상을 없애고, 눈이 대부분 쌓인 상태에서 드문드문 눌린 흔적만 남도록 조정했습니다.
+
+Godot 테스트에서 바퀴 자국 104개가 생성되고 수명이 끝나면 모두 사라지는 것까지 확인했습니다. 다만 그래픽 실행 승인 요청이 처리되지 않아 실제 화면의 시각적 결과는 아직 확인하지 못했습니다.
+tokens used
+26,301
+눈 표현 두 가지를 수정했습니다.
+
+- **바퀴 자국**은 실제 아스팔트가 군데군데 드러나고, 눌린 눈과 가장자리로 밀려난 눈이 불규칙하게 남도록 변경했습니다. 시간이 지나면 다시 눈으로 덮입니다.
+- **인도와 가게 입구**는 네모나게 눈이 치워지는 현상을 없애고, 눈이 대부분 쌓인 상태에서 드문드문 눌린 흔적만 남도록 조정했습니다.
+
+Godot 테스트에서 바퀴 자국 104개가 생성되고 수명이 끝나면 모두 사라지는 것까지 확인했습니다. 다만 그래픽 실행 승인 요청이 처리되지 않아 실제 화면의 시각적 결과는 아직 확인하지 못했습니다.

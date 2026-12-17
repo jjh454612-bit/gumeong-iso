@@ -2,6 +2,7 @@
 import bpy as b, bmesh
 from mathutils import Vector, Matrix
 from math import pi
+import sys
 
 b.ops.wm.read_factory_settings(use_empty=True)
 root=Path(__file__).resolve().parents[1]
@@ -92,25 +93,40 @@ def tags(prefix,levels,y,n,pitch):
 box(0,0,-.19,12.5,12.5,.28,steel,.04)
 for x in range(12):
     for y in range(12):box(x-5.5,y-5.5,-.05,.989,.989,.1,'E3E1DB' if (x+y)%2 else 'DFDDD6',.006)
-for z,h,t,c in [(2.45,4.9,.46,wall),(.63,1.26,.51,mint),(.11,.22,.56,trim),(1.3,.14,.56,trim),(4.19,.14,.56,mint)]:
+game='--expanded' in sys.argv
+layers= [(2.45,4.9,.46,wall),(.63,1.26,.51,mint),(.11,.22,.56,trim),(1.3,.14,.56,trim),(4.19,.14,.56,mint)]
+if game:
+    # 확장 매장의 하단 몰딩은 외벽 벽돌 마감 아래에 둔다.
+    layers=[(z*.86,h*.86,t,c) if z<2 else (z,h,t,c) for z,h,t,c in layers]
+for z,h,t,c in layers:
     box(0,6,z,12.46,t,h,c)
     box(6,0,z,t,12,h,c)
     for x,y in [(-6,6),(0,6),(6,6),(6,0),(6,-6),(-6,-6)]:
-        box(x,y,z,t+.19,t+.19,h+.012,c)
-import sys
-game='--expanded' in sys.argv
+        if game and (x==0 or y==0):
+            continue
+        w=t+.19
+        if game and y==-6:
+            # 유리 양끝의 액자를 가리지 않게 전면 기둥 바깥선만 유지한다.
+            w=t/2+.095+.105
+            x+=(t+.19-w)/2*(1 if x>0 else -1)
+        box(x,y,z,w,t+.19,h+.012,c)
 walls=finish('바닥과벽')
 if game:
     # 출입구를 원점에 유지하고 양쪽 벽의 안쪽 면을 게임 격자에 맞춘다.
     cell=21.6/7
-    width,depth=9*cell,11*cell
-    sx,sy=width/11.44,depth/11.44
+    width,depth=8*cell,9*cell
+    # 외벽과 기둥 두께는 유지하고 안쪽 경계(±5.72) 사이만 줄인다.
+    sx,sy=9*cell/11.44,11*cell/11.44
+    def fit(u,length,scale):
+        inside=max(-5.72,min(5.72,u))
+        return inside*length/11.44+(u-inside)*scale
+    cx,cy=cell/2,cell
     for v in walls.data.vertices:
-        v.co.x=cell-v.co.x*sx
-        v.co.y=2*cell+v.co.y*sy
+        v.co.x=cx-fit(v.co.x,width,sx)
+        v.co.y=cy+fit(v.co.y,depth,sy)
     walls.data.flip_normals()
-    for z,h,t,c in [(2.45,4.9,.46,wall),(.63,1.26,.51,mint),(.11,.22,.56,trim),(1.3,.14,.56,trim),(4.19,.14,.56,mint)]:
-        box(cell+6*sx,2*cell,z,t*sx,depth,h,c)
+    for z,h,t,c in layers:
+        box(cx+fit(6,width,sx),cy,z,t*sx,depth,h,c)
     right_wall=finish('오른벽')
 for side in (-1,1):
     x=3.7*side
@@ -130,13 +146,13 @@ for side in (-1,1):
 box(0,-6.56,4.38,5.02,.1,1.17,white)
 box(0,-6.62,4.38,4.89,.05,1.07,light)
 if game:
-    shift=6*sy-2*cell-6
+    shift=fit(6,depth,sy)-cy-6
     for i,part in enumerate(parts):
         edge=6 if i>=sign_start else 5.8
         for v in part.data.vertices:
             x=v.co.x
             if abs(x)>1.8:
-                end=6*sx+(cell if x>0 else -cell)
+                end=fit(6,width,sx)+(cx if x>0 else -cx)
                 v.co.x=(1 if x>0 else -1)*(1.8+(abs(x)-1.8)*(end-1.8)/(edge-1.8))
             v.co.y-=shift
             if i>=sign_start and v.co.y < -6.3-shift:

@@ -22,6 +22,7 @@ const PAN_LIMIT := 30.0
 var press := Vector2.ZERO
 var moved := false
 var yard_shift := 0.0
+var site_width := 0.0
 var extension := 0.0
 var extension_x := 0.0   # 오른쪽으로 넓어진 만큼
 var elapsed := 0.0
@@ -36,11 +37,23 @@ var previous_view := Vector3.ZERO
 var orbit_start := Vector2.ZERO
 var panning := false
 
+## 화질: 0 낮음(그림자 없음·해상도 70%), 1 중간(그림자·MSAA 2배), 2 높음(부드러운 그림자·MSAA 4배)
+func apply_quality(level: int) -> void:
+	var vp := get_viewport()
+	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][level]
+	vp.scaling_3d_scale = [0.7, 0.85, 1.0][level]
+	var sun := get_node_or_null("Sun") as DirectionalLight3D
+	if sun:
+		sun.shadow_enabled = level > 0
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if level < 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][level])
+
 func _ready() -> void:
 	preload("res://shop3d/tail_motion.gd").new().attach(courier, "raccoon")
-	get_viewport().msaa_3d = Viewport.MSAA_4X
+	apply_quality(ShopAudio.quality)
 	for part in $Store.find_children("*", "MeshInstance3D"):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for part in [$Store/Floor, $Store/LeftWall, $Store/BackWall]: indoor_surface(part)
 	for part in courier.find_children("*", "MeshInstance3D"):
 		if part.name == "Head":
 			var fur := ShaderMaterial.new()
@@ -81,6 +94,8 @@ void fragment() {
 	delivery.setup(self)
 	add_child(weather_fx)
 	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
+	add_child(sim.investor)
+	sim.investor.setup(self)
 	add_child(sim.merchant)
 	sim.merchant.setup(self)
 	front.setup(self)
@@ -94,13 +109,17 @@ void fragment() {
 
 # 착공 때 마당을 먼저 비우고 완공 뒤에도 그 위치를 유지한다.
 func move_right_yard(width: float) -> void:
-	var shift := width - yard_shift
+	site_width = width
+	# 중형마트 오른쪽 외벽과 실외 설비가 차지하는 한 칸은 마당에서만 비운다.
+	var offset := width + (CELL if width > sim.merchant.EXTRA_COLS * CELL else 0.0)
+	var shift := offset - yard_shift
 	if is_zero_approx(shift): return
-	yard_shift = width
+	yard_shift = offset
 	for prop in $Yard.get_children():
+		if prop is MeshInstance3D and prop.mesh == $Yard/Lawn.mesh: continue
 		if prop.position.x >= 10.0:
 			prop.position.x += shift
-	post.position.x = width
+	post.position.x = offset
 	frame_shop()
 	sim.decor.move_seats(shift)
 
@@ -137,11 +156,21 @@ func build_left_sidewalk() -> void:
 		paving.multimesh = tiles
 		sidewalk.add_child(paving)
 
+func fixture_yaw(kind: String, turn: int) -> float:
+	# 의자 축의 기울기를 보정해 한 칸의 대각선에 맞춘다.
+	if kind == "snack_table": return turn*PI/2 + PI/4 - 0.15
+	return turn*PI/2 + (PI if kind=="cvs_counter" else 0.0)
+
 func build_fixture(f: Dictionary, parent: Node = self) -> void:
+	_build_fixture_model(f, parent)
+	_indoor_fixture(f)
+
+func _build_fixture_model(f: Dictionary, parent: Node = self) -> void:
 	var deluxe: bool = f.kind=="counter" and is_same(f,sim._counter()) and sim.decor.built.has("counter_deluxe")
 	if f.kind in sim.STORE_FIXTURES or f.kind in sim.merchant.FURNITURE:
 		var store: bool = f.kind in sim.STORE_FIXTURES
 		f.model = model(sim.STORE_FIXTURES[f.kind].model if store else "furniture/"+f.kind,parent)
+		if f.kind == "snack_table": f.model.scale = Vector3.ONE * 1.22
 		if sim.is_counter(f): return
 		f.goods = []
 		f.goods.resize(f.slots.size())
@@ -158,8 +187,11 @@ func build_fixture(f: Dictionary, parent: Node = self) -> void:
 				f.model.get_node("냉장고문").reparent(hinge)
 				f.doors = [hinge]
 				f.openness = 0.0
+		elif f.storage in sim.AUTO_STORAGE:
+			return  # 잡지·우산은 가구 모델에 이미 꽂혀 있어 따로 안 그림
 		else:
 			f.markers = f.model.find_children("*_Slot_*","Node3D",true,false)
+			if f.markers.is_empty() and f.slots.size() > 0: f.markers = _top_markers(f.model,f.slots.size())
 		for start in range(0,f.slots.size(),sim.PER_PRODUCT):
 			if f.want[start]!="": fill_section(f,start)
 		return
@@ -182,6 +214,25 @@ func build_fixture(f: Dictionary, parent: Node = self) -> void:
 			item.scale*=0.72
 			item.visible=f.slots[j]!=""
 			f.goods.append(item)
+
+## 진열 자리 표시가 없는 기계(커피·슬러시): 윗면 앞쪽에 컵을 한 줄로 놓을 자리를 만든다
+func _top_markers(root: Node3D, count: int) -> Array:
+	var box := AABB()
+	var first := true
+	for mesh in root.find_children("*","MeshInstance3D",true,false):
+		var b: AABB = root.global_transform.affine_inverse() * mesh.global_transform * mesh.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	var marks := []
+	var per_row := ceili(count/2.0)
+	for j in count:
+		var m := Node3D.new()
+		root.add_child(m)
+		var row := j / per_row
+		var t := (j % per_row + 0.5) / per_row
+		m.position = Vector3(lerpf(box.position.x+0.15,box.end.x-0.15,t), box.position.y + box.size.y*0.48, box.end.z - 0.12 - row*0.28)
+		marks.append(m)
+	return marks
 
 func fill_section(f: Dictionary,start: int) -> void:
 	for j in range(start,mini(f.slots.size(),start+sim.PER_PRODUCT)):
@@ -272,7 +323,7 @@ func furniture_position(kind:String,c:Vector2i,turn:int) -> Vector3:
 
 # 공사 중에도 완공될 부지 전체를 화면에 담는다.
 func _yard_depth() -> float:
-	return sim.merchant.EXTRA_ROWS * CELL if yard_shift > 0 else 0.0
+	return site_width * sim.merchant.EXTRA_ROWS / sim.merchant.EXTRA_COLS
 
 # 처음 화면에 나올 때 끊기지 않게 (대표님: 발주 트럭 들어올 때 뚝 끊김).
 # 그래픽 카드는 처음 그리는 모양·재질에서 셰이더를 만드느라 한 번 멈춘다.
@@ -291,13 +342,24 @@ func _far_ground() -> void:
 	ground.mesh = plane
 	ground.position = Vector3(0,-0.45,0)
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ground.material_overlay = weather_fx.grass  # 눈 오면 먼 잔디도 같이 하얘지게
 	add_child(ground)
+	# 멀리 빠져도 인도·도로가 끊기지 않게 마당 바닥(잔디·인도·도로 한 덩어리)을 양옆으로 이어 붙인다 (대표님 2026-12-17)
+	var lawn_node: MeshInstance3D = $Yard/Lawn
+	for k in [-2,-1,1,2]:
+		var strip := MeshInstance3D.new()
+		strip.mesh = lawn_node.mesh
+		strip.position = lawn_node.position + Vector3(160.0*k,0,0)
+		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		strip.material_overlay = weather_fx.grass
+		$Yard.add_child(strip)
 
 func warm_up() -> void:
 	var holder := Node3D.new()
 	add_child(holder)
 	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
 	var works = sim.merchant.works
+	sources.append_array([sim.investor.car, sim.investor.aide, sim.investor.boss])
 	if works.get("truck"): sources.append(works.truck)
 	for mole in works.get("crew") if works.get("crew") else []: sources.append(mole)
 	var i := 0
@@ -322,7 +384,8 @@ func frame_shop() -> void:
 	if sim.edit_mode and layout.visible:
 		layout.fit_shop()
 		return
-	var extra := yard_shift + _yard_depth()
+	orbit_distance = minf(orbit_distance, far_dist())
+	var extra := site_width + _yard_depth()
 	if extra > 0.0:
 		# 기본 사선 구도에서 간판 돌출부와 양쪽 모서리까지 화면 폭에 넣는다.
 		var screen := get_viewport().get_visible_rect().size
@@ -337,15 +400,20 @@ func show_completed_shop() -> void:
 	close = false
 	orbit_yaw = 45.0
 	orbit_pitch = 38.0
-	orbit_distance = 59.0
+	orbit_distance = far_dist()
 	front.wanted_up = true
 	frame_shop()
+
+## 가장 멀리 뺄 수 있는 거리 (가로 화면은 옆이 넓게 보여서 덜 빠지게, 대표님 2026-12-17)
+func far_dist() -> float:
+	var screen := get_viewport().get_visible_rect().size
+	return 36.0 if screen.x > screen.y else 59.0
 
 func toggle_zoom() -> void:
 	close = not close
 	pan = Vector3.ZERO
 	free_pan = Vector3.ZERO
-	orbit_distance = 22.0 if close else 59.0
+	orbit_distance = 22.0 if close else far_dist()
 	frame_shop()
 
 func cell_position(cell: Vector2i) -> Vector3:
@@ -358,7 +426,7 @@ func floor_hit(point: Vector2) -> Vector3:
 	return Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
 
 func _unhandled_input(event: InputEvent) -> void:
-	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+	if sim.investor.panel.visible or sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
 	if sim.edit_mode:
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			layout.zoom_edit(-2.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 2.0)
@@ -367,12 +435,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
-			orbit_distance = clampf(orbit_distance-2.2,18.0,62.0)
+			orbit_distance = clampf(orbit_distance-2.2,18.0,far_dist())
 			close = orbit_distance < 31.0
 			frame_shop()
 			return
 		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
-			orbit_distance = clampf(orbit_distance+2.2,18.0,62.0)
+			orbit_distance = clampf(orbit_distance+2.2,18.0,far_dist())
 			close = orbit_distance < 31.0
 			frame_shop()
 			return
@@ -410,7 +478,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			var ps=touch_points.values()
 			var d:float=ps[0].distance_to(ps[1])
 			if pinch_distance>0:
-				orbit_distance=clampf(orbit_distance-(d-pinch_distance)*0.055,18.0,62.0)
+				orbit_distance=clampf(orbit_distance-(d-pinch_distance)*0.055,18.0,far_dist())
 				close=orbit_distance<31.0
 				frame_shop()
 			pinch_distance=d
@@ -427,7 +495,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func focus_tap(point: Vector2) -> void:
 	if sim.staff.hit(point): return
-	if sim.merchant.hit(point): return
+	if sim.investor.hit(point) or sim.merchant.hit(point): return
 	if post.hit(point): return
 	if previous_view.z>0:
 		orbit_yaw = previous_view.x
@@ -465,16 +533,16 @@ func focus_tap(point: Vector2) -> void:
 			free_pan = Vector3.ZERO
 
 func fly_reward(cell: Vector2, counter: Label, amount: int, color: Color, arrived: Callable = Callable(), level_up := false) -> void:
-	var target: TextureRect = counter.get_parent().get_node("Icon")
+	# 돈·다이아 칸의 그림은 칸 왼쪽에 걸쳐 있도록 한 단계 위(칸)로 옮겨 두었다
+	var target: TextureRect = counter.get_parent().get_node_or_null("Icon")
+	if target == null: target = counter.get_parent().get_parent().get_node("Icon")
 	var origin := camera.unproject_position(world_point(cell) + Vector3.UP * 3.3)
 	if counter == sim.gem_label: origin.y -= 30
 	var row := Control.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sim.hud_root.add_child(row)
-	var icon: TextureRect = target.duplicate()
-	icon.size = Vector2(25, 25)
-	icon.position = Vector2.ZERO
-	row.add_child(icon)
+	var price: HBoxContainer = sim._price_row(row,Rect2(0,0,0,25),amount,"diamond" if counter==sim.gem_label else "coin","",17)
+	var icon: TextureRect = price.get_node("Icon")
 	if level_up:
 		icon.pivot_offset = icon.size * 0.5
 		var flash := icon.create_tween()
@@ -482,17 +550,10 @@ func fly_reward(cell: Vector2, counter: Label, amount: int, color: Color, arrive
 		flash.parallel().tween_property(icon,"scale",Vector2.ONE*1.22,0.12)
 		flash.tween_property(icon,"self_modulate",Color.WHITE,0.22)
 		flash.parallel().tween_property(icon,"scale",Vector2.ONE,0.22)
-	var label := Label.new()
-	label.text = "+" + sim._comma(amount)
-	label.add_theme_font_override("font", preload("res://fonts/NanumGothicBold.ttf"))
-	label.add_theme_font_size_override("font_size", 17)
-	label.add_theme_color_override("font_color", color)
-	label.add_theme_color_override("font_outline_color", Color("33211a"))
-	label.add_theme_constant_override("outline_size", 4)
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.position.x = 25
-	label.size.y = 25
-	row.add_child(label)
+	var label: Label = price.get_node("Amount")
+	label.add_theme_color_override("font_color",color)
+	label.add_theme_color_override("font_outline_color",Color("18354a"))
+	label.add_theme_constant_override("outline_size",4)
 	row.global_position = origin - Vector2(25 + label.get_minimum_size().x, 25) * 0.5
 	var rise := row.create_tween()
 	rise.tween_property(row, "position:y", row.position.y - 36, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -506,6 +567,7 @@ func fly_reward(cell: Vector2, counter: Label, amount: int, color: Color, arrive
 	var start := icon.global_position
 	var flight := flyer.create_tween()
 	flight.tween_method(func(t: float):
+		if not is_instance_valid(target): return   # 날아가는 중 목표가 사라지면 멈춤
 		var end := target.get_global_rect().get_center() - flyer.size * 0.5
 		var arc := Vector2(52 if start.x < 180 else -52, -18)
 		flyer.global_position = start.lerp(end, t) + arc * (4.0 * t * (1.0 - t))
@@ -544,7 +606,7 @@ func _process(delta: float) -> void:
 	var right_clear := true
 	for f in sim.furniture:
 		f.model.position = furniture_position(f.kind,f.cell,f.turn)
-		f.model.rotation.y = f.turn*PI/2
+		f.model.rotation.y = fixture_yaw(f.kind,f.turn)
 		if is_same(f,layout.selected): layout.preview()
 		if f.kind == "freezer":
 			var p: Vector3 = f.model.position
@@ -581,37 +643,69 @@ func _process(delta: float) -> void:
 			actors[id].get_node("Walk").landed.connect(weather_fx.footfall)
 			actors[id].scale = Vector3.ONE * Variants.size_for(cu.animal)
 		var actor: Node3D = actors[id]
+		_indoor_actor(actor, sim.in_room(Vector2i(cu.pos.round())))
 		var heading := pos - actor.position
 		heading.y = 0
 		var travel := heading.length()
 		var sit := 0.0
-		if cu.state=="rest":
-			sit = smoothstep(0.0,0.55,minf(cu.rest_time,6.0-cu.rest_time))
-			var target_seat: Vector3 = cu.goal-Vector3.UP*0.36*actor.scale.x
-			pos = pos.lerp(target_seat,sit)
+		var eating: bool = cu.state == "use" and cu.use.kind == "snack_table"
+		var seconds: float = cu.get("rest_time",0.0)
+		if eating or cu.state=="rest":
+			var seat: Vector3
+			if eating:
+				seconds = sim.MEAL_SECONDS - cu.wait
+				sit = smoothstep(0.0,0.55,minf(seconds,cu.wait))
+				var table: Node3D = cu.use.model
+				var side: int = cu.get("chair",-1)
+				# build_snack_table.py의 좌판 윗면 중심 (Blender Y → Godot -Z).
+				seat = table.transform * Vector3(side*0.99,0.7075,-side*0.15)
+				heading = table.position - seat
+				# 앉아 있는 동안 산 물건을 앞 상판(높이 1.2)에 올려 둔다 (대표님 2026-12-17)
+				if sit > 0.6 and not cu.has("meal") and cu.get("item") is Dictionary:
+					cu.meal = model(cu.item.id, table)
+					cu.meal.position = Vector3(side*0.38,1.2,-side*0.05)
+					cu.meal.rotation.y = -side*PI/2
+					actor.set_meta("meal", cu.meal)
+				heading.y = 0
+			else:
+				sit = smoothstep(0.0,0.55,minf(seconds,6.0-seconds))
+				seat = cu.goal
+				heading = cu.facing
+			var target_seat := seat-Vector3.UP*0.36*actor.scale.x
+			if eating and cu.get("chair",-1) == 1:
+				# 먼 의자는 상판 옆을 돌아서 앉는다.
+				var via: Vector3 = cu.use.model.transform * Vector3(1.52,0,1.32)
+				pos = pos.lerp(via,sit).lerp(via.lerp(target_seat,sit),sit)
+			else:
+				pos = pos.lerp(target_seat,sit)
 			pos.y += sin(PI*sit)*0.41
-			heading = cu.facing
 			travel = 0
+		if not eating and cu.has("meal"):
+			if is_instance_valid(cu.meal): cu.meal.queue_free()
+			cu.erase("meal")
 		var walking := travel > 0.00001
 		if not walking:
 			if cu.state == "pick": heading = cell_position(cu.shelf.cell) - pos
 			if cu.state == "pay": heading = cell_position(cu.get("register",sim._counter()).cell) - pos
-			if cu.state == "topay" and cu.path.is_empty() and cu.get("rank",0)>0:
+			if cu.state == "topay" and cu.path.is_empty() and cu.get("rank",0)>0 and cu.rank-1 < sim.places.size():   # 줄 자리를 다시 짜는 순간엔 비어 있을 수 있음
 				heading = cell_position(sim.places[cu.rank-1]) - pos
 		if heading.length_squared() > 0.000001:
 			var turn_rate := 8.0 if cu.state in ["pass","away","enter","to_seat","return_walk"] else 17.0
 			actor.rotation.y = lerp_angle(actor.rotation.y,atan2(heading.x,heading.z),1.0-exp(-turn_rate*delta))
 		actor.position = pos
 		actor.visible = not sim.edit_mode and maxf(absf(pos.x),absf(pos.z))<37.0
-		actor.get_node("Walk").advance(travel/actor.scale.x,delta,sit,cu.get("rest_time",0.0))
+		actor.get_node("Walk").advance(travel/actor.scale.x,delta,sit,seconds,eating)
 	for id in actors.keys():
 		if not active.has(id):
+			var meal = actors[id].get_meta("meal") if actors[id].has_meta("meal") else null   # 먹다가 사라진 손님의 음식도 치움
+			if is_instance_valid(meal): meal.queue_free()
 			actors[id].queue_free()
 			actors.erase(id)
 	if sim.edit_mode: return
-	var focus := Vector3(yard_shift*.5,0.55,-_yard_depth()*.5)
+	var focus := Vector3(site_width*.5,0.55,-_yard_depth()*.5)
 	if close:
-		focus = (delivery.focus() if pan.is_zero_approx() and not sim.edit_mode else pan) + Vector3.UP*1.5
+		# 배송 트럭·알바를 따라가지 않고 대표님이 둔 자리에 그대로 (2026-12-17)
+		focus = pan + Vector3.UP*1.5
 	var yaw:=deg_to_rad(orbit_yaw)
 	var pitch:=deg_to_rad(clampf(orbit_pitch,10 if previous_view.z>0 else 12,62))
 	var target:=focus+free_pan+Vector3.UP*1.2
@@ -638,3 +732,74 @@ func pan_camera(delta: Vector2) -> void:
 func orbit_camera(delta: Vector2) -> void:
 	orbit_yaw=wrapf(orbit_yaw-delta.x*0.32,-180,180)
 	orbit_pitch=clampf(orbit_pitch+delta.y*0.24,10 if previous_view.z>0 else 12,62)
+
+# ---------- 가게 안 그림자: 천장 형광등이라 해 그림자 대신 발밑에 옅은 동그란 그림자 (대표님 2026-12-17) ----------
+var blob_mat: StandardMaterial3D
+
+## 가게 바닥·안쪽 벽은 해 그림자를 받지 않는다
+func indoor_surface(node: Node) -> void:
+	var meshes: Array = node.find_children("*","MeshInstance3D",true,false)
+	if node is MeshInstance3D: meshes.append(node)
+	for m in meshes:
+		if m.mesh == null: continue
+		for i in m.mesh.get_surface_count():
+			var mat = m.get_active_material(i)
+			if mat is BaseMaterial3D:
+				mat = mat.duplicate()
+				mat.disable_receive_shadows = true
+				m.set_surface_override_material(i, mat)
+
+## 발밑 그림자 한 장 (평평한 그림이라 가볍다)
+func blob(parent: Node3D, size: Vector2, center := Vector2.ZERO) -> MeshInstance3D:
+	if blob_mat == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(0,0,0,0.30))
+		g.set_color(1, Color(0,0,0,0))
+		var tex := GradientTexture2D.new()
+		tex.gradient = g
+		tex.fill = GradientTexture2D.FILL_RADIAL
+		tex.fill_from = Vector2(0.5,0.5)
+		tex.fill_to = Vector2(1.0,0.5)
+		tex.width = 64
+		tex.height = 64
+		blob_mat = StandardMaterial3D.new()
+		blob_mat.albedo_texture = tex
+		blob_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		blob_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		blob_mat.disable_receive_shadows = true
+	var plane := PlaneMesh.new()
+	plane.size = size
+	var shade := MeshInstance3D.new()
+	shade.name = "Blob"
+	shade.mesh = plane
+	shade.material_override = blob_mat
+	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shade.position = Vector3(center.x, 0.03, center.y)
+	parent.add_child(shade)
+	return shade
+
+func _shadows_off(root: Node) -> void:
+	for m in root.find_children("*","GeometryInstance3D",true,false):
+		if m.name != "Blob": m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+func _shadows_on(root: Node) -> void:
+	for m in root.find_children("*","GeometryInstance3D",true,false):
+		if m.name != "Blob": m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+## 가구: 해 그림자 끄고 발밑 그림자
+func _indoor_fixture(f: Dictionary) -> void:
+	if not f.has("model") or not is_instance_valid(f.model): return
+	_shadows_off(f.model)
+	if f.model.has_node("Blob"): return
+	var box: AABB = weather_fx.lighting._aabb_of(f.model)
+	blob(f.model, Vector2(box.size.x, box.size.z) * 1.15, Vector2(box.get_center().x, box.get_center().z))
+
+## 손님: 가게 안에 있는 동안만 해 그림자 대신 발밑 그림자
+func _indoor_actor(actor: Node3D, inside: bool) -> void:
+	if actor.has_meta("inside") and actor.get_meta("inside") == inside: return
+	actor.set_meta("inside", inside)
+	var shade: Node3D = actor.get_node_or_null("Blob")
+	if shade == null: shade = blob(actor, Vector2(1.5,1.5))
+	shade.visible = inside
+	if inside: _shadows_off(actor)
+	else: _shadows_on(actor)

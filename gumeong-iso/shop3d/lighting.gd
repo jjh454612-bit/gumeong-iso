@@ -26,6 +26,7 @@ func setup(store: Node3D, yard: Node3D) -> void:
 		var center := Vector3(-1.88,5.9,0)
 		add_light(lamp,center,10.5,Color("ffba62"))
 		halo(lamp,center,6.5)
+	store_root = store
 	store.add_child(interior)
 	for side in 2:
 		var wall := Node3D.new()
@@ -117,7 +118,8 @@ func add_headlights(root: Node3D, head_mats: Array, tail_mats: Array) -> void:
 		spot.spot_range = 10.0
 		spot.spot_angle = 24.0
 		spot.spot_attenuation = 0.8
-		spot.shadow_enabled = false
+		spot.shadow_enabled = true  # 앞을 지나는 사람·물건에 가려지고 그림자가 지게 (대표님 2026-12-17)
+		spot.shadow_bias = 0.05
 		spot.visible = false
 		root.add_child(spot)
 		spots.append(spot)
@@ -133,7 +135,30 @@ func _apply_car_lights() -> void:
 			spot.visible = _car_glow>0.02
 			spot.light_energy = _car_glow*4.0
 
+## 가게 바깥 벽에 붙은 등(노란 갓 FFDA79)을 밤에 은은하게 (대표님 2026-12-17)
+var store_root: Node3D
+var wall_lamp := StandardMaterial3D.new()
+var _lamp_scan := 0
+func _light_wall_lamps() -> void:
+	if store_root == null: return
+	for mi in store_root.find_children("*","MeshInstance3D",true,false):
+		if mi.has_meta("wall_lamp") or mi.mesh == null: continue
+		mi.set_meta("wall_lamp",true)
+		for i in mi.mesh.get_surface_count():
+			var mat: Material = mi.mesh.surface_get_material(i)
+			if mat and mat.resource_name == "FFDA79":
+				if not wall_lamp.emission_enabled:
+					wall_lamp = (mat as StandardMaterial3D).duplicate()
+					wall_lamp.emission_enabled = true
+					wall_lamp.emission = Color("ffd98a")
+				mi.set_surface_override_material(i,wall_lamp)
+
 func update(sky_color: Color, dusk: float, night: float) -> void:
+	_lamp_scan -= 1
+	if _lamp_scan <= 0:   # 벽이 바뀔 수 있어 가끔 다시 찾음
+		_lamp_scan = 120
+		_light_wall_lamps()
+	wall_lamp.emission_energy_multiplier = maxf(dusk*0.3,night*0.9)
 	_car_glow = maxf(night,dusk*0.6)
 	_apply_car_lights()
 	glass.albedo_color = sky_color.lerp(Color("fff1cc"),0.22)

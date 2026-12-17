@@ -1,0 +1,3987 @@
+끝: codex_investor
+부엉이 투자자를 게임에 연결했습니다. 🦉
+
+1년째부터 매달 초 20% 확률로 방문하고, 방문 후 3개월간은 다시 오지 않습니다. 장사꾼이 오는 3월도 제외했습니다.
+
+투자자나 느낌표를 누르면 대화창이 튀어나오고, 최근 12개월 매출을 기준으로 투자금을 받을 수 있습니다.
+
+- **받기** — 매출의 20%를 지급합니다.
+- **▶ 광고 두 배 받기** — 광고 없이 매출의 40%를 즉시 지급합니다.
+
+수령하거나 한 달이 지나면 비서가 뒷문을 열어 투자자를 태우고, 운전석�quest
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a283b0-0f87-7300-9290-f78a2d4b1a97
+--------
+user
+gumeong-iso 부엉이 투자자를 게임에 연결해줘. 대표님이 "기대한다"고 전해 달래.
+지금 있는 것: shop3d/investor.gd (세단 도착 → 비서가 운전석에서 내려 조수석 뒷문 열고 닫음 → 둘이 가게 앞에 섬, 느낌표, 헤드라이트), tools/preview_owls.gd.
+
+정해진 규칙 (대표님 확정):
+- 오는 때: 1년째(sim.year >= 1)부터, 매달 초에 20% 확률. 한 번 오면 그 뒤 최소 3달은 안 옴. (장사꾼 3월과 겹치면 그 달은 건너뜀)
+- 투자자를 누르면 대화창이 "뽝" 뜨게 (장사꾼처럼 터치해서 열기). 내용: 가게가 예뻐서 투자하러 왔다, 받아 달라는 말.
+  버튼 [받기] = 최근 12달 매출의 20%, [두 배 받기] = 40% (광고 버튼 표시, 광고 기능은 아직 없으니 누르면 바로 지급).
+  매출은 shop3d/records.gd 의 months[].sales (+ 이번 달 cur.sales), 최근 12달 합.
+  금액은 AGENTS.md 규칙대로 _price_row 동전 아이콘+숫자.
+- 받으면: 돈 지급 후 떠남. 안 받으면 한 달(sim.DAY_LEN) 서 있다가 떠남.
+- 떠날 때는 온 순서를 거꾸로: 비서가 뒷문 열어 투자자 태우고 닫고, 차 앞 돌아 운전석에 타서 출발.
+- 다음 방문 시점 등 상태는 저장(decor 저장 파일처럼)해서 다시 켜도 이어지게.
+- tools/preview_owls.gd 는 도착 → 대화창 → 떠남까지 확인할 수 있게.
+
+codex
+장사꾼의 터치 처리와 저장 방식부터 확인하고, 부엉이 투자자의 방문·지급·퇴장 흐름을 게임과 미리보기에 연결하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; Get-Content shop3d/investor.gd,tools/preview_owls.gd -Encoding UTF8; rg -n 'merchant|trader|peddler|decor|_price_row|records\\.' shop3d/main.gd; Get-Command godot*" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1935ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M ../ai-office/q/build_claude.log
+ M ../ai-office/q/run_one.sh
+ M ../ai-office/status.json
+ M art/blender_ui/04_menu.png
+ M art/blender_ui/menu_guest.png
+ M art/blender_ui/menu_record.png
+ M art/blender_ui/menu_setting.png
+ M art/blender_ui/menu_staff.png
+ M main.gd
+ M outputs/contest_apply.png
+ M outputs/contest_result.png
+ M outputs/expand.png
+ M outputs/interview_result.png
+ M outputs/merchant.png
+ M outputs/staff_card.png
+ M outputs/staff_interview.png
+ M outputs/staff_menu.png
+ M outputs/staff_rates.png
+ M outputs/staff_work.png
+ M project.godot
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/decor.gd
+ M shop3d/delivery.gd
+ M shop3d/layout.gd
+ M shop3d/lighting.gd
+ M shop3d/merchant.gd
+ M shop3d/opening.gd
+ M shop3d/post.gd
+ M shop3d/records.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/snow.gdshaderinc
+ M shop3d/staff.gd
+ M shop3d/stocker.gd
+ M shop3d/tutorial.gd
+ M shop3d/walk.gd
+ M shop3d/weather.gd
+ M tools/test_arrange.gd
+ M tools/test_box.gd
+ M tools/test_contest.gd
+ M tools/test_levels.gd
+ M tools/test_merchant.gd
+ M tools/test_order_scroll.gd
+ M tools/test_staff.gd
+ M tools/test_wall_decor.gd
+?? ../ai-office/q/balance.log
+?? ../ai-office/q/codex_buildcat.log
+?? ../ai-office/q/codex_buildcat.txt
+?? ../ai-office/q/codex_buildcat_a.txt
+?? ../ai-office/q/codex_cvscounter.log
+?? ../ai-office/q/codex_cvscounter.txt
+?? ../ai-office/q/codex_cvscounter_a.txt
+?? ../ai-office/q/codex_front.log
+?? ../ai-office/q/codex_front.txt
+?? ../ai-office/q/codex_front_a.txt
+?? ../ai-office/q/codex_gull.log
+?? ../ai-office/q/codex_gull.txt
+?? ../ai-office/q/codex_gull_a.txt
+?? ../ai-office/q/codex_hud.log
+?? ../ai-office/q/codex_hud.txt
+?? ../ai-office/q/codex_hud_a.txt
+?? ../ai-office/q/codex_investor.log
+?? ../ai-office/q/codex_investor.txt
+?? ../ai-office/q/codex_investor_a.txt
+?? ../ai-office/q/codex_mailtruck.log
+?? ../ai-office/q/codex_mailtruck.txt
+?? ../ai-office/q/codex_mailtruck_a.txt
+?? ../ai-office/q/codex_menubtn.log
+?? ../ai-office/q/codex_menubtn.txt
+?? ../ai-office/q/codex_menubtn_a.txt
+?? ../ai-office/q/codex_menuicon.log
+?? ../ai-office/q/codex_menuicon.txt
+?? ../ai-office/q/codex_menuicon_a.txt
+?? ../ai-office/q/codex_owlfix.log
+?? ../ai-office/q/codex_owlfix.txt
+?? ../ai-office/q/codex_owlfix_a.txt
+?? ../ai-office/q/codex_owls.log
+?? ../ai-office/q/codex_owls.txt
+?? ../ai-office/q/codex_owls_a.txt
+?? ../ai-office/q/codex_owlscene.log
+?? ../ai-office/q/codex_owlscene.txt
+?? ../ai-office/q/codex_owlscene_a.txt
+?? ../ai-office/q/codex_placeicon.log
+?? ../ai-office/q/codex_placeicon.txt
+?? ../ai-office/q/codex_placeicon_a.txt
+?? ../ai-office/q/codex_recruit.log
+?? ../ai-office/q/codex_recruit.txt
+?? ../ai-office/q/codex_recruit_a.txt
+?? ../ai-office/q/codex_snowtrack.log
+?? ../ai-office/q/codex_snowtrack.txt
+?? ../ai-office/q/codex_snowtrack_a.txt
+?? ../ai-office/q/codex_star.log
+?? ../ai-office/q/codex_star.txt
+?? ../ai-office/q/codex_star_a.txt
+?? ../ai-office/q/codex_table.log
+?? ../ai-office/q/codex_table.txt
+?? ../ai-office/q/codex_table2.log
+?? ../ai-office/q/codex_table2.txt
+?? ../ai-office/q/codex_table2_a.txt
+?? ../ai-office/q/codex_table_a.txt
+?? ../ai-office/q/codex_tablefood.log
+?? ../ai-office/q/codex_tablefood.txt
+?? ../ai-office/q/codex_tablefood_a.txt
+?? ../ai-office/q/codex_ui.log
+?? ../ai-office/q/codex_ui.txt
+?? ../ai-office/q/codex_ui2.log
+?? ../ai-office/q/codex_ui2.txt
+?? ../ai-office/q/codex_ui2_a.txt
+?? ../ai-office/q/codex_ui3.log
+?? ../ai-office/q/codex_ui3.txt
+?? ../ai-office/q/codex_ui3_a.txt
+?? ../ai-office/q/codex_ui4.log
+?? ../ai-office/q/codex_ui4.txt
+?? ../ai-office/q/codex_ui4_a.txt
+?? ../ai-office/q/codex_ui5.log
+?? ../ai-office/q/codex_ui5.txt
+?? ../ai-office/q/codex_ui5_a.txt
+?? ../ai-office/q/codex_ui_a.txt
+?? ../ai-office/q/codex_walkjam.log
+?? ../ai-office/q/codex_walkjam.png
+?? ../ai-office/q/codex_walkjam.txt
+?? ../ai-office/q/codex_walkjam_a.txt
+?? ../ai-office/q/codex_warmcan.log
+?? ../ai-office/q/codex_warmcan.txt
+?? ../ai-office/q/codex_warmcan_a.txt
+?? ../ai-office/q/preview_all.log
+?? ../ai-office/q/preview_gull.log
+?? ../ai-office/q/preview_landscape.log
+?? ../ai-office/q/preview_m.log
+?? ../ai-office/q/preview_night.log
+?? ../ai-office/q/preview_nm.log
+?? ../ai-office/q/preview_owls.log
+?? ../ai-office/q/preview_snow.log
+?? ../ai-office/q/preview_start.log
+?? ../ai-office/q/tests_all.log
+?? art/MailTruck.blend
+?? art/SnackTable.blend
+?? art/blender_ui/hud_build.png
+?? art/blender_ui/hud_build.png.import
+?? art/blender_ui/hud_cloud.png
+?? art/blender_ui/hud_cloud.png.import
+?? art/blender_ui/hud_order.png
+?? art/blender_ui/hud_order.png.import
+?? art/blender_ui/hud_rain.png
+?? art/blender_ui/hud_rain.png.import
+?? art/blender_ui/hud_snow.png
+?? art/blender_ui/hud_snow.png.import
+?? art/blender_ui/hud_sun.png
+?? art/blender_ui/hud_sun.png.import
+?? art/blender_ui/menu_rating.png
+?? art/blender_ui/menu_rating.png.import
+?? art/blender_ui/menu_research.png
+?? art/blender_ui/menu_research.png.import
+?? art/blender_ui/recruit_flyer.png
+?? art/blender_ui/recruit_flyer.png.import
+?? art/blender_ui/recruit_social.png
+?? art/blender_ui/recruit_social.png.import
+?? art/blender_ui/recruit_web.png
+?? art/blender_ui/recruit_web.png.import
+?? art/blender_ui/snack_table.png
+?? art/blender_ui/snack_table.png.import
+?? art/blender_ui/warm_coffee.png
+?? art/blender_ui/warm_coffee.png.import
+?? art/gemini_raw/investor_owls.webp
+?? art/gemini_raw/investor_owls.webp.import
+?? art/ref3d/mail_truck.png
+?? art/ref3d/mail_truck.png.import
+?? art/ref3d/mail_truck.webp
+?? art/ref3d/mail_truck.webp.import
+?? art/ui/cat_decor.png
+?? art/ui/cat_decor.png.import
+?? art/ui/cat_fixture.png
+?? art/ui/cat_fixture.png.import
+?? art/ui/cat_yard.png
+?? art/ui/cat_yard.png.import
+?? art/ui/place_candy.png
+?? art/ui/place_candy.png.import
+?? art/ui/place_coffee.png
+?? art/ui/place_coffee.png.import
+?? art/ui/place_freezer.png
+?? art/ui/place_freezer.png.import
+?? art/ui/place_fridge.png
+?? art/ui/place_fridge.png.import
+?? art/ui/place_shelf.png
+?? art/ui/place_shelf.png.import
+?? art/ui/place_slush.png
+?? art/ui/place_slush.png.import
+?? art/ui/place_warmer.png
+?? art/ui/place_warmer.png.import
+?? outputs/charm_build.png
+?? outputs/charm_build.png.import
+?? outputs/charm_research.png
+?? outputs/charm_research.png.import
+?? outputs/cvs_place.png
+?? outputs/cvs_place.png.import
+?? outputs/cvsticket_build.png
+?? outputs/cvsticket_build.png.import
+?? outputs/cvsticket_merchant.png
+?? outputs/cvsticket_merchant.png.import
+?? outputs/cvsticket_research.png
+?? outputs/cvsticket_research.png.import
+?? outputs/cvsticket_research_done.png
+?? outputs/cvsticket_research_done.png.import
+?? outputs/edit_view.png
+?? outputs/edit_view.png.import
+?? outputs/far_snow.png
+?? outputs/far_snow.png.import
+?? outputs/far_sun.png
+?? outputs/far_sun.png.import
+?? outputs/hud_crop.png
+?? outputs/hud_crop.png.import
+?? outputs/hud_top.png
+?? outputs/hud_top.png.import
+?? outputs/investors.png
+?? outputs/investors.png.import
+?? outputs/lab_menu.png
+?? outputs/lab_menu.png.import
+?? outputs/lab_window.png
+?? outputs/lab_window.png.import
+?? outputs/land_build.png
+?? outputs/land_build.png.import
+?? outputs/land_main.png
+?? outputs/land_main.png.import
+?? outputs/land_menu.png
+?? outputs/land_menu.png.import
+?? outputs/land_order.png
+?? outputs/land_order.png.import
+?? outputs/land_research.png
+?? outputs/land_research.png.import
+?? outputs/land_settings.png
+?? outputs/land_settings.png.import
+?? outputs/land_staff.png
+?? outputs/land_staff.png.import
+?? outputs/landscape.png
+?? outputs/landscape.png.import
+?? outputs/machines.png
+?? outputs/machines.png.import
+?? outputs/mail_truck_preview.png
+?? outputs/mail_truck_preview.png.import
+?? outputs/menu_crop.png
+?? outputs/menu_crop.png.import
+?? outputs/menu_icons_preview.png
+?? outputs/menu_icons_preview.png.import
+?? outputs/place_icons.png
+?? outputs/place_icons.png.import
+?? outputs/settings.png
+?? outputs/settings.png.import
+?? outputs/staff_recruit_0.png
+?? outputs/staff_recruit_0.png.import
+?? outputs/staff_recruit_1.png
+?? outputs/staff_recruit_1.png.import
+?? outputs/staff_recruit_2.png
+?? outputs/staff_recruit_2.png.import
+?? outputs/ui_build.png
+?? outputs/ui_build.png.import
+?? outputs/ui_feedback/
+?? outputs/ui_hud_cloud.png
+?? outputs/ui_hud_cloud.png.import
+?? outputs/ui_hud_rain.png
+?? outputs/ui_hud_rain.png.import
+?? outputs/ui_hud_snow.png
+?? outputs/ui_hud_snow.png.import
+?? outputs/ui_hud_sun.png
+?? outputs/ui_hud_sun.png.import
+?? outputs/ui_main.png
+?? outputs/ui_main.png.import
+?? outputs/ui_mockup.html
+?? outputs/ui_mockup.png
+?? outputs/ui_mockup.png.import
+?? outputs/ui_notice.png
+?? outputs/ui_notice.png.import
+?? outputs/ui_order.png
+?? outputs/ui_order.png.import
+?? outputs/ui_research.png
+?? outputs/ui_research.png.import
+?? outputs/ui_staff.png
+?? outputs/ui_staff.png.import
+?? shop3d/investor.gd
+?? shop3d/investor.gd.uid
+?? shop3d/models/furniture/snack_table.glb
+?? shop3d/models/furniture/snack_table.glb.import
+?? shop3d/models/investor_owl.glb
+?? shop3d/models/investor_owl.glb.import
+?? shop3d/models/luxury_sedan.glb
+?? shop3d/models/luxury_sedan.glb.import
+?? shop3d/models/secretary_owl.glb
+?? shop3d/models/secretary_owl.glb.import
+?? shop3d/models/warm_coffee.glb
+?? shop3d/models/warm_coffee.glb.import
+?? shop3d/models/works/MailTruck.glb
+?? shop3d/models/works/MailTruck.glb.import
+?? shop3d/quests.gd
+?? shop3d/quests.gd.uid
+?? shop3d/storefront.gd
+?? shop3d/storefront.gd.uid
+?? shop3d/tire.gdshader
+?? shop3d/tire.gdshader.uid
+?? tools/build_investors.py
+?? tools/build_snack_table.py
+?? tools/cap_charm.gd
+?? tools/cap_charm.gd.uid
+?? tools/cap_cvs_place.gd
+?? tools/cap_cvs_place.gd.uid
+?? tools/cap_cvs_ticket.gd
+?? tools/cap_cvs_ticket.gd.uid
+?? tools/cap_edit.gd
+?? tools/cap_edit.gd.uid
+?? tools/cap_far.gd
+?? tools/cap_far.gd.uid
+?? tools/cap_hud.gd
+?? tools/cap_hud.gd.uid
+?? tools/cap_lab.gd
+?? tools/cap_lab.gd.uid
+?? tools/cap_land.gd
+?? tools/cap_land.gd.uid
+?? tools/cap_settings.gd
+?? tools/cap_settings.gd.uid
+?? tools/cap_storefront.gd
+?? tools/cap_storefront.gd.uid
+?? tools/cap_ui_all.gd
+?? tools/cap_ui_all.gd.uid
+?? tools/make_mail_truck.py
+?? tools/menu_stickers.py
+?? tools/preview_all.gd
+?? tools/preview_all.gd.uid
+?? tools/preview_gull.gd
+?? tools/preview_gull.gd.uid
+?? tools/preview_landscape.gd
+?? tools/preview_landscape.gd.uid
+?? tools/preview_merchant.gd
+?? tools/preview_merchant.gd.uid
+?? tools/preview_night_merchant.gd
+?? tools/preview_night_merchant.gd.uid
+?? tools/preview_night_order.gd
+?? tools/preview_night_order.gd.uid
+?? tools/preview_owls.gd
+?? tools/preview_owls.gd.uid
+?? tools/preview_snow_order.gd
+?? tools/preview_snow_order.gd.uid
+?? tools/preview_start.gd
+?? tools/preview_start.gd.uid
+?? tools/render_menu.py
+?? tools/render_recruit.py
+?? tools/sim_balance.gd
+?? tools/sim_balance.gd.uid
+?? tools/test_edit_delivery.gd
+?? tools/test_edit_delivery.gd.uid
+?? tools/test_machines.gd
+?? tools/test_machines.gd.uid
+?? tools/test_places.gd
+?? tools/test_places.gd.uid
+?? tools/test_research.gd
+?? tools/test_research.gd.uid
+?? tools/test_street.gd
+?? tools/test_street.gd.uid
+extends Node3D
+
+const Walk := preload("res://shop3d/walk.gd")
+const PARK := Vector3(7.8, 0, 19.22)
+const STAND := Vector3(8.75, 0, 13.75)
+const BESIDE := STAND + Vector3(-2.5, 0, 0.25)
+const DRIVER_OUT := Vector3(0.36, 0, 3.04)
+const HANDLE := Vector3(-0.12, 0, -2.34)
+const ASIDE := Vector3(-1.13, 0, -3.66)
+const REAR_OUT := Vector3(0.45, 0, -3.5)
+const BOSS_ARRIVAL := 12.94
+
+var car: Node3D
+var aide: Node3D
+var boss: Node3D
+var driver_door: Node3D
+var rear_door: Node3D
+var wheels: Array[Node3D] = []
+var route := Curve3D.new()
+var sim
+var mark := Label3D.new()
+var mark_height := 0.0
+var mark_bob := 0.0
+var elapsed := 0.0
+
+func setup(shop) -> void:
+	sim = shop.sim
+	car = shop.model("luxury_sedan", self)
+	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+	driver_door = car.get_node("Door")
+	rear_door = car.get_node("RearDoor")
+	for part in car.get_children():
+		if part.name.begins_with("Wheel"):
+			wheels.append(part)
+	aide = shop.model("secretary_owl", self)
+	boss = shop.model("investor_owl", self)
+	Walk.new().bind(aide, "eagle")
+	Walk.new().bind(boss, "eagle")
+	mark.text = "!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font_size = 150
+	mark.outline_size = 34
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.pixel_size = 0.013
+	mark.visible = false
+	add_child(mark)
+	mark_height = shop.weather_fx.lighting._aabb_of(boss).end.y
+	# 차 앞 범퍼(-X)를 돌아 인도(-Z) 쪽으로. 거리를 기준으로 걸음을 맞춘다.
+	route.add_point(DRIVER_OUT, Vector3.ZERO, Vector3.LEFT * 2.0)
+	route.add_point(Vector3(-3.85, 0, 3.04), Vector3.RIGHT, Vector3.LEFT * 1.45)
+	route.add_point(Vector3(-5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+	route.add_point(Vector3(-3.85, 0, -2.85), Vector3.LEFT * 1.45, Vector3.RIGHT)
+	route.add_point(HANDLE, Vector3.LEFT * 1.5)
+	pose(0.0)
+
+func _process(dt: float) -> void:
+	pose(dt)
+
+func pose(dt: float) -> void:
+	elapsed += dt
+	var t := elapsed
+	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+	car.position = PARK + Vector3.RIGHT * travel
+	for wheel in wheels:
+		wheel.rotation.z = -travel / wheel.position.y
+	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+	# 투자자가 내리면 비서가 뒷문을 닫는다 (대표님 2026-12-17)
+	rear_door.rotation.y = -1.22 * (smoothstep(9.8, 10.54, t) - smoothstep(11.75, 12.3, t))
+	_pose_aide(t, dt)
+	_pose_boss(t, dt)
+	_pose_mark(dt)
+
+func _exit_seat(owl: Node3D, seat: Vector3, outside: Vector3, progress: float) -> void:
+	owl.position = PARK + seat.lerp(outside, progress)
+	owl.position.y += 0.32 * sin(PI * progress)
+	owl.scale = Vector3.ONE * lerpf(0.45, 1.0, progress)
+
+func _pose_aide(t: float, dt: float) -> void:
+	aide.visible = t >= 3.79
+	if not aide.visible: return
+	var before := aide.position
+	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+	if t < 5.14:
+		aide.rotation.y = -PI * 0.5 * smoothstep(4.6, 5.14, t)
+	elif t < 9.45:
+		var length := route.get_baked_length()
+		var d := length * inverse_lerp(5.14, 9.45, t)
+		aide.position = PARK + route.sample_baked(d)
+		var dir := route.sample_baked(minf(length, d + 0.3)) - route.sample_baked(maxf(0, d - 0.3))
+		aide.rotation.y = lerp_angle(atan2(dir.x, dir.z), 0, smoothstep(9.1, 9.45, t))
+	else:
+		# 문이 뒤쪽 경첩을 중심으로 열리는 동안 한 발 물러서 통로를 비운다.
+		var pull := smoothstep(9.8, 10.54, t)
+		var follow := smoothstep(12.25, 13.12, t)
+		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+		aide.rotation.y = 1.45 * pull + 1.46 * smoothstep(12.0, 12.45, t)
+		aide.rotation.y = lerp_angle(aide.rotation.y, 0.24, smoothstep(12.85, 13.45, t))
+	var walk: Walk = aide.get_node("Walk")
+	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t) + smoothstep(11.5, 11.75, t) - smoothstep(12.1, 12.4, t)
+	if reach > 0:
+		for arm in walk.arms:
+			if arm.position.x > 0:
+				arm.rotation.x = -2.05 * reach
+
+func _pose_boss(t: float, dt: float) -> void:
+	boss.visible = t >= 10.64
+	if not boss.visible: return
+	var before := boss.position
+	_exit_seat(boss, Vector3(1.02, 0.65, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
+	boss.position = boss.position.lerp(STAND, smoothstep(11.72, BOSS_ARRIVAL, t))
+	boss.rotation.y = PI - 0.25 * smoothstep(11.5, 11.85, t)
+	boss.rotation.y = lerp_angle(boss.rotation.y, -0.22, smoothstep(12.66, 13.36, t))
+	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
+
+func _pose_mark(dt: float) -> void:
+	mark.visible = elapsed >= BOSS_ARRIVAL and boss.visible and not sim.edit_mode
+	if not mark.visible: return
+	mark_bob += dt
+	mark.position = boss.position + Vector3.UP*(mark_height*boss.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+	mark.scale = Vector3.ONE*(1.0 + 0.08*sin(mark_bob*8.0))
+extends SceneTree
+# 게임 진행과 별개로 세단 진입부터 재생한다.
+func _initialize():
+	run.call_deferred()
+func run():
+	var tag := str(Time.get_unix_time_from_system())
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	shop.sim.layout_path = "user://shop_layout_preview_owls_%s.cfg" % tag
+	shop.sim.decor_path = "user://preview_owls_%s_decor.cfg" % tag
+	root.add_child(shop)
+	shop.orbit_distance = 17.0
+	shop.orbit_yaw = -36.0
+	shop.orbit_pitch = 49.0
+	shop.free_pan = Vector3(7.8, 0, 18.0)
+	shop.frame_shop()
+	await create_timer(0.6).timeout
+	var scene := preload("res://shop3d/investor.gd").new()
+	shop.add_child(scene)
+	scene.setup(shop)
+rg: shop3d/main.gd: IO error for operation on shop3d/main.gd: 지정된 파일을 찾을 수 없습니다. (os error 2)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'merchant|decor_path|records\\.|DAY_LEN|func _price_row|func _popup|func _process|func _close' main.gd shop3d/shop.gd shop3d/simulation.gd shop3d/decor.gd; Get-Content shop3d/records.gd -First 75 -Encoding utf8; Get-ChildItem ..,C:\\Users\\jjh45\\Downloads,C:\\Users\\jjh45 -Filter '*godot*'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 289ms:
+shop3d/decor.gd:64:		sim.merchant.restore(cfg)
+shop3d/decor.gd:68:		if sim.merchant.expanded:
+shop3d/decor.gd:69:			sim.first_row = -sim.merchant.EXTRA_ROWS
+shop3d/decor.gd:70:			sim.COLS = 7 + sim.merchant.EXTRA_COLS
+shop3d/decor.gd:89:		sim.day_t = clampf(cfg.get_value("calendar","elapsed",0.0),0.0,sim.DAY_LEN)
+shop3d/decor.gd:93:		for id in sim.STORE_FIXTURES.keys()+sim.merchant.SPECIAL+sim.merchant.FURNITURE.keys()+PRICES.keys()+THRESHOLDS.keys()+ITEMS.map(func(item): return item[0]):
+shop3d/decor.gd:339:			if sim.merchant.expanded or unlocked(id): ids.append(id)
+shop3d/decor.gd:453:	for kind in sim.merchant.FURNITURE:
+shop3d/decor.gd:473:	var extra := 42 if index==0 and (sim.merchant.permit or sim.merchant.remaining>0) else 0
+shop3d/decor.gd:480:		permit.pressed.connect(sim.merchant.start)
+shop3d/decor.gd:481:		var fees: HBoxContainer = sim._price_row(permit,Rect2(0,0,310,38),sim.merchant.BUILD_COST,"coin","",14)
+shop3d/decor.gd:581:	if index==0 and (sim.merchant.permit or sim.merchant.remaining>0):
+shop3d/decor.gd:585:		permit.pressed.connect(sim.merchant.start)
+shop3d/decor.gd:586:		var fees: HBoxContainer = sim._price_row(permit,Rect2(0,0,190,34),sim.merchant.BUILD_COST,"coin","",14)
+shop3d/decor.gd:705:			var busy: bool = sim.merchant.remaining>0
+shop3d/decor.gd:707:			b.disabled = busy or not sim.merchant.permit or sim.money<sim.merchant.BUILD_COST
+shop3d/decor.gd:725:	sim.merchant.write(cfg)
+shop3d/decor.gd:769:	if sim.merchant.expanded and id in sim.merchant.FURNITURE: return true
+shop3d/decor.gd:881:	if sim.get("records"): sim.records.gems(amount)
+shop3d/decor.gd:986:		if sim.merchant.expanded and slot.y == wall_count(slot.x) / 2:
+main.gd:8:var COLS := 7   # 편의점 확장 뒤 9 (merchant.EXTRA_COLS)
+main.gd:497:func _process(dt: float) -> void:
+main.gd:863:func _close_button(panel: Control, close: Callable) -> void:
+main.gd:967:const DAY_LEN := 240.0
+main.gd:1076:func _price_row(parent: Control, area: Rect2, amount: int, currency := "coin", title := "", px := 14) -> HBoxContainer:
+main.gd:1222:	day_bar.max_value = DAY_LEN
+main.gd:1327:	var f := clampf(day_t / DAY_LEN,0.0,1.0)
+main.gd:1335:	day_bar.value = DAY_LEN - day_t
+main.gd:1342:	while day_t >= DAY_LEN:
+main.gd:1343:		day_t -= DAY_LEN
+shop3d/simulation.gd:6:var merchant := preload("res://shop3d/merchant.gd").new()
+shop3d/simulation.gd:10:var decor_path := "user://shop_decor_v1.cfg"
+shop3d/simulation.gd:20:var records := preload("res://shop3d/records.gd").new()
+shop3d/simulation.gd:35:	decor.save_path = decor_path
+shop3d/simulation.gd:44:	records.setup(self)
+shop3d/simulation.gd:126:	return kind in EQUIPMENT or kind in STORE_FIXTURES or kind in merchant.FURNITURE
+shop3d/simulation.gd:130:	return merchant.FURNITURE[kind][1] if kind in merchant.FURNITURE else FIXTURE_COST[kind]
+shop3d/simulation.gd:134:	return merchant.FURNITURE[kind][0] if kind in merchant.FURNITURE else NAMES[kind]
+shop3d/simulation.gd:143:	if kind in merchant.FURNITURE:
+shop3d/simulation.gd:144:		count = merchant.FURNITURE[kind][3]
+shop3d/simulation.gd:145:		kind = merchant.FURNITURE[kind][2]
+shop3d/simulation.gd:243:func _process(dt: float) -> void:
+shop3d/simulation.gd:252:	if day_t+dt >= DAY_LEN:
+shop3d/simulation.gd:255:			day_t = DAY_LEN
+shop3d/simulation.gd:262:		records.close_month()
+shop3d/simulation.gd:265:		merchant.new_month()
+shop3d/simulation.gd:271:	merchant.tick(dt)
+shop3d/simulation.gd:720:		records.guest_left(cu.checkout_time <= PATIENCE * 0.30, cu)
+shop3d/simulation.gd:734:	var cap := 200.0 if merchant.expanded else 100.0
+shop3d/simulation.gd:748:		decor.give_gems(cu.pos,randi_range(1,2) if merchant.expanded else 1)
+shop3d/simulation.gd:788:	records.sale(it.id, sale_price(it))
+shop3d/simulation.gd:800:	records.guest_empty(_cu)
+shop3d/simulation.gd:804:	records.save()
+shop3d/simulation.gd:1161:		if what == "평점": records.open_rating()
+shop3d/simulation.gd:1162:		else: records.open_records()
+shop3d/shop.gd:95:	add_child(sim.merchant)
+shop3d/shop.gd:96:	sim.merchant.setup(self)
+shop3d/shop.gd:158:	if f.kind in sim.STORE_FIXTURES or f.kind in sim.merchant.FURNITURE:
+shop3d/shop.gd:314:	return sim.merchant.EXTRA_ROWS * CELL if yard_shift > 0 else 0.0
+shop3d/shop.gd:348:	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+shop3d/shop.gd:349:	var works = sim.merchant.works
+shop3d/shop.gd:416:	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+shop3d/shop.gd:485:	if sim.merchant.hit(point): return
+shop3d/shop.gd:581:func _process(delta: float) -> void:
+extends ColorRect
+# 기록·평점 (대표님 2026-12-16)
+# 기록: 달(=영업일)마다 매출·손님·가장 많이 팔린 물품·번 다이아를 남긴다 (최근 24달)
+# 평점: 최근 손님 100명의 점수 평균. 빨리 계산하고 나감 5점, 오래 기다림 3점, 빈손으로 나감 1점
+
+const KEEP_MONTHS := 24
+const KEEP_SCORES := 100
+const FAST := 5
+const SLOW := 3
+const EMPTY := 1
+const KEEP_REVIEWS := 40
+const REVIEW_CHANCE := 0.35   # 손님 셋 중 하나쯤 리뷰를 남긴다
+const LINES := {
+	5: ["{item} 잘 샀어요!", "계산이 정말 빨라요", "또 올게요~", "친절한 가게예요", "{item} 최고!", "동네에 이런 가게가 있어 좋아요"],
+	3: ["줄이 좀 길었어요", "계산이 느렸어요", "기다리다 지쳤어요", "{item}은 좋은데 오래 걸려요"],
+	1: ["텅 비었어요…", "살 게 없어요", "빈손으로 나왔어요", "물건 좀 채워 주세요"],
+}
+
+var sim
+var path := ""
+var cur := {}
+var months: Array = []
+var scores: Array = []
+var reviews: Array = []
+var board: Control
+var body: Control
+var title: Label
+
+func setup(game) -> void:
+	sim = game
+	path = str(sim.decor_path).replace(".cfg","_records.cfg")
+	var cfg := ConfigFile.new()
+	if cfg.load(path) == OK:
+		cur = cfg.get_value("records","current",{})
+		months = cfg.get_value("records","months",[])
+		scores = cfg.get_value("records","scores",[])
+		reviews = cfg.get_value("records","reviews",[])
+	_fresh_month()
+	hide()
+	theme = sim.mode_btn.theme
+	color = sim.Storefront.DIM
+	sim.center_overlay(self)
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	board = Control.new()
+	add_child(board)
+	title = sim._catalog_sheet(board,"기록",hide)
+	body = Control.new()
+	body.position = Vector2(13,57)
+	body.size = Vector2(310,board.size.y-70)
+	body.clip_contents = true
+	board.add_child(body)
+
+func _fresh_month() -> void:
+	if cur.get("y",0) != sim.year or cur.get("m",0) != sim.month:
+		cur = {"y":sim.year,"m":sim.month,"sales":0,"guests":0,"sold":{},"gems":0}
+
+func save() -> void:
+	if path == "": return
+	var cfg := ConfigFile.new()
+	cfg.set_value("records","current",cur)
+	cfg.set_value("records","months",months)
+	cfg.set_value("records","scores",scores)
+	cfg.set_value("records","reviews",reviews)
+	cfg.save(path)
+
+# ---------- 기록 남기기 ----------
+func sale(id: String, amount: int) -> void:
+	_fresh_month()
+	cur.sales += amount
+	cur.sold[id] = cur.sold.get(id,0) + 1
+
+func guest_left(fast: bool, cu := {}) -> void:
+	_fresh_month()
+	cur.guests += 1
+	_score(FAST if fast else SLOW, cu)
+
+
+    디렉터리: C:\Users\jjh45\Downloads
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2026-12-08   오후 5:32                Godot_v4.7.2-stable_win64.exe                                        
+-a----        2026-12-02   오후 6:59       86013866 Godot_v4.7.2-stable_win64.exe.zip                                    
+Get-ChildItem : 'C:\Users\jjh45' 경로에 대한 액세스가 거부되었습니다.
+위치 줄:2 문자:218
++ ... oding utf8; Get-ChildItem ..,C:\Users\jjh45\Downloads,C:\Users\jjh45  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (C:\Users\jjh45:String) [Get-ChildItem], UnauthorizedAccessException
+    + FullyQualifiedErrorId : DirUnauthorizedAccessError,Microsoft.PowerShell.Commands.GetChildItemCommand
+ 
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/merchant.gd -Encoding utf8 -First 163; (Get-Content shop3d/simulation.gd -Encoding utf8)[242..280]; rg -n 'year :=|month :=|func _.*(button|panel|label)|paused|func .*overlay|func .*save|money\"|arrange' main.gd shop3d/simulation.gd shop3d/decor.gd; rg -A10 'func close_month' shop3d/records.gd; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*\\*.exe -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 271ms:
+extends Node3D
+
+const SHOW_FAST_FORWARD := false  # 배속은 설정 창으로 옮김 (대표님 2026-12-17)
+const EXTRA_ROWS := 4
+const EXTRA_COLS := 2      # 확장: 뒤로 4줄 + 오른쪽 2칸 → 9×11 (대표님)
+const PERMIT_PRICE := 35     # 확장권 다이아
+const BUILD_COST := 75000    # 착공비 (공사 2달)
+const SPECIAL := ["jjondeugi","dalgona","apollo","ppopai","ttakji","marbles","gonggi","paperdoll","yoyo","bubbles","gum"]
+# 표시명, 설치비, 보관 종류, 진열 수
+const FURNITURE := {
+	"shelf_metal":["철제 진열대",500,"shelf",40],
+	"shelf_double":["철제 양면 진열대",1000,"shelf",80],
+	"shelf_wall":["철제 벽면 진열대",750,"shelf",60],
+	"shelf_endcap":["작은 철제 진열대",500,"shelf",20],
+	"shelf_candy":["사탕 진열대",500,"shelf",12],
+	"fridge_double":["중고 2문 냉장고",1000,"fridge",10],
+	"fridge_triple":["신형 3문 냉장고",1500,"fridge",15],
+	"freezer_icecream":["신형 아이스크림 냉동고",1500,"freezer",20],
+	"freezer_upright":["중고 세로 냉동고",1500,"freezer",10],
+	"bakery_case":["빵 진열장",500,"shelf",20],
+	"produce_stand":["농산물 진열대",500,"shelf",20],
+	"warmer":["온장고",500,"warmer",20],  # 핫바·따뜻한 캔커피 (대표님 2026-12-17)
+	"basket_stack":["장바구니",500,"",0],
+	"coffee_counter":["커피 머신",500,"coffee",10],
+	"magazine_rack":["잡지대",500,"magazine",10],
+	"microwave_counter":["전자레인지",500,"",0],
+	"recycling_station":["분리수거함",500,"",0],
+	"slush_counter":["슬러시 기계",500,"slush",10],
+	"umbrella_stand":["우산꽂이",500,"umbrella",6],
+	"snack_table":["편의점 테이블 세트",500,"",0]
+}
+const PARK := Vector3(7.8,0,19.22)
+const STAND := Vector3(6.85,0,13.75)
+var shop
+var sim
+var decor
+var car: Node3D
+var eagle: Node3D
+var works := preload("res://shop3d/works.gd").new()
+var offers := {}
+var visit := -1
+const CVS_TICKET := 5   # 편의점 가구 연구권 (1년째부터, 임시)
+var tickets := 0
+var permit := false
+var remaining := 0.0
+var expanded := false
+var trading := false
+var panel: ColorRect
+var prices := {}
+var speed: Button
+
+func restore(cfg: ConfigFile) -> void:
+	visit = cfg.get_value("merchant","visit",-1)
+	offers = cfg.get_value("merchant","offers",{})
+	tickets = cfg.get_value("merchant","tickets",0)
+	permit = cfg.get_value("merchant","permit",false)
+	remaining = cfg.get_value("merchant","remaining",0.0)
+	expanded = cfg.get_value("merchant","expanded",false)
+
+func write(cfg: ConfigFile) -> void:
+	for key in ["visit","offers","tickets","permit","remaining","expanded"]:
+		cfg.set_value("merchant",key,get(key))
+
+func setup(game) -> void:
+	shop = game
+	sim = game.sim
+	decor = sim.decor
+	car = shop.model("scarlet_gt",self)
+	eagle = shop.model("merchant_eagle",self)
+	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+	preload("res://shop3d/walk.gd").new().bind(eagle,"eagle")
+	# 장사 중이면 독수리 머리 위 느낌표 (우편함 느낌표보다 작게, 대표님 2026-12-17)
+	mark.text = "!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font_size = 150
+	mark.outline_size = 34
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.pixel_size = 0.013
+	mark.visible = false
+	add_child(mark)
+	mark_height = shop.weather_fx.lighting._aabb_of(eagle).end.y
+	add_child(works)
+	scaffold()
+	works.setup()
+	if expanded or remaining > 0: shop.move_right_yard(EXTRA_COLS * shop.CELL)
+	works.pose(remaining, sim.DAY_LEN * 2, 0.0)
+	resize(1.0 if expanded else 0.0)
+	panel = ColorRect.new()
+	panel.theme = decor.modal.theme
+	panel.size = decor.modal.size
+	panel.color = decor.modal.color
+	panel.hide()
+	decor.modal.get_parent().add_child(panel)
+	if SHOW_FAST_FORWARD:
+		speed = decor.action_button(sim.hud_root,Rect2(266,sim._hud_top(),36,36),"1×")
+		sim.Storefront.button(speed,sim.Storefront.HUD)
+		speed.add_theme_font_size_override("font_size",13)
+		speed.pressed.connect(cycle_speed)
+	new_month()
+	pose(0)
+
+func cycle_speed() -> void:
+	# 배속: 1배 → 1.5배 → 2배 → 1배 (대표님)
+	var steps := [1.0, 1.5, 2.0]
+	var i := steps.find(Engine.time_scale)
+	Engine.time_scale = steps[(i+1) % steps.size()]
+	speed.text = ("%.1f×" % Engine.time_scale).replace(".0×","×")
+
+func _exit_tree() -> void:
+	if speed: Engine.time_scale = 1.0
+
+func new_month() -> void:
+	if sim.month!=3:
+		panel.hide()
+		return
+	if visit==sim.year: return
+	visit = sim.year
+	# 안 팔린 물건은 그대로 두고, 해마다 새 물건을 더 들고 온다 (대표님 2026-12-17)
+	for id in offers.keys():
+		var sold: bool = offers[id] <= 0 or (id != "ticket" and (decor.unlocked(id) or decor.research_tickets.has(id)))
+		if sold: offers.erase(id)
+	for pool in [SPECIAL,FURNITURE.keys()]:
+		var available: Array = pool.filter(func(id): return not decor.unlocked(id) and not offers.has(id))
+		if not available.is_empty(): offers[available.pick_random()] = randi_range(3,8)
+	if not offers.has("ticket"): offers.ticket = randi_range(3,8)
+	if sim.year >= 1:
+		for id in sim.STORE_FIXTURES:
+			if not decor.research_tickets.has(id): offers[id] = CVS_TICKET
+	decor.save()
+
+var mark := Label3D.new()
+var mark_height := 3.0
+var mark_bob := 0.0
+func pose(dt: float) -> void:
+	_pose_mark(dt)
+	# 3월 초에 와서 한 달의 반이 지나면 떠남 (대표님)
+	var half: float = sim.DAY_LEN*0.5
+	var arriving: bool = sim.month==3 and sim.day_t<half
+	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4
+	var t: float = sim.day_t if arriving else sim.day_t-half
+	if arriving and (t < dt or (dt == 0 and t == 0)): ShopAudio.play("sport_in")
+	if leaving and t >= 2.4 and t-dt < 2.4: ShopAudio.play("sport_out")
+	if not arriving and panel.visible: panel.hide()
+	car.visible = arriving or leaving
+	trading = arriving and t>=5.4
+	if not car.visible:
+		eagle.hide()
+		return
+	var stage := minf(t,5.4) if arriving else 5.4-t
+	var travel := pow(1.0-minf(stage/3.0,1.0),2)
+	car.position = PARK + Vector3.RIGHT * travel * (-49 if arriving else 43)
+	# 배송차가 정차하는 구간은 바깥 차선으로 통과한다.
+	if arriving and stage<3:
+		var turn := smoothstep(3.8 if shop.delivery.running else -12.0,PARK.x,car.position.x)
+		car.position.z += 4.0*(1.0-turn)
+		car.rotation.y = .30*sin(PI*turn)
+	else:
+		car.rotation.y = 0
+	for part in car.get_children():
+func _process(dt: float) -> void:
+	# 고배속에서도 손님이 한 번에 경유지나 대기열을 지나치지 않게 한다.
+	var steps := maxi(1,ceili(dt*20))
+	for i in steps:
+		if get_tree().paused: break
+		super(dt/steps)
+
+func _tick_calendar(dt: float) -> void:
+	var previous := month
+	if day_t+dt >= DAY_LEN:
+		contest.finish_day(self)
+		if month == 12 and contest.data.get("phase") == "registered":
+			day_t = DAY_LEN
+			_refresh_clock()
+			contest.settle(self)
+			return
+	super(dt)
+	ShopAudio.set_night(hour() >= 19.0)
+	if month != previous:
+		records.close_month()
+		money -= staff.payroll()
+		_refresh_money_label()
+		merchant.new_month()
+		decor.platform_gems = 0
+		if month == 3: # 매년 3월 다이아 1개
+			decor.give_gems(Vector2(counter_cell),1)
+		contest.start_day(self)
+		_save_stock()
+	merchant.tick(dt)
+	decor.tick_research(dt)
+	_tick_lab_box()
+	auto_t += dt
+	if auto_t >= 8.0:
+		auto_t = 0.0
+		_auto_refill()
+
+func _spawn_customer() -> void:
+	super()
+	var cu: Dictionary = customers.back()
+func close_month() -> void:
+	if cur.is_empty(): return
+	var month: Dictionary = cur.duplicate(true)
+	month.best = _best(cur.sold)
+	month.rating = rating()
+	month.erase("sold")
+	months.append(month)
+	while months.size() > KEEP_MONTHS: months.pop_front()
+	cur = {}
+	_fresh_month()
+	save()
+Godot_v4.7.2-stable_win64_console.exe
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -A31 'func hit' shop3d/merchant.gd; rg -A16 'func center_overlay|func _save_stock|func _price_row|func _catalog_sheet|func action_button|func _process' main.gd shop3d/simulation.gd shop3d/decor.gd; rg -n 'year :=|month :=|func _label|func .*panel' main.gd; (Get-Content shop3d/shop.gd)[335..363]; Get-Content tools/test_merchant.gd -First 38" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 262ms:
+func hit(point: Vector2) -> bool:
+	if not trading: return false
+	var center: Vector2 = shop.camera.unproject_position(STAND+Vector3.UP*1.65)
+	if point.distance_to(center)>maxf(19,sim.SH*1.65/shop.camera.size): return false
+	if sim.drop_open: sim._toggle_drop()
+	open()
+	return true
+
+func eligible() -> bool:
+	if sim.month!=3 or decor.gems<30 or permit or expanded or remaining>0: return false
+	return not sim.edit_mode and sim.STORE_FIXTURES.keys().all(sim.installed)
+
+func open() -> void:
+	for child in panel.get_children():
+		panel.remove_child(child)
+		child.queue_free()
+	prices.clear()
+	var rows := offers.duplicate()
+	if eligible(): rows.permit = PERMIT_PRICE
+	var card := Control.new()
+	panel.add_child(card)
+	sim._catalog_sheet(card,"장사꾼",panel.hide)
+	var scroll: ScrollContainer = sim._catalog_scroll(card)
+	var list := Control.new()
+	list.custom_minimum_size = Vector2(310,sim.Storefront.ROW_STEP*rows.size()-sim.Storefront.GAP)
+	scroll.add_child(list)
+	for id in rows:
+		var row: Panel = sim.Storefront.item_row(list,prices.size()*sim.Storefront.ROW_STEP)
+		var title: String
+		if id in SPECIAL:
+			title = sim._item(id).name
+			sim._art(row,id,Rect2(15,5,42,42))
+shop3d/decor.gd:func action_button(parent: Control, area: Rect2, title: String) -> Button:
+shop3d/decor.gd-	var b := Button.new()
+shop3d/decor.gd-	sim._gold_btn(b)
+shop3d/decor.gd-	b.add_theme_font_size_override("font_size",14)
+shop3d/decor.gd-	b.position = area.position
+shop3d/decor.gd-	b.size = area.size
+shop3d/decor.gd-	b.text = title
+shop3d/decor.gd-	parent.add_child(b)
+shop3d/decor.gd-	return b
+shop3d/decor.gd-
+shop3d/decor.gd-var previews := {}
+shop3d/decor.gd-
+shop3d/decor.gd-# Render each catalog model once, isolated from the shop's weather and lighting.
+shop3d/decor.gd-func preview_texture(id: String) -> Texture2D:
+shop3d/decor.gd-	if previews.has(id): return previews[id]
+shop3d/decor.gd-	var view := SubViewport.new()
+shop3d/decor.gd-	view.size = Vector2i(336,174)
+--
+shop3d/simulation.gd:func _process(dt: float) -> void:
+shop3d/simulation.gd-	# 고배속에서도 손님이 한 번에 경유지나 대기열을 지나치지 않게 한다.
+shop3d/simulation.gd-	var steps := maxi(1,ceili(dt*20))
+shop3d/simulation.gd-	for i in steps:
+shop3d/simulation.gd-		if get_tree().paused: break
+shop3d/simulation.gd-		super(dt/steps)
+shop3d/simulation.gd-
+shop3d/simulation.gd-func _tick_calendar(dt: float) -> void:
+shop3d/simulation.gd-	var previous := month
+shop3d/simulation.gd-	if day_t+dt >= DAY_LEN:
+shop3d/simulation.gd-		contest.finish_day(self)
+shop3d/simulation.gd-		if month == 12 and contest.data.get("phase") == "registered":
+shop3d/simulation.gd-			day_t = DAY_LEN
+shop3d/simulation.gd-			_refresh_clock()
+shop3d/simulation.gd-			contest.settle(self)
+shop3d/simulation.gd-			return
+shop3d/simulation.gd-	super(dt)
+--
+shop3d/simulation.gd:func _save_stock() -> void:
+shop3d/simulation.gd-	if not decor.save(): _hint("재고를 저장하지 못했어요")
+shop3d/simulation.gd-	records.save()
+shop3d/simulation.gd-
+shop3d/simulation.gd-func _receive(id: String) -> void:
+shop3d/simulation.gd-	super(id)
+shop3d/simulation.gd-	_save_stock()
+shop3d/simulation.gd-
+shop3d/simulation.gd-func _place_order(id: String, option: int) -> void:
+shop3d/simulation.gd-	var before := money
+shop3d/simulation.gd-	super(id, option)
+shop3d/simulation.gd-	if money != before:
+shop3d/simulation.gd-		if contest.tracking("발주"):
+shop3d/simulation.gd-			contest.add("발주")
+shop3d/simulation.gd-			contest._ensure_year(self)
+shop3d/simulation.gd-			contest.data.orders += before-money
+shop3d/simulation.gd-		ShopAudio.play("box")
+--
+main.gd:func _process(dt: float) -> void:
+main.gd-	if mode == "":
+main.gd-		spawn_t -= dt
+main.gd-		if spawn_t <= 0:   # 최대 인원 제한 없음 (대표님 2026-12-17)
+main.gd-			spawn_t = randf_range(1.5, 3.5) * _spawn_scale()
+main.gd-			_spawn_customer()
+main.gd-	var alive: Array = []
+main.gd-	for cu in customers:
+main.gd-		if _update_customer(cu, dt): alive.append(cu)
+main.gd-	customers = alive
+main.gd-	_tick_orders(dt)
+main.gd-	_tick_calendar(dt)
+main.gd-	if order_panel and order_panel.visible and not pending.is_empty(): _refresh_ui()
+main.gd-	if autotest: _autotest_step(dt)
+main.gd-
+main.gd-# ---------- 발주 창 끌어서 스크롤 ----------
+main.gd-func _input(e: InputEvent) -> void:
+--
+main.gd:func center_overlay(c: Control) -> void:
+main.gd-	var off := floorf((SW-360.0)*0.5)
+main.gd-	c.position.x = off
+main.gd-	c.size = Vector2(360, SH)
+main.gd-	if c is ColorRect and off > 0 and not c.has_meta("wide_dim"):
+main.gd-		c.set_meta("wide_dim", true)
+main.gd-		c.draw.connect(func():
+main.gd-			c.draw_rect(Rect2(-off,0,off,SH), c.color)
+main.gd-			c.draw_rect(Rect2(360,0,off,SH), c.color))
+main.gd-
+main.gd-func _screen_metrics() -> void:
+main.gd-	SH = get_viewport().get_visible_rect().size.y
+main.gd-	SW = maxf(360.0, get_viewport().get_visible_rect().size.x)
+main.gd-	SAFE = 0.0
+main.gd-	if OS.has_feature("mobile"):
+main.gd-		var safe := DisplayServer.get_display_safe_area()
+main.gd-		var win := DisplayServer.window_get_size()
+--
+main.gd:func _catalog_sheet(panel: Control, title: String, close: Callable, help := Callable()) -> Label:
+main.gd-	var top := 8.0 if SW > SH else _hud_top() + 82  # 가로 화면은 높이가 낮아 위까지 씀
+main.gd-	# 가운데 놓인 창 안이 아니라 화면에 바로 붙는 창(발주)은 직접 가운데로
+main.gd-	panel.position = Vector2(12 + (floorf((SW-360.0)*0.5) if panel.get_parent() is CanvasLayer else 0.0),top)
+main.gd-	panel.size = Vector2(336,SH-top-12)
+main.gd-	Storefront.decorate(panel,Storefront.surface("fff7ea","ebddc6",22))
+main.gd-	return _sheet_header(panel,title,close,help)
+main.gd-
+main.gd-func _sheet_header(panel: Control, title: String, close: Callable, help := Callable()) -> Label:
+main.gd-	var heading := _catalog_caption(panel,title,Rect2(17,1,panel.size.x-72,56),19)
+main.gd-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+main.gd-	_close_button(panel,close)
+main.gd-	if not help.is_valid(): return heading
+main.gd-	var info := Button.new()
+main.gd-	info.name = "Help"
+main.gd-	info.accessibility_name = title+" 도움말"
+main.gd-	info.position = Vector2(54,11)
+--
+main.gd:func _price_row(parent: Control, area: Rect2, amount: int, currency := "coin", title := "", px := 14) -> HBoxContainer:
+main.gd-	var row := HBoxContainer.new()
+main.gd-	row.name = "Price"
+main.gd-	row.position = area.position
+main.gd-	row.size = area.size
+main.gd-	row.alignment = BoxContainer.ALIGNMENT_CENTER
+main.gd-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+main.gd-	row.add_theme_constant_override("separation",2)
+main.gd-	parent.add_child(row)
+main.gd-	if title: _caption(row,title,Rect2(),px)
+main.gd-	var icon := _art(row,currency,Rect2())
+main.gd-	icon.name = "Icon"
+main.gd-	icon.custom_minimum_size = Vector2.ONE * minf(area.size.y,px+7)
+main.gd-	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+main.gd-	var value := _caption(row,_comma(amount),Rect2(),px)
+main.gd-	value.name = "Amount"
+main.gd-	row.accessibility_name = title + (" 다이아 " if currency=="diamond" else " 동전 ") + value.text
+790:func _window_header(panel: Control, title: String, close: Callable, help: Callable, help_name := "Help") -> void:
+838:func _catalog_sheet(panel: Control, title: String, close: Callable, help := Callable()) -> Label:
+846:func _sheet_header(panel: Control, title: String, close: Callable, help := Callable()) -> Label:
+863:func _close_button(panel: Control, close: Callable) -> void:
+970:var year := 0   # 0년 1월부터 시작 (대표님 2026-12-17)
+971:var month := 1
+		strip.mesh = lawn_node.mesh
+		strip.position = lawn_node.position + Vector3(160.0*k,0,0)
+		strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		strip.material_overlay = weather_fx.grass
+		$Yard.add_child(strip)
+
+func warm_up() -> void:
+	var holder := Node3D.new()
+	add_child(holder)
+	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+	var works = sim.merchant.works
+	if works.get("truck"): sources.append(works.truck)
+	for mole in works.get("crew") if works.get("crew") else []: sources.append(mole)
+	var i := 0
+	for source in sources:
+		if source == null: continue
+		var copy: Node3D = source.duplicate()
+		for child in copy.find_children("*","Node3D",true,false): child.visible = true
+		copy.visible = true
+		copy.scale = Vector3.ONE*0.02
+		holder.add_child(copy)
+		copy.set_meta("slot",i)
+		i += 1
+	for frame in 4:
+		var forward := -camera.global_transform.basis.z
+		for copy in holder.get_children():
+			var slot: int = copy.get_meta("slot")
+			copy.global_position = camera.global_position + forward*(camera.near+2.0) + camera.global_transform.basis.x*(slot-i*0.5)*0.05
+		await get_tree().process_frame
+extends SceneTree
+
+var shop
+var sim
+var d
+var m
+var prefix := "res://.godot/merchant_%s_" % Time.get_ticks_usec()
+var render := DisplayServer.get_name()!="headless"
+
+func _initialize():
+	run.call_deferred()
+
+func enter():
+	shop = load("res://shop3d/shop.tscn").instantiate()
+	sim = shop.sim
+	sim.layout_path = prefix+"layout.cfg"
+	sim.decor_path = prefix+"decor.cfg"
+	if not FileAccess.file_exists(sim.decor_path): sim.month = 3  # 0??1???쒖옉 ???μ궗袁??ㅻ뒗 3?붾줈
+	root.add_child(shop)
+	shop.delivery.prep_time = 0.0  # ?쒗뿕? 諛곗넚 以鍮??쒓컙 ?놁씠
+	sim.set_process(false)
+	d = sim.decor
+	for id in sim.STORE_FIXTURES: d.owned[id] = true  # ?곌뎄 ?앸궃 寃껋쑝濡?	m = sim.merchant
+	sim.weather = "sun"
+
+func capture(path: String):
+	if not render: return
+	for i in 6: await RenderingServer.frame_post_draw
+	var image := root.get_texture().get_image()
+	image.save_png("res://"+path+".png")
+	return image
+
+func run():
+	seed(314)
+	enter()
+	sim.money = 10000
+	# 諛곗냽? ?ㅼ젙 李쎌쑝濡????
+	for kind in ["shelf","shelf","fridge","freezer"]:
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content shop3d/shop.gd -Encoding utf8)[75..110]; (Get-Content shop3d/decor.gd -Encoding utf8)[717..743]; rg -n 'merchant|paused|quit|_exit_tree' shop3d/simulation.gd shop3d/shop.gd -g '*.gd'; rg 'func _catalog_caption|func _caption' main.gd; rg 'func tick|pose\\(' shop3d/merchant.gd; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*\\*.exe | ForEach-Object FullName" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 290ms:
+		sim.weather = "snow"
+	$HUD.layer = 0
+	$HUD/Hint.hide()
+	$HUD/Controls.offset_top = -151
+	$HUD/Controls.offset_bottom = -107
+	for button in $HUD/Controls.get_children():
+		button.theme = sim.mode_btn.theme
+		sim._gold_btn(button)
+	for f in sim.furniture:
+		build_fixture(f)
+	clerk = model("cat")
+	preload("res://shop3d/walk.gd").new().bind(clerk,"cat")
+	clerk.get_node("Walk").landed.connect(weather_fx.footfall)
+	add_child(layout)
+	layout.setup(self)
+	add_child(delivery)
+	delivery.setup(self)
+	add_child(weather_fx)
+	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
+	add_child(sim.merchant)
+	sim.merchant.setup(self)
+	front.setup(self)
+	post.setup(self)
+	warm_up.call_deferred()
+	_far_ground()
+	tutorial.setup.call_deferred(sim)
+	courier.get_node("Walk").landed.connect(weather_fx.footfall)
+	get_viewport().size_changed.connect(frame_shop)
+	frame_shop()
+
+# 착공 때 마당을 먼저 비우고 완공 뒤에도 그 위치를 유지한다.
+func move_right_yard(width: float) -> void:
+	var shift := width - yard_shift
+	if is_zero_approx(shift): return
+	yard_shift = width
+	for prop in $Yard.get_children():
+			b.get_node("State").text="이동 · 보관" if built.has(id) else "벽에 배치"
+		else:
+			b.disabled=built.has(id)
+			b.get_node("State").text="설치됨" if b.disabled else "바로 설치"
+
+func save() -> bool:
+	var cfg := ConfigFile.new()
+	sim.merchant.write(cfg)
+	sim.staff.write(cfg)
+	cfg.set_value("guests", "satisfied", sim.purchases)
+	cfg.set_value("guests","members",sim.members)
+	cfg.set_value("guests","favorites",sim.favorites)
+	cfg.set_value("guests","research_unread",sim.research_unread)
+	cfg.set_value("built","counter_deluxe",built.has("counter_deluxe"))
+	cfg.set_value("guests", "unread", sim.regular_unread)
+	cfg.set_value("stock", "slots", sim.furniture.map(func(f): return f.get("slots", [])))
+	cfg.set_value("wallet","gems",gems)
+	cfg.set_value("calendar","year",sim.year)
+	cfg.set_value("calendar","contest",sim.contest.data)
+	cfg.set_value("calendar","weather",sim.weather)
+	cfg.set_value("calendar","month",sim.month)
+	cfg.set_value("calendar","elapsed",sim.day_t)
+	cfg.set_value("calendar","platform",platform_gems)
+	cfg.set_value("wallet", "money", sim.money)
+	cfg.set_value("sales", "units", sim.units_sold)
+	for id in owned: cfg.set_value("owned",id,true)
+	cfg.set_value("research","tickets",research_tickets)
+shop3d/shop.gd:95:	add_child(sim.merchant)
+shop3d/shop.gd:96:	sim.merchant.setup(self)
+shop3d/shop.gd:158:	if f.kind in sim.STORE_FIXTURES or f.kind in sim.merchant.FURNITURE:
+shop3d/shop.gd:314:	return sim.merchant.EXTRA_ROWS * CELL if yard_shift > 0 else 0.0
+shop3d/shop.gd:348:	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+shop3d/shop.gd:349:	var works = sim.merchant.works
+shop3d/shop.gd:416:	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+shop3d/shop.gd:485:	if sim.merchant.hit(point): return
+shop3d/simulation.gd:6:var merchant := preload("res://shop3d/merchant.gd").new()
+shop3d/simulation.gd:126:	return kind in EQUIPMENT or kind in STORE_FIXTURES or kind in merchant.FURNITURE
+shop3d/simulation.gd:130:	return merchant.FURNITURE[kind][1] if kind in merchant.FURNITURE else FIXTURE_COST[kind]
+shop3d/simulation.gd:134:	return merchant.FURNITURE[kind][0] if kind in merchant.FURNITURE else NAMES[kind]
+shop3d/simulation.gd:143:	if kind in merchant.FURNITURE:
+shop3d/simulation.gd:144:		count = merchant.FURNITURE[kind][3]
+shop3d/simulation.gd:145:		kind = merchant.FURNITURE[kind][2]
+shop3d/simulation.gd:247:		if get_tree().paused: break
+shop3d/simulation.gd:265:		merchant.new_month()
+shop3d/simulation.gd:271:	merchant.tick(dt)
+shop3d/simulation.gd:734:	var cap := 200.0 if merchant.expanded else 100.0
+shop3d/simulation.gd:748:		decor.give_gems(cu.pos,randi_range(1,2) if merchant.expanded else 1)
+func _catalog_caption(parent: Control, title: String, area: Rect2, px: int) -> Label:
+func _caption(parent: Control, title: String, area: Rect2, px := 14) -> Label:
+	works.pose(remaining, sim.DAY_LEN * 2, 0.0)
+	pose(0)
+func pose(dt: float) -> void:
+	works.pose(remaining, sim.DAY_LEN * 2, 0.0)
+func tick(dt: float) -> void:
+	pose(dt)
+	works.pose(remaining, sim.DAY_LEN * 2, dt)
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
+
+codex
+장사꾼과 투자자가 같은 자리에 주차합니다. 2월에 온 투자자가 한 달을 다 기다리면 3월 초에 두 차가 겹칠 수 있어, 이때만 세단이 빠진 뒤 장사꾼이 진입하도록 하겠습니다. 매출은 이번 달과 직전 11개월을 합산합니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'tutorial|preview|skip' shop3d/tutorial.gd tools/preview_merchant.gd; rg -A10 'func _catalog_caption|func _tick_calendar' main.gd; rg 'func .*|visible' shop3d/merchant.gd | Select-String 'pose|visible|tick'; rg 'merchant.panel' shop3d" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 384ms:
+tools/preview_merchant.gd:8:	shop.sim.layout_path = "user://shop_layout_preview_%s.cfg" % tag
+tools/preview_merchant.gd:9:	shop.sim.decor_path = "user://preview_m_%s_decor.cfg" % tag
+shop3d/tutorial.gd:6:const SAVE := "user://tutorial.cfg"
+shop3d/tutorial.gd:83:		var preview := TextureRect.new()
+shop3d/tutorial.gd:84:		preview.texture = sim.decor.preview_texture("shelf")
+shop3d/tutorial.gd:85:		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+shop3d/tutorial.gd:86:		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+shop3d/tutorial.gd:87:		preview.position = Vector2(98,12)
+shop3d/tutorial.gd:88:		preview.size = Vector2(128,54)
+shop3d/tutorial.gd:89:		card.add_child(preview)
+func _catalog_caption(parent: Control, title: String, area: Rect2, px: int) -> Label:
+	var label := _hud_label(title,px)
+	label.add_theme_color_override("font_color",Storefront.TEXT)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	label.position = area.position
+	label.size = area.size
+	return label
+
+func _dialog(parent: Control, dimensions: Vector2) -> Panel:
+	var panel := Panel.new()
+--
+func _tick_calendar(dt: float) -> void:
+	day_t += dt
+	while day_t >= DAY_LEN:
+		day_t -= DAY_LEN
+		month += 1
+		if month > 12: month = 1; year += 1
+		_pick_weather()
+		_refresh_hud()
+	_refresh_clock()
+
+func _toggle_drop() -> void:
+
+	mark.visible = false
+func pose(dt: float) -> void:
+	if not arriving and panel.visible: panel.hide()
+	car.visible = arriving or leaving
+	if not car.visible:
+	eagle.visible = stage>3.39
+	if not eagle.visible: return
+func _pose_mark(dt: float) -> void:
+	mark.visible = trading and eagle.visible and not panel.visible and not sim.edit_mode
+	if not mark.visible: return
+	if not panel.visible: return
+		b.get_node("Price").visible = not sold
+	if not trading or not panel.visible or not prices.has(id) or decor.unlocked(id) or decor.research_tickets.has(id): ret
+urn
+func tick(dt: float) -> void:
+	if decor.modal.visible and not decor.researching and decor.note: decor.open_build_tab(0)
+shop3d\shop.gd:	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+shop3d\tutorial.gd:	if sim.merchant.panel and sim.merchant.panel.visible: return "merchant"
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -A12 'func _dialog' main.gd; Get-Content shop3d/tutorial.gd -First 28 -Encoding utf8; Get-Content tools/preview_merchant.gd; rg 'func .*|merchant' shop3d/merchant.gd | Select-Object -Last 15" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 282ms:
+func _dialog(parent: Control, dimensions: Vector2) -> Panel:
+	var panel := Panel.new()
+	panel.size = dimensions
+	# 부모가 화면 전체 폭(가로 화면)이면 그 가운데, 아니면 360 폭 창의 가운데
+	var width := parent.size.x if parent.size.x >= 360.0 else 360.0
+	panel.position = ((Vector2(width,SH)-dimensions)/2).round()
+	panel.add_theme_stylebox_override("panel",Storefront.surface("fff7ea","ebddc6",22))
+	parent.add_child(panel)
+	return panel
+
+func _catalog_scroll(parent: Control, top := 57) -> ScrollContainer:
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(13,top)
+extends Control
+# 튜토리얼 (대표님 2026-12-15)
+# 1) 처음 시작: 건설에서 진열대 놓기 → 발주에서 사탕 주문까지 말풍선과 화살표로 안내
+# 2) 화면을 처음 열면 그 대표 그림 + 짧은 설명 창을 한 번 보여 준다 (art/tips/<id>.png)
+
+const SAVE := "user://tutorial.cfg"
+const TIPS := {
+	"build": ["건설", "진열대·냉장고 같은 설비와\n야외 시설, 장식을 사서 가게를 꾸며요."],
+	"edit": ["배치", "가구를 끌어서 옮기고\n✓를 누르면 그 자리에 놓여요."],
+	"order": ["발주", "상품을 누르면 레벨과 매입가가 보여요.\n수량을 고르면 배송이 시작돼요."],
+	"research": ["연구", "다이아로 새 물품과 가구를 열어요.\n열린 물품은 발주에서 주문할 수 있어요."],
+	"staff": ["직원 고용", "공고를 내면 세 명이 면접을 보러 와요.\n고용한 직원에게는 매달 월급을 줘요."],
+	"regulars": ["단골", "가게에 온 손님들을 모아 봐요.\n자주 오는 손님은 단골이 돼요."],
+	"merchant": ["떠돌이 장사꾼", "가끔 들르는 장사꾼에게서\n특별한 물품과 가구를 살 수 있어요."],
+	"contest": ["동네 대회", "8월에 신청서가 와요. 한 종목을 골라\n그해 기록으로 이웃 가게와 겨뤄요."],
+}
+
+var sim
+var seen := {}
+var guide_done := false
+var enabled := true
+var dim: ColorRect
+var card: Panel
+var bubble: Panel
+var bubble_text: Label
+var arrow: Label
+var showing := ""
+var wait_left := -1.0
+extends SceneTree
+# ??쒕떂 蹂닿린?? ??뿉 ?μ궗袁쇱씠 ?ㅻ뒗 ?λ㈃ (?낆닔由?癒몃━ ???먮굦???뺤씤)
+func _initialize():
+	run.call_deferred()
+func run():
+	var tag := str(Time.get_unix_time_from_system())
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	shop.sim.layout_path = "user://shop_layout_preview_%s.cfg" % tag
+	shop.sim.decor_path = "user://preview_m_%s_decor.cfg" % tag
+	root.add_child(shop)
+	await create_timer(0.3).timeout
+	var sim = shop.sim
+	sim.money = 1000000
+	sim.decor.gems = 999
+	sim.month = 3
+	sim.day_t = 0.0   # 3??泥ル궇 ?꾩묠: ?μ궗袁?李④? 留??ㅼ뼱??	sim.merchant.new_month()
+	sim._refresh_ui()
+	sim.decor._refresh_gem_label()
+	sim._refresh_hud()
+func cycle_speed() -> void:
+func _exit_tree() -> void:
+func new_month() -> void:
+func pose(dt: float) -> void:
+func _pose_mark(dt: float) -> void:
+func hit(point: Vector2) -> bool:
+func eligible() -> bool:
+func open() -> void:
+func refresh() -> void:
+func buy(id: String) -> void:
+func start() -> void:
+func tick(dt: float) -> void:
+func resize(amount: float) -> void:
+func scaffold() -> void:
+func _side_frame(x: float, rear: float, rows: int) -> void:
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\decor.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\merchant.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\shop.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\simulation.gd
+diff --git a/gumeong-iso/shop3d/decor.gd b/gumeong-iso/shop3d/decor.gd
+index edc117c544cc79a54f723207ea11198b45a63800..5346fc0ea62b21a86f8030f9a8d6d80bc602829d
+--- a/gumeong-iso/shop3d/decor.gd
++++ b/gumeong-iso/shop3d/decor.gd
+@@ -62,6 +62,7 @@
+ 	var cfg := ConfigFile.new()
+ 	if cfg.load(save_path) == OK:
+ 		sim.merchant.restore(cfg)
++		sim.investor.restore(cfg)
+ 		sim.contest.data = cfg.get_value("calendar","contest",{})
+ 		sim.weather = cfg.get_value("calendar","weather",sim.weather)
+ 		sim.staff.restore(cfg)
+@@ -723,6 +724,7 @@
+ func save() -> bool:
+ 	var cfg := ConfigFile.new()
+ 	sim.merchant.write(cfg)
++	sim.investor.write(cfg)
+ 	sim.staff.write(cfg)
+ 	cfg.set_value("guests", "satisfied", sim.purchases)
+ 	cfg.set_value("guests","members",sim.members)
+diff --git a/gumeong-iso/shop3d/merchant.gd b/gumeong-iso/shop3d/merchant.gd
+index 7eb9f05b666754afc961032480f7186455f734d4..c2ed7f5b2dd7103516dd45be75bef6224d1f95f5
+--- a/gumeong-iso/shop3d/merchant.gd
++++ b/gumeong-iso/shop3d/merchant.gd
+@@ -139,9 +139,11 @@
+ 	_pose_mark(dt)
+ 	# 3월 초에 와서 한 달의 반이 지나면 떠남 (대표님)
+ 	var half: float = sim.DAY_LEN*0.5
+-	var arriving: bool = sim.month==3 and sim.day_t<half
++	# 2월 투자자의 세단이 같은 주차 자리를 비운 뒤 진입한다.
++	var delay: float = sim.investor.march_delay() if sim.month == 3 else 0.0
++	var arriving: bool = sim.month==3 and sim.day_t>=delay and sim.day_t<half
+ 	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4
+-	var t: float = sim.day_t if arriving else sim.day_t-half
++	var t: float = sim.day_t-delay if arriving else sim.day_t-half
+ 	if arriving and (t < dt or (dt == 0 and t == 0)): ShopAudio.play("sport_in")
+ 	if leaving and t >= 2.4 and t-dt < 2.4: ShopAudio.play("sport_out")
+ 	if not arriving and panel.visible: panel.hide()
+diff --git a/gumeong-iso/shop3d/shop.gd b/gumeong-iso/shop3d/shop.gd
+index 4faf0cc6b56be6c998891b911f79f60b04cd6567..cadf64a4a81290e602fe5f795b868a9175271345
+--- a/gumeong-iso/shop3d/shop.gd
++++ b/gumeong-iso/shop3d/shop.gd
+@@ -92,6 +92,8 @@
+ 	delivery.setup(self)
+ 	add_child(weather_fx)
+ 	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
++	add_child(sim.investor)
++	sim.investor.setup(self)
+ 	add_child(sim.merchant)
+ 	sim.merchant.setup(self)
+ 	front.setup(self)
+@@ -347,6 +349,7 @@
+ 	add_child(holder)
+ 	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+ 	var works = sim.merchant.works
++	sources.append_array([sim.investor.car, sim.investor.aide, sim.investor.boss])
+ 	if works.get("truck"): sources.append(works.truck)
+ 	for mole in works.get("crew") if works.get("crew") else []: sources.append(mole)
+ 	var i := 0
+@@ -413,7 +416,7 @@
+ 	return Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+ 
+ func _unhandled_input(event: InputEvent) -> void:
+-	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
++	if sim.investor.panel.visible or sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+ 	if sim.edit_mode:
+ 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+ 			layout.zoom_edit(-2.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 2.0)
+@@ -482,7 +485,7 @@
+ 
+ func focus_tap(point: Vector2) -> void:
+ 	if sim.staff.hit(point): return
+-	if sim.merchant.hit(point): return
++	if sim.investor.hit(point) or sim.merchant.hit(point): return
+ 	if post.hit(point): return
+ 	if previous_view.z>0:
+ 		orbit_yaw = previous_view.x
+diff --git a/gumeong-iso/shop3d/simulation.gd b/gumeong-iso/shop3d/simulation.gd
+index 584e1648a9e10a9ceed7d59594826ed84a54a775..663501ea04228dc81598804e794a42359d9b4a33
+--- a/gumeong-iso/shop3d/simulation.gd
++++ b/gumeong-iso/shop3d/simulation.gd
+@@ -4,6 +4,7 @@
+ var STAFF_CANDIDATES := GUESTS.filter(preload("res://shop3d/guest_variants.gd").can_hire)
+ var staff := preload("res://shop3d/staff.gd").new()
+ var merchant := preload("res://shop3d/merchant.gd").new()
++var investor := preload("res://shop3d/investor.gd").new()
+ var contest := preload("res://shop3d/contest.gd").new()
+ const Decor = preload("res://shop3d/decor.gd")
+ var decor: Decor
+@@ -262,12 +263,14 @@
+ 		records.close_month()
+ 		money -= staff.payroll()
+ 		_refresh_money_label()
++		investor.new_month()
+ 		merchant.new_month()
+ 		decor.platform_gems = 0
+ 		if month == 3: # 매년 3월 다이아 1개
+ 			decor.give_gems(Vector2(counter_cell),1)
+ 		contest.start_day(self)
+ 		_save_stock()
++	investor.tick(dt)
+ 	merchant.tick(dt)
+ 	decor.tick_research(dt)
+ 	_tick_lab_box()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/investor.gd -Encoding utf8 -Raw' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 215ms:
+extends Node3D
+
+const Walk := preload("res://shop3d/walk.gd")
+const PARK := Vector3(7.8, 0, 19.22)
+const STAND := Vector3(8.75, 0, 13.75)
+const BESIDE := STAND + Vector3(-2.5, 0, 0.25)
+const DRIVER_OUT := Vector3(0.36, 0, 3.04)
+const HANDLE := Vector3(-0.12, 0, -2.34)
+const ASIDE := Vector3(-1.13, 0, -3.66)
+const REAR_OUT := Vector3(0.45, 0, -3.5)
+const BOSS_ARRIVAL := 12.94
+
+var car: Node3D
+var aide: Node3D
+var boss: Node3D
+var driver_door: Node3D
+var rear_door: Node3D
+var wheels: Array[Node3D] = []
+var route := Curve3D.new()
+var sim
+var mark := Label3D.new()
+var mark_height := 0.0
+var mark_bob := 0.0
+var elapsed := 0.0
+
+func setup(shop) -> void:
+	sim = shop.sim
+	car = shop.model("luxury_sedan", self)
+	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+	driver_door = car.get_node("Door")
+	rear_door = car.get_node("RearDoor")
+	for part in car.get_children():
+		if part.name.begins_with("Wheel"):
+			wheels.append(part)
+	aide = shop.model("secretary_owl", self)
+	boss = shop.model("investor_owl", self)
+	Walk.new().bind(aide, "eagle")
+	Walk.new().bind(boss, "eagle")
+	mark.text = "!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font_size = 150
+	mark.outline_size = 34
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.pixel_size = 0.013
+	mark.visible = false
+	add_child(mark)
+	mark_height = shop.weather_fx.lighting._aabb_of(boss).end.y
+	# 차 앞 범퍼(-X)를 돌아 인도(-Z) 쪽으로. 거리를 기준으로 걸음을 맞춘다.
+	route.add_point(DRIVER_OUT, Vector3.ZERO, Vector3.LEFT * 2.0)
+	route.add_point(Vector3(-3.85, 0, 3.04), Vector3.RIGHT, Vector3.LEFT * 1.45)
+	route.add_point(Vector3(-5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+	route.add_point(Vector3(-3.85, 0, -2.85), Vector3.LEFT * 1.45, Vector3.RIGHT)
+	route.add_point(HANDLE, Vector3.LEFT * 1.5)
+	pose(0.0)
+
+func _process(dt: float) -> void:
+	pose(dt)
+
+func pose(dt: float) -> void:
+	elapsed += dt
+	var t := elapsed
+	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+	car.position = PARK + Vector3.RIGHT * travel
+	for wheel in wheels:
+		wheel.rotation.z = -travel / wheel.position.y
+	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+	# 투자자가 내리면 비서가 뒷문을 닫는다 (대표님 2026-12-17)
+	rear_door.rotation.y = -1.22 * (smoothstep(9.8, 10.54, t) - smoothstep(11.75, 12.3, t))
+	_pose_aide(t, dt)
+	_pose_boss(t, dt)
+	_pose_mark(dt)
+
+func _exit_seat(owl: Node3D, seat: Vector3, outside: Vector3, progress: float) -> void:
+	owl.position = PARK + seat.lerp(outside, progress)
+	owl.position.y += 0.32 * sin(PI * progress)
+	owl.scale = Vector3.ONE * lerpf(0.45, 1.0, progress)
+
+func _pose_aide(t: float, dt: float) -> void:
+	aide.visible = t >= 3.79
+	if not aide.visible: return
+	var before := aide.position
+	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+	if t < 5.14:
+		aide.rotation.y = -PI * 0.5 * smoothstep(4.6, 5.14, t)
+	elif t < 9.45:
+		var length := route.get_baked_length()
+		var d := length * inverse_lerp(5.14, 9.45, t)
+		aide.position = PARK + route.sample_baked(d)
+		var dir := route.sample_baked(minf(length, d + 0.3)) - route.sample_baked(maxf(0, d - 0.3))
+		aide.rotation.y = lerp_angle(atan2(dir.x, dir.z), 0, smoothstep(9.1, 9.45, t))
+	else:
+		# 문이 뒤쪽 경첩을 중심으로 열리는 동안 한 발 물러서 통로를 비운다.
+		var pull := smoothstep(9.8, 10.54, t)
+		var follow := smoothstep(12.25, 13.12, t)
+		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+		aide.rotation.y = 1.45 * pull + 1.46 * smoothstep(12.0, 12.45, t)
+		aide.rotation.y = lerp_angle(aide.rotation.y, 0.24, smoothstep(12.85, 13.45, t))
+	var walk: Walk = aide.get_node("Walk")
+	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t) + smoothstep(11.5, 11.75, t) - smoothstep(12.1, 12.4, t)
+	if reach > 0:
+		for arm in walk.arms:
+			if arm.position.x > 0:
+				arm.rotation.x = -2.05 * reach
+
+func _pose_boss(t: float, dt: float) -> void:
+	boss.visible = t >= 10.64
+	if not boss.visible: return
+	var before := boss.position
+	_exit_seat(boss, Vector3(1.02, 0.65, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
+	boss.position = boss.position.lerp(STAND, smoothstep(11.72, BOSS_ARRIVAL, t))
+	boss.rotation.y = PI - 0.25 * smoothstep(11.5, 11.85, t)
+	boss.rotation.y = lerp_angle(boss.rotation.y, -0.22, smoothstep(12.66, 13.36, t))
+	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
+
+func _pose_mark(dt: float) -> void:
+	mark.visible = elapsed >= BOSS_ARRIVAL and boss.visible and not sim.edit_mode
+	if not mark.visible: return
+	mark_bob += dt
+	mark.position = boss.position + Vector3.UP*(mark_height*boss.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+	mark.scale = Vector3.ONE*(1.0 + 0.08*sin(mark_bob*8.0))
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\investor.gd
+diff --git a/gumeong-iso/shop3d/decor.gd b/gumeong-iso/shop3d/decor.gd
+index edc117c544cc79a54f723207ea11198b45a63800..5346fc0ea62b21a86f8030f9a8d6d80bc602829d
+--- a/gumeong-iso/shop3d/decor.gd
++++ b/gumeong-iso/shop3d/decor.gd
+@@ -62,6 +62,7 @@
+ 	var cfg := ConfigFile.new()
+ 	if cfg.load(save_path) == OK:
+ 		sim.merchant.restore(cfg)
++		sim.investor.restore(cfg)
+ 		sim.contest.data = cfg.get_value("calendar","contest",{})
+ 		sim.weather = cfg.get_value("calendar","weather",sim.weather)
+ 		sim.staff.restore(cfg)
+@@ -723,6 +724,7 @@
+ func save() -> bool:
+ 	var cfg := ConfigFile.new()
+ 	sim.merchant.write(cfg)
++	sim.investor.write(cfg)
+ 	sim.staff.write(cfg)
+ 	cfg.set_value("guests", "satisfied", sim.purchases)
+ 	cfg.set_value("guests","members",sim.members)
+diff --git a/gumeong-iso/shop3d/investor.gd b/gumeong-iso/shop3d/investor.gd
+index 28e22d47440162d14a1f3e447695ea020e033fcd..cdc15e57d26d00332d323ada870ae7775e367a87
+--- a/gumeong-iso/shop3d/investor.gd
++++ b/gumeong-iso/shop3d/investor.gd
+@@ -21,10 +21,98 @@
+ var mark := Label3D.new()
+ var mark_height := 0.0
+ var mark_bob := 0.0
+-var elapsed := 0.0
++const READY_AT := 13.45
++var checked := -1
++var visit := -1
++var depart_at := 0.0
++var leaving := false
++var waiting := false
++var panel := ColorRect.new()
++var camera: Camera3D
++
++func restore(cfg: ConfigFile) -> void:
++	checked = cfg.get_value("investor","checked",-1)
++	visit = cfg.get_value("investor","visit",-1)
++	depart_at = cfg.get_value("investor","depart_at",0.0)
++
++func write(cfg: ConfigFile) -> void:
++	for key in ["checked","visit","depart_at"]:
++		cfg.set_value("investor",key,get(key))
++
++func month_id() -> int:
++	return sim.year * 12 + sim.month
++
++func new_month() -> void:
++	if checked >= month_id(): return
++	checked = month_id()
++	if sim.year < 1 or sim.month == 3 or checked - visit <= 3: return
++	if randf() < 0.2:
++		visit = checked
++		depart_at = READY_AT + sim.DAY_LEN
++
++func march_delay() -> float:
++	if visit != month_id()-1: return 0.0
++	return maxf(0, depart_at + READY_AT - sim.DAY_LEN)
++
++func age() -> float:
++	return (month_id()-visit)*sim.DAY_LEN + sim.day_t
++
++func hit(point: Vector2) -> bool:
++	if not waiting or sim.edit_mode: return false
++	var center := camera.unproject_position(STAND + Vector3.UP * mark_height * 0.5)
++	var radius := maxf(19,sim.SH*1.65/camera.size)
++	if point.distance_to(center)>radius and point.distance_to(camera.unproject_position(mark.position))>radius: return false
++	if sim.drop_open: sim._toggle_drop()
++	open()
++	return true
++
++func recent_sales() -> int:
++	var total := int(sim.records.cur.get("sales",0))
++	for entry in sim.records.months.slice(-11):
++		total += int(entry.sales)
++	return total
++
++func open() -> void:
++	if not waiting or panel.visible: return
++	for child in panel.get_children():
++		panel.remove_child(child)
++		child.queue_free()
++	var card: Panel = sim._dialog(panel,Vector2(336,236))
++	sim._sheet_header(card,"부엉이 투자자",panel.hide)
++	sim._catalog_caption(card,"가게가 참 예뻐서 발길이 멈췄어요.\n이런 가게라면 저도 투자하고 싶어요.\n사장님, 제 투자를 받아 주시겠어요?",Rect2(10,55,316,76),15)
++	var sales := recent_sales()
++	for i in 2:
++		var title := "받기" if i == 0 else "▶ 광고  두 배 받기"
++		var amount := floori(sales * (i+1) / 5.0)
++		var button: Button = sim.decor.action_button(card,Rect2(14+i*157,145,151,74),"")
++		sim._catalog_caption(button,title,Rect2(0,6,151,22),14)
++		sim._price_row(button,Rect2(0,29,151,23),amount,"coin","",15)
++		sim._catalog_caption(button,"최근 12개월 매출 %d%%" % (20*(i+1)),Rect2(0,51,151,18),11)
++		button.accessibility_name = title + " 동전 " + sim._comma(amount)
++		button.pressed.connect(accept.bind(amount))
++	panel.show()
++	mark.hide()
++	card.pivot_offset = card.size/2
++	card.scale = Vector2.ONE*0.62
++	card.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(card,"scale",Vector2.ONE,0.22)
++
++func accept(amount: int) -> void:
++	if not waiting or not panel.visible or age() >= depart_at: return
++	panel.hide()
++	depart_at = age()
++	sim.money += amount
++	sim._refresh_money_label()
++	tick(0)
++	sim._save_stock()
+ 
+ func setup(shop) -> void:
+ 	sim = shop.sim
++	camera = shop.camera
++	panel.theme = sim.decor.modal.theme
++	panel.color = sim.Storefront.DIM
++	panel.hide()
++	sim.decor.modal.get_parent().add_child(panel)
++	sim.center_overlay(panel)
+ 	car = shop.model("luxury_sedan", self)
+ 	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+ 	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+@@ -55,18 +143,28 @@
+ 	route.add_point(Vector3(-5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+ 	route.add_point(Vector3(-3.85, 0, -2.85), Vector3.LEFT * 1.45, Vector3.RIGHT)
+ 	route.add_point(HANDLE, Vector3.LEFT * 1.5)
+-	pose(0.0)
++	# 기존 저장 파일을 월중에 열면 다음 달부터 추첨한다.
++	if checked < month_id() and sim.day_t == 0:
++		new_month()
++		sim.decor.save()
++	tick(0)
+ 
+-func _process(dt: float) -> void:
+-	pose(dt)
+-
+-func pose(dt: float) -> void:
+-	elapsed += dt
+-	var t := elapsed
++func tick(dt: float) -> void:
++	var elapsed := age()
++	leaving = elapsed >= depart_at
++	waiting = elapsed >= READY_AT and not leaving
++	if not waiting: panel.hide()
++	car.visible = visit >= 0 and elapsed < depart_at + READY_AT
++	if not car.visible:
++		aide.hide()
++		boss.hide()
++		mark.hide()
++		return
++	var t := READY_AT - (elapsed-depart_at) if leaving else minf(elapsed,READY_AT)
+ 	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+-	car.position = PARK + Vector3.RIGHT * travel
++	car.position = PARK + Vector3.RIGHT * (-travel if leaving else travel)
+ 	for wheel in wheels:
+-		wheel.rotation.z = -travel / wheel.position.y
++		wheel.rotation.z = (travel if leaving else -travel) / wheel.position.y
+ 	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+ 	# 투자자가 내리면 비서가 뒷문을 닫는다 (대표님 2026-12-17)
+ 	rear_door.rotation.y = -1.22 * (smoothstep(9.8, 10.54, t) - smoothstep(11.75, 12.3, t))
+@@ -85,12 +183,14 @@
+ 	var before := aide.position
+ 	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+ 	if t < 5.14:
+-		aide.rotation.y = -PI * 0.5 * smoothstep(4.6, 5.14, t)
++		aide.rotation.y = (PI if leaving else -PI) * 0.5 * smoothstep(4.6, 5.14, t)
+ 	elif t < 9.45:
+ 		var length := route.get_baked_length()
+ 		var d := length * inverse_lerp(5.14, 9.45, t)
+ 		aide.position = PARK + route.sample_baked(d)
+ 		var dir := route.sample_baked(minf(length, d + 0.3)) - route.sample_baked(maxf(0, d - 0.3))
++		if leaving:
++			dir = -dir
+ 		aide.rotation.y = lerp_angle(atan2(dir.x, dir.z), 0, smoothstep(9.1, 9.45, t))
+ 	else:
+ 		# 문이 뒤쪽 경첩을 중심으로 열리는 동안 한 발 물러서 통로를 비운다.
+@@ -99,6 +199,8 @@
+ 		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+ 		aide.rotation.y = 1.45 * pull + 1.46 * smoothstep(12.0, 12.45, t)
+ 		aide.rotation.y = lerp_angle(aide.rotation.y, 0.24, smoothstep(12.85, 13.45, t))
++	if leaving and t > 12.25:
++		aide.rotation.y = lerp_angle(1.45,0.24,smoothstep(12.9,13.45,t))
+ 	var walk: Walk = aide.get_node("Walk")
+ 	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+ 	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t) + smoothstep(11.5, 11.75, t) - smoothstep(12.1, 12.4, t)
+@@ -115,10 +217,12 @@
+ 	boss.position = boss.position.lerp(STAND, smoothstep(11.72, BOSS_ARRIVAL, t))
+ 	boss.rotation.y = PI - 0.25 * smoothstep(11.5, 11.85, t)
+ 	boss.rotation.y = lerp_angle(boss.rotation.y, -0.22, smoothstep(12.66, 13.36, t))
++	if leaving:
++		boss.rotation.y = lerp_angle(0.24,-0.22,smoothstep(12.8,13.45,t))
+ 	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
+ 
+ func _pose_mark(dt: float) -> void:
+-	mark.visible = elapsed >= BOSS_ARRIVAL and boss.visible and not sim.edit_mode
++	mark.visible = waiting and not panel.visible and not sim.edit_mode
+ 	if not mark.visible: return
+ 	mark_bob += dt
+ 	mark.position = boss.position + Vector3.UP*(mark_height*boss.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+diff --git a/gumeong-iso/shop3d/merchant.gd b/gumeong-iso/shop3d/merchant.gd
+index 7eb9f05b666754afc961032480f7186455f734d4..c2ed7f5b2dd7103516dd45be75bef6224d1f95f5
+--- a/gumeong-iso/shop3d/merchant.gd
++++ b/gumeong-iso/shop3d/merchant.gd
+@@ -139,9 +139,11 @@
+ 	_pose_mark(dt)
+ 	# 3월 초에 와서 한 달의 반이 지나면 떠남 (대표님)
+ 	var half: float = sim.DAY_LEN*0.5
+-	var arriving: bool = sim.month==3 and sim.day_t<half
++	# 2월 투자자의 세단이 같은 주차 자리를 비운 뒤 진입한다.
++	var delay: float = sim.investor.march_delay() if sim.month == 3 else 0.0
++	var arriving: bool = sim.month==3 and sim.day_t>=delay and sim.day_t<half
+ 	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4
+-	var t: float = sim.day_t if arriving else sim.day_t-half
++	var t: float = sim.day_t-delay if arriving else sim.day_t-half
+ 	if arriving and (t < dt or (dt == 0 and t == 0)): ShopAudio.play("sport_in")
+ 	if leaving and t >= 2.4 and t-dt < 2.4: ShopAudio.play("sport_out")
+ 	if not arriving and panel.visible: panel.hide()
+diff --git a/gumeong-iso/shop3d/shop.gd b/gumeong-iso/shop3d/shop.gd
+index 4faf0cc6b56be6c998891b911f79f60b04cd6567..cadf64a4a81290e602fe5f795b868a9175271345
+--- a/gumeong-iso/shop3d/shop.gd
++++ b/gumeong-iso/shop3d/shop.gd
+@@ -92,6 +92,8 @@
+ 	delivery.setup(self)
+ 	add_child(weather_fx)
+ 	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
++	add_child(sim.investor)
++	sim.investor.setup(self)
+ 	add_child(sim.merchant)
+ 	sim.merchant.setup(self)
+ 	front.setup(self)
+@@ -347,6 +349,7 @@
+ 	add_child(holder)
+ 	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+ 	var works = sim.merchant.works
++	sources.append_array([sim.investor.car, sim.investor.aide, sim.investor.boss])
+ 	if works.get("truck"): sources.append(works.truck)
+ 	for mole in works.get("crew") if works.get("crew") else []: sources.append(mole)
+ 	var i := 0
+@@ -413,7 +416,7 @@
+ 	return Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+ 
+ func _unhandled_input(event: InputEvent) -> void:
+-	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
++	if sim.investor.panel.visible or sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+ 	if sim.edit_mode:
+ 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+ 			layout.zoom_edit(-2.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 2.0)
+@@ -482,7 +485,7 @@
+ 
+ func focus_tap(point: Vector2) -> void:
+ 	if sim.staff.hit(point): return
+-	if sim.merchant.hit(point): return
++	if sim.investor.hit(point) or sim.merchant.hit(point): return
+ 	if post.hit(point): return
+ 	if previous_view.z>0:
+ 		orbit_yaw = previous_view.x
+diff --git a/gumeong-iso/shop3d/simulation.gd b/gumeong-iso/shop3d/simulation.gd
+index 584e1648a9e10a9ceed7d59594826ed84a54a775..663501ea04228dc81598804e794a42359d9b4a33
+--- a/gumeong-iso/shop3d/simulation.gd
++++ b/gumeong-iso/shop3d/simulation.gd
+@@ -4,6 +4,7 @@
+ var STAFF_CANDIDATES := GUESTS.filter(preload("res://shop3d/guest_variants.gd").can_hire)
+ var staff := preload("res://shop3d/staff.gd").new()
+ var merchant := preload("res://shop3d/merchant.gd").new()
++var investor := preload("res://shop3d/investor.gd").new()
+ var contest := preload("res://shop3d/contest.gd").new()
+ const Decor = preload("res://shop3d/decor.gd")
+ var decor: Decor
+@@ -262,12 +263,14 @@
+ 		records.close_month()
+ 		money -= staff.payroll()
+ 		_refresh_money_label()
++		investor.new_month()
+ 		merchant.new_month()
+ 		decor.platform_gems = 0
+ 		if month == 3: # 매년 3월 다이아 1개
+ 			decor.give_gems(Vector2(counter_cell),1)
+ 		contest.start_day(self)
+ 		_save_stock()
++	investor.tick(dt)
+ 	merchant.tick(dt)
+ 	decor.tick_research(dt)
+ 	_tick_lab_box()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:\\Users\\jjh45\\Downloads\\Godot_v4.7.2-stable_win64.exe\\Godot_v4.7.2-stable_win64_console.exe' --headless --log-file .godot/owl.log --path . --script res://tools/test_merchant.gd --quit-after 15" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 47ms:
+Main executable C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe not found.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*\\*; Get-ChildItem ..\\..\\.. -Filter 'Godot*.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 10 FullName; Get-Content ../ai-office/q/preview_owls.log -First 5; rg -n 'func setup|enabled' shop3d/tutorial.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 9368ms:
+
+
+    디렉터리: C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-02   오후 6:59         198152 Godot_v4.7.2-stable_win64_console.exe                                
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-09\rlt\work\godot\Godot_v4.7.2-stable_win64.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-09\rlt\work\godot\Godot_v4.7.2-stable_win64_console.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2-stable_win64.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2-stable_win64_conso
+           le.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\colorcheck\Godot_v4.7.2-stable_win6
+           4.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\colorcheck\Godot_v4.7.2-stable_win6
+           4_console.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\engine\Godot_v4.7.2-stable_win64.ex
+           e
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\engine\Godot_v4.7.2-stable_win64_co
+           nsole.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\localengine\Godot_v4.7.2-stable_win
+           64.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\localengine\Godot_v4.7.2-stable_win
+           64_console.exe
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+21:var enabled := true
+32:func setup(game) -> void:
+36:	enabled = str(sim.layout_path).begins_with("user://shop_layout")
+69:	if enabled:
+183:	if not enabled or sim == null: return
+
+
+
+codex
+방문 추첨과 지급 상태를 기존 저장 파일에 연결했습니다. 이제 미리보기에서 실제 대화창과 버튼을 사용하도록 바꾸고, 재실행 후 중복 지급이 없는지와 2월에서 3월로 넘어갈 때의 동작을 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content tools/preview_owls.gd -Encoding utf8 -Raw' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 214ms:
+extends SceneTree
+# 게임 진행과 별개로 세단 진입부터 재생한다.
+func _initialize():
+	run.call_deferred()
+func run():
+	var tag := str(Time.get_unix_time_from_system())
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	shop.sim.layout_path = "user://shop_layout_preview_owls_%s.cfg" % tag
+	shop.sim.decor_path = "user://preview_owls_%s_decor.cfg" % tag
+	root.add_child(shop)
+	shop.orbit_distance = 17.0
+	shop.orbit_yaw = -36.0
+	shop.orbit_pitch = 49.0
+	shop.free_pan = Vector3(7.8, 0, 18.0)
+	shop.frame_shop()
+	await create_timer(0.6).timeout
+	var scene := preload("res://shop3d/investor.gd").new()
+	shop.add_child(scene)
+	scene.setup(shop)
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\preview_owls.gd
+diff --git a/gumeong-iso/shop3d/decor.gd b/gumeong-iso/shop3d/decor.gd
+index edc117c544cc79a54f723207ea11198b45a63800..5346fc0ea62b21a86f8030f9a8d6d80bc602829d
+--- a/gumeong-iso/shop3d/decor.gd
++++ b/gumeong-iso/shop3d/decor.gd
+@@ -62,6 +62,7 @@
+ 	var cfg := ConfigFile.new()
+ 	if cfg.load(save_path) == OK:
+ 		sim.merchant.restore(cfg)
++		sim.investor.restore(cfg)
+ 		sim.contest.data = cfg.get_value("calendar","contest",{})
+ 		sim.weather = cfg.get_value("calendar","weather",sim.weather)
+ 		sim.staff.restore(cfg)
+@@ -723,6 +724,7 @@
+ func save() -> bool:
+ 	var cfg := ConfigFile.new()
+ 	sim.merchant.write(cfg)
++	sim.investor.write(cfg)
+ 	sim.staff.write(cfg)
+ 	cfg.set_value("guests", "satisfied", sim.purchases)
+ 	cfg.set_value("guests","members",sim.members)
+diff --git a/gumeong-iso/shop3d/investor.gd b/gumeong-iso/shop3d/investor.gd
+index 28e22d47440162d14a1f3e447695ea020e033fcd..cdc15e57d26d00332d323ada870ae7775e367a87
+--- a/gumeong-iso/shop3d/investor.gd
++++ b/gumeong-iso/shop3d/investor.gd
+@@ -21,10 +21,98 @@
+ var mark := Label3D.new()
+ var mark_height := 0.0
+ var mark_bob := 0.0
+-var elapsed := 0.0
++const READY_AT := 13.45
++var checked := -1
++var visit := -1
++var depart_at := 0.0
++var leaving := false
++var waiting := false
++var panel := ColorRect.new()
++var camera: Camera3D
++
++func restore(cfg: ConfigFile) -> void:
++	checked = cfg.get_value("investor","checked",-1)
++	visit = cfg.get_value("investor","visit",-1)
++	depart_at = cfg.get_value("investor","depart_at",0.0)
++
++func write(cfg: ConfigFile) -> void:
++	for key in ["checked","visit","depart_at"]:
++		cfg.set_value("investor",key,get(key))
++
++func month_id() -> int:
++	return sim.year * 12 + sim.month
++
++func new_month() -> void:
++	if checked >= month_id(): return
++	checked = month_id()
++	if sim.year < 1 or sim.month == 3 or checked - visit <= 3: return
++	if randf() < 0.2:
++		visit = checked
++		depart_at = READY_AT + sim.DAY_LEN
++
++func march_delay() -> float:
++	if visit != month_id()-1: return 0.0
++	return maxf(0, depart_at + READY_AT - sim.DAY_LEN)
++
++func age() -> float:
++	return (month_id()-visit)*sim.DAY_LEN + sim.day_t
++
++func hit(point: Vector2) -> bool:
++	if not waiting or sim.edit_mode: return false
++	var center := camera.unproject_position(STAND + Vector3.UP * mark_height * 0.5)
++	var radius := maxf(19,sim.SH*1.65/camera.size)
++	if point.distance_to(center)>radius and point.distance_to(camera.unproject_position(mark.position))>radius: return false
++	if sim.drop_open: sim._toggle_drop()
++	open()
++	return true
++
++func recent_sales() -> int:
++	var total := int(sim.records.cur.get("sales",0))
++	for entry in sim.records.months.slice(-11):
++		total += int(entry.sales)
++	return total
++
++func open() -> void:
++	if not waiting or panel.visible: return
++	for child in panel.get_children():
++		panel.remove_child(child)
++		child.queue_free()
++	var card: Panel = sim._dialog(panel,Vector2(336,236))
++	sim._sheet_header(card,"부엉이 투자자",panel.hide)
++	sim._catalog_caption(card,"가게가 참 예뻐서 발길이 멈췄어요.\n이런 가게라면 저도 투자하고 싶어요.\n사장님, 제 투자를 받아 주시겠어요?",Rect2(10,55,316,76),15)
++	var sales := recent_sales()
++	for i in 2:
++		var title := "받기" if i == 0 else "▶ 광고  두 배 받기"
++		var amount := floori(sales * (i+1) / 5.0)
++		var button: Button = sim.decor.action_button(card,Rect2(14+i*157,145,151,74),"")
++		sim._catalog_caption(button,title,Rect2(0,6,151,22),14)
++		sim._price_row(button,Rect2(0,29,151,23),amount,"coin","",15)
++		sim._catalog_caption(button,"최근 12개월 매출 %d%%" % (20*(i+1)),Rect2(0,51,151,18),11)
++		button.accessibility_name = title + " 동전 " + sim._comma(amount)
++		button.pressed.connect(accept.bind(amount))
++	panel.show()
++	mark.hide()
++	card.pivot_offset = card.size/2
++	card.scale = Vector2.ONE*0.62
++	card.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(card,"scale",Vector2.ONE,0.22)
++
++func accept(amount: int) -> void:
++	if not waiting or not panel.visible or age() >= depart_at: return
++	panel.hide()
++	depart_at = age()
++	sim.money += amount
++	sim._refresh_money_label()
++	tick(0)
++	sim._save_stock()
+ 
+ func setup(shop) -> void:
+ 	sim = shop.sim
++	camera = shop.camera
++	panel.theme = sim.decor.modal.theme
++	panel.color = sim.Storefront.DIM
++	panel.hide()
++	sim.decor.modal.get_parent().add_child(panel)
++	sim.center_overlay(panel)
+ 	car = shop.model("luxury_sedan", self)
+ 	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+ 	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+@@ -55,18 +143,28 @@
+ 	route.add_point(Vector3(-5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+ 	route.add_point(Vector3(-3.85, 0, -2.85), Vector3.LEFT * 1.45, Vector3.RIGHT)
+ 	route.add_point(HANDLE, Vector3.LEFT * 1.5)
+-	pose(0.0)
++	# 기존 저장 파일을 월중에 열면 다음 달부터 추첨한다.
++	if checked < month_id() and sim.day_t == 0:
++		new_month()
++		sim.decor.save()
++	tick(0)
+ 
+-func _process(dt: float) -> void:
+-	pose(dt)
+-
+-func pose(dt: float) -> void:
+-	elapsed += dt
+-	var t := elapsed
++func tick(dt: float) -> void:
++	var elapsed := age()
++	leaving = elapsed >= depart_at
++	waiting = elapsed >= READY_AT and not leaving
++	if not waiting: panel.hide()
++	car.visible = visit >= 0 and elapsed < depart_at + READY_AT
++	if not car.visible:
++		aide.hide()
++		boss.hide()
++		mark.hide()
++		return
++	var t := READY_AT - (elapsed-depart_at) if leaving else minf(elapsed,READY_AT)
+ 	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+-	car.position = PARK + Vector3.RIGHT * travel
++	car.position = PARK + Vector3.RIGHT * (-travel if leaving else travel)
+ 	for wheel in wheels:
+-		wheel.rotation.z = -travel / wheel.position.y
++		wheel.rotation.z = (travel if leaving else -travel) / wheel.position.y
+ 	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+ 	# 투자자가 내리면 비서가 뒷문을 닫는다 (대표님 2026-12-17)
+ 	rear_door.rotation.y = -1.22 * (smoothstep(9.8, 10.54, t) - smoothstep(11.75, 12.3, t))
+@@ -85,12 +183,14 @@
+ 	var before := aide.position
+ 	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+ 	if t < 5.14:
+-		aide.rotation.y = -PI * 0.5 * smoothstep(4.6, 5.14, t)
++		aide.rotation.y = (PI if leaving else -PI) * 0.5 * smoothstep(4.6, 5.14, t)
+ 	elif t < 9.45:
+ 		var length := route.get_baked_length()
+ 		var d := length * inverse_lerp(5.14, 9.45, t)
+ 		aide.position = PARK + route.sample_baked(d)
+ 		var dir := route.sample_baked(minf(length, d + 0.3)) - route.sample_baked(maxf(0, d - 0.3))
++		if leaving:
++			dir = -dir
+ 		aide.rotation.y = lerp_angle(atan2(dir.x, dir.z), 0, smoothstep(9.1, 9.45, t))
+ 	else:
+ 		# 문이 뒤쪽 경첩을 중심으로 열리는 동안 한 발 물러서 통로를 비운다.
+@@ -99,6 +199,8 @@
+ 		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+ 		aide.rotation.y = 1.45 * pull + 1.46 * smoothstep(12.0, 12.45, t)
+ 		aide.rotation.y = lerp_angle(aide.rotation.y, 0.24, smoothstep(12.85, 13.45, t))
++	if leaving and t > 12.25:
++		aide.rotation.y = lerp_angle(1.45,0.24,smoothstep(12.9,13.45,t))
+ 	var walk: Walk = aide.get_node("Walk")
+ 	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+ 	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t) + smoothstep(11.5, 11.75, t) - smoothstep(12.1, 12.4, t)
+@@ -115,10 +217,12 @@
+ 	boss.position = boss.position.lerp(STAND, smoothstep(11.72, BOSS_ARRIVAL, t))
+ 	boss.rotation.y = PI - 0.25 * smoothstep(11.5, 11.85, t)
+ 	boss.rotation.y = lerp_angle(boss.rotation.y, -0.22, smoothstep(12.66, 13.36, t))
++	if leaving:
++		boss.rotation.y = lerp_angle(0.24,-0.22,smoothstep(12.8,13.45,t))
+ 	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
+ 
+ func _pose_mark(dt: float) -> void:
+-	mark.visible = elapsed >= BOSS_ARRIVAL and boss.visible and not sim.edit_mode
++	mark.visible = waiting and not panel.visible and not sim.edit_mode
+ 	if not mark.visible: return
+ 	mark_bob += dt
+ 	mark.position = boss.position + Vector3.UP*(mark_height*boss.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+diff --git a/gumeong-iso/shop3d/merchant.gd b/gumeong-iso/shop3d/merchant.gd
+index 7eb9f05b666754afc961032480f7186455f734d4..c2ed7f5b2dd7103516dd45be75bef6224d1f95f5
+--- a/gumeong-iso/shop3d/merchant.gd
++++ b/gumeong-iso/shop3d/merchant.gd
+@@ -139,9 +139,11 @@
+ 	_pose_mark(dt)
+ 	# 3월 초에 와서 한 달의 반이 지나면 떠남 (대표님)
+ 	var half: float = sim.DAY_LEN*0.5
+-	var arriving: bool = sim.month==3 and sim.day_t<half
++	# 2월 투자자의 세단이 같은 주차 자리를 비운 뒤 진입한다.
++	var delay: float = sim.investor.march_delay() if sim.month == 3 else 0.0
++	var arriving: bool = sim.month==3 and sim.day_t>=delay and sim.day_t<half
+ 	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4
+-	var t: float = sim.day_t if arriving else sim.day_t-half
++	var t: float = sim.day_t-delay if arriving else sim.day_t-half
+ 	if arriving and (t < dt or (dt == 0 and t == 0)): ShopAudio.play("sport_in")
+ 	if leaving and t >= 2.4 and t-dt < 2.4: ShopAudio.play("sport_out")
+ 	if not arriving and panel.visible: panel.hide()
+diff --git a/gumeong-iso/shop3d/shop.gd b/gumeong-iso/shop3d/shop.gd
+index 4faf0cc6b56be6c998891b911f79f60b04cd6567..cadf64a4a81290e602fe5f795b868a9175271345
+--- a/gumeong-iso/shop3d/shop.gd
++++ b/gumeong-iso/shop3d/shop.gd
+@@ -92,6 +92,8 @@
+ 	delivery.setup(self)
+ 	add_child(weather_fx)
+ 	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
++	add_child(sim.investor)
++	sim.investor.setup(self)
+ 	add_child(sim.merchant)
+ 	sim.merchant.setup(self)
+ 	front.setup(self)
+@@ -347,6 +349,7 @@
+ 	add_child(holder)
+ 	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+ 	var works = sim.merchant.works
++	sources.append_array([sim.investor.car, sim.investor.aide, sim.investor.boss])
+ 	if works.get("truck"): sources.append(works.truck)
+ 	for mole in works.get("crew") if works.get("crew") else []: sources.append(mole)
+ 	var i := 0
+@@ -413,7 +416,7 @@
+ 	return Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+ 
+ func _unhandled_input(event: InputEvent) -> void:
+-	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
++	if sim.investor.panel.visible or sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+ 	if sim.edit_mode:
+ 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+ 			layout.zoom_edit(-2.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 2.0)
+@@ -482,7 +485,7 @@
+ 
+ func focus_tap(point: Vector2) -> void:
+ 	if sim.staff.hit(point): return
+-	if sim.merchant.hit(point): return
++	if sim.investor.hit(point) or sim.merchant.hit(point): return
+ 	if post.hit(point): return
+ 	if previous_view.z>0:
+ 		orbit_yaw = previous_view.x
+diff --git a/gumeong-iso/shop3d/simulation.gd b/gumeong-iso/shop3d/simulation.gd
+index 584e1648a9e10a9ceed7d59594826ed84a54a775..663501ea04228dc81598804e794a42359d9b4a33
+--- a/gumeong-iso/shop3d/simulation.gd
++++ b/gumeong-iso/shop3d/simulation.gd
+@@ -4,6 +4,7 @@
+ var STAFF_CANDIDATES := GUESTS.filter(preload("res://shop3d/guest_variants.gd").can_hire)
+ var staff := preload("res://shop3d/staff.gd").new()
+ var merchant := preload("res://shop3d/merchant.gd").new()
++var investor := preload("res://shop3d/investor.gd").new()
+ var contest := preload("res://shop3d/contest.gd").new()
+ const Decor = preload("res://shop3d/decor.gd")
+ var decor: Decor
+@@ -262,12 +263,14 @@
+ 		records.close_month()
+ 		money -= staff.payroll()
+ 		_refresh_money_label()
++		investor.new_month()
+ 		merchant.new_month()
+ 		decor.platform_gems = 0
+ 		if month == 3: # 매년 3월 다이아 1개
+ 			decor.give_gems(Vector2(counter_cell),1)
+ 		contest.start_day(self)
+ 		_save_stock()
++	investor.tick(dt)
+ 	merchant.tick(dt)
+ 	decor.tick_research(dt)
+ 	_tick_lab_box()
+diff --git a/gumeong-iso/tools/preview_owls.gd b/gumeong-iso/tools/preview_owls.gd
+index 676e8f2a8e22821ced6086344670932d2911fe77..3f0b8a29ee114511db96202e3eec1ecfa57d9ec4
+--- a/gumeong-iso/tools/preview_owls.gd
++++ b/gumeong-iso/tools/preview_owls.gd
+@@ -5,7 +5,7 @@
+ func run():
+ 	var tag := str(Time.get_unix_time_from_system())
+ 	var shop = load("res://shop3d/shop.tscn").instantiate()
+-	shop.sim.layout_path = "user://shop_layout_preview_owls_%s.cfg" % tag
++	shop.sim.layout_path = "user://layout_preview_owls_%s.cfg" % tag
+ 	shop.sim.decor_path = "user://preview_owls_%s_decor.cfg" % tag
+ 	root.add_child(shop)
+ 	shop.orbit_distance = 17.0
+@@ -14,6 +14,25 @@
+ 	shop.free_pan = Vector3(7.8, 0, 18.0)
+ 	shop.frame_shop()
+ 	await create_timer(0.6).timeout
+-	var scene := preload("res://shop3d/investor.gd").new()
+-	shop.add_child(scene)
+-	scene.setup(shop)
++	var sim = shop.sim
++	var scene = sim.investor
++	sim.year = 1
++	sim.month = 1
++	sim.day_t = 0
++	sim.records._fresh_month()
++	sim.records.cur.sales = 15000
++	for i in 11:
++		sim.records.months.append({"sales":10000})
++	scene.checked = scene.month_id()
++	scene.visit = scene.checked
++	scene.depart_at = scene.READY_AT + sim.DAY_LEN
++	sim._refresh_hud()
++	while not scene.waiting: await process_frame
++	await create_timer(1).timeout
++	if scene.waiting and not scene.panel.visible: scene.open()
++	await create_timer(6).timeout
++	if scene.panel.visible:
++		scene.panel.find_children("*","Button",true,false).back().pressed.emit()
++	while scene.car.visible: await process_frame
++	print("OWL PREVIEW COMPLETE")
++	if DisplayServer.get_name()=="headless": quit()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --log-file .godot/owl.log --path . --script res://tools/preview_owls.gd --fixed-fps 10 --quit-after 420" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1636ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:72)
+       [4] run (res://tools/preview_owls.gd:10)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:72)
+       [4] run (res://tools/preview_owls.gd:10)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1066)
+       [1] _build_order_ui (res://main.gd:919)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:72)
+       [6] run (res://tools/preview_owls.gd:10)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1066)
+       [1] _build_order_ui (res://main.gd:919)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:72)
+       [6] run (res://tools/preview_owls.gd:10)
+OWL PREVIEW COMPLETE
+WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content shop3d/shop.gd -Encoding utf8)[470..497]; (Get-Content shop3d/decor.gd -Encoding utf8)[57..94]; rg -A10 'func _hud_label' main.gd; rg -n 'save\\(|NOTIFICATION' shop3d/simulation.gd shop3d/shop.gd; rg -n 'sim.merchant|sim.investor' shop3d/shop.gd; rg -n 'get_parent|modal =|center_overlay' shop3d/decor.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 280ms:
+				orbit_distance=clampf(orbit_distance-(d-pinch_distance)*0.055,18.0,far_dist())
+				close=orbit_distance<31.0
+				frame_shop()
+			pinch_distance=d
+			# 두 손가락 비틀기: 회전
+			var a:float=(ps[1]-ps[0]).angle()
+			orbit_yaw=wrapf(orbit_yaw+rad_to_deg(angle_difference(twist_angle,a)),-180,180)
+			twist_angle=a
+			# 두 손가락 함께 위아래로 쓸기: 카메라 각도 (벌리기·좁히기는 서로 반대로 움직여 상쇄됨)
+			orbit_pitch=clampf(orbit_pitch+event.relative.y*0.12,10 if previous_view.z>0 else 12,62)
+			return
+		# 한 손가락 끌기: 옆·앞뒤로 이동
+		pan_camera(event.relative)
+		return
+
+func focus_tap(point: Vector2) -> void:
+	if sim.staff.hit(point): return
+	if sim.investor.hit(point) or sim.merchant.hit(point): return
+	if post.hit(point): return
+	if previous_view.z>0:
+		orbit_yaw = previous_view.x
+		orbit_pitch = previous_view.y
+		orbit_distance = previous_view.z
+		previous_view = Vector3.ZERO
+		close = orbit_distance<31
+		pan = Vector3.ZERO
+		free_pan = Vector3.ZERO
+		frame_shop()
+func setup(game, outside: Node3D) -> Dictionary:
+	var stock := {}
+	sim = game
+	yard = outside
+	var cfg := ConfigFile.new()
+	if cfg.load(save_path) == OK:
+		sim.merchant.restore(cfg)
+		sim.investor.restore(cfg)
+		sim.contest.data = cfg.get_value("calendar","contest",{})
+		sim.weather = cfg.get_value("calendar","weather",sim.weather)
+		sim.staff.restore(cfg)
+		if sim.merchant.expanded:
+			sim.first_row = -sim.merchant.EXTRA_ROWS
+			sim.COLS = 7 + sim.merchant.EXTRA_COLS
+		sim.purchases = cfg.get_value("guests", "satisfied", {})
+		sim.members = cfg.get_value("guests","members",{})
+		if not cfg.has_section_key("guests","members"):
+			var old: Dictionary = cfg.get_value("guests","purchases",{})
+			for id in old:
+				if id in sim.GUESTS and old[id]>=5: sim.members[id]=true
+		sim.favorites = cfg.get_value("guests","favorites",{})
+		sim.research_unread = cfg.get_value("guests","research_unread",sim.members.size()>=3)
+		if sim.members.size()>=20 and cfg.get_value("built","counter_deluxe",false):
+			built.counter_deluxe = true
+		sim.set_regular_alert(cfg.get_value("guests", "unread", false))
+		sim.saved_slots = cfg.get_value("stock", "slots", [])
+		sim.display_order = cfg.get_value("stock","display_order",[])
+		sim.money = cfg.get_value("wallet", "money", sim.money)
+		sim.units_sold = cfg.get_value("sales", "units", {})
+		gems = maxi(0,cfg.get_value("wallet","gems",START_GEMS))
+		sim.year = maxi(0,cfg.get_value("calendar","year",sim.year))
+		sim.month = clampi(cfg.get_value("calendar","month",sim.month),1,12)
+		sim.day_t = clampf(cfg.get_value("calendar","elapsed",0.0),0.0,sim.DAY_LEN)
+		platform_gems = clampi(cfg.get_value("calendar","platform",0),0,PLATFORM_LIMIT)
+		research_tickets = cfg.get_value("research","tickets",{})
+		labs = cfg.get_value("research","labs",[])
+		for id in sim.STORE_FIXTURES.keys()+sim.merchant.SPECIAL+sim.merchant.FURNITURE.keys()+PRICES.keys()+THRESHOLDS.keys()+ITEMS.map(func(item): return item[0]):
+			if cfg.get_value("owned",id,false) == true: owned[id] = true
+func _hud_label(t: String, size := 15) -> Label:
+	var l := Label.new(); l.text = t; l.add_theme_constant_override("outline_size",0); l.add_theme_color_override("font_outline_color",Color(C_TEXT)); l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color(C_TEXT))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+func _season() -> String:
+	if month >= 3 and month <= 5: return "봄"
+	if month >= 6 and month <= 8: return "여름"
+	if month >= 9 and month <= 11: return "가을"
+	return "겨울"
+shop3d/simulation.gd:806:	if not decor.save(): _hint("재고를 저장하지 못했어요")
+shop3d/simulation.gd:807:	records.save()
+shop3d/simulation.gd:1067:	return cfg.save(layout_path)==OK
+95:	add_child(sim.investor)
+96:	sim.investor.setup(self)
+97:	add_child(sim.merchant)
+98:	sim.merchant.setup(self)
+160:	if f.kind in sim.STORE_FIXTURES or f.kind in sim.merchant.FURNITURE:
+316:	return sim.merchant.EXTRA_ROWS * CELL if yard_shift > 0 else 0.0
+350:	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+351:	var works = sim.merchant.works
+352:	sources.append_array([sim.investor.car, sim.investor.aide, sim.investor.boss])
+419:	if sim.investor.panel.visible or sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+488:	if sim.investor.hit(point) or sim.merchant.hit(point): return
+125:	modal = ColorRect.new()
+128:	sim.center_overlay(modal)
+130:	sim.mode_btn.get_parent().add_child(modal)
+156:	var shop = sim.get_parent()
+198:	if is_instance_valid(card) and card.get_parent()==modal:
+265:		sim.get_parent().apply_quality(k))
+332:	sim._catalog_sheet(card,"연구",modal.hide,sim.get_parent().tutorial.show_tip.bind("research"))
+447:	if sim.SW <= sim.SH: sim._catalog_sheet(card,"건설",modal.hide,sim.get_parent().tutorial.show_tip.bind("build"))
+650:		if id!="move": sim.get_parent().layout.add_fixture(id)
+661:			sim.get_parent().build_fixture(counter)
+885:	sim.get_parent().fly_reward(pos,sim.gem_label,amount,Color("83eaff"),func():
+902:	var shift: float = sim.get_parent().yard_shift
+920:	cu.path = route.map(func(v): return v/sim.get_parent().CELL+Vector2(3,3))
+926:	cu.backtrack[-1] = Vector2(14.85 + shift,12.9)/sim.get_parent().CELL+Vector2(3,3)
+928:		street[0] = Vector2(17.0 + shift,15.7)/sim.get_parent().CELL+Vector2(3,3)
+934:	var cells: float = shift / sim.get_parent().CELL
+974:	var shop = sim.get_parent()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n '_save_stock|NOTIFICATION|_exit_tree' shop3d/simulation.gd main.gd shop3d/decor.gd; rg -A12 'func _art\\(' main.gd; rg 'sim.investor|investor.gd' tools; rg -A7 'func _caption' main.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 132ms:
+shop3d/decor.gd:353:		sim._save_stock()
+shop3d/decor.gd:957:		sim._save_stock()
+shop3d/decor.gd:961:		sim._save_stock()
+shop3d/simulation.gd:69:		_save_stock()
+shop3d/simulation.gd:272:		_save_stock()
+shop3d/simulation.gd:727:		_save_stock()
+shop3d/simulation.gd:805:func _save_stock() -> void:
+shop3d/simulation.gd:811:	_save_stock()
+shop3d/simulation.gd:822:		_save_stock()
+shop3d/simulation.gd:1179:				_save_stock()
+func _art(parent: Control, id: String, area: Rect2) -> TextureRect:
+	var art := TextureRect.new()
+	match id:
+		"menu_panel","contest_paper","staff_card": Storefront.sheet(art)
+		"menu_row": Storefront.skin(art,Color.WHITE,10,0)
+		"frame": Storefront.skin(art,Storefront.MINT,7,0)
+		_: art.texture = load(HUD_ART+id+".png")
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.position = area.position
+	art.size = area.size
+	parent.add_child(art)
+tools\preview_owls.gd:	var scene = sim.investor
+func _caption(parent: Control, title: String, area: Rect2, px := 14) -> Label:
+	var label := _hud_label(title,px)
+	label.position = area.position
+	label.size = area.size
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\investor.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\simulation.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\preview_owls.gd
+diff --git a/gumeong-iso/shop3d/decor.gd b/gumeong-iso/shop3d/decor.gd
+index edc117c544cc79a54f723207ea11198b45a63800..5346fc0ea62b21a86f8030f9a8d6d80bc602829d
+--- a/gumeong-iso/shop3d/decor.gd
++++ b/gumeong-iso/shop3d/decor.gd
+@@ -62,6 +62,7 @@
+ 	var cfg := ConfigFile.new()
+ 	if cfg.load(save_path) == OK:
+ 		sim.merchant.restore(cfg)
++		sim.investor.restore(cfg)
+ 		sim.contest.data = cfg.get_value("calendar","contest",{})
+ 		sim.weather = cfg.get_value("calendar","weather",sim.weather)
+ 		sim.staff.restore(cfg)
+@@ -723,6 +724,7 @@
+ func save() -> bool:
+ 	var cfg := ConfigFile.new()
+ 	sim.merchant.write(cfg)
++	sim.investor.write(cfg)
+ 	sim.staff.write(cfg)
+ 	cfg.set_value("guests", "satisfied", sim.purchases)
+ 	cfg.set_value("guests","members",sim.members)
+diff --git a/gumeong-iso/shop3d/investor.gd b/gumeong-iso/shop3d/investor.gd
+index 28e22d47440162d14a1f3e447695ea020e033fcd..62b3a247bc30512bef2ebf57c68bd4f832460dba
+--- a/gumeong-iso/shop3d/investor.gd
++++ b/gumeong-iso/shop3d/investor.gd
+@@ -21,10 +21,110 @@
+ var mark := Label3D.new()
+ var mark_height := 0.0
+ var mark_bob := 0.0
+-var elapsed := 0.0
++const READY_AT := 13.45
++var checked := -1
++var visit := -1
++var depart_at := 0.0
++var leaving := false
++var waiting := false
++var panel := ColorRect.new()
++var camera: Camera3D
++var choices: Array[Button] = []
++
++func restore(cfg: ConfigFile) -> void:
++	checked = cfg.get_value("investor","checked",-1)
++	visit = cfg.get_value("investor","visit",-1)
++	depart_at = cfg.get_value("investor","depart_at",0.0)
++
++func write(cfg: ConfigFile) -> void:
++	for key in ["checked","visit","depart_at"]:
++		cfg.set_value("investor",key,get(key))
++
++func month_id() -> int:
++	return sim.year * 12 + sim.month
++
++func new_month() -> void:
++	if checked >= month_id(): return
++	checked = month_id()
++	if sim.year < 1 or sim.month == 3 or checked - visit <= 3: return
++	if randf() < 0.2:
++		visit = checked
++		depart_at = READY_AT + sim.DAY_LEN
++
++func march_delay() -> float:
++	if visit != month_id()-1: return 0.0
++	return maxf(0, depart_at + READY_AT - sim.DAY_LEN)
++
++func age() -> float:
++	return (month_id()-visit)*sim.DAY_LEN + sim.day_t
++
++func hit(point: Vector2) -> bool:
++	if not waiting or sim.edit_mode: return false
++	var center := camera.unproject_position(STAND + Vector3.UP * mark_height * 0.5)
++	var radius := maxf(19,sim.SH*1.65/camera.size)
++	if point.distance_to(center)>radius and point.distance_to(camera.unproject_position(mark.position))>radius: return false
++	if sim.drop_open: sim._toggle_drop()
++	open()
++	return true
++
++func recent_sales() -> int:
++	var total := int(sim.records.cur.get("sales",0))
++	for entry in sim.records.months.slice(-11):
++		total += int(entry.sales)
++	return total
++
++func open() -> void:
++	if not waiting or panel.visible: return
++	for child in panel.get_children():
++		panel.remove_child(child)
++		child.queue_free()
++	var card: Panel = sim._dialog(panel,Vector2(336,236))
++	sim._sheet_header(card,"부엉이 투자자",panel.hide)
++	sim._catalog_caption(card,"가게가 참 예뻐서 발길이 멈췄어요.\n이런 가게라면 저도 투자하고 싶어요.\n사장님, 제 투자를 받아 주시겠어요?",Rect2(10,55,316,76),15)
++	choices.clear()
++	for i in 2:
++		var title := "받기" if i == 0 else "▶ 광고  두 배 받기"
++		var button: Button = sim.decor.action_button(card,Rect2(14+i*157,145,151,74),"")
++		choices.append(button)
++		button.name = "Receive" if i == 0 else "Double"
++		sim._catalog_caption(button,title,Rect2(0,6,151,22),14)
++		sim._price_row(button,Rect2(0,29,151,23),0,"coin","",15)
++		sim._catalog_caption(button,"최근 12개월 매출 %d%%" % (20*(i+1)),Rect2(0,51,151,18),11)
++		button.pressed.connect(accept.bind(i+1))
++	panel.show()
++	refresh_prices()
++	mark.hide()
++	card.pivot_offset = card.size/2
++	card.scale = Vector2.ONE*0.62
++	card.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(card,"scale",Vector2.ONE,0.22)
++
++func refresh_prices() -> void:
++	if not panel.visible: return
++	var sales := recent_sales()
++	for i in choices.size():
++		var button := choices[i]
++		var value: String = sim._comma(floori(sales*(i+1)/5.0))
++		button.get_node("Price/Amount").text = value
++		button.get_node("Price").accessibility_name = "동전 " + value
++		button.accessibility_name = ("받기" if i == 0 else "광고 두 배 받기") + " 동전 " + value
+ 
++func accept(multiplier: int) -> void:
++	if not waiting or not panel.visible or age() >= depart_at: return
++	panel.hide()
++	depart_at = age()
++	sim.money += floori(recent_sales()*multiplier/5.0)
++	sim._refresh_money_label()
++	tick(0)
++	sim._save_stock()
++
+ func setup(shop) -> void:
+ 	sim = shop.sim
++	camera = shop.camera
++	panel.theme = sim.decor.modal.theme
++	panel.color = sim.Storefront.DIM
++	panel.hide()
++	sim.decor.modal.get_parent().add_child(panel)
++	sim.center_overlay(panel)
+ 	car = shop.model("luxury_sedan", self)
+ 	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+ 	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+@@ -55,18 +155,28 @@
+ 	route.add_point(Vector3(-5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+ 	route.add_point(Vector3(-3.85, 0, -2.85), Vector3.LEFT * 1.45, Vector3.RIGHT)
+ 	route.add_point(HANDLE, Vector3.LEFT * 1.5)
+-	pose(0.0)
++	# 기존 저장 파일을 월중에 열면 다음 달부터 추첨한다.
++	if checked < month_id() and sim.day_t == 0:
++		new_month()
++		sim.decor.save()
++	tick(0)
+ 
+-func _process(dt: float) -> void:
+-	pose(dt)
+-
+-func pose(dt: float) -> void:
+-	elapsed += dt
+-	var t := elapsed
++func tick(dt: float) -> void:
++	var elapsed := age()
++	leaving = elapsed >= depart_at
++	waiting = elapsed >= READY_AT and not leaving
++	if not waiting: panel.hide()
++	car.visible = visit >= 0 and elapsed < depart_at + READY_AT
++	if not car.visible:
++		aide.hide()
++		boss.hide()
++		mark.hide()
++		return
++	var t := READY_AT - (elapsed-depart_at) if leaving else minf(elapsed,READY_AT)
+ 	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+-	car.position = PARK + Vector3.RIGHT * travel
++	car.position = PARK + Vector3.RIGHT * (-travel if leaving else travel)
+ 	for wheel in wheels:
+-		wheel.rotation.z = -travel / wheel.position.y
++		wheel.rotation.z = (travel if leaving else -travel) / wheel.position.y
+ 	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+ 	# 투자자가 내리면 비서가 뒷문을 닫는다 (대표님 2026-12-17)
+ 	rear_door.rotation.y = -1.22 * (smoothstep(9.8, 10.54, t) - smoothstep(11.75, 12.3, t))
+@@ -85,12 +195,14 @@
+ 	var before := aide.position
+ 	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+ 	if t < 5.14:
+-		aide.rotation.y = -PI * 0.5 * smoothstep(4.6, 5.14, t)
++		aide.rotation.y = (PI if leaving else -PI) * 0.5 * smoothstep(4.6, 5.14, t)
+ 	elif t < 9.45:
+ 		var length := route.get_baked_length()
+ 		var d := length * inverse_lerp(5.14, 9.45, t)
+ 		aide.position = PARK + route.sample_baked(d)
+ 		var dir := route.sample_baked(minf(length, d + 0.3)) - route.sample_baked(maxf(0, d - 0.3))
++		if leaving:
++			dir = -dir
+ 		aide.rotation.y = lerp_angle(atan2(dir.x, dir.z), 0, smoothstep(9.1, 9.45, t))
+ 	else:
+ 		# 문이 뒤쪽 경첩을 중심으로 열리는 동안 한 발 물러서 통로를 비운다.
+@@ -99,6 +211,8 @@
+ 		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+ 		aide.rotation.y = 1.45 * pull + 1.46 * smoothstep(12.0, 12.45, t)
+ 		aide.rotation.y = lerp_angle(aide.rotation.y, 0.24, smoothstep(12.85, 13.45, t))
++	if leaving and t > 12.25:
++		aide.rotation.y = lerp_angle(1.45,0.24,smoothstep(12.9,13.45,t))
+ 	var walk: Walk = aide.get_node("Walk")
+ 	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+ 	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t) + smoothstep(11.5, 11.75, t) - smoothstep(12.1, 12.4, t)
+@@ -115,10 +229,12 @@
+ 	boss.position = boss.position.lerp(STAND, smoothstep(11.72, BOSS_ARRIVAL, t))
+ 	boss.rotation.y = PI - 0.25 * smoothstep(11.5, 11.85, t)
+ 	boss.rotation.y = lerp_angle(boss.rotation.y, -0.22, smoothstep(12.66, 13.36, t))
++	if leaving:
++		boss.rotation.y = lerp_angle(0.24,-0.22,smoothstep(12.8,13.45,t))
+ 	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
+ 
+ func _pose_mark(dt: float) -> void:
+-	mark.visible = elapsed >= BOSS_ARRIVAL and boss.visible and not sim.edit_mode
++	mark.visible = waiting and not panel.visible and not sim.edit_mode
+ 	if not mark.visible: return
+ 	mark_bob += dt
+ 	mark.position = boss.position + Vector3.UP*(mark_height*boss.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+diff --git a/gumeong-iso/shop3d/merchant.gd b/gumeong-iso/shop3d/merchant.gd
+index 7eb9f05b666754afc961032480f7186455f734d4..c2ed7f5b2dd7103516dd45be75bef6224d1f95f5
+--- a/gumeong-iso/shop3d/merchant.gd
++++ b/gumeong-iso/shop3d/merchant.gd
+@@ -139,9 +139,11 @@
+ 	_pose_mark(dt)
+ 	# 3월 초에 와서 한 달의 반이 지나면 떠남 (대표님)
+ 	var half: float = sim.DAY_LEN*0.5
+-	var arriving: bool = sim.month==3 and sim.day_t<half
++	# 2월 투자자의 세단이 같은 주차 자리를 비운 뒤 진입한다.
++	var delay: float = sim.investor.march_delay() if sim.month == 3 else 0.0
++	var arriving: bool = sim.month==3 and sim.day_t>=delay and sim.day_t<half
+ 	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4
+-	var t: float = sim.day_t if arriving else sim.day_t-half
++	var t: float = sim.day_t-delay if arriving else sim.day_t-half
+ 	if arriving and (t < dt or (dt == 0 and t == 0)): ShopAudio.play("sport_in")
+ 	if leaving and t >= 2.4 and t-dt < 2.4: ShopAudio.play("sport_out")
+ 	if not arriving and panel.visible: panel.hide()
+diff --git a/gumeong-iso/shop3d/shop.gd b/gumeong-iso/shop3d/shop.gd
+index 4faf0cc6b56be6c998891b911f79f60b04cd6567..cadf64a4a81290e602fe5f795b868a9175271345
+--- a/gumeong-iso/shop3d/shop.gd
++++ b/gumeong-iso/shop3d/shop.gd
+@@ -92,6 +92,8 @@
+ 	delivery.setup(self)
+ 	add_child(weather_fx)
+ 	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
++	add_child(sim.investor)
++	sim.investor.setup(self)
+ 	add_child(sim.merchant)
+ 	sim.merchant.setup(self)
+ 	front.setup(self)
+@@ -347,6 +349,7 @@
+ 	add_child(holder)
+ 	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+ 	var works = sim.merchant.works
++	sources.append_array([sim.investor.car, sim.investor.aide, sim.investor.boss])
+ 	if works.get("truck"): sources.append(works.truck)
+ 	for mole in works.get("crew") if works.get("crew") else []: sources.append(mole)
+ 	var i := 0
+@@ -413,7 +416,7 @@
+ 	return Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+ 
+ func _unhandled_input(event: InputEvent) -> void:
+-	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
++	if sim.investor.panel.visible or sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+ 	if sim.edit_mode:
+ 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+ 			layout.zoom_edit(-2.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 2.0)
+@@ -482,7 +485,7 @@
+ 
+ func focus_tap(point: Vector2) -> void:
+ 	if sim.staff.hit(point): return
+-	if sim.merchant.hit(point): return
++	if sim.investor.hit(point) or sim.merchant.hit(point): return
+ 	if post.hit(point): return
+ 	if previous_view.z>0:
+ 		orbit_yaw = previous_view.x
+diff --git a/gumeong-iso/shop3d/simulation.gd b/gumeong-iso/shop3d/simulation.gd
+index 584e1648a9e10a9ceed7d59594826ed84a54a775..8df99baaf336613cf045f9aa0ee6f4d047866531
+--- a/gumeong-iso/shop3d/simulation.gd
++++ b/gumeong-iso/shop3d/simulation.gd
+@@ -4,6 +4,7 @@
+ var STAFF_CANDIDATES := GUESTS.filter(preload("res://shop3d/guest_variants.gd").can_hire)
+ var staff := preload("res://shop3d/staff.gd").new()
+ var merchant := preload("res://shop3d/merchant.gd").new()
++var investor := preload("res://shop3d/investor.gd").new()
+ var contest := preload("res://shop3d/contest.gd").new()
+ const Decor = preload("res://shop3d/decor.gd")
+ var decor: Decor
+@@ -260,14 +261,17 @@
+ 	ShopAudio.set_night(hour() >= 19.0)
+ 	if month != previous:
+ 		records.close_month()
++		investor.refresh_prices()
+ 		money -= staff.payroll()
+ 		_refresh_money_label()
++		investor.new_month()
+ 		merchant.new_month()
+ 		decor.platform_gems = 0
+ 		if month == 3: # 매년 3월 다이아 1개
+ 			decor.give_gems(Vector2(counter_cell),1)
+ 		contest.start_day(self)
+ 		_save_stock()
++	investor.tick(dt)
+ 	merchant.tick(dt)
+ 	decor.tick_research(dt)
+ 	_tick_lab_box()
+@@ -786,6 +790,7 @@
+ func _complete_sale(it: Dictionary, cell: Vector2) -> void:
+ 	contest.sale(self,it)
+ 	records.sale(it.id, sale_price(it))
++	investor.refresh_prices()
+ 	super(it,cell)
+ 
+ func _sale_reward(amount: int, cell: Vector2, level_up := false) -> void:
+diff --git a/gumeong-iso/tools/preview_owls.gd b/gumeong-iso/tools/preview_owls.gd
+index 676e8f2a8e22821ced6086344670932d2911fe77..be6ad3797f6f0707ac14c529ccdfaaf3f67a363e
+--- a/gumeong-iso/tools/preview_owls.gd
++++ b/gumeong-iso/tools/preview_owls.gd
+@@ -5,7 +5,7 @@
+ func run():
+ 	var tag := str(Time.get_unix_time_from_system())
+ 	var shop = load("res://shop3d/shop.tscn").instantiate()
+-	shop.sim.layout_path = "user://shop_layout_preview_owls_%s.cfg" % tag
++	shop.sim.layout_path = "user://layout_preview_owls_%s.cfg" % tag
+ 	shop.sim.decor_path = "user://preview_owls_%s_decor.cfg" % tag
+ 	root.add_child(shop)
+ 	shop.orbit_distance = 17.0
+@@ -14,6 +14,25 @@
+ 	shop.free_pan = Vector3(7.8, 0, 18.0)
+ 	shop.frame_shop()
+ 	await create_timer(0.6).timeout
+-	var scene := preload("res://shop3d/investor.gd").new()
+-	shop.add_child(scene)
+-	scene.setup(shop)
++	var sim = shop.sim
++	var scene = sim.investor
++	sim.year = 1
++	sim.month = 1
++	sim.day_t = 0
++	sim.records._fresh_month()
++	sim.records.cur.sales = 15000
++	for i in 11:
++		sim.records.months.append({"sales":10000})
++	scene.checked = scene.month_id()
++	scene.visit = scene.checked
++	scene.depart_at = scene.READY_AT + sim.DAY_LEN
++	sim._refresh_hud()
++	while not scene.waiting: await process_frame
++	await create_timer(1).timeout
++	if scene.waiting and not scene.panel.visible: scene.open()
++	await create_timer(6).timeout
++	if scene.panel.visible:
++		scene.panel.find_child("Double",true,false).pressed.emit()
++	while scene.car.visible: await process_frame
++	print("OWL PREVIEW COMPLETE")
++	if DisplayServer.get_name()=="headless": quit()
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\test_investor.gd
+diff --git a/gumeong-iso/shop3d/decor.gd b/gumeong-iso/shop3d/decor.gd
+index edc117c544cc79a54f723207ea11198b45a63800..5346fc0ea62b21a86f8030f9a8d6d80bc602829d
+--- a/gumeong-iso/shop3d/decor.gd
++++ b/gumeong-iso/shop3d/decor.gd
+@@ -62,6 +62,7 @@
+ 	var cfg := ConfigFile.new()
+ 	if cfg.load(save_path) == OK:
+ 		sim.merchant.restore(cfg)
++		sim.investor.restore(cfg)
+ 		sim.contest.data = cfg.get_value("calendar","contest",{})
+ 		sim.weather = cfg.get_value("calendar","weather",sim.weather)
+ 		sim.staff.restore(cfg)
+@@ -723,6 +724,7 @@
+ func save() -> bool:
+ 	var cfg := ConfigFile.new()
+ 	sim.merchant.write(cfg)
++	sim.investor.write(cfg)
+ 	sim.staff.write(cfg)
+ 	cfg.set_value("guests", "satisfied", sim.purchases)
+ 	cfg.set_value("guests","members",sim.members)
+diff --git a/gumeong-iso/shop3d/investor.gd b/gumeong-iso/shop3d/investor.gd
+index 28e22d47440162d14a1f3e447695ea020e033fcd..62b3a247bc30512bef2ebf57c68bd4f832460dba
+--- a/gumeong-iso/shop3d/investor.gd
++++ b/gumeong-iso/shop3d/investor.gd
+@@ -21,10 +21,110 @@
+ var mark := Label3D.new()
+ var mark_height := 0.0
+ var mark_bob := 0.0
+-var elapsed := 0.0
++const READY_AT := 13.45
++var checked := -1
++var visit := -1
++var depart_at := 0.0
++var leaving := false
++var waiting := false
++var panel := ColorRect.new()
++var camera: Camera3D
++var choices: Array[Button] = []
++
++func restore(cfg: ConfigFile) -> void:
++	checked = cfg.get_value("investor","checked",-1)
++	visit = cfg.get_value("investor","visit",-1)
++	depart_at = cfg.get_value("investor","depart_at",0.0)
++
++func write(cfg: ConfigFile) -> void:
++	for key in ["checked","visit","depart_at"]:
++		cfg.set_value("investor",key,get(key))
++
++func month_id() -> int:
++	return sim.year * 12 + sim.month
++
++func new_month() -> void:
++	if checked >= month_id(): return
++	checked = month_id()
++	if sim.year < 1 or sim.month == 3 or checked - visit <= 3: return
++	if randf() < 0.2:
++		visit = checked
++		depart_at = READY_AT + sim.DAY_LEN
++
++func march_delay() -> float:
++	if visit != month_id()-1: return 0.0
++	return maxf(0, depart_at + READY_AT - sim.DAY_LEN)
++
++func age() -> float:
++	return (month_id()-visit)*sim.DAY_LEN + sim.day_t
++
++func hit(point: Vector2) -> bool:
++	if not waiting or sim.edit_mode: return false
++	var center := camera.unproject_position(STAND + Vector3.UP * mark_height * 0.5)
++	var radius := maxf(19,sim.SH*1.65/camera.size)
++	if point.distance_to(center)>radius and point.distance_to(camera.unproject_position(mark.position))>radius: return false
++	if sim.drop_open: sim._toggle_drop()
++	open()
++	return true
++
++func recent_sales() -> int:
++	var total := int(sim.records.cur.get("sales",0))
++	for entry in sim.records.months.slice(-11):
++		total += int(entry.sales)
++	return total
++
++func open() -> void:
++	if not waiting or panel.visible: return
++	for child in panel.get_children():
++		panel.remove_child(child)
++		child.queue_free()
++	var card: Panel = sim._dialog(panel,Vector2(336,236))
++	sim._sheet_header(card,"부엉이 투자자",panel.hide)
++	sim._catalog_caption(card,"가게가 참 예뻐서 발길이 멈췄어요.\n이런 가게라면 저도 투자하고 싶어요.\n사장님, 제 투자를 받아 주시겠어요?",Rect2(10,55,316,76),15)
++	choices.clear()
++	for i in 2:
++		var title := "받기" if i == 0 else "▶ 광고  두 배 받기"
++		var button: Button = sim.decor.action_button(card,Rect2(14+i*157,145,151,74),"")
++		choices.append(button)
++		button.name = "Receive" if i == 0 else "Double"
++		sim._catalog_caption(button,title,Rect2(0,6,151,22),14)
++		sim._price_row(button,Rect2(0,29,151,23),0,"coin","",15)
++		sim._catalog_caption(button,"최근 12개월 매출 %d%%" % (20*(i+1)),Rect2(0,51,151,18),11)
++		button.pressed.connect(accept.bind(i+1))
++	panel.show()
++	refresh_prices()
++	mark.hide()
++	card.pivot_offset = card.size/2
++	card.scale = Vector2.ONE*0.62
++	card.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(card,"scale",Vector2.ONE,0.22)
++
++func refresh_prices() -> void:
++	if not panel.visible: return
++	var sales := recent_sales()
++	for i in choices.size():
++		var button := choices[i]
++		var value: String = sim._comma(floori(sales*(i+1)/5.0))
++		button.get_node("Price/Amount").text = value
++		button.get_node("Price").accessibility_name = "동전 " + value
++		button.accessibility_name = ("받기" if i == 0 else "광고 두 배 받기") + " 동전 " + value
+ 
++func accept(multiplier: int) -> void:
++	if not waiting or not panel.visible or age() >= depart_at: return
++	panel.hide()
++	depart_at = age()
++	sim.money += floori(recent_sales()*multiplier/5.0)
++	sim._refresh_money_label()
++	tick(0)
++	sim._save_stock()
++
+ func setup(shop) -> void:
+ 	sim = shop.sim
++	camera = shop.camera
++	panel.theme = sim.decor.modal.theme
++	panel.color = sim.Storefront.DIM
++	panel.hide()
++	sim.decor.modal.get_parent().add_child(panel)
++	sim.center_overlay(panel)
+ 	car = shop.model("luxury_sedan", self)
+ 	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+ 	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+@@ -55,18 +155,28 @@
+ 	route.add_point(Vector3(-5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+ 	route.add_point(Vector3(-3.85, 0, -2.85), Vector3.LEFT * 1.45, Vector3.RIGHT)
+ 	route.add_point(HANDLE, Vector3.LEFT * 1.5)
+-	pose(0.0)
++	# 기존 저장 파일을 월중에 열면 다음 달부터 추첨한다.
++	if checked < month_id() and sim.day_t == 0:
++		new_month()
++		sim.decor.save()
++	tick(0)
+ 
+-func _process(dt: float) -> void:
+-	pose(dt)
+-
+-func pose(dt: float) -> void:
+-	elapsed += dt
+-	var t := elapsed
++func tick(dt: float) -> void:
++	var elapsed := age()
++	leaving = elapsed >= depart_at
++	waiting = elapsed >= READY_AT and not leaving
++	if not waiting: panel.hide()
++	car.visible = visit >= 0 and elapsed < depart_at + READY_AT
++	if not car.visible:
++		aide.hide()
++		boss.hide()
++		mark.hide()
++		return
++	var t := READY_AT - (elapsed-depart_at) if leaving else minf(elapsed,READY_AT)
+ 	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+-	car.position = PARK + Vector3.RIGHT * travel
++	car.position = PARK + Vector3.RIGHT * (-travel if leaving else travel)
+ 	for wheel in wheels:
+-		wheel.rotation.z = -travel / wheel.position.y
++		wheel.rotation.z = (travel if leaving else -travel) / wheel.position.y
+ 	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+ 	# 투자자가 내리면 비서가 뒷문을 닫는다 (대표님 2026-12-17)
+ 	rear_door.rotation.y = -1.22 * (smoothstep(9.8, 10.54, t) - smoothstep(11.75, 12.3, t))
+@@ -85,12 +195,14 @@
+ 	var before := aide.position
+ 	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+ 	if t < 5.14:
+-		aide.rotation.y = -PI * 0.5 * smoothstep(4.6, 5.14, t)
++		aide.rotation.y = (PI if leaving else -PI) * 0.5 * smoothstep(4.6, 5.14, t)
+ 	elif t < 9.45:
+ 		var length := route.get_baked_length()
+ 		var d := length * inverse_lerp(5.14, 9.45, t)
+ 		aide.position = PARK + route.sample_baked(d)
+ 		var dir := route.sample_baked(minf(length, d + 0.3)) - route.sample_baked(maxf(0, d - 0.3))
++		if leaving:
++			dir = -dir
+ 		aide.rotation.y = lerp_angle(atan2(dir.x, dir.z), 0, smoothstep(9.1, 9.45, t))
+ 	else:
+ 		# 문이 뒤쪽 경첩을 중심으로 열리는 동안 한 발 물러서 통로를 비운다.
+@@ -99,6 +211,8 @@
+ 		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+ 		aide.rotation.y = 1.45 * pull + 1.46 * smoothstep(12.0, 12.45, t)
+ 		aide.rotation.y = lerp_angle(aide.rotation.y, 0.24, smoothstep(12.85, 13.45, t))
++	if leaving and t > 12.25:
++		aide.rotation.y = lerp_angle(1.45,0.24,smoothstep(12.9,13.45,t))
+ 	var walk: Walk = aide.get_node("Walk")
+ 	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+ 	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t) + smoothstep(11.5, 11.75, t) - smoothstep(12.1, 12.4, t)
+@@ -115,10 +229,12 @@
+ 	boss.position = boss.position.lerp(STAND, smoothstep(11.72, BOSS_ARRIVAL, t))
+ 	boss.rotation.y = PI - 0.25 * smoothstep(11.5, 11.85, t)
+ 	boss.rotation.y = lerp_angle(boss.rotation.y, -0.22, smoothstep(12.66, 13.36, t))
++	if leaving:
++		boss.rotation.y = lerp_angle(0.24,-0.22,smoothstep(12.8,13.45,t))
+ 	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
+ 
+ func _pose_mark(dt: float) -> void:
+-	mark.visible = elapsed >= BOSS_ARRIVAL and boss.visible and not sim.edit_mode
++	mark.visible = waiting and not panel.visible and not sim.edit_mode
+ 	if not mark.visible: return
+ 	mark_bob += dt
+ 	mark.position = boss.position + Vector3.UP*(mark_height*boss.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+diff --git a/gumeong-iso/shop3d/merchant.gd b/gumeong-iso/shop3d/merchant.gd
+index 7eb9f05b666754afc961032480f7186455f734d4..c2ed7f5b2dd7103516dd45be75bef6224d1f95f5
+--- a/gumeong-iso/shop3d/merchant.gd
++++ b/gumeong-iso/shop3d/merchant.gd
+@@ -139,9 +139,11 @@
+ 	_pose_mark(dt)
+ 	# 3월 초에 와서 한 달의 반이 지나면 떠남 (대표님)
+ 	var half: float = sim.DAY_LEN*0.5
+-	var arriving: bool = sim.month==3 and sim.day_t<half
++	# 2월 투자자의 세단이 같은 주차 자리를 비운 뒤 진입한다.
++	var delay: float = sim.investor.march_delay() if sim.month == 3 else 0.0
++	var arriving: bool = sim.month==3 and sim.day_t>=delay and sim.day_t<half
+ 	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4
+-	var t: float = sim.day_t if arriving else sim.day_t-half
++	var t: float = sim.day_t-delay if arriving else sim.day_t-half
+ 	if arriving and (t < dt or (dt == 0 and t == 0)): ShopAudio.play("sport_in")
+ 	if leaving and t >= 2.4 and t-dt < 2.4: ShopAudio.play("sport_out")
+ 	if not arriving and panel.visible: panel.hide()
+diff --git a/gumeong-iso/shop3d/shop.gd b/gumeong-iso/shop3d/shop.gd
+index 4faf0cc6b56be6c998891b911f79f60b04cd6567..cadf64a4a81290e602fe5f795b868a9175271345
+--- a/gumeong-iso/shop3d/shop.gd
++++ b/gumeong-iso/shop3d/shop.gd
+@@ -92,6 +92,8 @@
+ 	delivery.setup(self)
+ 	add_child(weather_fx)
+ 	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
++	add_child(sim.investor)
++	sim.investor.setup(self)
+ 	add_child(sim.merchant)
+ 	sim.merchant.setup(self)
+ 	front.setup(self)
+@@ -347,6 +349,7 @@
+ 	add_child(holder)
+ 	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+ 	var works = sim.merchant.works
++	sources.append_array([sim.investor.car, sim.investor.aide, sim.investor.boss])
+ 	if works.get("truck"): sources.append(works.truck)
+ 	for mole in works.get("crew") if works.get("crew") else []: sources.append(mole)
+ 	var i := 0
+@@ -413,7 +416,7 @@
+ 	return Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+ 
+ func _unhandled_input(event: InputEvent) -> void:
+-	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
++	if sim.investor.panel.visible or sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+ 	if sim.edit_mode:
+ 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+ 			layout.zoom_edit(-2.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 2.0)
+@@ -482,7 +485,7 @@
+ 
+ func focus_tap(point: Vector2) -> void:
+ 	if sim.staff.hit(point): return
+-	if sim.merchant.hit(point): return
++	if sim.investor.hit(point) or sim.merchant.hit(point): return
+ 	if post.hit(point): return
+ 	if previous_view.z>0:
+ 		orbit_yaw = previous_view.x
+diff --git a/gumeong-iso/shop3d/simulation.gd b/gumeong-iso/shop3d/simulation.gd
+index 584e1648a9e10a9ceed7d59594826ed84a54a775..8df99baaf336613cf045f9aa0ee6f4d047866531
+--- a/gumeong-iso/shop3d/simulation.gd
++++ b/gumeong-iso/shop3d/simulation.gd
+@@ -4,6 +4,7 @@
+ var STAFF_CANDIDATES := GUESTS.filter(preload("res://shop3d/guest_variants.gd").can_hire)
+ var staff := preload("res://shop3d/staff.gd").new()
+ var merchant := preload("res://shop3d/merchant.gd").new()
++var investor := preload("res://shop3d/investor.gd").new()
+ var contest := preload("res://shop3d/contest.gd").new()
+ const Decor = preload("res://shop3d/decor.gd")
+ var decor: Decor
+@@ -260,14 +261,17 @@
+ 	ShopAudio.set_night(hour() >= 19.0)
+ 	if month != previous:
+ 		records.close_month()
++		investor.refresh_prices()
+ 		money -= staff.payroll()
+ 		_refresh_money_label()
++		investor.new_month()
+ 		merchant.new_month()
+ 		decor.platform_gems = 0
+ 		if month == 3: # 매년 3월 다이아 1개
+ 			decor.give_gems(Vector2(counter_cell),1)
+ 		contest.start_day(self)
+ 		_save_stock()
++	investor.tick(dt)
+ 	merchant.tick(dt)
+ 	decor.tick_research(dt)
+ 	_tick_lab_box()
+@@ -786,6 +790,7 @@
+ func _complete_sale(it: Dictionary, cell: Vector2) -> void:
+ 	contest.sale(self,it)
+ 	records.sale(it.id, sale_price(it))
++	investor.refresh_prices()
+ 	super(it,cell)
+ 
+ func _sale_reward(amount: int, cell: Vector2, level_up := false) -> void:
+diff --git a/gumeong-iso/tools/preview_owls.gd b/gumeong-iso/tools/preview_owls.gd
+index 676e8f2a8e22821ced6086344670932d2911fe77..be6ad3797f6f0707ac14c529ccdfaaf3f67a363e
+--- a/gumeong-iso/tools/preview_owls.gd
++++ b/gumeong-iso/tools/preview_owls.gd
+@@ -5,7 +5,7 @@
+ func run():
+ 	var tag := str(Time.get_unix_time_from_system())
+ 	var shop = load("res://shop3d/shop.tscn").instantiate()
+-	shop.sim.layout_path = "user://shop_layout_preview_owls_%s.cfg" % tag
++	shop.sim.layout_path = "user://layout_preview_owls_%s.cfg" % tag
+ 	shop.sim.decor_path = "user://preview_owls_%s_decor.cfg" % tag
+ 	root.add_child(shop)
+ 	shop.orbit_distance = 17.0
+@@ -14,6 +14,25 @@
+ 	shop.free_pan = Vector3(7.8, 0, 18.0)
+ 	shop.frame_shop()
+ 	await create_timer(0.6).timeout
+-	var scene := preload("res://shop3d/investor.gd").new()
+-	shop.add_child(scene)
+-	scene.setup(shop)
++	var sim = shop.sim
++	var scene = sim.investor
++	sim.year = 1
++	sim.month = 1
++	sim.day_t = 0
++	sim.records._fresh_month()
++	sim.records.cur.sales = 15000
++	for i in 11:
++		sim.records.months.append({"sales":10000})
++	scene.checked = scene.month_id()
++	scene.visit = scene.checked
++	scene.depart_at = scene.READY_AT + sim.DAY_LEN
++	sim._refresh_hud()
++	while not scene.waiting: await process_frame
++	await create_timer(1).timeout
++	if scene.waiting and not scene.panel.visible: scene.open()
++	await create_timer(6).timeout
++	if scene.panel.visible:
++		scene.panel.find_child("Double",true,false).pressed.emit()
++	while scene.car.visible: await process_frame
++	print("OWL PREVIEW COMPLETE")
++	if DisplayServer.get_name()=="headless": quit()
+diff --git a/gumeong-iso/tools/test_investor.gd b/gumeong-iso/tools/test_investor.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..330345723cff67a624a5b0ef5fc594b281f79b3e
+--- /dev/null
++++ b/gumeong-iso/tools/test_investor.gd
+@@ -0,0 +1,66 @@
++extends SceneTree
++
++var prefix := "res://.godot/owl_%s_" % Time.get_ticks_usec()
++var shop
++var sim
++var owl
++
++func _initialize():
++	run.call_deferred()
++
++func enter():
++	shop = load("res://shop3d/shop.tscn").instantiate()
++	sim = shop.sim
++	sim.layout_path = prefix+"layout.cfg"
++	sim.decor_path = prefix+"decor.cfg"
++	root.add_child(shop)
++	sim.set_process(false)
++	owl = sim.investor
++
++func run():
++	enter()
++	assert(not owl.car.visible)
++	sim.year = 1
++	sim.month = 2
++	sim.records._fresh_month()
++	sim.records.months.append({"sales":99999})
++	for i in 11: sim.records.months.append({"sales":1000})
++	sim.records.cur.sales = 500
++	owl.new_month()
++	owl.visit = owl.checked
++	owl.depart_at = sim.DAY_LEN + owl.READY_AT
++	sim.day_t = 15
++	owl.tick(0)
++	assert(owl.mark.visible and owl.recent_sales()==11500)
++	shop.focus_tap(shop.camera.unproject_position(owl.mark.position))
++	assert(owl.panel.visible)
++	assert(owl.choices[0].get_node("Price/Amount").text=="2,300")
++	var before: int = sim.money
++	owl.choices[1].pressed.emit()
++	owl.choices[1].pressed.emit()
++	assert(sim.money==before+4600 and not owl.waiting)
++	shop.free()
++	enter()
++	assert(sim.money==before+4600 and owl.leaving and owl.car.visible)
++	sim.day_t += 15
++	owl.tick(0)
++	assert(not owl.car.visible)
++	# 같은 달의 미수령 방문으로 되돌려 3월 주차 순서를 확인한다.
++	owl.depart_at = sim.DAY_LEN + owl.READY_AT
++	owl.tick(0)
++	owl.open()
++	sim.day_t = sim.DAY_LEN-0.01
++	sim._tick_calendar(0.02)
++	assert(sim.month==3 and owl.waiting and not sim.merchant.car.visible)
++	sim.day_t = 14
++	sim._tick_calendar(0.01)
++	assert(owl.leaving and not owl.panel.visible and not sim.merchant.car.visible)
++	sim.day_t = 28
++	sim._tick_calendar(0.01)
++	assert(not owl.car.visible and sim.merchant.car.visible)
++	for month in [4,5]:
++		sim.month = month
++		owl.new_month()
++		assert(owl.visit==14)
++	print("INVESTOR PASS")
++	quit()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --log-file .godot/owl.log --path . --script res://tools/test_investor.gd --fixed-fps 10 --quit-after 450 2>&1 | Select-String \"PASS|SCRIPT ERROR|COMPLETE|Assertion|Parse Error|ERROR: (?"'!Resource|Failed)" -Context 0,1' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 2099ms:
+
+> INVESTOR PASS
+  WARNING: 1 RID of type "CanvasItem" was leaked.
+> ERROR: 1 resources still in use at exit (run with --verbose for details).
+     at: clear (core/io/resource.cpp:822)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --log-file .godot/owl.log --path . --script res://tools/preview_owls.gd --fixed-fps 10 --quit-after 450 2>&1 | Select-String \"PASS|SCRIPT ERROR|COMPLETE|Assertion|Parse Error|ERROR: (?"'!Resource|Failed)" -Context 0,1' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1811ms:
+
+> OWL PREVIEW COMPLETE
+  WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --log-file .godot/owl.log --path . --script res://tools/test_merchant.gd --fixed-fps 10 --quit-after 450 2>&1 | Select-String \"PASS|SCRIPT ERROR|COMPLETE|Assertion|Parse Error|ERROR: (?"'!Resource|Failed)" -Context 0,1' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 3590ms:
+
+> MERCHANT TEST PASS
+  WARNING: 2 RIDs of type "CanvasItem" were leaked.
+> ERROR: 1 resources still in use at exit (run with --verbose for details).
+     at: clear (core/io/resource.cpp:822)
+
+
+
+codex
+헤드리스 테스트에서 12개월 합산, 두 배 지급과 중복 클릭 차단, 저장 후 퇴장 재개, 3월 주차 순서를 확인했습니다. 장사꾼 회귀 테스트도 통과했습니다. 일반 받기와 대화창을 연 채 매출이 바뀌는 경우도 추가로 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short -- tools/*investor* shop3d/investor*; Get-Content shop3d/investor.gd -Encoding utf8 | Select-Object -Skip 116 -First 70; (Get-Content shop3d/simulation.gd -Encoding utf8)[31..74]; rg 'func .*|_process' shop3d/shop.gd | Select-String 'input|resize'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 330ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+?? shop3d/investor.gd
+?? shop3d/investor.gd.uid
+?? tools/build_investors.py
+?? tools/test_investor.gd
+	tick(0)
+	sim._save_stock()
+
+func setup(shop) -> void:
+	sim = shop.sim
+	camera = shop.camera
+	panel.theme = sim.decor.modal.theme
+	panel.color = sim.Storefront.DIM
+	panel.hide()
+	sim.decor.modal.get_parent().add_child(panel)
+	sim.center_overlay(panel)
+	car = shop.model("luxury_sedan", self)
+	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+	driver_door = car.get_node("Door")
+	rear_door = car.get_node("RearDoor")
+	for part in car.get_children():
+		if part.name.begins_with("Wheel"):
+			wheels.append(part)
+	aide = shop.model("secretary_owl", self)
+	boss = shop.model("investor_owl", self)
+	Walk.new().bind(aide, "eagle")
+	Walk.new().bind(boss, "eagle")
+	mark.text = "!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font_size = 150
+	mark.outline_size = 34
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.pixel_size = 0.013
+	mark.visible = false
+	add_child(mark)
+	mark_height = shop.weather_fx.lighting._aabb_of(boss).end.y
+	# 차 앞 범퍼(-X)를 돌아 인도(-Z) 쪽으로. 거리를 기준으로 걸음을 맞춘다.
+	route.add_point(DRIVER_OUT, Vector3.ZERO, Vector3.LEFT * 2.0)
+	route.add_point(Vector3(-3.85, 0, 3.04), Vector3.RIGHT, Vector3.LEFT * 1.45)
+	route.add_point(Vector3(-5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+	route.add_point(Vector3(-3.85, 0, -2.85), Vector3.LEFT * 1.45, Vector3.RIGHT)
+	route.add_point(HANDLE, Vector3.LEFT * 1.5)
+	# 기존 저장 파일을 월중에 열면 다음 달부터 추첨한다.
+	if checked < month_id() and sim.day_t == 0:
+		new_month()
+		sim.decor.save()
+	tick(0)
+
+func tick(dt: float) -> void:
+	var elapsed := age()
+	leaving = elapsed >= depart_at
+	waiting = elapsed >= READY_AT and not leaving
+	if not waiting: panel.hide()
+	car.visible = visit >= 0 and elapsed < depart_at + READY_AT
+	if not car.visible:
+		aide.hide()
+		boss.hide()
+		mark.hide()
+		return
+	var t := READY_AT - (elapsed-depart_at) if leaving else minf(elapsed,READY_AT)
+	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+	car.position = PARK + Vector3.RIGHT * (-travel if leaving else travel)
+	for wheel in wheels:
+		wheel.rotation.z = (travel if leaving else -travel) / wheel.position.y
+	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+	# 투자자가 내리면 비서가 뒷문을 닫는다 (대표님 2026-12-17)
+	rear_door.rotation.y = -1.22 * (smoothstep(9.8, 10.54, t) - smoothstep(11.75, 12.3, t))
+	_pose_aide(t, dt)
+	_pose_boss(t, dt)
+	_pose_mark(dt)
+
+
+func _ready() -> void:
+	super()
+	decor = Decor.new()
+	decor.save_path = decor_path
+	add_child(decor)
+	var stock := decor.setup(self,get_parent().get_node("Yard"))
+	ShopAudio.set_night(hour() >= 19.0)
+	_refresh_hud()
+	_refresh_clock()
+	hud_root.get_parent().add_child(regulars)
+	regulars.setup(self)
+	hud_root.get_parent().add_child(records)
+	records.setup(self)
+	hud_root.get_parent().add_child(staff)
+	staff.setup(self)
+	hide()
+	cam.enabled = false
+	restore_layout()
+	_restore_slots(stock)
+	# 이전 저장의 합산 재고 및 계산 전 손님이 집은 상품을 복원한다.
+	var refund := 0
+	for id in stock:
+		if stock[id] > 0:
+			refund += _put_stock(id, stock[id]) * _item(id).cost
+	var deliveries := pending.duplicate()
+	pending.clear()
+	for id in deliveries:
+		pending[id] = deliveries[id]
+		var shipment: Dictionary = pending[id]
+		var n := _order_amount(id, shipment.remaining)
+		if not shipment.free: refund += (shipment.remaining - n) * _item(id).cost
+		shipment.amount = n
+		shipment.remaining = n
+		if n == 0: pending.erase(id)
+	money += refund
+	if refund > 0 or decor.new_favorites:
+		_save_stock()
+	decor.refresh()
+	_refresh_ui()
+	if not pending.is_empty(): _send_truck.call_deferred()
+	hint_label.hide()
+	contest.setup(self)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\investor.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\test_investor.gd
+diff --git a/gumeong-iso/shop3d/decor.gd b/gumeong-iso/shop3d/decor.gd
+index edc117c544cc79a54f723207ea11198b45a63800..5346fc0ea62b21a86f8030f9a8d6d80bc602829d
+--- a/gumeong-iso/shop3d/decor.gd
++++ b/gumeong-iso/shop3d/decor.gd
+@@ -62,6 +62,7 @@
+ 	var cfg := ConfigFile.new()
+ 	if cfg.load(save_path) == OK:
+ 		sim.merchant.restore(cfg)
++		sim.investor.restore(cfg)
+ 		sim.contest.data = cfg.get_value("calendar","contest",{})
+ 		sim.weather = cfg.get_value("calendar","weather",sim.weather)
+ 		sim.staff.restore(cfg)
+@@ -723,6 +724,7 @@
+ func save() -> bool:
+ 	var cfg := ConfigFile.new()
+ 	sim.merchant.write(cfg)
++	sim.investor.write(cfg)
+ 	sim.staff.write(cfg)
+ 	cfg.set_value("guests", "satisfied", sim.purchases)
+ 	cfg.set_value("guests","members",sim.members)
+diff --git a/gumeong-iso/shop3d/investor.gd b/gumeong-iso/shop3d/investor.gd
+index 28e22d47440162d14a1f3e447695ea020e033fcd..c22b00caaeb61ef82ebfe8e9ff6a4052f8055725
+--- a/gumeong-iso/shop3d/investor.gd
++++ b/gumeong-iso/shop3d/investor.gd
+@@ -21,10 +21,110 @@
+ var mark := Label3D.new()
+ var mark_height := 0.0
+ var mark_bob := 0.0
+-var elapsed := 0.0
++const READY_AT := 13.45
++var checked := -1
++var visit := -1
++var depart_at := 0.0
++var leaving := false
++var waiting := false
++var panel := ColorRect.new()
++var camera: Camera3D
++var choices: Array[Button] = []
++
++func restore(cfg: ConfigFile) -> void:
++	checked = cfg.get_value("investor","checked",-1)
++	visit = cfg.get_value("investor","visit",-1)
++	depart_at = cfg.get_value("investor","depart_at",0.0)
++
++func write(cfg: ConfigFile) -> void:
++	for key in ["checked","visit","depart_at"]:
++		cfg.set_value("investor",key,get(key))
++
++func month_id() -> int:
++	return sim.year * 12 + sim.month
++
++func new_month() -> void:
++	if checked >= month_id(): return
++	checked = month_id()
++	if sim.year < 1 or sim.month == 3 or checked - visit <= 3: return
++	if randf() < 0.2:
++		visit = checked
++		depart_at = READY_AT + sim.DAY_LEN
++
++func march_delay() -> float:
++	if visit != month_id()-1: return 0.0
++	return maxf(0, depart_at + READY_AT - sim.DAY_LEN)
++
++func age() -> float:
++	return (month_id()-visit)*sim.DAY_LEN + sim.day_t
++
++func hit(point: Vector2) -> bool:
++	if not waiting or sim.edit_mode: return false
++	var center := camera.unproject_position(STAND + Vector3.UP * mark_height * 0.5)
++	var radius := maxf(19,sim.SH*1.65/camera.size)
++	if point.distance_to(center)>radius and point.distance_to(camera.unproject_position(mark.position))>radius: return false
++	if sim.drop_open: sim._toggle_drop()
++	open()
++	return true
+ 
++func recent_sales() -> int:
++	var total := int(sim.records.cur.get("sales",0))
++	for entry in sim.records.months.slice(-11):
++		total += int(entry.sales)
++	return total
++
++func open() -> void:
++	if not waiting or panel.visible: return
++	for child in panel.get_children():
++		panel.remove_child(child)
++		child.queue_free()
++	var card: Panel = sim._dialog(panel,Vector2(336,236))
++	sim._sheet_header(card,"부엉이 투자자",panel.hide)
++	sim._catalog_caption(card,"가게가 참 예뻐서 발길이 멈췄어요.\n이런 가게라면 저도 투자하고 싶어요.\n사장님, 제 투자를 받아 주시겠어요?",Rect2(10,55,316,76),15)
++	choices.clear()
++	for i in 2:
++		var title := "받기" if i == 0 else "▶ 광고  두 배 받기"
++		var button: Button = sim.decor.action_button(card,Rect2(14+i*157,145,151,74),"")
++		choices.append(button)
++		button.name = "Receive" if i == 0 else "Double"
++		sim._catalog_caption(button,title,Rect2(0,6,151,22),14)
++		sim._price_row(button,Rect2(0,29,151,23),0,"coin","",15)
++		sim._catalog_caption(button,"최근 12개월 매출 %d%%" % (20*(i+1)),Rect2(0,51,151,18),11)
++		button.pressed.connect(accept.bind(i+1))
++	panel.show()
++	refresh_prices()
++	mark.hide()
++	card.pivot_offset = card.size/2
++	card.scale = Vector2.ONE*0.62
++	card.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(card,"scale",Vector2.ONE,0.22)
++
++func refresh_prices() -> void:
++	if not panel.visible: return
++	var sales := recent_sales()
++	for i in choices.size():
++		var button := choices[i]
++		var value: String = sim._comma(floori(sales*(i+1)/5.0))
++		button.get_node("Price/Amount").text = value
++		button.get_node("Price").accessibility_name = "동전 " + value
++		button.accessibility_name = ("받기" if i == 0 else "광고 두 배 받기") + " 동전 " + value
++
++func accept(multiplier: int) -> void:
++	if not waiting or not panel.visible or age() >= depart_at: return
++	panel.hide()
++	depart_at = age()
++	sim.money += floori(recent_sales()*multiplier/5.0)
++	sim._refresh_money_label()
++	tick(0)
++	sim._save_stock()
++
+ func setup(shop) -> void:
+ 	sim = shop.sim
++	camera = shop.camera
++	panel.theme = sim.decor.modal.theme
++	panel.color = sim.Storefront.DIM
++	panel.hide()
++	sim.decor.modal.get_parent().add_child(panel)
++	sim.center_overlay(panel)
+ 	car = shop.model("luxury_sedan", self)
+ 	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+ 	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+@@ -55,18 +155,33 @@
+ 	route.add_point(Vector3(-5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+ 	route.add_point(Vector3(-3.85, 0, -2.85), Vector3.LEFT * 1.45, Vector3.RIGHT)
+ 	route.add_point(HANDLE, Vector3.LEFT * 1.5)
+-	pose(0.0)
++	# 기존 저장 파일을 월중에 열면 다음 달부터 추첨한다.
++	if sim.year >= 1 and checked < month_id() and sim.day_t == 0:
++		new_month()
++		sim.decor.save()
++	tick(0)
+ 
+-func _process(dt: float) -> void:
+-	pose(dt)
++func _notification(what: int) -> void:
++	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
++		if is_instance_valid(car) and car.visible:
++			sim._save_stock()
+ 
+-func pose(dt: float) -> void:
+-	elapsed += dt
+-	var t := elapsed
++func tick(dt: float) -> void:
++	var elapsed := age()
++	leaving = elapsed >= depart_at
++	waiting = elapsed >= READY_AT and not leaving
++	if not waiting: panel.hide()
++	car.visible = visit >= 0 and elapsed < depart_at + READY_AT
++	if not car.visible:
++		aide.hide()
++		boss.hide()
++		mark.hide()
++		return
++	var t := READY_AT - (elapsed-depart_at) if leaving else minf(elapsed,READY_AT)
+ 	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+-	car.position = PARK + Vector3.RIGHT * travel
++	car.position = PARK + Vector3.RIGHT * (-travel if leaving else travel)
+ 	for wheel in wheels:
+-		wheel.rotation.z = -travel / wheel.position.y
++		wheel.rotation.z = (travel if leaving else -travel) / wheel.position.y
+ 	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+ 	# 투자자가 내리면 비서가 뒷문을 닫는다 (대표님 2026-12-17)
+ 	rear_door.rotation.y = -1.22 * (smoothstep(9.8, 10.54, t) - smoothstep(11.75, 12.3, t))
+@@ -85,12 +200,14 @@
+ 	var before := aide.position
+ 	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+ 	if t < 5.14:
+-		aide.rotation.y = -PI * 0.5 * smoothstep(4.6, 5.14, t)
++		aide.rotation.y = (PI if leaving else -PI) * 0.5 * smoothstep(4.6, 5.14, t)
+ 	elif t < 9.45:
+ 		var length := route.get_baked_length()
+ 		var d := length * inverse_lerp(5.14, 9.45, t)
+ 		aide.position = PARK + route.sample_baked(d)
+ 		var dir := route.sample_baked(minf(length, d + 0.3)) - route.sample_baked(maxf(0, d - 0.3))
++		if leaving:
++			dir = -dir
+ 		aide.rotation.y = lerp_angle(atan2(dir.x, dir.z), 0, smoothstep(9.1, 9.45, t))
+ 	else:
+ 		# 문이 뒤쪽 경첩을 중심으로 열리는 동안 한 발 물러서 통로를 비운다.
+@@ -99,6 +216,8 @@
+ 		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+ 		aide.rotation.y = 1.45 * pull + 1.46 * smoothstep(12.0, 12.45, t)
+ 		aide.rotation.y = lerp_angle(aide.rotation.y, 0.24, smoothstep(12.85, 13.45, t))
++	if leaving and t > 12.25:
++		aide.rotation.y = lerp_angle(1.45,0.24,smoothstep(12.9,13.45,t))
+ 	var walk: Walk = aide.get_node("Walk")
+ 	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+ 	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t) + smoothstep(11.5, 11.75, t) - smoothstep(12.1, 12.4, t)
+@@ -115,10 +234,12 @@
+ 	boss.position = boss.position.lerp(STAND, smoothstep(11.72, BOSS_ARRIVAL, t))
+ 	boss.rotation.y = PI - 0.25 * smoothstep(11.5, 11.85, t)
+ 	boss.rotation.y = lerp_angle(boss.rotation.y, -0.22, smoothstep(12.66, 13.36, t))
++	if leaving:
++		boss.rotation.y = lerp_angle(0.24,-0.22,smoothstep(12.8,13.45,t))
+ 	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
+ 
+ func _pose_mark(dt: float) -> void:
+-	mark.visible = elapsed >= BOSS_ARRIVAL and boss.visible and not sim.edit_mode
++	mark.visible = waiting and not panel.visible and not sim.edit_mode
+ 	if not mark.visible: return
+ 	mark_bob += dt
+ 	mark.position = boss.position + Vector3.UP*(mark_height*boss.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+diff --git a/gumeong-iso/shop3d/merchant.gd b/gumeong-iso/shop3d/merchant.gd
+index 7eb9f05b666754afc961032480f7186455f734d4..c2ed7f5b2dd7103516dd45be75bef6224d1f95f5
+--- a/gumeong-iso/shop3d/merchant.gd
++++ b/gumeong-iso/shop3d/merchant.gd
+@@ -139,9 +139,11 @@
+ 	_pose_mark(dt)
+ 	# 3월 초에 와서 한 달의 반이 지나면 떠남 (대표님)
+ 	var half: float = sim.DAY_LEN*0.5
+-	var arriving: bool = sim.month==3 and sim.day_t<half
++	# 2월 투자자의 세단이 같은 주차 자리를 비운 뒤 진입한다.
++	var delay: float = sim.investor.march_delay() if sim.month == 3 else 0.0
++	var arriving: bool = sim.month==3 and sim.day_t>=delay and sim.day_t<half
+ 	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4
+-	var t: float = sim.day_t if arriving else sim.day_t-half
++	var t: float = sim.day_t-delay if arriving else sim.day_t-half
+ 	if arriving and (t < dt or (dt == 0 and t == 0)): ShopAudio.play("sport_in")
+ 	if leaving and t >= 2.4 and t-dt < 2.4: ShopAudio.play("sport_out")
+ 	if not arriving and panel.visible: panel.hide()
+diff --git a/gumeong-iso/shop3d/shop.gd b/gumeong-iso/shop3d/shop.gd
+index 4faf0cc6b56be6c998891b911f79f60b04cd6567..cadf64a4a81290e602fe5f795b868a9175271345
+--- a/gumeong-iso/shop3d/shop.gd
++++ b/gumeong-iso/shop3d/shop.gd
+@@ -92,6 +92,8 @@
+ 	delivery.setup(self)
+ 	add_child(weather_fx)
+ 	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
++	add_child(sim.investor)
++	sim.investor.setup(self)
+ 	add_child(sim.merchant)
+ 	sim.merchant.setup(self)
+ 	front.setup(self)
+@@ -347,6 +349,7 @@
+ 	add_child(holder)
+ 	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+ 	var works = sim.merchant.works
++	sources.append_array([sim.investor.car, sim.investor.aide, sim.investor.boss])
+ 	if works.get("truck"): sources.append(works.truck)
+ 	for mole in works.get("crew") if works.get("crew") else []: sources.append(mole)
+ 	var i := 0
+@@ -413,7 +416,7 @@
+ 	return Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
+ 
+ func _unhandled_input(event: InputEvent) -> void:
+-	if sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
++	if sim.investor.panel.visible or sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+ 	if sim.edit_mode:
+ 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+ 			layout.zoom_edit(-2.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 2.0)
+@@ -482,7 +485,7 @@
+ 
+ func focus_tap(point: Vector2) -> void:
+ 	if sim.staff.hit(point): return
+-	if sim.merchant.hit(point): return
++	if sim.investor.hit(point) or sim.merchant.hit(point): return
+ 	if post.hit(point): return
+ 	if previous_view.z>0:
+ 		orbit_yaw = previous_view.x
+diff --git a/gumeong-iso/shop3d/simulation.gd b/gumeong-iso/shop3d/simulation.gd
+index 584e1648a9e10a9ceed7d59594826ed84a54a775..8df99baaf336613cf045f9aa0ee6f4d047866531
+--- a/gumeong-iso/shop3d/simulation.gd
++++ b/gumeong-iso/shop3d/simulation.gd
+@@ -4,6 +4,7 @@
+ var STAFF_CANDIDATES := GUESTS.filter(preload("res://shop3d/guest_variants.gd").can_hire)
+ var staff := preload("res://shop3d/staff.gd").new()
+ var merchant := preload("res://shop3d/merchant.gd").new()
++var investor := preload("res://shop3d/investor.gd").new()
+ var contest := preload("res://shop3d/contest.gd").new()
+ const Decor = preload("res://shop3d/decor.gd")
+ var decor: Decor
+@@ -260,14 +261,17 @@
+ 	ShopAudio.set_night(hour() >= 19.0)
+ 	if month != previous:
+ 		records.close_month()
++		investor.refresh_prices()
+ 		money -= staff.payroll()
+ 		_refresh_money_label()
++		investor.new_month()
+ 		merchant.new_month()
+ 		decor.platform_gems = 0
+ 		if month == 3: # 매년 3월 다이아 1개
+ 			decor.give_gems(Vector2(counter_cell),1)
+ 		contest.start_day(self)
+ 		_save_stock()
++	investor.tick(dt)
+ 	merchant.tick(dt)
+ 	decor.tick_research(dt)
+ 	_tick_lab_box()
+@@ -786,6 +790,7 @@
+ func _complete_sale(it: Dictionary, cell: Vector2) -> void:
+ 	contest.sale(self,it)
+ 	records.sale(it.id, sale_price(it))
++	investor.refresh_prices()
+ 	super(it,cell)
+ 
+ func _sale_reward(amount: int, cell: Vector2, level_up := false) -> void:
+diff --git a/gumeong-iso/tools/preview_owls.gd b/gumeong-iso/tools/preview_owls.gd
+index 676e8f2a8e22821ced6086344670932d2911fe77..be6ad3797f6f0707ac14c529ccdfaaf3f67a363e
+--- a/gumeong-iso/tools/preview_owls.gd
++++ b/gumeong-iso/tools/preview_owls.gd
+@@ -5,7 +5,7 @@
+ func run():
+ 	var tag := str(Time.get_unix_time_from_system())
+ 	var shop = load("res://shop3d/shop.tscn").instantiate()
+-	shop.sim.layout_path = "user://shop_layout_preview_owls_%s.cfg" % tag
++	shop.sim.layout_path = "user://layout_preview_owls_%s.cfg" % tag
+ 	shop.sim.decor_path = "user://preview_owls_%s_decor.cfg" % tag
+ 	root.add_child(shop)
+ 	shop.orbit_distance = 17.0
+@@ -14,6 +14,25 @@
+ 	shop.free_pan = Vector3(7.8, 0, 18.0)
+ 	shop.frame_shop()
+ 	await create_timer(0.6).timeout
+-	var scene := preload("res://shop3d/investor.gd").new()
+-	shop.add_child(scene)
+-	scene.setup(shop)
++	var sim = shop.sim
++	var scene = sim.investor
++	sim.year = 1
++	sim.month = 1
++	sim.day_t = 0
++	sim.records._fresh_month()
++	sim.records.cur.sales = 15000
++	for i in 11:
++		sim.records.months.append({"sales":10000})
++	scene.checked = scene.month_id()
++	scene.visit = scene.checked
++	scene.depart_at = scene.READY_AT + sim.DAY_LEN
++	sim._refresh_hud()
++	while not scene.waiting: await process_frame
++	await create_timer(1).timeout
++	if scene.waiting and not scene.panel.visible: scene.open()
++	await create_timer(6).timeout
++	if scene.panel.visible:
++		scene.panel.find_child("Double",true,false).pressed.emit()
++	while scene.car.visible: await process_frame
++	print("OWL PREVIEW COMPLETE")
++	if DisplayServer.get_name()=="headless": quit()
+diff --git a/gumeong-iso/tools/test_investor.gd b/gumeong-iso/tools/test_investor.gd
+new file mode 100644
+index 0000000000000000000000000000000000000000..1b1394c7440874ec72b14c8fbfa6d5ccb900d8b2
+--- /dev/null
++++ b/gumeong-iso/tools/test_investor.gd
+@@ -0,0 +1,78 @@
++extends SceneTree
++
++var prefix := "res://.godot/owl_%s_" % Time.get_ticks_usec()
++var shop
++var sim
++var owl
++
++func _initialize():
++	run.call_deferred()
++
++func enter():
++	shop = load("res://shop3d/shop.tscn").instantiate()
++	sim = shop.sim
++	sim.layout_path = prefix+"layout.cfg"
++	sim.decor_path = prefix+"decor.cfg"
++	root.add_child(shop)
++	sim.set_process(false)
++	owl = sim.investor
++
++func run():
++	enter()
++	assert(not owl.car.visible)
++	sim.year = 1
++	sim.month = 2
++	sim.records._fresh_month()
++	sim.records.months.append({"sales":99999})
++	for i in 11: sim.records.months.append({"sales":1000})
++	sim.records.cur.sales = 500
++	owl.new_month()
++	owl.visit = owl.checked
++	owl.depart_at = sim.DAY_LEN + owl.READY_AT
++	sim.day_t = 15
++	owl.tick(0)
++	assert(owl.mark.visible and owl.recent_sales()==11500)
++	shop.focus_tap(shop.camera.unproject_position(owl.mark.position))
++	assert(owl.panel.visible)
++	assert(owl.choices[0].get_node("Price/Amount").text=="2,300")
++	var before: int = sim.money
++	owl.choices[1].pressed.emit()
++	owl.choices[1].pressed.emit()
++	assert(sim.money==before+4600 and not owl.waiting)
++	shop.free()
++	enter()
++	assert(sim.money==before+4600 and owl.leaving and owl.car.visible)
++	sim.day_t += 15
++	owl.tick(0)
++	assert(not owl.car.visible)
++	# 같은 달의 미수령 방문으로 되돌려 3월 주차 순서를 확인한다.
++	owl.depart_at = sim.DAY_LEN + owl.READY_AT
++	owl.tick(0)
++	owl.open()
++	sim.day_t = sim.DAY_LEN-0.01
++	sim._tick_calendar(0.02)
++	assert(sim.month==3 and owl.waiting and not sim.merchant.car.visible)
++	sim.day_t = 14
++	sim._tick_calendar(0.01)
++	assert(owl.leaving and not owl.panel.visible and not sim.merchant.car.visible)
++	sim.day_t = 28
++	sim._tick_calendar(0.01)
++	assert(not owl.car.visible and sim.merchant.car.visible)
++	for month in [4,5]:
++		sim.month = month
++		owl.new_month()
++		assert(owl.visit==14)
++	sim.month = 6
++	sim.records._fresh_month()
++	sim.records.months.clear()
++	owl.visit = owl.month_id()
++	owl.tick(0)
++	owl.open()
++	sim.records.sale("test",12345)
++	owl.refresh_prices()
++	assert(owl.choices[0].get_node("Price/Amount").text=="2,469")
++	before = sim.money
++	owl.choices[0].pressed.emit()
++	assert(sim.money==before+2469 and owl.leaving)
++	print("INVESTOR PASS")
++	quit()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --log-file .godot/owl.log --path . --script res://tools/test_investor.gd --fixed-fps 10 --quit-after 450 2>&1 | Select-String \"PASS|SCRIPT ERROR|COMPLETE|Assertion|Parse Error|ERROR: (?"'!Resource|Failed)" -Context 0,1' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 2089ms:
+
+> INVESTOR PASS
+  WARNING: 1 RID of type "CanvasItem" was leaked.
+> ERROR: 1 resources still in use at exit (run with --verbose for details).
+     at: clear (core/io/resource.cpp:822)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --log-file .godot/owl.log --path . --script res://tools/preview_owls.gd --fixed-fps 10 --quit-after 450 2>&1 | Select-String \"PASS|SCRIPT ERROR|COMPLETE|Assertion|Parse Error|ERROR: (?"'!Resource|Failed)" -Context 0,1' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1726ms:
+
+> OWL PREVIEW COMPLETE
+  WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$env:APPDATA="$PWD'"\\.godot\"; & .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --log-file .godot/owl.log --path . --script res://tools/test_merchant.gd --fixed-fps 10 --quit-after 450 2>&1 | Select-String \"PASS|SCRIPT ERROR|COMPLETE|Assertion|Parse Error|ERROR: (?"'!Resource|Failed)" -Context 0,1' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 3375ms:
+
+> MERCHANT TEST PASS
+  WARNING: 2 RIDs of type "CanvasItem" were leaked.
+> ERROR: 1 resources still in use at exit (run with --verbose for details).
+     at: clear (core/io/resource.cpp:822)
+
+
+
+codex
+부엉이 투자자를 게임에 연결했습니다. 🦉
+
+1년째부터 매달 초 20% 확률로 방문하고, 방문 후 3개월간은 다시 오지 않습니다. 장사꾼이 오는 3월도 제외했습니다.
+
+투자자나 느낌표를 누르면 대화창이 튀어나오고, 최근 12개월 매출을 기준으로 투자금을 받을 수 있습니다.
+
+- **받기** — 매출의 20%를 지급합니다.
+- **▶ 광고 두 배 받기** — 광고 없이 매출의 40%를 즉시 지급합니다.
+
+수령하거나 한 달이 지나면 비서가 뒷문을 열어 투자자를 태우고, 운전석에 돌아가 출발합니다. 방문 기록과 퇴장 상태도 저장됩니다.
+
+**검증 결과** 투자금 계산, 중복 지급 방지, 저장 복원, 장사꾼과의 충돌 방지 테스트를 통과했습니다.
+
+`tools/preview_owls.gd`를 실행하면 도착 → 대화창 → 두 배 받기 → 퇴장까지 자동 재생됩니다. 헤드리스 실행은 통과했으며, 실제 화면에서 애니메이션의 자연스러움은 아직 육안으로 확인하지 못했습니다.
+tokens used
+41,216
+부엉이 투자자를 게임에 연결했습니다. 🦉
+
+1년째부터 매달 초 20% 확률로 방문하고, 방문 후 3개월간은 다시 오지 않습니다. 장사꾼이 오는 3월도 제외했습니다.
+
+투자자나 느낌표를 누르면 대화창이 튀어나오고, 최근 12개월 매출을 기준으로 투자금을 받을 수 있습니다.
+
+- **받기** — 매출의 20%를 지급합니다.
+- **▶ 광고 두 배 받기** — 광고 없이 매출의 40%를 즉시 지급합니다.
+
+수령하거나 한 달이 지나면 비서가 뒷문을 열어 투자자를 태우고, 운전석에 돌아가 출발합니다. 방문 기록과 퇴장 상태도 저장됩니다.
+
+**검증 결과** 투자금 계산, 중복 지급 방지, 저장 복원, 장사꾼과의 충돌 방지 테스트를 통과했습니다.
+
+`tools/preview_owls.gd`를 실행하면 도착 → 대화창 → 두 배 받기 → 퇴장까지 자동 재생됩니다. 헤드리스 실행은 통과했으며, 실제 화면에서 애니메이션의 자연스러움은 아직 육안으로 확인하지 못했습니다.

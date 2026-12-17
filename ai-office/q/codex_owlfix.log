@@ -1,0 +1,2547 @@
+끝: codex_owlfix
+부엉이 등장 연출 수정했습니다.
+
+- 세단이 화면 오른쪽에서 왼쪽(-X)으로 진입합니다. 운전석은 도로 쪽(+Z), 조수석 뒷문은 인도 쪽(-Z)으로 맞췄습니다.
+- 비서가 운전석에서 내려 앞 범퍼를 돌아 뒷문을 열고, 투자자와 함께 가게 앞 인도에 섭니다.
+- 야간 헤드라이트와 눈길 바퀴 자국을 연결했습니다.
+- 투자자가 자리에 도착하면 상인과 동일한 크기와 움직임의 빨간 느낌표가 표시됩니다.
+
+Godot에서 동선, 문 방향, 전조등 두 개, 바퀴 자국 생성과 느낌�request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a283a8-5d27-7412-bd97-6856a90ac68c
+--------
+user
+gumeong-iso 부엉이 등장 연출(shop3d/investor.gd, tools/preview_owls.gd, shop3d/models/luxury_sedan.glb) 고쳐줘.
+
+1) 우리나라 차는 운전석이 왼쪽이야. 지금은 세단이 +X 방향으로 와서 운전석이 도로 쪽(+Z) = 차 기준 오른쪽이라 틀렸어.
+   세단이 화면 오른쪽에서 와서 -X 방향(앞이 -X)으로 가게 앞에 서게 하고, 운전석은 차 기준 왼쪽(도로 쪽 +Z),
+   조수석 뒷문은 가게·인도 쪽(-Z)이 되게 해줘. 필요하면 모델의 운전석·운전대·문 위치를 고쳐.
+   비서: 운전석에서 내려 차 앞을 돌아가서 조수석 뒷문을 열고, 투자자가 내린 뒤 둘 다 가게 앞 인도에 서 있기.
+2) 세단에 헤드라이트: merchant.gd setup()처럼 shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"]) 와 shop.weather_fx.track_car(...) 연결 (밤 불빛, 눈 바퀴 자국).
+3) 투자자가 가게 앞에 서면 머리 위에 빨간 느낌표. merchant.gd 의 mark(_pose_mark)와 같은 방식·크기로.
+
+codex
+세단 모델의 앞 방향과 문 위치를 먼저 확인하고, 상인 연출 코드와 비교해 조명·바퀴 자국·느낌표를 연결하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; Get-Content shop3d/investor.gd,tools/preview_owls.gd -Encoding UTF8; rg -n 'mark|headlights|track_car' shop3d/merchant.gd; rg -l 'luxury_sedan' ; Get-Command godot,python" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1996ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M ../ai-office/q/build_claude.log
+ M ../ai-office/q/run_one.sh
+ M ../ai-office/status.json
+ M art/blender_ui/04_menu.png
+ M art/blender_ui/menu_guest.png
+ M art/blender_ui/menu_record.png
+ M art/blender_ui/menu_setting.png
+ M art/blender_ui/menu_staff.png
+ M main.gd
+ M outputs/contest_apply.png
+ M outputs/contest_result.png
+ M outputs/expand.png
+ M outputs/interview_result.png
+ M outputs/merchant.png
+ M outputs/staff_card.png
+ M outputs/staff_interview.png
+ M outputs/staff_menu.png
+ M outputs/staff_rates.png
+ M outputs/staff_work.png
+ M project.godot
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/decor.gd
+ M shop3d/delivery.gd
+ M shop3d/layout.gd
+ M shop3d/lighting.gd
+ M shop3d/merchant.gd
+ M shop3d/opening.gd
+ M shop3d/post.gd
+ M shop3d/records.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/snow.gdshaderinc
+ M shop3d/staff.gd
+ M shop3d/stocker.gd
+ M shop3d/tutorial.gd
+ M shop3d/walk.gd
+ M shop3d/weather.gd
+ M tools/test_arrange.gd
+ M tools/test_box.gd
+ M tools/test_contest.gd
+ M tools/test_levels.gd
+ M tools/test_merchant.gd
+ M tools/test_order_scroll.gd
+ M tools/test_staff.gd
+ M tools/test_wall_decor.gd
+?? ../ai-office/q/balance.log
+?? ../ai-office/q/codex_buildcat.log
+?? ../ai-office/q/codex_buildcat.txt
+?? ../ai-office/q/codex_buildcat_a.txt
+?? ../ai-office/q/codex_cvscounter.log
+?? ../ai-office/q/codex_cvscounter.txt
+?? ../ai-office/q/codex_cvscounter_a.txt
+?? ../ai-office/q/codex_front.log
+?? ../ai-office/q/codex_front.txt
+?? ../ai-office/q/codex_front_a.txt
+?? ../ai-office/q/codex_gull.log
+?? ../ai-office/q/codex_gull.txt
+?? ../ai-office/q/codex_gull_a.txt
+?? ../ai-office/q/codex_hud.log
+?? ../ai-office/q/codex_hud.txt
+?? ../ai-office/q/codex_hud_a.txt
+?? ../ai-office/q/codex_mailtruck.log
+?? ../ai-office/q/codex_mailtruck.txt
+?? ../ai-office/q/codex_mailtruck_a.txt
+?? ../ai-office/q/codex_menubtn.log
+?? ../ai-office/q/codex_menubtn.txt
+?? ../ai-office/q/codex_menubtn_a.txt
+?? ../ai-office/q/codex_menuicon.log
+?? ../ai-office/q/codex_menuicon.txt
+?? ../ai-office/q/codex_menuicon_a.txt
+?? ../ai-office/q/codex_owlfix.log
+?? ../ai-office/q/codex_owlfix.txt
+?? ../ai-office/q/codex_owlfix_a.txt
+?? ../ai-office/q/codex_owls.log
+?? ../ai-office/q/codex_owls.txt
+?? ../ai-office/q/codex_owls_a.txt
+?? ../ai-office/q/codex_owlscene.log
+?? ../ai-office/q/codex_owlscene.txt
+?? ../ai-office/q/codex_owlscene_a.txt
+?? ../ai-office/q/codex_placeicon.log
+?? ../ai-office/q/codex_placeicon.txt
+?? ../ai-office/q/codex_placeicon_a.txt
+?? ../ai-office/q/codex_recruit.log
+?? ../ai-office/q/codex_recruit.txt
+?? ../ai-office/q/codex_recruit_a.txt
+?? ../ai-office/q/codex_snowtrack.log
+?? ../ai-office/q/codex_snowtrack.txt
+?? ../ai-office/q/codex_snowtrack_a.txt
+?? ../ai-office/q/codex_star.log
+?? ../ai-office/q/codex_star.txt
+?? ../ai-office/q/codex_star_a.txt
+?? ../ai-office/q/codex_table.log
+?? ../ai-office/q/codex_table.txt
+?? ../ai-office/q/codex_table2.log
+?? ../ai-office/q/codex_table2.txt
+?? ../ai-office/q/codex_table2_a.txt
+?? ../ai-office/q/codex_table_a.txt
+?? ../ai-office/q/codex_tablefood.log
+?? ../ai-office/q/codex_tablefood.txt
+?? ../ai-office/q/codex_tablefood_a.txt
+?? ../ai-office/q/codex_ui.log
+?? ../ai-office/q/codex_ui.txt
+?? ../ai-office/q/codex_ui2.log
+?? ../ai-office/q/codex_ui2.txt
+?? ../ai-office/q/codex_ui2_a.txt
+?? ../ai-office/q/codex_ui3.log
+?? ../ai-office/q/codex_ui3.txt
+?? ../ai-office/q/codex_ui3_a.txt
+?? ../ai-office/q/codex_ui4.log
+?? ../ai-office/q/codex_ui4.txt
+?? ../ai-office/q/codex_ui4_a.txt
+?? ../ai-office/q/codex_ui5.log
+?? ../ai-office/q/codex_ui5.txt
+?? ../ai-office/q/codex_ui5_a.txt
+?? ../ai-office/q/codex_ui_a.txt
+?? ../ai-office/q/codex_walkjam.log
+?? ../ai-office/q/codex_walkjam.png
+?? ../ai-office/q/codex_walkjam.txt
+?? ../ai-office/q/codex_walkjam_a.txt
+?? ../ai-office/q/codex_warmcan.log
+?? ../ai-office/q/codex_warmcan.txt
+?? ../ai-office/q/codex_warmcan_a.txt
+?? ../ai-office/q/preview_all.log
+?? ../ai-office/q/preview_gull.log
+?? ../ai-office/q/preview_landscape.log
+?? ../ai-office/q/preview_m.log
+?? ../ai-office/q/preview_night.log
+?? ../ai-office/q/preview_nm.log
+?? ../ai-office/q/preview_owls.log
+?? ../ai-office/q/preview_snow.log
+?? ../ai-office/q/preview_start.log
+?? ../ai-office/q/tests_all.log
+?? art/MailTruck.blend
+?? art/SnackTable.blend
+?? art/blender_ui/hud_build.png
+?? art/blender_ui/hud_build.png.import
+?? art/blender_ui/hud_cloud.png
+?? art/blender_ui/hud_cloud.png.import
+?? art/blender_ui/hud_order.png
+?? art/blender_ui/hud_order.png.import
+?? art/blender_ui/hud_rain.png
+?? art/blender_ui/hud_rain.png.import
+?? art/blender_ui/hud_snow.png
+?? art/blender_ui/hud_snow.png.import
+?? art/blender_ui/hud_sun.png
+?? art/blender_ui/hud_sun.png.import
+?? art/blender_ui/menu_rating.png
+?? art/blender_ui/menu_rating.png.import
+?? art/blender_ui/menu_research.png
+?? art/blender_ui/menu_research.png.import
+?? art/blender_ui/recruit_flyer.png
+?? art/blender_ui/recruit_flyer.png.import
+?? art/blender_ui/recruit_social.png
+?? art/blender_ui/recruit_social.png.import
+?? art/blender_ui/recruit_web.png
+?? art/blender_ui/recruit_web.png.import
+?? art/blender_ui/snack_table.png
+?? art/blender_ui/snack_table.png.import
+?? art/blender_ui/warm_coffee.png
+?? art/blender_ui/warm_coffee.png.import
+?? art/gemini_raw/investor_owls.webp
+?? art/gemini_raw/investor_owls.webp.import
+?? art/ref3d/mail_truck.png
+?? art/ref3d/mail_truck.png.import
+?? art/ref3d/mail_truck.webp
+?? art/ref3d/mail_truck.webp.import
+?? art/ui/cat_decor.png
+?? art/ui/cat_decor.png.import
+?? art/ui/cat_fixture.png
+?? art/ui/cat_fixture.png.import
+?? art/ui/cat_yard.png
+?? art/ui/cat_yard.png.import
+?? art/ui/place_candy.png
+?? art/ui/place_candy.png.import
+?? art/ui/place_coffee.png
+?? art/ui/place_coffee.png.import
+?? art/ui/place_freezer.png
+?? art/ui/place_freezer.png.import
+?? art/ui/place_fridge.png
+?? art/ui/place_fridge.png.import
+?? art/ui/place_shelf.png
+?? art/ui/place_shelf.png.import
+?? art/ui/place_slush.png
+?? art/ui/place_slush.png.import
+?? art/ui/place_warmer.png
+?? art/ui/place_warmer.png.import
+?? outputs/charm_build.png
+?? outputs/charm_build.png.import
+?? outputs/charm_research.png
+?? outputs/charm_research.png.import
+?? outputs/cvs_place.png
+?? outputs/cvs_place.png.import
+?? outputs/cvsticket_build.png
+?? outputs/cvsticket_build.png.import
+?? outputs/cvsticket_merchant.png
+?? outputs/cvsticket_merchant.png.import
+?? outputs/cvsticket_research.png
+?? outputs/cvsticket_research.png.import
+?? outputs/cvsticket_research_done.png
+?? outputs/cvsticket_research_done.png.import
+?? outputs/edit_view.png
+?? outputs/edit_view.png.import
+?? outputs/far_snow.png
+?? outputs/far_snow.png.import
+?? outputs/far_sun.png
+?? outputs/far_sun.png.import
+?? outputs/hud_crop.png
+?? outputs/hud_crop.png.import
+?? outputs/hud_top.png
+?? outputs/hud_top.png.import
+?? outputs/investors.png
+?? outputs/investors.png.import
+?? outputs/lab_menu.png
+?? outputs/lab_menu.png.import
+?? outputs/lab_window.png
+?? outputs/lab_window.png.import
+?? outputs/land_build.png
+?? outputs/land_build.png.import
+?? outputs/land_main.png
+?? outputs/land_main.png.import
+?? outputs/land_menu.png
+?? outputs/land_menu.png.import
+?? outputs/land_order.png
+?? outputs/land_order.png.import
+?? outputs/land_research.png
+?? outputs/land_research.png.import
+?? outputs/land_settings.png
+?? outputs/land_settings.png.import
+?? outputs/land_staff.png
+?? outputs/land_staff.png.import
+?? outputs/landscape.png
+?? outputs/landscape.png.import
+?? outputs/machines.png
+?? outputs/machines.png.import
+?? outputs/mail_truck_preview.png
+?? outputs/mail_truck_preview.png.import
+?? outputs/menu_crop.png
+?? outputs/menu_crop.png.import
+?? outputs/menu_icons_preview.png
+?? outputs/menu_icons_preview.png.import
+?? outputs/place_icons.png
+?? outputs/place_icons.png.import
+?? outputs/settings.png
+?? outputs/settings.png.import
+?? outputs/staff_recruit_0.png
+?? outputs/staff_recruit_0.png.import
+?? outputs/staff_recruit_1.png
+?? outputs/staff_recruit_1.png.import
+?? outputs/staff_recruit_2.png
+?? outputs/staff_recruit_2.png.import
+?? outputs/ui_build.png
+?? outputs/ui_build.png.import
+?? outputs/ui_feedback/
+?? outputs/ui_hud_cloud.png
+?? outputs/ui_hud_cloud.png.import
+?? outputs/ui_hud_rain.png
+?? outputs/ui_hud_rain.png.import
+?? outputs/ui_hud_snow.png
+?? outputs/ui_hud_snow.png.import
+?? outputs/ui_hud_sun.png
+?? outputs/ui_hud_sun.png.import
+?? outputs/ui_main.png
+?? outputs/ui_main.png.import
+?? outputs/ui_mockup.html
+?? outputs/ui_mockup.png
+?? outputs/ui_mockup.png.import
+?? outputs/ui_notice.png
+?? outputs/ui_notice.png.import
+?? outputs/ui_order.png
+?? outputs/ui_order.png.import
+?? outputs/ui_research.png
+?? outputs/ui_research.png.import
+?? outputs/ui_staff.png
+?? outputs/ui_staff.png.import
+?? shop3d/investor.gd
+?? shop3d/models/furniture/snack_table.glb
+?? shop3d/models/furniture/snack_table.glb.import
+?? shop3d/models/investor_owl.glb
+?? shop3d/models/investor_owl.glb.import
+?? shop3d/models/luxury_sedan.glb
+?? shop3d/models/luxury_sedan.glb.import
+?? shop3d/models/secretary_owl.glb
+?? shop3d/models/secretary_owl.glb.import
+?? shop3d/models/warm_coffee.glb
+?? shop3d/models/warm_coffee.glb.import
+?? shop3d/models/works/MailTruck.glb
+?? shop3d/models/works/MailTruck.glb.import
+?? shop3d/quests.gd
+?? shop3d/quests.gd.uid
+?? shop3d/storefront.gd
+?? shop3d/storefront.gd.uid
+?? shop3d/tire.gdshader
+?? shop3d/tire.gdshader.uid
+?? tools/build_investors.py
+?? tools/build_snack_table.py
+?? tools/cap_charm.gd
+?? tools/cap_charm.gd.uid
+?? tools/cap_cvs_place.gd
+?? tools/cap_cvs_place.gd.uid
+?? tools/cap_cvs_ticket.gd
+?? tools/cap_cvs_ticket.gd.uid
+?? tools/cap_edit.gd
+?? tools/cap_edit.gd.uid
+?? tools/cap_far.gd
+?? tools/cap_far.gd.uid
+?? tools/cap_hud.gd
+?? tools/cap_hud.gd.uid
+?? tools/cap_lab.gd
+?? tools/cap_lab.gd.uid
+?? tools/cap_land.gd
+?? tools/cap_land.gd.uid
+?? tools/cap_settings.gd
+?? tools/cap_settings.gd.uid
+?? tools/cap_storefront.gd
+?? tools/cap_storefront.gd.uid
+?? tools/cap_ui_all.gd
+?? tools/cap_ui_all.gd.uid
+?? tools/make_mail_truck.py
+?? tools/menu_stickers.py
+?? tools/preview_all.gd
+?? tools/preview_all.gd.uid
+?? tools/preview_gull.gd
+?? tools/preview_gull.gd.uid
+?? tools/preview_landscape.gd
+?? tools/preview_landscape.gd.uid
+?? tools/preview_merchant.gd
+?? tools/preview_merchant.gd.uid
+?? tools/preview_night_merchant.gd
+?? tools/preview_night_merchant.gd.uid
+?? tools/preview_night_order.gd
+?? tools/preview_night_order.gd.uid
+?? tools/preview_owls.gd
+?? tools/preview_owls.gd.uid
+?? tools/preview_snow_order.gd
+?? tools/preview_snow_order.gd.uid
+?? tools/preview_start.gd
+?? tools/preview_start.gd.uid
+?? tools/render_menu.py
+?? tools/render_recruit.py
+?? tools/sim_balance.gd
+?? tools/sim_balance.gd.uid
+?? tools/test_edit_delivery.gd
+?? tools/test_edit_delivery.gd.uid
+?? tools/test_machines.gd
+?? tools/test_machines.gd.uid
+?? tools/test_places.gd
+?? tools/test_places.gd.uid
+?? tools/test_research.gd
+?? tools/test_research.gd.uid
+?? tools/test_street.gd
+?? tools/test_street.gd.uid
+extends Node3D
+
+const Walk := preload("res://shop3d/walk.gd")
+const PARK := Vector3(7.8, 0, 19.22)
+const STAND := Vector3(6.85, 0, 13.75)
+const BESIDE := STAND + Vector3(2.5, 0, 0.25)
+const DRIVER_OUT := Vector3(-0.36, 0, 3.04)
+const HANDLE := Vector3(0.12, 0, -2.34)
+const ASIDE := Vector3(1.13, 0, -3.66)
+const REAR_OUT := Vector3(-0.45, 0, -3.5)
+
+var car: Node3D
+var aide: Node3D
+var boss: Node3D
+var driver_door: Node3D
+var rear_door: Node3D
+var wheels: Array[Node3D] = []
+var route := Curve3D.new()
+var elapsed := 0.0
+
+func setup(shop) -> void:
+	car = shop.model("luxury_sedan", self)
+	driver_door = car.get_node("Door")
+	rear_door = car.get_node("RearDoor")
+	for part in car.get_children():
+		if part.name.begins_with("Wheel"):
+			wheels.append(part)
+	aide = shop.model("secretary_owl", self)
+	boss = shop.model("investor_owl", self)
+	Walk.new().bind(aide, "eagle")
+	Walk.new().bind(boss, "eagle")
+	# 차 앞 범퍼(+X)를 돌아 인도(-Z) 쪽으로. 거리를 기준으로 걸음을 맞춘다.
+	route.add_point(DRIVER_OUT, Vector3.ZERO, Vector3.RIGHT * 2.0)
+	route.add_point(Vector3(3.85, 0, 3.04), Vector3.LEFT, Vector3.RIGHT * 1.45)
+	route.add_point(Vector3(5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+	route.add_point(Vector3(3.85, 0, -2.85), Vector3.RIGHT * 1.45, Vector3.LEFT)
+	route.add_point(HANDLE, Vector3.RIGHT * 1.5)
+	pose(0.0)
+
+func _process(dt: float) -> void:
+	pose(dt)
+
+func pose(dt: float) -> void:
+	elapsed += dt
+	var t := elapsed
+	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+	car.position = PARK - Vector3.RIGHT * travel
+	for wheel in wheels:
+		wheel.rotation.z = travel / wheel.position.y
+	driver_door.rotation.y = 1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+	rear_door.rotation.y = 1.22 * smoothstep(9.8, 10.54, t)
+	_pose_aide(t, dt)
+	_pose_boss(t, dt)
+
+func _exit_seat(owl: Node3D, seat: Vector3, outside: Vector3, progress: float) -> void:
+	owl.position = PARK + seat.lerp(outside, progress)
+	owl.position.y += 0.32 * sin(PI * progress)
+	owl.scale = Vector3.ONE * lerpf(0.45, 1.0, progress)
+
+func _pose_aide(t: float, dt: float) -> void:
+	aide.visible = t >= 3.79
+	if not aide.visible: return
+	var before := aide.position
+	_exit_seat(aide, Vector3(0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+	if t < 5.14:
+		aide.rotation.y = PI * 0.5 * smoothstep(4.6, 5.14, t)
+	elif t < 9.45:
+		var length := route.get_baked_length()
+		var d := length * inverse_lerp(5.14, 9.45, t)
+		aide.position = PARK + route.sample_baked(d)
+		var dir := route.sample_baked(minf(length, d + 0.3)) - route.sample_baked(maxf(0, d - 0.3))
+		aide.rotation.y = lerp_angle(atan2(dir.x, dir.z), 0, smoothstep(9.1, 9.45, t))
+	else:
+		# 문이 뒤쪽 경첩을 중심으로 열리는 동안 한 발 물러서 통로를 비운다.
+		var pull := smoothstep(9.8, 10.54, t)
+		var follow := smoothstep(12.25, 13.12, t)
+		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+		aide.rotation.y = -1.45 * pull - 1.46 * smoothstep(12.0, 12.45, t)
+		aide.rotation.y = lerp_angle(aide.rotation.y, -0.24, smoothstep(12.85, 13.45, t))
+	var walk: Walk = aide.get_node("Walk")
+	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t)
+	if reach > 0:
+		for arm in walk.arms:
+			if arm.position.x < 0:
+				arm.rotation.x = -2.05 * reach
+
+func _pose_boss(t: float, dt: float) -> void:
+	boss.visible = t >= 10.64
+	if not boss.visible: return
+	var before := boss.position
+	_exit_seat(boss, Vector3(-1.02, 0.65, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
+	boss.position = boss.position.lerp(STAND, smoothstep(11.72, 12.94, t))
+	boss.rotation.y = PI + 0.25 * smoothstep(11.5, 11.85, t)
+	boss.rotation.y = lerp_angle(boss.rotation.y, 0.22, smoothstep(12.66, 13.36, t))
+	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
+extends SceneTree
+# 게임 진행과 별개로 세단 진입부터 재생한다.
+func _initialize():
+	run.call_deferred()
+func run():
+	var tag := str(Time.get_unix_time_from_system())
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	shop.sim.layout_path = "user://shop_layout_preview_owls_%s.cfg" % tag
+	shop.sim.decor_path = "user://preview_owls_%s_decor.cfg" % tag
+	root.add_child(shop)
+	shop.orbit_distance = 17.0
+	shop.orbit_yaw = 36.0
+	shop.orbit_pitch = 49.0
+	shop.free_pan = Vector3(7.8, 0, 18.0)
+	shop.frame_shop()
+	await create_timer(0.6).timeout
+	var scene := preload("res://shop3d/investor.gd").new()
+	shop.add_child(scene)
+	scene.setup(shop)
+70:	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+71:	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+74:	mark.text = "!"
+75:	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+76:	mark.font_size = 150
+77:	mark.outline_size = 34
+78:	mark.modulate = Color("ff4b3e")
+79:	mark.outline_modulate = Color("ffffff")
+80:	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+81:	mark.no_depth_test = true
+82:	mark.pixel_size = 0.013
+83:	mark.visible = false
+84:	add_child(mark)
+85:	mark_height = shop.weather_fx.lighting._aabb_of(eagle).end.y
+135:var mark := Label3D.new()
+136:var mark_height := 3.0
+137:var mark_bob := 0.0
+139:	_pose_mark(dt)
+177:func _pose_mark(dt: float) -> void:
+178:	mark.visible = trading and eagle.visible and not panel.visible and not sim.edit_mode
+179:	if not mark.visible: return
+180:	mark_bob += dt
+181:	mark.position = eagle.position + Vector3.UP*(mark_height*eagle.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+182:	mark.scale = Vector3.ONE*(1.0 + 0.08*sin(mark_bob*8.0))
+Get-Command : 'godot' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다음
+ 다시 시도하십시오.
+위치 줄:2 문자:167
++ ... ' shop3d/merchant.gd; rg -l 'luxury_sedan' ; Get-Command godot,python
++                                                  ~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (godot:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+Get-Command : 'python' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다
+음 다시 시도하십시오.
+위치 줄:2 문자:167
++ ... ' shop3d/merchant.gd; rg -l 'luxury_sedan' ; Get-Command godot,python
++                                                  ~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'sedan|Door|steer|light|Wheel|seat|export' tools/build_investors.py; rg -A47 'func add_headlights' shop3d/lighting.gd; rg -A17 'func track_car' shop3d/weather.gd; Get-ChildItem ..,C:\\Users\\jjh45\\Downloads,'C:\\Program Files\\Blender Foundation' -Filter '*godot*'; Test-Path C:\\Users\\jjh45\\.cache\\codex-runtimes\\codex-primary-runtime\\dependencies\\python\\python.exe; Get-Content ../ai-office/q/preview_owls.log -Head 5" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 315ms:
+99:        me.from_pydata([V((x,y,z*height if not key.startswith('Wheel') else z))-pivot for x,y,z in vs],[],fs)
+117:    b.ops.export_scene.gltf(filepath=str(root/'shop3d/models'/(name+'.glb')),export_format='GLB',use_selection=True,export_cameras=False)
+249:piv={'Door':(1.54,-1.71,1.2),'RearDoor':(-1.97,1.71,1.2)}
+271:        g='Wheel'+('Front' if s>0 else 'Rear')+('L' if side>0 else 'R')
+321:        g=('Door' if s<0 else body) if front else ('RearDoor' if s>0 else body)
+380:car=finish('luxury_sedan',piv)
+383:    print('Three models exported.')
+403:    l=b.data.lights.new('Softbox','AREA')
+419:                ob.rotation_euler.z = {'luxury_sedan_Door':1.08,'luxury_sedan_RearDoor':1.08}.get(ob.name,0)
+func add_headlights(root: Node3D, head_mats: Array, tail_mats: Array) -> void:
+	var inv := root.global_transform.affine_inverse()
+	var center := _aabb_of(root).get_center()
+	var head := StandardMaterial3D.new()
+	var tail := StandardMaterial3D.new()
+	var heads := {}   # 옆(+1/-1) → 램프 점들
+	for mi in root.find_children("*","MeshInstance3D",true,false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		if mesh == null: continue
+		var to_root: Transform3D = inv*(mi as MeshInstance3D).global_transform
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i)
+			if mat == null: continue
+			var key := mat.resource_name.to_lower()
+			var is_head := head_mats.has(key)
+			if not is_head and not tail_mats.has(key): continue
+			var lit := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+			lit.emission_enabled = true
+			lit.emission = Color("fff1c4") if is_head else Color("ff2a1c")
+			(mi as MeshInstance3D).set_surface_override_material(i,lit)
+			if is_head:
+				head = lit
+				for v in mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+					var p: Vector3 = to_root*v
+					var side := 1 if p.z>center.z else -1
+					if not heads.has(side): heads[side] = []
+					heads[side].append(p)
+			else:
+				tail = lit
+	var spots: Array = []
+	for side in heads:
+		var sum := Vector3.ZERO
+		for p in heads[side]: sum += p
+		var at: Vector3 = sum/heads[side].size()
+		var ahead := signf(at.x-center.x)
+		var spot := SpotLight3D.new()
+		spot.position = at + Vector3(ahead*0.05,0,0)
+		spot.basis = Basis.looking_at(Vector3(ahead,-0.18,0))
+		spot.light_color = Color("ffe9b8")
+		spot.spot_range = 10.0
+		spot.spot_angle = 24.0
+		spot.spot_attenuation = 0.8
+		spot.shadow_enabled = true  # 앞을 지나는 사람·물건에 가려지고 그림자가 지게 (대표님 2026-12-17)
+		spot.shadow_bias = 0.05
+		spot.visible = false
+		root.add_child(spot)
+		spots.append(spot)
+	car_lights.append({"head":head,"tail":tail,"spots":spots})
+func track_car(car: Node3D, half: float) -> void:
+	cars.append([car, half, Vector3.INF])
+
+func _car_tracks() -> void:
+	for entry in cars:
+		var car: Node3D = entry[0]
+		if snow < 0.34 or not is_instance_valid(car) or not car.is_visible_in_tree():
+			entry[2] = Vector3.INF
+			continue
+		var at := car.global_position
+		if absf(at.z-19.15) > 2.0:
+			entry[2] = Vector3.INF
+			continue
+		var last: Vector3 = entry[2]
+		if last == Vector3.INF:
+			entry[2] = at
+			continue
+		var gap := Vector2(at.x-last.x, at.z-last.z).length()
+
+
+    디렉터리: C:\Users\jjh45\Downloads
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2026-12-08   오후 5:32                Godot_v4.7.2-stable_win64.exe                                        
+-a----        2026-12-02   오후 6:59       86013866 Godot_v4.7.2-stable_win64.exe.zip                                    
+True
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.88 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 5070 Ti
+
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools/build_investors.py -Encoding UTF8 | Select-Object -Skip 240 -First 146; Get-ChildItem 'C:\\Program Files\\Blender Foundation' ; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*exe\\*.exe -Name; rg -n 'orbit_yaw|free_pan' shop3d/shop.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 328ms:
+
+# Longitudinal axis +X, driver's side -Y in Blender (+Z in Godot).
+g=body
+paint='131926'
+trim='717b89'
+leather='bd8555'
+cream='edc595'
+glass='344758'
+piv={'Door':(1.54,-1.71,1.2),'RearDoor':(-1.97,1.71,1.2)}
+def box(x,y,z,a,d,h,c,p=.24):
+    oval((x,y,z),(a,d,h),c,p=p,n=24)
+
+# Arched quarter panels with recessed wheel wells.
+axles=[-2.86,2.82]
+for a in axles:
+    s=1 if a>0 else -1
+    sections=[]
+    for i in range(73):
+        u=-.855+(2.48 if s>0 else 2.44)*i/72
+        x=a+s*u
+        end=max(0,(u-1.27)/.36)
+        w=1.779-.181*end**2
+        top=1.766-.13*end**2-.066*max(0,u)
+        low=.35 if abs(u)>.807 else .737+sqrt(.808**2-u*u)
+        profile=[(0,top+.05),(.51,top+.036),(.82,top),(.941,top-.035),(.99,top-.092),(1,min(top-.118,low+.15)),(.993,low+.034),(.963,low),(.72,low),(.714,.347),(0,.347)]
+        sections.append([(x,w*t,z) for t,z in profile]+[(x,-w*t,z) for t,z in profile[-2:0:-1]])
+    loft(sections,paint)
+    for side in (-1,1):
+        tube([(a+.818*cos(i*pi/48),side*1.76,.738+.818*sin(i*pi/48)) for i in range(49)],.026,trim)
+        disk((a,1.253*side,.787),(0,1,0),.722,.089,ink)
+        g='Wheel'+('Front' if s>0 else 'Rear')+('L' if side>0 else 'R')
+        piv[g]=(a,side*1.54,.737)
+        def rim(seq,c):
+            loft([[(a+r*x,side*y,.737+r*z) for x,z in ring(48)] for r,y in seq],c,True)
+        rim([(.48,1.31),(.671,1.31),(.729,1.38),(.737,1.433),(.737,1.726),(.703,1.788),(.64,1.824),(.484,1.826)],rubber)
+        rim([(.445,1.32),(.504,1.321),(.52,1.83),(.497,1.853),(.454,1.853),(.441,1.818)],metal)
+        disk((a,side*1.783,.737),(0,1,0),.474,.067,trim)
+        for i in range(14):
+            t=tau*i/14
+            oval((a+.397*sin(t),side*1.817,.737+.397*cos(t)),(.033,.012,.052),ink,(0,t,0),.65,12)
+        oval((a,side*1.818,.737),(.343,.091,.343),metal,n=32)
+        disk((a,side*1.909,.737),(0,1,0),.124,.02,paint)
+        oval((a,side*1.923,.737),(.055,.014,.055),gold,(0,pi/4,0),.34,n=12)
+        g=body
+
+box(0,0,.406,2.086,1.733,.14,paint)
+box(-.21,0,.539,1.88,1.56,.04,'513634')
+box(1.772,0,1.059,.227,1.766,.716,paint)
+box(1.483,0,1.443,.231,1.472,.156,leather)
+box(-1.99,0,1.175,.12,1.61,.605,leather)
+for x in (-1.337,.425):
+    for s in (-1,1):
+        y=.752*s
+        box(x,y,.806,.517,.61,.177,cream)
+        oval((x-.414,y,1.29),(.15,.618,.528),leather,(0,-.153,0),.38)
+        for j in range(-2,3):
+            oval((x-.301,y+.19*j,1.336),(.061,.098,.445),cream,(0,-.153,0),.48,n=16)
+        box(x-.518,y,1.871,.123,.356,.179,cream,.53)
+tube([(1.45,-.762,1.26),(1.104,-.762,1.447)],.06,ink)
+loop([(1.104-.124*z,-.762+.305*y,1.447+.276*z) for y,z in ring(32)],.037,brown)
+for j in (-1,1): tube([(1.104,-.762,1.447),(1.104,-.762+j*.296,1.447)],.036,trim)
+
+# Fixed roof and sloping screens. Side glazing travels with the doors.
+box(-.584,0,2.617,1.91,1.456,.124,paint,.37)
+for a,bx in [(1.821,1.234),(-2.861,-2.385)]:
+    loft([[(x+dx,y*w,z) for dx,y in [(-.035,-1),(.035,-1),(.035,1),(-.035,1)]] for x,w,z in [(a,1.486,1.732),(bx,1.371,2.582)]],glass)
+    for s in (-1,1):
+        tube([(a,s*1.483,1.731),(bx,s*1.369,2.576)],.083,paint)
+        tube([(a,s*1.539,1.746),(bx,s*1.427,2.567)],.021,metal)
+    tube([(a,-1.49,1.755),(a,1.49,1.755)],.028,metal)
+for s in (-1,1):
+    box(0,s*1.738,.427,2.035,.055,.049,metal)
+    def pane(verts,c):
+        def pt(x,z,d=0): return (x,s*(1.608-.237*(z-1.731)+d),z)
+        loft([[pt(x,z,d) for x,z in verts] for d in (-.052,0)],c)
+        loop([pt(x,z) for x,z in verts],.049,paint)
+        loop([pt(x,z,.041) for x,z in verts],.017,metal)
+    pane([(-2.827,1.76),(-1.99,1.76),(-1.99,2.546),(-2.362,2.546)],paint)
+    pane([(1.545,1.76),(1.804,1.76),(1.545,2.128)],paint)
+    for front,l,r in [(True,-.199,1.537),(False,-1.973,-.221)]:
+        g=('Door' if s<0 else body) if front else ('RearDoor' if s>0 else body)
+        x=(l+r)/2
+        w=(r-l)/2
+        box(x,s*1.641,1.126,w,.132,.636,paint,.155)
+        box(x,s*1.514,1.133,w*.947,.057,.527,cream,.225)
+        box(x,s*1.437,1.057,.484,.094,.074,leather)
+        box(x,s*1.452,1.446,w*.89,.037,.054,brown)
+        box(x,s*1.772,1.613,w,.022,.021,metal)
+        box(x,s*1.775,1.551,w,.012,.009,gold)
+        hx=l+.291 if front else r-.291
+        box(hx,s*1.786,1.395,.198,.044,.046,metal,.51)
+        box(hx,s*1.411,1.321,.138,.036,.031,metal)
+        if front:
+            pane([(l,1.74),(r,1.74),(r,2.127),(1.218,2.547),(l,2.547)],glass)
+            tube([(1.316,s*1.695,1.677),(1.278,s*1.954,1.856)],.045,metal)
+            box(1.278,s*2.021,1.871,.105,.181,.12,metal,.51)
+            box(1.183,s*2.021,1.871,.021,.15,.092,glass,.53)
+        else: pane([(l,1.74),(r,1.74),(r,2.547),(l,2.547)],glass)
+        g=body
+
+# Wing-shaped grille with nested chevrons and a gilded owl finial.
+for sign in (-1,1):
+    box(sign*4.438,0,.553,.136,1.717,.113,metal,.39)
+    box(sign*4.493,0,.391,.052,1.322,.051,ink)
+    for s in (-1,1):
+        box(sign*4.566,s*.94,.576,.075,.073,.198,metal,.43)
+for s in (-1,1):
+    oval((2.962,s*.533,1.79),(1.256,.031,.032),trim,(0,.029,0))
+    for y,z,r in [(1.19,1.266,.303),(1.445,.899,.093)]:
+        for x,k,c in [(4.442,1.1,paint),(4.483,1,metal),(4.512,.843,trim),(4.527,.751,led)]:
+            disk((x,s*y,z),(1,0,0),r*k,.064,c)
+        oval((4.558,s*y,z),(.048,r*.67,r*.67),led)
+    box(4.485,s*1.127,.838,.038,.172,.038,'ffae36')
+    box(3.842,s*1.776,1.219,.127,.024,.042,'ffae36')
+    box(-4.46,s*1.302,1.102,.063,.186,.349,metal,.49)
+    box(-4.512,s*1.302,1.12,.048,.154,.308,dark,.47)
+    for z in (.977,1.156,1.312): box(-4.556,s*1.302,z,.022,.131,.047,'ff4635',.52)
+    disk((-4.483,s*1.292,.333),(1,0,0),.097,.216,metal)
+    disk((-4.596,s*1.292,.333),(1,0,0),.072,.011,ink)
+box(-4.46,0,1.283,.045,1.063,.038,metal)
+box(-4.46,0,.927,.048,.492,.165,ink)
+box(-4.51,0,.927,.01,.414,.116,cream)
+outline=[(-.8,1.514),(-.71,1.612),(0,1.533),(.71,1.612),(.8,1.514),(.667,.864),(0,.706),(-.667,.864)]
+loft([[(x,y,z) for y,z in outline] for x in (4.366,4.516)],ink)
+loop([(4.529,y,z) for y,z in outline],.044,metal)
+for j in range(6):
+    z=.807+j*.123
+    w=.622+.022*j
+    tube([(4.544,-w,z+.133),(4.544,0,z),(4.544,w,z+.133)],.022,trim if j%2 else metal)
+oval((4.572,0,1.224),(.036,.117,.117),gold,(pi/4,0,0),.29)
+disk((4.074,0,1.773),(0,0,1),.133,.089,gold)
+oval((4.074,0,1.929),(.091,.121,.157),gold)
+oval((4.074,0,2.043),(.117,.153,.121),gold)
+for s in (-1,1):
+    tube([(4.069,s*.082,2.093),(4.069,s*.168,2.198)],[.069,.003],gold)
+    oval((4.167,s*.061,2.053),(.028,.049,.051),ink,n=16)
+    oval((4.191,s*.061,2.053),(.013,.024,.024),gold,n=12)
+    tube([(4.074,s*.074,1.929),(4.023,s*.21,1.977),(3.966,s*.307,2.096)],[.064,.044,.003],gold)
+tube([(4.172,0,2.023),(4.23,0,1.975)],[.034,.002],gold)
+car=finish('luxury_sedan',piv)
+
+if 'sheet' not in sys.argv:
+    print('Three models exported.')
+    sys.exit(0)
+from mathutils import Matrix as M
+scene.render.engine='CYCLES'
+
+
+    디렉터리: C:\Program Files\Blender Foundation
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2026-03-13   오후 5:40                Blender 5.0                                                          
+Godot_v4.7.2-stable_win64_console.exe
+19:var free_pan := Vector3.ZERO   # 한 손가락으로 끌어 옆·앞뒤로 옮긴 만큼 (대표님)
+29:var orbit_yaw := 45.0
+386:	free_pan = Vector3.ZERO
+388:	orbit_yaw = 45.0
+402:	free_pan = Vector3.ZERO
+474:			orbit_yaw=wrapf(orbit_yaw+rad_to_deg(angle_difference(twist_angle,a)),-180,180)
+488:		orbit_yaw = previous_view.x
+494:		free_pan = Vector3.ZERO
+503:			previous_view = Vector3(orbit_yaw,orbit_pitch,orbit_distance)
+504:			free_pan = Vector3.ZERO
+508:			orbit_yaw = -9 if chair else 102
+520:			free_pan = Vector3.ZERO
+695:	var yaw:=deg_to_rad(orbit_yaw)
+697:	var target:=focus+free_pan+Vector3.UP*1.2
+714:	free_pan += move
+715:	free_pan = free_pan.limit_length(PAN_LIMIT)
+719:	orbit_yaw=wrapf(orbit_yaw-delta.x*0.32,-180,180)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools/build_investors.py | Select-Object -First 13; Get-Content tools/build_investors.py | Select-Object -Skip 88 -First 43; rg 'led=|finish\\(' tools/build_investors.py; Get-Content shop3d/shop.gd | Select-Object -Skip 690 -First 16; Get-Content tools/preview_night_merchant.gd; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*exe\\* -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 306ms:
+"""Blender 5, background mode. Pass -- sheet for a studio proof."""
+import bpy as b, bmesh, sys
+from math import *
+from mathutils import Vector as V, Euler
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+b.ops.wm.read_factory_settings(use_empty=True)
+scene=b.context.scene
+mats={}
+groups={}
+body='Body'
+g=body
+white,ivory,navy,lapel,ink,gold,yellow,brown,tie='fff9eb','fffefa','263958','364e73','10131c','ffbb42','ffbb18','774329','d52436'
+    # Rolled edges around a tailored panel
+    mid=sum(map(V,points),V())/len(points)
+    loft([[mid+(V(pt)-mid)*k+V((0,dy,0)) for pt in points] for k,dy in [(.96,th),(1,0),(.97,-th*.55),(.9,-th*.72)]],c)
+def save(name,pivots):
+    objs=[]
+    for key,(vs,fs,cs) in groups.items():
+        pivot=V(pivots.get(key,(0,0,0)))
+        me=b.data.meshes.new(key)
+        # Match the original standing heights without moving rig pivots.
+        height=1
+        me.from_pydata([V((x,y,z*height if not key.startswith('Wheel') else z))-pivot for x,y,z in vs],[],fs)
+        colors=list(dict.fromkeys(cs))
+        for col in colors: me.materials.append(mat(col))
+        me.polygons.foreach_set('material_index',[colors.index(c) for c in cs])
+        bm=bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
+        for e in bm.edges:
+            e.smooth=e.calc_face_angle(0)<1.03
+        for f in bm.faces: f.smooth=True
+        bm.to_mesh(me)
+        bm.free()
+        ob=b.data.objects.new(key,me)
+        assert ob.name==key
+        scene.collection.objects.link(ob)
+        ob.location=pivot
+        ob.select_set(True)
+        objs.append(ob)
+    b.ops.export_scene.gltf(filepath=str(root/'shop3d/models'/(name+'.glb')),export_format='GLB',use_selection=True,export_cameras=False)
+    b.ops.object.select_all(action='DESELECT')
+    groups.clear()
+    return objs
+
+
+
+def finish(name,piv):
+    obs=save(name,piv)
+    for ob in obs: ob.name=name+'_'+ob.name
+    return obs
+
+def loop(path,r,c,n=8):
+    tube(path+[path[0],path[1]],r,c,n)
+
+red,dark,glass,metal,rubber,led='e51a25','690e1b','29394d','ccd3dd','21212a','fffdee'
+def finish(name,piv):
+    return finish('investor_owl' if rich else 'secretary_owl',piv)
+car=finish('luxury_sedan',piv)
+	var yaw:=deg_to_rad(orbit_yaw)
+	var pitch:=deg_to_rad(clampf(orbit_pitch,10 if previous_view.z>0 else 12,62))
+	var target:=focus+free_pan+Vector3.UP*1.2
+	# ??쾶 ?뺥엳硫??붾㈃ ?꾨옯?⑥씠 ??諛묒뿉???쒖옉???섎젮 蹂댁씤??(??쒕떂). ?뺤궗?곸씠???ㅻ줈 臾쇰윭?섎룄 ?ш린??媛숈쑝??
+	# ?붾㈃ ?꾨옒 ?앹씠 ???꾩뿉 ?ㅻ룄濡??꾩슂??留뚰겮 臾쇰윭?섍퀬 洹몃쭔??洹몃┝??嫄곕━???섎┛??
+	var reach:=maxf(orbit_distance,camera.size*0.5/maxf(tan(pitch),0.05)+3.0)
+	$Sun.directional_shadow_max_distance=70.0+(reach-orbit_distance)
+	var desired:=target+Vector3(cos(pitch)*sin(yaw),sin(pitch),cos(pitch)*cos(yaw))*reach
+	camera.position=camera.position.lerp(desired,1.0-exp(-7*delta))
+	camera.look_at(target)
+
+# ?붾㈃????留뚰겮 ?낆씠 ?곕씪 ?吏곸씠寃?(吏곴탳 移대찓?쇰씪 ?붾㈃ 1?쎌? = camera.size/?붾㈃?믪씠)
+func pan_camera(delta: Vector2) -> void:
+	var per_pixel: float = camera.size / get_viewport().get_visible_rect().size.y
+	var right := camera.global_transform.basis.x
+	var forward := -camera.global_transform.basis.z
+extends SceneTree
+# ??쒕떂 蹂닿린?? 諛ㅼ뿉 ?μ궗袁쇱씠 ? ?덈뒗 ?λ㈃
+func _initialize():
+	run.call_deferred()
+func run():
+	var tag := str(Time.get_unix_time_from_system())
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	shop.sim.layout_path = "user://shop_layout_preview_%s.cfg" % tag
+	shop.sim.decor_path = "user://preview_nm_%s_decor.cfg" % tag
+	root.add_child(shop)
+	await create_timer(0.3).timeout
+	var sim = shop.sim
+	sim.money = 1000000
+	sim.decor.gems = 999
+	sim.month = 3
+	sim.day_t = sim.DAY_LEN * 0.3   # ??吏湲?吏곸쟾, 怨?諛?(?μ궗袁쇱? 諛섎굹?????좊궓)
+	sim.merchant.new_month()
+	sim._refresh_ui()
+	sim.decor._refresh_gem_label()
+	sim._refresh_hud()
+Godot_v4.7.2-stable_win64_console.exe
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content tools/build_investors.py | Select-Object -Skip 14 -First 22; Get-Item 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe'; Get-Content tools/build_investors.py | Select-Object -Skip 405 -First 20; rg 'func model|func frame_shop' -A14 shop3d/shop.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 318ms:
+def mat(c):
+    if c not in mats:
+        m=b.data.materials.new(c)
+        m.use_nodes=True
+        p=m.node_tree.nodes['Principled BSDF'].inputs
+        m.diffuse_color=[((int(c[i:i+2],16)/255+.055)/1.055)**2.4 for i in (0,2,4)]+[1]
+        p['Base Color'].default_value=m.diffuse_color
+        p['Roughness'].default_value=.19 if c in (red,glass,ink,metal,gold,led,'191d29','131926') else .49
+        p['Metallic'].default_value=.72 if c in (gold,metal,'717b89') else .23 if c in (red,glass) else 0
+        if c in (led,'ff4635'):
+            p['Emission Color'].default_value=m.diffuse_color
+            p['Emission Strength'].default_value=.6
+        mats[c]=m
+    return mats[c]
+
+def mesh(v,f,c):
+    vs,fs,cs=groups.setdefault(g,([],[],[]))
+    n=len(vs)
+    vs.extend(v)
+    fs.extend([i+n for i in face] for face in f)
+    cs.extend(c if isinstance(c,list) else [c]*len(f))
+
+
+
+    디렉터리: C:\Program Files\Blender Foundation\Blender 5.0
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2025-12-16   오전 2:35       93353104 blender.exe                                                          
+    l.size=size
+    l.size_y=h
+    ob=place(b.data.objects.new('Light',l),pos)
+    ob.rotation_euler=(-V(pos)).to_track_quat('-Z','Y').to_euler()
+b.context.view_layer.update()
+for model,views,h in [(boss,[(-6,3,0,4,1.52),(-2,3,39,10,1.5)],1.32),
+                      (driver,[(2,3,0,4,1.52),(6,3,-39,10,1.5)],1.18),
+                      (car,[(-3.9,-1.75,-50,17,.89),(4.08,-1.75,-166,19,.742)],1.29)]:
+    for ob in model:
+        ob.hide_render=True
+        for x,z,yaw,pitch,k in views:
+            q=place(b.data.objects.new('View',ob.data),(0,0,0))
+            if yaw == -166:
+                ob.rotation_euler.z = {'luxury_sedan_Door':1.08,'luxury_sedan_RearDoor':1.08}.get(ob.name,0)
+                b.context.view_layer.update()
+            q.matrix_world=M.Translation((x,0,z))@M.Scale(k,4)@M.Rotation(radians(pitch),4,'X')@M.Rotation(radians(yaw),4,'Z')@M.Translation((0,0,-h))@ob.matrix_world
+scene.render.resolution_x=2400
+scene.render.resolution_y=1680
+scene.render.resolution_percentage=50 if 'draft' in sys.argv else 100
+scene.render.filepath=str(root/'outputs/investors.png')
+func model(guest_id: String, parent: Node = self) -> Node3D:
+	var id := Variants.model_id(guest_id)
+	if not cache.has(id):
+		cache[id] = load("res://shop3d/models/" + id + ".glb")
+	var instance: Node3D = cache[id].instantiate()
+	Variants.dress(instance, guest_id)
+	parent.add_child(instance)
+	if instance.has_node("Tail"):
+		preload("res://shop3d/tail_motion.gd").new().attach(instance, id)
+	return instance
+
+func block(parent: Node, pos: Vector3, size: Vector3, color: String) -> void:
+	var part := MeshInstance3D.new()
+	var cube := BoxMesh.new()
+	cube.size = size
+--
+func frame_shop() -> void:
+	if sim.edit_mode and layout.visible:
+		layout.fit_shop()
+		return
+	orbit_distance = minf(orbit_distance, far_dist())
+	var extra := yard_shift + _yard_depth()
+	if extra > 0.0:
+		# 기본 사선 구도에서 간판 돌출부와 양쪽 모서리까지 화면 폭에 넣는다.
+		var screen := get_viewport().get_visible_rect().size
+		var span := (21.6 * 2.0 + extra) / sqrt(2.0) + 6.0
+		extra = maxf(extra * 1.27, span * screen.y / maxf(screen.x, 1.0) - 59.0)
+	camera.size = orbit_distance + extra * smoothstep(31,59,orbit_distance)
+
+func show_completed_shop() -> void:
+	previous_view = Vector3.ZERO
+
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\build_investors.py
+diff --git a/gumeong-iso/tools/build_investors.py b/gumeong-iso/tools/build_investors.py
+index 533246025e103ff98c5d47ec301817198b3eecb4..5997187e815d3fedb2d9ac965c2082a94789f779
+--- a/gumeong-iso/tools/build_investors.py
++++ b/gumeong-iso/tools/build_investors.py
+@@ -239,7 +239,7 @@
+ driver=owl(False)
+ 
+ 
+-# Longitudinal axis +X, driver's side -Y in Blender (+Z in Godot).
++# Build nose-first along +X, then reflect X before export to face -X.
+ g=body
+ paint='131926'
+ trim='717b89'
+@@ -268,7 +268,7 @@
+     for side in (-1,1):
+         tube([(a+.818*cos(i*pi/48),side*1.76,.738+.818*sin(i*pi/48)) for i in range(49)],.026,trim)
+         disk((a,1.253*side,.787),(0,1,0),.722,.089,ink)
+-        g='Wheel'+('Front' if s>0 else 'Rear')+('L' if side>0 else 'R')
++        g='Wheel'+('Front' if s>0 else 'Rear')+('L' if side<0 else 'R')
+         piv[g]=(a,side*1.54,.737)
+         def rim(seq,c):
+             loft([[(a+r*x,side*y,.737+r*z) for x,z in ring(48)] for r,y in seq],c,True)
+@@ -377,7 +377,12 @@
+     oval((4.191,s*.061,2.053),(.013,.024,.024),gold,n=12)
+     tube([(4.074,s*.074,1.929),(4.023,s*.21,1.977),(3.966,s*.307,2.096)],[.064,.044,.003],gold)
+ tube([(4.172,0,2.023),(4.23,0,1.975)],[.034,.002],gold)
+-car=finish('luxury_sedan',piv)
++# Keep the wheel, steering column and driver door on Blender -Y (Godot +Z).
++for vs,fs,_ in groups.values():
++    vs[:]=[(-x,y,z) for x,y,z in vs]
++    fs[:]=[face[::-1] for face in fs]
++piv={key:(-x,y,z) for key,(x,y,z) in piv.items()}
++car=finish('luxury_sedan',piv)
+ 
+ if 'sheet' not in sys.argv:
+     print('Three models exported.')
+@@ -410,13 +415,13 @@
+ b.context.view_layer.update()
+ for model,views,h in [(boss,[(-6,3,0,4,1.52),(-2,3,39,10,1.5)],1.32),
+                       (driver,[(2,3,0,4,1.52),(6,3,-39,10,1.5)],1.18),
+-                      (car,[(-3.9,-1.75,-50,17,.89),(4.08,-1.75,-166,19,.742)],1.29)]:
++                      (car,[(-3.9,-1.75,50,17,.89),(4.08,-1.75,166,19,.742)],1.29)]:
+     for ob in model:
+         ob.hide_render=True
+         for x,z,yaw,pitch,k in views:
+             q=place(b.data.objects.new('View',ob.data),(0,0,0))
+-            if yaw == -166:
+-                ob.rotation_euler.z = {'luxury_sedan_Door':1.08,'luxury_sedan_RearDoor':1.08}.get(ob.name,0)
++            if yaw == 166:
++                ob.rotation_euler.z = {'luxury_sedan_Door':-1.08,'luxury_sedan_RearDoor':-1.08}.get(ob.name,0)
+                 b.context.view_layer.update()
+             q.matrix_world=M.Translation((x,0,z))@M.Scale(k,4)@M.Rotation(radians(pitch),4,'X')@M.Rotation(radians(yaw),4,'Z')@M.Translation((0,0,-h))@ob.matrix_world
+ scene.render.resolution_x=2400
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "New-Item -ItemType Directory -Force .godot/owlbuild/tools,.godot/owlbuild/shop3d/models | Out-Null; Copy-Item tools/build_investors.py .godot/owlbuild/tools; & 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 4 --python-exit-code 1 -P .godot/owlbuild/tools/build_investors.py 2>&1 | Select-Object -Last 12; Get-ChildItem .godot/owlbuild/shop3d/models" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2474ms:
+20:00:34 | INFO: Extracting primitive: WheelFrontL
+20:00:34 | INFO: Primitives created: 6
+20:00:34 | INFO: Extracting primitive: WheelFrontR
+20:00:34 | INFO: Primitives created: 6
+20:00:34 | INFO: Extracting primitive: Door
+20:00:34 | INFO: Primitives created: 7
+20:00:34 | INFO: Extracting primitive: RearDoor
+20:00:34 | INFO: Primitives created: 7
+20:00:34 | INFO: Finished glTF 2.0 export in 0.09242773056030273 s
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Three models exported.
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\owlbuild\shop3d\models
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-17   오후 8:00         719536 investor_owl.glb                                                     
+-a----        2026-12-17   오후 8:00        1942176 luxury_sedan.glb                                                     
+-a----        2026-12-17   오후 8:00         616124 secretary_owl.glb                                                    
+
+
+
+codex
+모델에서 운전대와 운전석 문은 이미 도로 쪽에 있었습니다. 그 위치를 유지하면서 차체와 문 경첩의 X축을 뒤집어 세단을 다시 만들었습니다. 이제 비서가 앞 범퍼를 돌아 뒷문을 열고, 투자자의 하차 공간을 비우도록 동선을 맞추겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Copy-Item .godot/owlbuild/shop3d/models/luxury_sedan.glb shop3d/models/; & 'C:\\Users\\jjh45\\Downloads\\Godot_v4.7.2-stable_win64.exe\\Godot_v4.7.2-stable_win64_console.exe' --headless --log-file .godot/owlbuild/godot.log  --import *> .godot/owlbuild/import.txt" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 295ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content .godot/owlbuild/import.txt -Tail 10; Get-Content shop3d/merchant.gd -Encoding UTF8 | Select-Object -Skip 61 -First 25; rg 'func _aabb_of' -A15 shop3d/lighting.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 285ms:
+Main executable C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe not found.
+		cfg.set_value("merchant",key,get(key))
+
+func setup(game) -> void:
+	shop = game
+	sim = game.sim
+	decor = sim.decor
+	car = shop.model("scarlet_gt",self)
+	eagle = shop.model("merchant_eagle",self)
+	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+	preload("res://shop3d/walk.gd").new().bind(eagle,"eagle")
+	# 장사 중이면 독수리 머리 위 느낌표 (우편함 느낌표보다 작게, 대표님 2026-12-17)
+	mark.text = "!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font_size = 150
+	mark.outline_size = 34
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.pixel_size = 0.013
+	mark.visible = false
+	add_child(mark)
+	mark_height = shop.weather_fx.lighting._aabb_of(eagle).end.y
+	add_child(works)
+func _aabb_of(root: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	var inv := root.global_transform.affine_inverse()
+	for mi in root.find_children("*","MeshInstance3D",true,false):
+		var b: AABB = (inv*(mi as MeshInstance3D).global_transform)*(mi as MeshInstance3D).get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+# 모델 안의 실제 램프 면(재질 이름)을 찾아서 그 자리를 밤에 빛나게 하고, 그 자리에서 앞으로 빛을 쏨
+func add_headlights(root: Node3D, head_mats: Array, tail_mats: Array) -> void:
+	var inv := root.global_transform.affine_inverse()
+	var center := _aabb_of(root).get_center()
+	var head := StandardMaterial3D.new()
+	var tail := StandardMaterial3D.new()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Process *godot* | Select-Object Path; Get-ChildItem C:\\Users\\jjh45 -Filter '*godot*.exe' -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 15 -ExpandProperty FullName" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 273ms:
+
+Path
+----
+    
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem C:\\ -Filter '*godot*' -ErrorAction SilentlyContinue; Get-ChildItem .. -Name; Get-ChildItem C:\\Users\\jjh45\\Downloads\\Godot*exe -Force; Get-Process *godot* | Format-List Name,Id; rg -i 'godot.*exe' ../ai-office/q/preview_owls* ../ai-office/q/run_one.sh" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 311ms:
+.claude
+.codex-attachments
+ai-office
+gumeong
+gumeong-iso
+outputs
+templates
+work
+.gitignore
+README.md
+참고_고양이_앞옆뒤.png
+참고_물품.png
+캐릭터_앞모습.png
+
+
+    디렉터리: C:\Users\jjh45\Downloads
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+d-----        2026-12-08   오후 5:32                Godot_v4.7.2-stable_win64.exe                                        
+
+
+
+
+Name : Godot_v4.7.2-stable_win64
+Id   : 36340
+
+
+
+rg: ../ai-office/q/preview_owls*: 파일 이름, 디렉터리 이름 또는 볼륨 레이블 구문이 잘못되었습니다. (os error 123)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Expand-Archive -LiteralPath C:\\Users\\jjh45\\Downloads\\Godot_v4.7.2-stable_win64.exe.zip -DestinationPath .godot/owlbuild; & '.\\.godot\\owlbuild\\Godot_v4.7.2-stable_win64.exe' --headless --log-file .godot/owlbuild/godot.log  --import *> .godot/owlbuild/import.txt" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 5887ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/investor.gd -Encoding UTF8' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 235ms:
+extends Node3D
+
+const Walk := preload("res://shop3d/walk.gd")
+const PARK := Vector3(7.8, 0, 19.22)
+const STAND := Vector3(6.85, 0, 13.75)
+const BESIDE := STAND + Vector3(2.5, 0, 0.25)
+const DRIVER_OUT := Vector3(-0.36, 0, 3.04)
+const HANDLE := Vector3(0.12, 0, -2.34)
+const ASIDE := Vector3(1.13, 0, -3.66)
+const REAR_OUT := Vector3(-0.45, 0, -3.5)
+
+var car: Node3D
+var aide: Node3D
+var boss: Node3D
+var driver_door: Node3D
+var rear_door: Node3D
+var wheels: Array[Node3D] = []
+var route := Curve3D.new()
+var elapsed := 0.0
+
+func setup(shop) -> void:
+	car = shop.model("luxury_sedan", self)
+	driver_door = car.get_node("Door")
+	rear_door = car.get_node("RearDoor")
+	for part in car.get_children():
+		if part.name.begins_with("Wheel"):
+			wheels.append(part)
+	aide = shop.model("secretary_owl", self)
+	boss = shop.model("investor_owl", self)
+	Walk.new().bind(aide, "eagle")
+	Walk.new().bind(boss, "eagle")
+	# 차 앞 범퍼(+X)를 돌아 인도(-Z) 쪽으로. 거리를 기준으로 걸음을 맞춘다.
+	route.add_point(DRIVER_OUT, Vector3.ZERO, Vector3.RIGHT * 2.0)
+	route.add_point(Vector3(3.85, 0, 3.04), Vector3.LEFT, Vector3.RIGHT * 1.45)
+	route.add_point(Vector3(5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+	route.add_point(Vector3(3.85, 0, -2.85), Vector3.RIGHT * 1.45, Vector3.LEFT)
+	route.add_point(HANDLE, Vector3.RIGHT * 1.5)
+	pose(0.0)
+
+func _process(dt: float) -> void:
+	pose(dt)
+
+func pose(dt: float) -> void:
+	elapsed += dt
+	var t := elapsed
+	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+	car.position = PARK - Vector3.RIGHT * travel
+	for wheel in wheels:
+		wheel.rotation.z = travel / wheel.position.y
+	driver_door.rotation.y = 1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+	rear_door.rotation.y = 1.22 * smoothstep(9.8, 10.54, t)
+	_pose_aide(t, dt)
+	_pose_boss(t, dt)
+
+func _exit_seat(owl: Node3D, seat: Vector3, outside: Vector3, progress: float) -> void:
+	owl.position = PARK + seat.lerp(outside, progress)
+	owl.position.y += 0.32 * sin(PI * progress)
+	owl.scale = Vector3.ONE * lerpf(0.45, 1.0, progress)
+
+func _pose_aide(t: float, dt: float) -> void:
+	aide.visible = t >= 3.79
+	if not aide.visible: return
+	var before := aide.position
+	_exit_seat(aide, Vector3(0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+	if t < 5.14:
+		aide.rotation.y = PI * 0.5 * smoothstep(4.6, 5.14, t)
+	elif t < 9.45:
+		var length := route.get_baked_length()
+		var d := length * inverse_lerp(5.14, 9.45, t)
+		aide.position = PARK + route.sample_baked(d)
+		var dir := route.sample_baked(minf(length, d + 0.3)) - route.sample_baked(maxf(0, d - 0.3))
+		aide.rotation.y = lerp_angle(atan2(dir.x, dir.z), 0, smoothstep(9.1, 9.45, t))
+	else:
+		# 문이 뒤쪽 경첩을 중심으로 열리는 동안 한 발 물러서 통로를 비운다.
+		var pull := smoothstep(9.8, 10.54, t)
+		var follow := smoothstep(12.25, 13.12, t)
+		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+		aide.rotation.y = -1.45 * pull - 1.46 * smoothstep(12.0, 12.45, t)
+		aide.rotation.y = lerp_angle(aide.rotation.y, -0.24, smoothstep(12.85, 13.45, t))
+	var walk: Walk = aide.get_node("Walk")
+	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t)
+	if reach > 0:
+		for arm in walk.arms:
+			if arm.position.x < 0:
+				arm.rotation.x = -2.05 * reach
+
+func _pose_boss(t: float, dt: float) -> void:
+	boss.visible = t >= 10.64
+	if not boss.visible: return
+	var before := boss.position
+	_exit_seat(boss, Vector3(-1.02, 0.65, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
+	boss.position = boss.position.lerp(STAND, smoothstep(11.72, 12.94, t))
+	boss.rotation.y = PI + 0.25 * smoothstep(11.5, 11.85, t)
+	boss.rotation.y = lerp_angle(boss.rotation.y, 0.22, smoothstep(12.66, 13.36, t))
+	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/merchant.gd -Encoding UTF8' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 247ms:
+extends Node3D
+
+const SHOW_FAST_FORWARD := false  # 배속은 설정 창으로 옮김 (대표님 2026-12-17)
+const EXTRA_ROWS := 4
+const EXTRA_COLS := 2      # 확장: 뒤로 4줄 + 오른쪽 2칸 → 9×11 (대표님)
+const PERMIT_PRICE := 35     # 확장권 다이아
+const BUILD_COST := 75000    # 착공비 (공사 2달)
+const SPECIAL := ["jjondeugi","dalgona","apollo","ppopai","ttakji","marbles","gonggi","paperdoll","yoyo","bubbles","gum"]
+# 표시명, 설치비, 보관 종류, 진열 수
+const FURNITURE := {
+	"shelf_metal":["철제 진열대",500,"shelf",40],
+	"shelf_double":["철제 양면 진열대",1000,"shelf",80],
+	"shelf_wall":["철제 벽면 진열대",750,"shelf",60],
+	"shelf_endcap":["작은 철제 진열대",500,"shelf",20],
+	"shelf_candy":["사탕 진열대",500,"shelf",12],
+	"fridge_double":["중고 2문 냉장고",1000,"fridge",10],
+	"fridge_triple":["신형 3문 냉장고",1500,"fridge",15],
+	"freezer_icecream":["신형 아이스크림 냉동고",1500,"freezer",20],
+	"freezer_upright":["중고 세로 냉동고",1500,"freezer",10],
+	"bakery_case":["빵 진열장",500,"shelf",20],
+	"produce_stand":["농산물 진열대",500,"shelf",20],
+	"warmer":["온장고",500,"warmer",20],  # 핫바·따뜻한 캔커피 (대표님 2026-12-17)
+	"basket_stack":["장바구니",500,"",0],
+	"coffee_counter":["커피 머신",500,"coffee",10],
+	"magazine_rack":["잡지대",500,"magazine",10],
+	"microwave_counter":["전자레인지",500,"",0],
+	"recycling_station":["분리수거함",500,"",0],
+	"slush_counter":["슬러시 기계",500,"slush",10],
+	"umbrella_stand":["우산꽂이",500,"umbrella",6],
+	"snack_table":["편의점 테이블 세트",500,"",0]
+}
+const PARK := Vector3(7.8,0,19.22)
+const STAND := Vector3(6.85,0,13.75)
+var shop
+var sim
+var decor
+var car: Node3D
+var eagle: Node3D
+var works := preload("res://shop3d/works.gd").new()
+var offers := {}
+var visit := -1
+const CVS_TICKET := 5   # 편의점 가구 연구권 (1년째부터, 임시)
+var tickets := 0
+var permit := false
+var remaining := 0.0
+var expanded := false
+var trading := false
+var panel: ColorRect
+var prices := {}
+var speed: Button
+
+func restore(cfg: ConfigFile) -> void:
+	visit = cfg.get_value("merchant","visit",-1)
+	offers = cfg.get_value("merchant","offers",{})
+	tickets = cfg.get_value("merchant","tickets",0)
+	permit = cfg.get_value("merchant","permit",false)
+	remaining = cfg.get_value("merchant","remaining",0.0)
+	expanded = cfg.get_value("merchant","expanded",false)
+
+func write(cfg: ConfigFile) -> void:
+	for key in ["visit","offers","tickets","permit","remaining","expanded"]:
+		cfg.set_value("merchant",key,get(key))
+
+func setup(game) -> void:
+	shop = game
+	sim = game.sim
+	decor = sim.decor
+	car = shop.model("scarlet_gt",self)
+	eagle = shop.model("merchant_eagle",self)
+	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+	preload("res://shop3d/walk.gd").new().bind(eagle,"eagle")
+	# 장사 중이면 독수리 머리 위 느낌표 (우편함 느낌표보다 작게, 대표님 2026-12-17)
+	mark.text = "!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font_size = 150
+	mark.outline_size = 34
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.pixel_size = 0.013
+	mark.visible = false
+	add_child(mark)
+	mark_height = shop.weather_fx.lighting._aabb_of(eagle).end.y
+	add_child(works)
+	scaffold()
+	works.setup()
+	if expanded or remaining > 0: shop.move_right_yard(EXTRA_COLS * shop.CELL)
+	works.pose(remaining, sim.DAY_LEN * 2, 0.0)
+	resize(1.0 if expanded else 0.0)
+	panel = ColorRect.new()
+	panel.theme = decor.modal.theme
+	panel.size = decor.modal.size
+	panel.color = decor.modal.color
+	panel.hide()
+	decor.modal.get_parent().add_child(panel)
+	if SHOW_FAST_FORWARD:
+		speed = decor.action_button(sim.hud_root,Rect2(266,sim._hud_top(),36,36),"1×")
+		sim.Storefront.button(speed,sim.Storefront.HUD)
+		speed.add_theme_font_size_override("font_size",13)
+		speed.pressed.connect(cycle_speed)
+	new_month()
+	pose(0)
+
+func cycle_speed() -> void:
+	# 배속: 1배 → 1.5배 → 2배 → 1배 (대표님)
+	var steps := [1.0, 1.5, 2.0]
+	var i := steps.find(Engine.time_scale)
+	Engine.time_scale = steps[(i+1) % steps.size()]
+	speed.text = ("%.1f×" % Engine.time_scale).replace(".0×","×")
+
+func _exit_tree() -> void:
+	if speed: Engine.time_scale = 1.0
+
+func new_month() -> void:
+	if sim.month!=3:
+		panel.hide()
+		return
+	if visit==sim.year: return
+	visit = sim.year
+	# 안 팔린 물건은 그대로 두고, 해마다 새 물건을 더 들고 온다 (대표님 2026-12-17)
+	for id in offers.keys():
+		var sold: bool = offers[id] <= 0 or (id != "ticket" and (decor.unlocked(id) or decor.research_tickets.has(id)))
+		if sold: offers.erase(id)
+	for pool in [SPECIAL,FURNITURE.keys()]:
+		var available: Array = pool.filter(func(id): return not decor.unlocked(id) and not offers.has(id))
+		if not available.is_empty(): offers[available.pick_random()] = randi_range(3,8)
+	if not offers.has("ticket"): offers.ticket = randi_range(3,8)
+	if sim.year >= 1:
+		for id in sim.STORE_FIXTURES:
+			if not decor.research_tickets.has(id): offers[id] = CVS_TICKET
+	decor.save()
+
+var mark := Label3D.new()
+var mark_height := 3.0
+var mark_bob := 0.0
+func pose(dt: float) -> void:
+	_pose_mark(dt)
+	# 3월 초에 와서 한 달의 반이 지나면 떠남 (대표님)
+	var half: float = sim.DAY_LEN*0.5
+	var arriving: bool = sim.month==3 and sim.day_t<half
+	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4
+	var t: float = sim.day_t if arriving else sim.day_t-half
+	if arriving and (t < dt or (dt == 0 and t == 0)): ShopAudio.play("sport_in")
+	if leaving and t >= 2.4 and t-dt < 2.4: ShopAudio.play("sport_out")
+	if not arriving and panel.visible: panel.hide()
+	car.visible = arriving or leaving
+	trading = arriving and t>=5.4
+	if not car.visible:
+		eagle.hide()
+		return
+	var stage := minf(t,5.4) if arriving else 5.4-t
+	var travel := pow(1.0-minf(stage/3.0,1.0),2)
+	car.position = PARK + Vector3.RIGHT * travel * (-49 if arriving else 43)
+	# 배송차가 정차하는 구간은 바깥 차선으로 통과한다.
+	if arriving and stage<3:
+		var turn := smoothstep(3.8 if shop.delivery.running else -12.0,PARK.x,car.position.x)
+		car.position.z += 4.0*(1.0-turn)
+		car.rotation.y = .30*sin(PI*turn)
+	else:
+		car.rotation.y = 0
+	for part in car.get_children():
+		if part.name.begins_with("Wheel"): part.rotation.z = -car.position.x/.737
+	car.get_node("Door").rotation.y = -1.08*(smoothstep(3,3.55,stage)-smoothstep(4.1,4.74,stage))
+	eagle.visible = stage>3.39
+	if not eagle.visible: return
+	var before := eagle.position
+	var hop := smoothstep(3.39,4.14,stage)
+	eagle.position = (PARK+Vector3(0,.1,-.77)).lerp(PARK+Vector3(-.52,0,-2.64),hop)
+	eagle.position.y += sin(hop*PI)*.48
+	eagle.position = eagle.position.lerp(STAND,smoothstep(4.14,5.4,stage))
+	eagle.scale = Vector3.ONE*lerpf(.44,1.16,hop)
+	eagle.rotation.y = lerpf(PI,0.12,smoothstep(4.76,5.4,stage)) if arriving else .18
+	eagle.get_node("Walk").advance(minf(before.distance_to(eagle.position),dt*5),dt)
+
+func _pose_mark(dt: float) -> void:
+	mark.visible = trading and eagle.visible and not panel.visible and not sim.edit_mode
+	if not mark.visible: return
+	mark_bob += dt
+	mark.position = eagle.position + Vector3.UP*(mark_height*eagle.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+	mark.scale = Vector3.ONE*(1.0 + 0.08*sin(mark_bob*8.0))
+
+func hit(point: Vector2) -> bool:
+	if not trading: return false
+	var center: Vector2 = shop.camera.unproject_position(STAND+Vector3.UP*1.65)
+	if point.distance_to(center)>maxf(19,sim.SH*1.65/shop.camera.size): return false
+	if sim.drop_open: sim._toggle_drop()
+	open()
+	return true
+
+func eligible() -> bool:
+	if sim.month!=3 or decor.gems<30 or permit or expanded or remaining>0: return false
+	return not sim.edit_mode and sim.STORE_FIXTURES.keys().all(sim.installed)
+
+func open() -> void:
+	for child in panel.get_children():
+		panel.remove_child(child)
+		child.queue_free()
+	prices.clear()
+	var rows := offers.duplicate()
+	if eligible(): rows.permit = PERMIT_PRICE
+	var card := Control.new()
+	panel.add_child(card)
+	sim._catalog_sheet(card,"장사꾼",panel.hide)
+	var scroll: ScrollContainer = sim._catalog_scroll(card)
+	var list := Control.new()
+	list.custom_minimum_size = Vector2(310,sim.Storefront.ROW_STEP*rows.size()-sim.Storefront.GAP)
+	scroll.add_child(list)
+	for id in rows:
+		var row: Panel = sim.Storefront.item_row(list,prices.size()*sim.Storefront.ROW_STEP)
+		var title: String
+		if id in SPECIAL:
+			title = sim._item(id).name
+			sim._art(row,id,Rect2(15,5,42,42))
+		elif id in FURNITURE or id in sim.STORE_FIXTURES:
+			title = FURNITURE[id][0] if id in FURNITURE else sim.label_of(id)+" 연구권"
+			var icon := TextureRect.new()
+			icon.texture = decor.preview_texture(id)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.position = Vector2(2,5)
+			icon.size = Vector2(68,42)
+			row.add_child(icon)
+		else:
+			title = "확장공사권" if id=="permit" else "고급 알바 공고권"
+			var ticket := Panel.new()
+			ticket.position = Vector2(14,10)
+			ticket.size = Vector2(44,32)
+			ticket.add_theme_stylebox_override("panel",sim.Storefront.surface("f3e8d6","",8))
+			row.add_child(ticket)
+			sim._catalog_caption(ticket,"+" if id=="permit" else "★",Rect2(0,0,44,32),19)
+			if id=="ticket":
+				var held: Label = sim._catalog_caption(row,"보유 %d" % tickets,Rect2(70,26,132,20),12)
+				held.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+				held.add_theme_color_override("font_color",sim.Storefront.MUTED)
+		var name_label: Label = sim._catalog_caption(row,title,Rect2(70,0,132,32 if id=="ticket" else sim.Storefront.ROW_HEIGHT),14)
+		name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		name_label.size.x = 132
+		var b: Button = decor.price_button(row,rows[id])
+		b.set_meta("title",title)
+		prices[id] = b
+		b.pressed.connect(buy.bind(id))
+	panel.show()
+	refresh()
+
+func refresh() -> void:
+	if not panel.visible: return
+	if prices.has("permit")!=eligible():
+		open()
+		return
+	for id in prices:
+		var sold: bool = decor.unlocked(id) or decor.research_tickets.has(id) or offers.get(id,30)==0
+		var price: int = PERMIT_PRICE if id=="permit" else offers.get(id,30)
+		var b: Button = prices[id]
+		b.disabled = sold or decor.gems<price
+		b.get_node("Price").visible = not sold
+		b.get_node("Price/Amount").text = sim._comma(price)
+		b.get_node("Price").accessibility_name = "다이아 " + sim._comma(price)
+		b.text = "품절" if sold else ""
+		b.accessibility_name = str(b.get_meta("title")) + (" 품절" if sold else " 다이아 " + sim._comma(price))
+
+func buy(id: String) -> void:
+	if not trading or not panel.visible or not prices.has(id) or decor.unlocked(id) or decor.research_tickets.has(id): return
+	if id=="permit" and not eligible(): return
+	var price: int = PERMIT_PRICE if id=="permit" else offers.get(id,30)
+	if price<=0 or decor.gems<price: return
+	decor.gems -= price
+	match id:
+		"ticket":
+			tickets += 1
+			offers.ticket = 0
+		"permit": permit = true
+		_:
+			if id in sim.STORE_FIXTURES:
+				decor.research_tickets[id] = true
+				offers[id] = 0
+			else: decor.owned[id] = true
+	if not decor.save():
+		decor.gems += price
+		if id=="ticket":
+			tickets -= 1
+			offers.ticket = price
+		elif id=="permit": permit = false
+		elif id in sim.STORE_FIXTURES:
+			decor.research_tickets.erase(id)
+			offers[id] = price
+		else: decor.owned.erase(id)
+	decor.refresh()
+	sim._refresh_ui()
+	open()
+
+func start() -> void:
+	if not permit or expanded or remaining>0 or sim.money<BUILD_COST: return
+	sim.money -= BUILD_COST
+	permit = false
+	remaining = sim.DAY_LEN*2
+	if not decor.save():
+		sim.money += BUILD_COST
+		permit = true
+		remaining = 0
+		return
+	shop.move_right_yard(EXTRA_COLS * shop.CELL)
+	works.pose(remaining, sim.DAY_LEN * 2, 0.0)
+	decor.modal.hide()
+	decor.refresh()
+	sim._refresh_ui()
+
+func tick(dt: float) -> void:
+	pose(dt)
+	refresh()
+	if remaining<=0: return
+	var checkpoint := ceili(remaining/10)
+	remaining = maxf(0,remaining-dt)
+	works.pose(remaining, sim.DAY_LEN * 2, dt)
+	if remaining>0:
+		if ceili(remaining/10)!=checkpoint: decor.save()
+		return
+	expanded = true
+	if not sim.edit_mode: shop.show_completed_shop()
+	sim.first_row = -EXTRA_ROWS
+	sim.COLS = 7 + EXTRA_COLS
+	sim._rebuild_nav()
+	decor.save()
+	if decor.modal.visible and not decor.researching and decor.note: decor.open_build_tab(0)
+	create_tween().set_ignore_time_scale(true).set_trans(Tween.TRANS_SINE).tween_method(resize,0.0,1.0,1.65)
+
+func resize(amount: float) -> void:
+	var depth: float = amount*EXTRA_ROWS*shop.CELL
+	var width: float = amount*EXTRA_COLS*shop.CELL
+	var store: Node3D = shop.get_node("Store")
+	for part in [store.get_node("Floor"),store.get_node("LeftWall")]:
+		part.scale.z = 1.0+depth/21.6
+		part.position.z = -depth*.5
+	# 오른쪽으로도 넓힘: 바닥·뒷벽 폭
+	var floor_node: Node3D = store.get_node("Floor")
+	floor_node.scale.x = 1.0+width/21.6
+	floor_node.position.x = width*.5
+	var back: Node3D = store.get_node("BackWall")
+	back.position.z = -depth
+	back.scale.x = 1.0+width/21.6
+	back.position.x = width*.5
+	shop.extension = depth
+	shop.extension_x = width
+	decor.sync_walls()
+	shop.weather_fx.lighting.fit_interior(width, depth)
+	shop.front.fit_size(width, depth)
+	if not shop.close and not sim.edit_mode: shop.frame_shop()
+
+func scaffold() -> void:
+	var cell: float = shop.CELL
+	var width := EXTRA_COLS * cell
+	var depth := EXTRA_ROWS * cell
+	var right := 10.8 + width
+	var rear := -10.8 - depth
+	# 뒤쪽 전체와 기존 가게 오른편만 흙바닥으로 덮는다.
+	shop.block(works, Vector3(width/2,-0.035,-10.8-depth/2),Vector3(21.6+width,.1,depth),"c49970")
+	shop.block(works, Vector3(10.8+width/2,-0.035,0),Vector3(width,.1,21.6),"c49970")
+	_side_frame(-10.8, rear, EXTRA_ROWS)
+	_side_frame(right, rear, shop.GRID + EXTRA_ROWS)
+	# 뒤쪽 왼편 세 칸은 공사차 통로다.
+	for i in range(3, shop.GRID + EXTRA_COLS):
+		shop.block(works,Vector3(-10.8+(i+.5)*cell,1.85,rear),Vector3(cell-.04,3.7,.2),"60c4bc" if i%2 else "49aca9")
+
+func _side_frame(x: float, rear: float, rows: int) -> void:
+	var cell: float = shop.CELL
+	var frame := Node3D.new()
+	works.add_child(frame)
+	frame.position = Vector3(x,0,rear)
+	for i in rows:
+		var z := (i+.5)*cell
+		shop.block(frame,Vector3(0,1.86,z),Vector3(.17,3.7,cell-.04),"49aca9" if i%2 else "60c4bc")
+		shop.block(frame,Vector3(0,.57,z),Vector3(.21,.44,cell),"ffb631")
+		shop.block(frame,Vector3(0,4.6,z),Vector3(.15,4.3,.15),"486478")
+		frame.get_child(-1).rotation.x = .77 if i%2 else -.77
+	for i in rows+1:
+		shop.block(frame,Vector3(0,3.53,i*cell),Vector3(.21,7.06,.21),"d1dce2")
+	for h in [3.7,6.2,6.9]:
+		shop.block(frame,Vector3(0,h,rows*cell/2),Vector3(.38,.18,rows*cell+.4),"ffc355")
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\investor.gd
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\preview_owls.gd
+diff --git a/gumeong-iso/shop3d/investor.gd b/gumeong-iso/shop3d/investor.gd
+index ddbe5770fd7e88af88e2ab1d98f58dbbef89a396..2b2b36319db2683e65ad83f3ba041e895c431801
+--- a/gumeong-iso/shop3d/investor.gd
++++ b/gumeong-iso/shop3d/investor.gd
+@@ -2,12 +2,12 @@
+ 
+ const Walk := preload("res://shop3d/walk.gd")
+ const PARK := Vector3(7.8, 0, 19.22)
+-const STAND := Vector3(6.85, 0, 13.75)
+-const BESIDE := STAND + Vector3(2.5, 0, 0.25)
+-const DRIVER_OUT := Vector3(-0.36, 0, 3.04)
+-const HANDLE := Vector3(0.12, 0, -2.34)
+-const ASIDE := Vector3(1.13, 0, -3.66)
+-const REAR_OUT := Vector3(-0.45, 0, -3.5)
++const STAND := Vector3(8.75, 0, 13.75)
++const BESIDE := STAND + Vector3(-2.5, 0, 0.25)
++const DRIVER_OUT := Vector3(0.36, 0, 3.04)
++const HANDLE := Vector3(-0.12, 0, -2.34)
++const ASIDE := Vector3(-1.13, 0, -3.66)
++const REAR_OUT := Vector3(0.45, 0, -3.5)
+ 
+ var car: Node3D
+ var aide: Node3D
+@@ -16,10 +16,17 @@
+ var rear_door: Node3D
+ var wheels: Array[Node3D] = []
+ var route := Curve3D.new()
++var sim
++var mark := Label3D.new()
++var mark_height := 0.0
++var mark_bob := 0.0
+ var elapsed := 0.0
+ 
+ func setup(shop) -> void:
++	sim = shop.sim
+ 	car = shop.model("luxury_sedan", self)
++	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
++	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+ 	driver_door = car.get_node("Door")
+ 	rear_door = car.get_node("RearDoor")
+ 	for part in car.get_children():
+@@ -29,12 +36,24 @@
+ 	boss = shop.model("investor_owl", self)
+ 	Walk.new().bind(aide, "eagle")
+ 	Walk.new().bind(boss, "eagle")
+-	# 차 앞 범퍼(+X)를 돌아 인도(-Z) 쪽으로. 거리를 기준으로 걸음을 맞춘다.
+-	route.add_point(DRIVER_OUT, Vector3.ZERO, Vector3.RIGHT * 2.0)
+-	route.add_point(Vector3(3.85, 0, 3.04), Vector3.LEFT, Vector3.RIGHT * 1.45)
+-	route.add_point(Vector3(5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+-	route.add_point(Vector3(3.85, 0, -2.85), Vector3.RIGHT * 1.45, Vector3.LEFT)
+-	route.add_point(HANDLE, Vector3.RIGHT * 1.5)
++	mark.text = "!"
++	mark.font = preload("res://fonts/NanumGothicBold.ttf")
++	mark.font_size = 150
++	mark.outline_size = 34
++	mark.modulate = Color("ff4b3e")
++	mark.outline_modulate = Color("ffffff")
++	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
++	mark.no_depth_test = true
++	mark.pixel_size = 0.013
++	mark.visible = false
++	add_child(mark)
++	mark_height = shop.weather_fx.lighting._aabb_of(boss).end.y
++	# 차 앞 범퍼(-X)를 돌아 인도(-Z) 쪽으로. 거리를 기준으로 걸음을 맞춘다.
++	route.add_point(DRIVER_OUT, Vector3.ZERO, Vector3.LEFT * 2.0)
++	route.add_point(Vector3(-3.85, 0, 3.04), Vector3.RIGHT, Vector3.LEFT * 1.45)
++	route.add_point(Vector3(-5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
++	route.add_point(Vector3(-3.85, 0, -2.85), Vector3.LEFT * 1.45, Vector3.RIGHT)
++	route.add_point(HANDLE, Vector3.LEFT * 1.5)
+ 	pose(0.0)
+ 
+ func _process(dt: float) -> void:
+@@ -44,13 +63,14 @@
+ 	elapsed += dt
+ 	var t := elapsed
+ 	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+-	car.position = PARK - Vector3.RIGHT * travel
++	car.position = PARK + Vector3.RIGHT * travel
+ 	for wheel in wheels:
+-		wheel.rotation.z = travel / wheel.position.y
+-	driver_door.rotation.y = 1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+-	rear_door.rotation.y = 1.22 * smoothstep(9.8, 10.54, t)
++		wheel.rotation.z = -travel / wheel.position.y
++	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
++	rear_door.rotation.y = -1.22 * smoothstep(9.8, 10.54, t)
+ 	_pose_aide(t, dt)
+ 	_pose_boss(t, dt)
++	_pose_mark(dt)
+ 
+ func _exit_seat(owl: Node3D, seat: Vector3, outside: Vector3, progress: float) -> void:
+ 	owl.position = PARK + seat.lerp(outside, progress)
+@@ -61,9 +81,9 @@
+ 	aide.visible = t >= 3.79
+ 	if not aide.visible: return
+ 	var before := aide.position
+-	_exit_seat(aide, Vector3(0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
++	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+ 	if t < 5.14:
+-		aide.rotation.y = PI * 0.5 * smoothstep(4.6, 5.14, t)
++		aide.rotation.y = -PI * 0.5 * smoothstep(4.6, 5.14, t)
+ 	elif t < 9.45:
+ 		var length := route.get_baked_length()
+ 		var d := length * inverse_lerp(5.14, 9.45, t)
+@@ -75,22 +95,29 @@
+ 		var pull := smoothstep(9.8, 10.54, t)
+ 		var follow := smoothstep(12.25, 13.12, t)
+ 		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+-		aide.rotation.y = -1.45 * pull - 1.46 * smoothstep(12.0, 12.45, t)
+-		aide.rotation.y = lerp_angle(aide.rotation.y, -0.24, smoothstep(12.85, 13.45, t))
++		aide.rotation.y = 1.45 * pull + 1.46 * smoothstep(12.0, 12.45, t)
++		aide.rotation.y = lerp_angle(aide.rotation.y, 0.24, smoothstep(12.85, 13.45, t))
+ 	var walk: Walk = aide.get_node("Walk")
+ 	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+ 	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t)
+ 	if reach > 0:
+ 		for arm in walk.arms:
+-			if arm.position.x < 0:
++			if arm.position.x > 0:
+ 				arm.rotation.x = -2.05 * reach
+ 
+ func _pose_boss(t: float, dt: float) -> void:
+ 	boss.visible = t >= 10.64
+ 	if not boss.visible: return
+ 	var before := boss.position
+-	_exit_seat(boss, Vector3(-1.02, 0.65, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
++	_exit_seat(boss, Vector3(1.02, 0.65, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
+ 	boss.position = boss.position.lerp(STAND, smoothstep(11.72, 12.94, t))
+-	boss.rotation.y = PI + 0.25 * smoothstep(11.5, 11.85, t)
+-	boss.rotation.y = lerp_angle(boss.rotation.y, 0.22, smoothstep(12.66, 13.36, t))
++	boss.rotation.y = PI - 0.25 * smoothstep(11.5, 11.85, t)
++	boss.rotation.y = lerp_angle(boss.rotation.y, -0.22, smoothstep(12.66, 13.36, t))
+ 	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
++
++func _pose_mark(dt: float) -> void:
++	mark.visible = elapsed >= 12.94 and boss.visible and not sim.edit_mode
++	if not mark.visible: return
++	mark_bob += dt
++	mark.position = boss.position + Vector3.UP*(mark_height*boss.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
++	mark.scale = Vector3.ONE*(1.0 + 0.08*sin(mark_bob*8.0))
+diff --git a/gumeong-iso/tools/build_investors.py b/gumeong-iso/tools/build_investors.py
+index 533246025e103ff98c5d47ec301817198b3eecb4..5997187e815d3fedb2d9ac965c2082a94789f779
+--- a/gumeong-iso/tools/build_investors.py
++++ b/gumeong-iso/tools/build_investors.py
+@@ -239,7 +239,7 @@
+ driver=owl(False)
+ 
+ 
+-# Longitudinal axis +X, driver's side -Y in Blender (+Z in Godot).
++# Build nose-first along +X, then reflect X before export to face -X.
+ g=body
+ paint='131926'
+ trim='717b89'
+@@ -268,7 +268,7 @@
+     for side in (-1,1):
+         tube([(a+.818*cos(i*pi/48),side*1.76,.738+.818*sin(i*pi/48)) for i in range(49)],.026,trim)
+         disk((a,1.253*side,.787),(0,1,0),.722,.089,ink)
+-        g='Wheel'+('Front' if s>0 else 'Rear')+('L' if side>0 else 'R')
++        g='Wheel'+('Front' if s>0 else 'Rear')+('L' if side<0 else 'R')
+         piv[g]=(a,side*1.54,.737)
+         def rim(seq,c):
+             loft([[(a+r*x,side*y,.737+r*z) for x,z in ring(48)] for r,y in seq],c,True)
+@@ -377,7 +377,12 @@
+     oval((4.191,s*.061,2.053),(.013,.024,.024),gold,n=12)
+     tube([(4.074,s*.074,1.929),(4.023,s*.21,1.977),(3.966,s*.307,2.096)],[.064,.044,.003],gold)
+ tube([(4.172,0,2.023),(4.23,0,1.975)],[.034,.002],gold)
+-car=finish('luxury_sedan',piv)
++# Keep the wheel, steering column and driver door on Blender -Y (Godot +Z).
++for vs,fs,_ in groups.values():
++    vs[:]=[(-x,y,z) for x,y,z in vs]
++    fs[:]=[face[::-1] for face in fs]
++piv={key:(-x,y,z) for key,(x,y,z) in piv.items()}
++car=finish('luxury_sedan',piv)
+ 
+ if 'sheet' not in sys.argv:
+     print('Three models exported.')
+@@ -410,13 +415,13 @@
+ b.context.view_layer.update()
+ for model,views,h in [(boss,[(-6,3,0,4,1.52),(-2,3,39,10,1.5)],1.32),
+                       (driver,[(2,3,0,4,1.52),(6,3,-39,10,1.5)],1.18),
+-                      (car,[(-3.9,-1.75,-50,17,.89),(4.08,-1.75,-166,19,.742)],1.29)]:
++                      (car,[(-3.9,-1.75,50,17,.89),(4.08,-1.75,166,19,.742)],1.29)]:
+     for ob in model:
+         ob.hide_render=True
+         for x,z,yaw,pitch,k in views:
+             q=place(b.data.objects.new('View',ob.data),(0,0,0))
+-            if yaw == -166:
+-                ob.rotation_euler.z = {'luxury_sedan_Door':1.08,'luxury_sedan_RearDoor':1.08}.get(ob.name,0)
++            if yaw == 166:
++                ob.rotation_euler.z = {'luxury_sedan_Door':-1.08,'luxury_sedan_RearDoor':-1.08}.get(ob.name,0)
+                 b.context.view_layer.update()
+             q.matrix_world=M.Translation((x,0,z))@M.Scale(k,4)@M.Rotation(radians(pitch),4,'X')@M.Rotation(radians(yaw),4,'Z')@M.Translation((0,0,-h))@ob.matrix_world
+ scene.render.resolution_x=2400
+diff --git a/gumeong-iso/tools/preview_owls.gd b/gumeong-iso/tools/preview_owls.gd
+index fc97fe2846644ebd8b6f115d8c6238f46dc208f9..676e8f2a8e22821ced6086344670932d2911fe77
+--- a/gumeong-iso/tools/preview_owls.gd
++++ b/gumeong-iso/tools/preview_owls.gd
+@@ -9,7 +9,7 @@
+ 	shop.sim.decor_path = "user://preview_owls_%s_decor.cfg" % tag
+ 	root.add_child(shop)
+ 	shop.orbit_distance = 17.0
+-	shop.orbit_yaw = 36.0
++	shop.orbit_yaw = -36.0
+ 	shop.orbit_pitch = 49.0
+ 	shop.free_pan = Vector3(7.8, 0, 18.0)
+ 	shop.frame_shop()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String 'luxury_sedan|ERROR' .godot/owlbuild/import.txt | Select-Object -First 5; Get-Content shop3d/investor.gd -Encoding UTF8 -Head 66" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 273ms:
+extends Node3D
+
+const Walk := preload("res://shop3d/walk.gd")
+const PARK := Vector3(7.8, 0, 19.22)
+const STAND := Vector3(8.75, 0, 13.75)
+const BESIDE := STAND + Vector3(-2.5, 0, 0.25)
+const DRIVER_OUT := Vector3(0.36, 0, 3.04)
+const HANDLE := Vector3(-0.12, 0, -2.34)
+const ASIDE := Vector3(-1.13, 0, -3.66)
+const REAR_OUT := Vector3(0.45, 0, -3.5)
+
+var car: Node3D
+var aide: Node3D
+var boss: Node3D
+var driver_door: Node3D
+var rear_door: Node3D
+var wheels: Array[Node3D] = []
+var route := Curve3D.new()
+var sim
+var mark := Label3D.new()
+var mark_height := 0.0
+var mark_bob := 0.0
+var elapsed := 0.0
+
+func setup(shop) -> void:
+	sim = shop.sim
+	car = shop.model("luxury_sedan", self)
+	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
+	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+	driver_door = car.get_node("Door")
+	rear_door = car.get_node("RearDoor")
+	for part in car.get_children():
+		if part.name.begins_with("Wheel"):
+			wheels.append(part)
+	aide = shop.model("secretary_owl", self)
+	boss = shop.model("investor_owl", self)
+	Walk.new().bind(aide, "eagle")
+	Walk.new().bind(boss, "eagle")
+	mark.text = "!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font_size = 150
+	mark.outline_size = 34
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.pixel_size = 0.013
+	mark.visible = false
+	add_child(mark)
+	mark_height = shop.weather_fx.lighting._aabb_of(boss).end.y
+	# 차 앞 범퍼(-X)를 돌아 인도(-Z) 쪽으로. 거리를 기준으로 걸음을 맞춘다.
+	route.add_point(DRIVER_OUT, Vector3.ZERO, Vector3.LEFT * 2.0)
+	route.add_point(Vector3(-3.85, 0, 3.04), Vector3.RIGHT, Vector3.LEFT * 1.45)
+	route.add_point(Vector3(-5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+	route.add_point(Vector3(-3.85, 0, -2.85), Vector3.LEFT * 1.45, Vector3.RIGHT)
+	route.add_point(HANDLE, Vector3.LEFT * 1.5)
+	pose(0.0)
+
+func _process(dt: float) -> void:
+	pose(dt)
+
+func pose(dt: float) -> void:
+	elapsed += dt
+	var t := elapsed
+	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+	car.position = PARK + Vector3.RIGHT * travel
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content .godot/owlbuild/import.txt -Tail 8; Get-ChildItem .godot/imported/luxury*; Get-Content .godot/owlbuild/godot.log -Tail 8; Get-Content shop3d/lighting.gd | Select-String 'car_lights|spots'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 320ms:
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\imported
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-17   오후 8:01             91 luxury_sedan.glb-1e7a8e707254e50021c2866b0faa3509.md5                
+-a----        2026-12-17   오후 8:01        2550676 luxury_sedan.glb-1e7a8e707254e50021c2866b0faa3509.scn                
+[ DONE ] loading_editor_layout
+
+ERROR: Could not create child process: C:\Users\jjh45\AppData\Local\Android\Sdk\platform-tools\adb.exe kill-server
+   at: execute (platform/windows/os_windows.cpp:1495)
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+   at: save (scene/resources/resource_format_text.cpp:1768)
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+   at: save (editor/settings/editor_settings.cpp:1525)
+
+IgnoreCase : True
+LineNumber : 66
+Line       : var car_lights: Array = []
+Filename   : InputStream
+Path       : InputStream
+Pattern    : car_lights|spots
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 107
+Line       : 	var spots: Array = []
+Filename   : InputStream
+Path       : InputStream
+Pattern    : car_lights|spots
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 124
+Line       : 		spots.append(spot)
+Filename   : InputStream
+Path       : InputStream
+Pattern    : car_lights|spots
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 125
+Line       : 	car_lights.append({"head":head,"tail":tail,"spots":spots})
+Filename   : InputStream
+Path       : InputStream
+Pattern    : car_lights|spots
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 126
+Line       : 	_apply_car_lights()
+Filename   : InputStream
+Path       : InputStream
+Pattern    : car_lights|spots
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 129
+Line       : func _apply_car_lights() -> void:
+Filename   : InputStream
+Path       : InputStream
+Pattern    : car_lights|spots
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 130
+Line       : 	for set in car_lights:
+Filename   : InputStream
+Path       : InputStream
+Pattern    : car_lights|spots
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 133
+Line       : 		for spot in set.spots:
+Filename   : InputStream
+Path       : InputStream
+Pattern    : car_lights|spots
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 162
+Line       : 	_apply_car_lights()
+Filename   : InputStream
+Path       : InputStream
+Pattern    : car_lights|spots
+Context    : 
+Matches    : {0}
+
+
+
+
+codex
+세단과 두 부엉이의 동선, 상인과 같은 느낌표를 연결했습니다. Godot에서 연출을 시간대별로 실행해 문이 열리는 방향과 두 캐릭터의 최종 위치, 조명과 바퀴 자국 등록을 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/lighting.gd | Select-Object -Skip 128 -First 10; Get-Content shop3d/weather.gd | Select-String 'var cars|func _car_tracks' -Context 0,28; git diff --stat -- shop3d/models/luxury_sedan.glb.import; git status --short -- . | Select-String 'import"'$'"' | Select-Object -First 4" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 346ms:
+func _apply_car_lights() -> void:
+	for set in car_lights:
+		set.head.emission_energy_multiplier = _car_glow*4.0
+		set.tail.emission_energy_multiplier = _car_glow*3.0
+		for spot in set.spots:
+			spot.visible = _car_glow>0.02
+			spot.light_energy = _car_glow*4.0
+
+## 媛寃?諛붽묑 踰쎌뿉 遺숈? ???몃? 媛?FFDA79)??諛ㅼ뿉 ???섍쾶 (??쒕떂 2026-12-17)
+var store_root: Node3D
+
+> var cars := []               # [차, 바퀴 사이 반폭, 마지막으로 찍은 자리]
+  var track_mesh := PlaneMesh.new()
+  
+  ## 눈 올 때 이 차가 도로를 지나가면 양쪽 바퀴 자리에 자국을 남긴다 (배송차·장사꾼 차·우편차)
+  func track_car(car: Node3D, half: float) -> void:
+  	cars.append([car, half, Vector3.INF])
+  
+> func _car_tracks() -> void:
+  	for entry in cars:
+  		var car: Node3D = entry[0]
+  		if snow < 0.34 or not is_instance_valid(car) or not car.is_visible_in_tree():
+  			entry[2] = Vector3.INF
+  			continue
+  		var at := car.global_position
+  		if absf(at.z-19.15) > 2.0:
+  			entry[2] = Vector3.INF
+  			continue
+  		var last: Vector3 = entry[2]
+  		if last == Vector3.INF:
+  			entry[2] = at
+  			continue
+  		var gap := Vector2(at.x-last.x, at.z-last.z).length()
+  		if gap < TRACK_STEP: continue
+  		var mid := (at+last)*0.5
+  		var yaw := atan2(-(at.z-last.z), at.x-last.x)
+  		for side in [-1.0, 1.0]:
+  			var mark := MeshInstance3D.new()
+  			mark.mesh = track_mesh
+  			var across := Vector3(0,0,1).rotated(Vector3.UP, yaw)
+  			mark.position = Vector3(mid.x,0.06,mid.z) + across*side*float(entry[1])  # 도로 위 눈 덮개(최대 0.045)보다 위
+  			mark.rotation.y = yaw
+  			# 눌린 중심부 양옆에 눈이 밀려 쌓일 여유를 둔다.
+  			mark.scale = Vector3(gap+0.01, 1, 0.74)
+  			mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+  			mark.material_override = material(TIRE,4)
+  			mark.set_meta("life",TRACK_LIFE)
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+?? art/blender_ui/hud_build.png.import
+?? art/blender_ui/hud_cloud.png.import
+?? art/blender_ui/hud_order.png.import
+?? art/blender_ui/hud_rain.png.import
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -A5 'mark.set_meta\\(\"life\"' shop3d/weather.gd; rg 'tracks' shop3d/weather.gd; Get-Content shop3d/investor.gd -Tail 54 -Encoding UTF8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 250ms:
+func _car_tracks() -> void:
+	_car_tracks()
+	rear_door.rotation.y = -1.22 * smoothstep(9.8, 10.54, t)
+	_pose_aide(t, dt)
+	_pose_boss(t, dt)
+	_pose_mark(dt)
+
+func _exit_seat(owl: Node3D, seat: Vector3, outside: Vector3, progress: float) -> void:
+	owl.position = PARK + seat.lerp(outside, progress)
+	owl.position.y += 0.32 * sin(PI * progress)
+	owl.scale = Vector3.ONE * lerpf(0.45, 1.0, progress)
+
+func _pose_aide(t: float, dt: float) -> void:
+	aide.visible = t >= 3.79
+	if not aide.visible: return
+	var before := aide.position
+	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+	if t < 5.14:
+		aide.rotation.y = -PI * 0.5 * smoothstep(4.6, 5.14, t)
+	elif t < 9.45:
+		var length := route.get_baked_length()
+		var d := length * inverse_lerp(5.14, 9.45, t)
+		aide.position = PARK + route.sample_baked(d)
+		var dir := route.sample_baked(minf(length, d + 0.3)) - route.sample_baked(maxf(0, d - 0.3))
+		aide.rotation.y = lerp_angle(atan2(dir.x, dir.z), 0, smoothstep(9.1, 9.45, t))
+	else:
+		# 문이 뒤쪽 경첩을 중심으로 열리는 동안 한 발 물러서 통로를 비운다.
+		var pull := smoothstep(9.8, 10.54, t)
+		var follow := smoothstep(12.25, 13.12, t)
+		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+		aide.rotation.y = 1.45 * pull + 1.46 * smoothstep(12.0, 12.45, t)
+		aide.rotation.y = lerp_angle(aide.rotation.y, 0.24, smoothstep(12.85, 13.45, t))
+	var walk: Walk = aide.get_node("Walk")
+	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t)
+	if reach > 0:
+		for arm in walk.arms:
+			if arm.position.x > 0:
+				arm.rotation.x = -2.05 * reach
+
+func _pose_boss(t: float, dt: float) -> void:
+	boss.visible = t >= 10.64
+	if not boss.visible: return
+	var before := boss.position
+	_exit_seat(boss, Vector3(1.02, 0.65, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
+	boss.position = boss.position.lerp(STAND, smoothstep(11.72, 12.94, t))
+	boss.rotation.y = PI - 0.25 * smoothstep(11.5, 11.85, t)
+	boss.rotation.y = lerp_angle(boss.rotation.y, -0.22, smoothstep(12.66, 13.36, t))
+	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
+
+func _pose_mark(dt: float) -> void:
+	mark.visible = elapsed >= 12.94 and boss.visible and not sim.edit_mode
+	if not mark.visible: return
+	mark_bob += dt
+	mark.position = boss.position + Vector3.UP*(mark_height*boss.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
+	mark.scale = Vector3.ONE*(1.0 + 0.08*sin(mark_bob*8.0))
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Copy-Item tools/preview_owls.gd .godot/owlbuild/check.gd
+Add-Content .godot/owlbuild/check.gd -Encoding UTF8 -Value @'
+
+	var fx = shop.weather_fx
+	var lights = fx.lighting
+	lights._car_glow = 1
+	lights._apply_car_lights()
+	var lamps = lights.car_lights.back()
+	print(\"CHECK lamps \", lamps.spots.size(), \" \", lamps.tail.resource_name, \" tracked \",fx.cars.back()[0]==scene.car)
+	for spot in lamps.spots:
+		print(\"CHECK spot \",spot.position,\" \",-spot.basis.z, \" \",spot.visible)
+	print(\"CHECK hinges \",scene.driver_door.position,scene.rear_door.position)
+	fx.snow = 1
+	for t in [0.0,2.8,3.2,4.6,7.3,9.45,10.6,11.6,12.93,13.5]:
+		scene.pose(t-scene.elapsed)
+		fx._car_tracks()
+		print(\"CHECK \",t,\" \",scene.car.position,\" \",scene.aide.position,\" \",scene.boss.position,\" \",scene.mark.visible,\" \",scene.driver_door.rotation.y,\" \",scene.rear_door.rotation.y)
+	quit()
+'@
+& '.\\.godot\\owlbuild\\Godot_v4.7.2-stable_win64.exe' --headless --log-file .godot/owlbuild/godot.log  --fixed-fps 60 --quit-after 90 --script .godot/owlbuild/check.gd | Out-Null; Get-Content .godot/owlbuild/godot.log | Select-String 'CHECK|SCRIPT ERROR|ERROR:' | Select-Object -Last 16" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1671ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:33)
+       [3] _ready (res://shop3d/shop.gd:72)
+       [4] run (res://.godot/owlbuild/check.gd:10)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:33)
+       [3] _ready (res://shop3d/shop.gd:72)
+       [4] run (res://.godot/owlbuild/check.gd:10)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1066)
+       [1] _build_order_ui (res://main.gd:919)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:33)
+       [5] _ready (res://shop3d/shop.gd:72)
+       [6] run (res://.godot/owlbuild/check.gd:10)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1066)
+       [1] _build_order_ui (res://main.gd:919)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:33)
+       [5] _ready (res://shop3d/shop.gd:72)
+       [6] run (res://.godot/owlbuild/check.gd:10)
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+       [6] run (res://.godot/owlbuild/check.gd:10)
+CHECK lamps 2 ff4635 tracked true
+CHECK spot (-4.597498, 1.094934, -1.308877) (-0.984183, -0.177153, 0.0) true
+CHECK spot (-4.597496, 1.094935, 1.308832) (-0.984183, -0.177153, 0.0) true
+CHECK hinges (-1.54, 1.2, 1.71)(1.97, 1.2, -1.71)
+CHECK 0.0 (56.8, 0.0, 19.22) (0.0, 0.0, 0.0) (0.0, 0.0, 0.0) false 0.0 0.0
+CHECK 2.8 (8.565625, 0.0, 19.22) (0.0, 0.0, 0.0) (0.0, 0.0, 0.0) false 0.0 0.0
+CHECK 3.2 (7.8, 0.0, 19.22) (0.0, 0.0, 0.0) (0.0, 0.0, 0.0) false 0.0 0.0
+CHECK 4.6 (7.8, 0.0, 19.22) (8.16, 0.0, 22.26) (0.0, 0.0, 0.0) false -1.17999994754791 0.0
+CHECK 7.3 (7.8, 0.0, 19.22) (2.003036, 0.0, 19.48969) (0.0, 0.0, 0.0) false 0.0 0.0
+CHECK 9.45 (7.8, 0.0, 19.22) (7.68, 0.0, 16.88) (0.0, 0.0, 0.0) false 0.0 0.0
+CHECK 10.6 (7.8, 0.0, 19.22) (6.67, 0.0, 15.56) (0.0, 0.0, 0.0) false 0.0 -1.22000002861023
+CHECK 11.6 (7.8, 0.0, 19.22) (6.67, 0.0, 15.56) (8.25, 0.0, 15.72) false 0.0 -1.22000002861023
+CHECK 12.93 (7.8, 0.0, 19.22) (6.301346, 0.0, 14.19071) (8.7499, 0.0, 13.75039) false 0.0 -1.22000002861023
+CHECK 13.5 (7.8, 0.0, 19.22) (6.25, 0.0, 14.0) (8.75, 0.0, 13.75) true 0.0 -1.22000002861023
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'investor.gd|luxury_sedan' shop3d tools -g '*.gd'; rg -A6 'mark.set_meta' shop3d/weather.gd; git status --short -- shop3d/investor.gd tools/preview_owls.gd tools/build_investors.py shop3d/models/luxury_sedan.glb" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 126ms:
+shop3d\investor.gd:27:	car = shop.model("luxury_sedan", self)
+tools\preview_owls.gd:17:	var scene := preload("res://shop3d/investor.gd").new()
+			mark.set_meta("life",TRACK_LIFE)
+			add_child(mark)
+			prints.append(mark)
+		entry[2] = at
+
+var sim
+var sky: Environment
+--
+	mark.set_meta("life",8.0)
+	add_child(mark)
+	prints.append(mark)
+
+func update_light() -> void:
+	var h: float = sim.hour()
+	var morning := 1.0-smoothstep(9.0,12.0,h)
+--
+			mark.set_meta("life",life)
+			mark.material_override.set_shader_parameter("snow",snow)
+			mark.material_override.set_shader_parameter("fade",smoothstep(0.0,6.0,life)*smoothstep(0.3,0.78,snow))
+
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+?? shop3d/investor.gd
+?? shop3d/models/luxury_sedan.glb
+?? tools/build_investors.py
+?? tools/preview_owls.gd
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\shop3d\investor.gd
+diff --git a/gumeong-iso/shop3d/investor.gd b/gumeong-iso/shop3d/investor.gd
+index ddbe5770fd7e88af88e2ab1d98f58dbbef89a396..d368c08ab8e3120e96fe3d71450e0ce36941e4c1
+--- a/gumeong-iso/shop3d/investor.gd
++++ b/gumeong-iso/shop3d/investor.gd
+@@ -2,12 +2,13 @@
+ 
+ const Walk := preload("res://shop3d/walk.gd")
+ const PARK := Vector3(7.8, 0, 19.22)
+-const STAND := Vector3(6.85, 0, 13.75)
+-const BESIDE := STAND + Vector3(2.5, 0, 0.25)
+-const DRIVER_OUT := Vector3(-0.36, 0, 3.04)
+-const HANDLE := Vector3(0.12, 0, -2.34)
+-const ASIDE := Vector3(1.13, 0, -3.66)
+-const REAR_OUT := Vector3(-0.45, 0, -3.5)
++const STAND := Vector3(8.75, 0, 13.75)
++const BESIDE := STAND + Vector3(-2.5, 0, 0.25)
++const DRIVER_OUT := Vector3(0.36, 0, 3.04)
++const HANDLE := Vector3(-0.12, 0, -2.34)
++const ASIDE := Vector3(-1.13, 0, -3.66)
++const REAR_OUT := Vector3(0.45, 0, -3.5)
++const BOSS_ARRIVAL := 12.94
+ 
+ var car: Node3D
+ var aide: Node3D
+@@ -16,10 +17,17 @@
+ var rear_door: Node3D
+ var wheels: Array[Node3D] = []
+ var route := Curve3D.new()
++var sim
++var mark := Label3D.new()
++var mark_height := 0.0
++var mark_bob := 0.0
+ var elapsed := 0.0
+ 
+ func setup(shop) -> void:
++	sim = shop.sim
+ 	car = shop.model("luxury_sedan", self)
++	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
++	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
+ 	driver_door = car.get_node("Door")
+ 	rear_door = car.get_node("RearDoor")
+ 	for part in car.get_children():
+@@ -29,12 +37,24 @@
+ 	boss = shop.model("investor_owl", self)
+ 	Walk.new().bind(aide, "eagle")
+ 	Walk.new().bind(boss, "eagle")
+-	# 차 앞 범퍼(+X)를 돌아 인도(-Z) 쪽으로. 거리를 기준으로 걸음을 맞춘다.
+-	route.add_point(DRIVER_OUT, Vector3.ZERO, Vector3.RIGHT * 2.0)
+-	route.add_point(Vector3(3.85, 0, 3.04), Vector3.LEFT, Vector3.RIGHT * 1.45)
+-	route.add_point(Vector3(5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
+-	route.add_point(Vector3(3.85, 0, -2.85), Vector3.RIGHT * 1.45, Vector3.LEFT)
+-	route.add_point(HANDLE, Vector3.RIGHT * 1.5)
++	mark.text = "!"
++	mark.font = preload("res://fonts/NanumGothicBold.ttf")
++	mark.font_size = 150
++	mark.outline_size = 34
++	mark.modulate = Color("ff4b3e")
++	mark.outline_modulate = Color("ffffff")
++	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
++	mark.no_depth_test = true
++	mark.pixel_size = 0.013
++	mark.visible = false
++	add_child(mark)
++	mark_height = shop.weather_fx.lighting._aabb_of(boss).end.y
++	# 차 앞 범퍼(-X)를 돌아 인도(-Z) 쪽으로. 거리를 기준으로 걸음을 맞춘다.
++	route.add_point(DRIVER_OUT, Vector3.ZERO, Vector3.LEFT * 2.0)
++	route.add_point(Vector3(-3.85, 0, 3.04), Vector3.RIGHT, Vector3.LEFT * 1.45)
++	route.add_point(Vector3(-5.8, 0, 0), Vector3.BACK * 2.2, Vector3.FORWARD * 2.2)
++	route.add_point(Vector3(-3.85, 0, -2.85), Vector3.LEFT * 1.45, Vector3.RIGHT)
++	route.add_point(HANDLE, Vector3.LEFT * 1.5)
+ 	pose(0.0)
+ 
+ func _process(dt: float) -> void:
+@@ -44,13 +64,14 @@
+ 	elapsed += dt
+ 	var t := elapsed
+ 	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
+-	car.position = PARK - Vector3.RIGHT * travel
++	car.position = PARK + Vector3.RIGHT * travel
+ 	for wheel in wheels:
+-		wheel.rotation.z = travel / wheel.position.y
+-	driver_door.rotation.y = 1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
+-	rear_door.rotation.y = 1.22 * smoothstep(9.8, 10.54, t)
++		wheel.rotation.z = -travel / wheel.position.y
++	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
++	rear_door.rotation.y = -1.22 * smoothstep(9.8, 10.54, t)
+ 	_pose_aide(t, dt)
+ 	_pose_boss(t, dt)
++	_pose_mark(dt)
+ 
+ func _exit_seat(owl: Node3D, seat: Vector3, outside: Vector3, progress: float) -> void:
+ 	owl.position = PARK + seat.lerp(outside, progress)
+@@ -61,9 +82,9 @@
+ 	aide.visible = t >= 3.79
+ 	if not aide.visible: return
+ 	var before := aide.position
+-	_exit_seat(aide, Vector3(0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
++	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+ 	if t < 5.14:
+-		aide.rotation.y = PI * 0.5 * smoothstep(4.6, 5.14, t)
++		aide.rotation.y = -PI * 0.5 * smoothstep(4.6, 5.14, t)
+ 	elif t < 9.45:
+ 		var length := route.get_baked_length()
+ 		var d := length * inverse_lerp(5.14, 9.45, t)
+@@ -75,22 +96,29 @@
+ 		var pull := smoothstep(9.8, 10.54, t)
+ 		var follow := smoothstep(12.25, 13.12, t)
+ 		aide.position = (PARK + HANDLE.lerp(ASIDE, pull)).lerp(BESIDE, follow)
+-		aide.rotation.y = -1.45 * pull - 1.46 * smoothstep(12.0, 12.45, t)
+-		aide.rotation.y = lerp_angle(aide.rotation.y, -0.24, smoothstep(12.85, 13.45, t))
++		aide.rotation.y = 1.45 * pull + 1.46 * smoothstep(12.0, 12.45, t)
++		aide.rotation.y = lerp_angle(aide.rotation.y, 0.24, smoothstep(12.85, 13.45, t))
+ 	var walk: Walk = aide.get_node("Walk")
+ 	walk.advance(before.distance_to(aide.position) if t >= 5.14 else 0.0, dt)
+ 	var reach := smoothstep(9.44, 9.8, t) - smoothstep(10.05, 10.47, t)
+ 	if reach > 0:
+ 		for arm in walk.arms:
+-			if arm.position.x < 0:
++			if arm.position.x > 0:
+ 				arm.rotation.x = -2.05 * reach
+ 
+ func _pose_boss(t: float, dt: float) -> void:
+ 	boss.visible = t >= 10.64
+ 	if not boss.visible: return
+ 	var before := boss.position
+-	_exit_seat(boss, Vector3(-1.02, 0.65, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
+-	boss.position = boss.position.lerp(STAND, smoothstep(11.72, 12.94, t))
+-	boss.rotation.y = PI + 0.25 * smoothstep(11.5, 11.85, t)
+-	boss.rotation.y = lerp_angle(boss.rotation.y, 0.22, smoothstep(12.66, 13.36, t))
++	_exit_seat(boss, Vector3(1.02, 0.65, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
++	boss.position = boss.position.lerp(STAND, smoothstep(11.72, BOSS_ARRIVAL, t))
++	boss.rotation.y = PI - 0.25 * smoothstep(11.5, 11.85, t)
++	boss.rotation.y = lerp_angle(boss.rotation.y, -0.22, smoothstep(12.66, 13.36, t))
+ 	boss.get_node("Walk").advance(before.distance_to(boss.position) if t >= 11.72 else 0.0, dt)
++
++func _pose_mark(dt: float) -> void:
++	mark.visible = elapsed >= BOSS_ARRIVAL and boss.visible and not sim.edit_mode
++	if not mark.visible: return
++	mark_bob += dt
++	mark.position = boss.position + Vector3.UP*(mark_height*boss.scale.y + 0.9 + sin(mark_bob*4.0)*0.14)
++	mark.scale = Vector3.ONE*(1.0 + 0.08*sin(mark_bob*8.0))
+diff --git a/gumeong-iso/tools/build_investors.py b/gumeong-iso/tools/build_investors.py
+index 533246025e103ff98c5d47ec301817198b3eecb4..5997187e815d3fedb2d9ac965c2082a94789f779
+--- a/gumeong-iso/tools/build_investors.py
++++ b/gumeong-iso/tools/build_investors.py
+@@ -239,7 +239,7 @@
+ driver=owl(False)
+ 
+ 
+-# Longitudinal axis +X, driver's side -Y in Blender (+Z in Godot).
++# Build nose-first along +X, then reflect X before export to face -X.
+ g=body
+ paint='131926'
+ trim='717b89'
+@@ -268,7 +268,7 @@
+     for side in (-1,1):
+         tube([(a+.818*cos(i*pi/48),side*1.76,.738+.818*sin(i*pi/48)) for i in range(49)],.026,trim)
+         disk((a,1.253*side,.787),(0,1,0),.722,.089,ink)
+-        g='Wheel'+('Front' if s>0 else 'Rear')+('L' if side>0 else 'R')
++        g='Wheel'+('Front' if s>0 else 'Rear')+('L' if side<0 else 'R')
+         piv[g]=(a,side*1.54,.737)
+         def rim(seq,c):
+             loft([[(a+r*x,side*y,.737+r*z) for x,z in ring(48)] for r,y in seq],c,True)
+@@ -377,7 +377,12 @@
+     oval((4.191,s*.061,2.053),(.013,.024,.024),gold,n=12)
+     tube([(4.074,s*.074,1.929),(4.023,s*.21,1.977),(3.966,s*.307,2.096)],[.064,.044,.003],gold)
+ tube([(4.172,0,2.023),(4.23,0,1.975)],[.034,.002],gold)
+-car=finish('luxury_sedan',piv)
++# Keep the wheel, steering column and driver door on Blender -Y (Godot +Z).
++for vs,fs,_ in groups.values():
++    vs[:]=[(-x,y,z) for x,y,z in vs]
++    fs[:]=[face[::-1] for face in fs]
++piv={key:(-x,y,z) for key,(x,y,z) in piv.items()}
++car=finish('luxury_sedan',piv)
+ 
+ if 'sheet' not in sys.argv:
+     print('Three models exported.')
+@@ -410,13 +415,13 @@
+ b.context.view_layer.update()
+ for model,views,h in [(boss,[(-6,3,0,4,1.52),(-2,3,39,10,1.5)],1.32),
+                       (driver,[(2,3,0,4,1.52),(6,3,-39,10,1.5)],1.18),
+-                      (car,[(-3.9,-1.75,-50,17,.89),(4.08,-1.75,-166,19,.742)],1.29)]:
++                      (car,[(-3.9,-1.75,50,17,.89),(4.08,-1.75,166,19,.742)],1.29)]:
+     for ob in model:
+         ob.hide_render=True
+         for x,z,yaw,pitch,k in views:
+             q=place(b.data.objects.new('View',ob.data),(0,0,0))
+-            if yaw == -166:
+-                ob.rotation_euler.z = {'luxury_sedan_Door':1.08,'luxury_sedan_RearDoor':1.08}.get(ob.name,0)
++            if yaw == 166:
++                ob.rotation_euler.z = {'luxury_sedan_Door':-1.08,'luxury_sedan_RearDoor':-1.08}.get(ob.name,0)
+                 b.context.view_layer.update()
+             q.matrix_world=M.Translation((x,0,z))@M.Scale(k,4)@M.Rotation(radians(pitch),4,'X')@M.Rotation(radians(yaw),4,'Z')@M.Translation((0,0,-h))@ob.matrix_world
+ scene.render.resolution_x=2400
+diff --git a/gumeong-iso/tools/preview_owls.gd b/gumeong-iso/tools/preview_owls.gd
+index fc97fe2846644ebd8b6f115d8c6238f46dc208f9..676e8f2a8e22821ced6086344670932d2911fe77
+--- a/gumeong-iso/tools/preview_owls.gd
++++ b/gumeong-iso/tools/preview_owls.gd
+@@ -9,7 +9,7 @@
+ 	shop.sim.decor_path = "user://preview_owls_%s_decor.cfg" % tag
+ 	root.add_child(shop)
+ 	shop.orbit_distance = 17.0
+-	shop.orbit_yaw = 36.0
++	shop.orbit_yaw = -36.0
+ 	shop.orbit_pitch = 49.0
+ 	shop.free_pan = Vector3(7.8, 0, 18.0)
+ 	shop.frame_shop()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$file='"'.godot/owlbuild/check.gd'
+"'$content=Get-Content $file -Raw -Encoding UTF8
+$content.Replace('"'fx.snow = 1',\"fx.snow = 1"'`n`tfx.cars = [fx.cars.back()]`n`tvar count = fx.prints.size()").Replace('"'quit()', 'print(\"CHECK tracks \",fx.prints.size()-count,\" mark \",scene.mark.position)
+	quit()') | Set-Content "'$file -Encoding UTF8
+& '"'.\\.godot\\owlbuild\\Godot_v4.7.2-stable_win64.exe' --headless --log-file .godot/owlbuild/godot.log  --fixed-fps 60 --quit-after 90 --script .godot/owlbuild/check.gd 2>&1 | Select-String 'SCRIPT ERROR|CHECK tracks|CHECK 13.5'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1651ms:
+
+CHECK 13.5 (7.8, 0.0, 19.22) (6.25, 0.0, 14.0) (8.75, 0.0, 13.75) true 0.0 -1.22000002861023
+CHECK tracks 2 mark (8.75, 3.587243, 13.75)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$build=Resolve-Path -LiteralPath .godot/owlbuild; if ($build.Path -eq (Join-Path (Get-Location).Path '"'.godot\\owlbuild')) { Remove-Item -LiteralPath "'$build.Path -Recurse -Force }' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-17T11:02:31.500436Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-17T11:02:31.537599Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+codex
+부엉이 등장 연출 수정했습니다.
+
+- 세단이 화면 오른쪽에서 왼쪽(-X)으로 진입합니다. 운전석은 도로 쪽(+Z), 조수석 뒷문은 인도 쪽(-Z)으로 맞췄습니다.
+- 비서가 운전석에서 내려 앞 범퍼를 돌아 뒷문을 열고, 투자자와 함께 가게 앞 인도에 섭니다.
+- 야간 헤드라이트와 눈길 바퀴 자국을 연결했습니다.
+- 투자자가 자리에 도착하면 상인과 동일한 크기와 움직임의 빨간 느낌표가 표시됩니다.
+
+Godot에서 동선, 문 방향, 전조등 두 개, 바퀴 자국 생성과 느낌표 표시를 확인했습니다. 실제 렌더링 화면의 시각적 완성도는 아직 확인하지 못했습니다.
+tokens used
+34,264
+부엉이 등장 연출 수정했습니다.
+
+- 세단이 화면 오른쪽에서 왼쪽(-X)으로 진입합니다. 운전석은 도로 쪽(+Z), 조수석 뒷문은 인도 쪽(-Z)으로 맞췄습니다.
+- 비서가 운전석에서 내려 앞 범퍼를 돌아 뒷문을 열고, 투자자와 함께 가게 앞 인도에 섭니다.
+- 야간 헤드라이트와 눈길 바퀴 자국을 연결했습니다.
+- 투자자가 자리에 도착하면 상인과 동일한 크기와 움직임의 빨간 느낌표가 표시됩니다.
+
+Godot에서 동선, 문 방향, 전조등 두 개, 바퀴 자국 생성과 느낌표 표시를 확인했습니다. 실제 렌더링 화면의 시각적 완성도는 아직 확인하지 못했습니다.

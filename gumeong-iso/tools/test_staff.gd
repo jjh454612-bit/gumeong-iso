@@ -34,7 +34,7 @@ func check_rates() -> void:
 	for label in staff.board.find_children("*","Label",true,false):
 		assert("%" not in label.text)
 	var menu: Image
-	if DisplayServer.get_name()!="headless" and "--result-only" not in OS.get_cmdline_user_args():
+	if DisplayServer.get_name()!="headless" and "--result-only" not in OS.get_cmdline_user_args() and "--cards" not in OS.get_cmdline_user_args():
 		await RenderingServer.frame_post_draw
 		menu = root.get_texture().get_image()
 	staff.board.get_node("staff_help").pressed.emit()
@@ -84,9 +84,37 @@ func run() -> void:
 			assert(stats.min()>=0 and stats.max()<=100 and staff.grade(stats)==r)
 	sim.money = 35000
 	sim.decor.gems = 45
+	sim._refresh_money_label()
+	sim.decor._refresh_gem_label()
 	sim.decor.owned = {"fridge":true,"freezer":true,"note":true}
 	sim._menu_pick("직원 고용")
 	assert(staff.visible)
+	for i in [0,1,2]:
+		assert(staff.post_index==i)
+		var recruit = staff.board.find_child("Recruit",true,false)
+		assert(recruit.accessibility_name.begins_with(staff.POST_TITLES[i]))
+		assert(recruit.get_node("Price/Amount").text==str(staff.PRICE[i]))
+		if "--cards" in OS.get_cmdline_user_args(): await shot("recruit_%d"%i)
+		staff.board.find_child("Next",true,false).pressed.emit()
+	assert(staff.post_index==0)
+	staff.board.find_child("Previous",true,false).pressed.emit()
+	assert(staff.post_index==2)
+	if "--cards" in OS.get_cmdline_user_args():
+		await check_rates()
+		assert(staff.post_index==2)
+		sim.decor.gems = 0
+		staff.board.find_child("Recruit",true,false).pressed.emit()
+		assert(staff.applicants.is_empty() and staff.post_index==2)
+		sim.merchant.tickets = 1
+		staff.open()
+		var ticket_button = staff.board.find_child("Recruit",true,false)
+		assert("공고권 1장" in ticket_button.accessibility_name)
+		ticket_button.pressed.emit()
+		assert(sim.merchant.tickets==0 and staff.applicants.size()==3)
+		print("CARDS PASS")
+		quit()
+		return
+	staff.board.find_child("Next",true,false).pressed.emit()
 	if "--rates" in OS.get_cmdline_user_args():
 		for i in 5: await process_frame
 		await check_rates()
@@ -95,7 +123,7 @@ func run() -> void:
 		return
 	await shot("menu")
 	await check_rates()
-	staff.post(0)
+	staff.board.find_child("Recruit",true,false).pressed.emit()
 	assert(sim.money==34500 and staff.applicants.size()==3)
 	staff.post(0)
 	assert(sim.money==34500)
@@ -118,12 +146,12 @@ func run() -> void:
 	fixture("fridge",Vector2i(5,1))
 	fixture("fridge",Vector2i(6,1))
 	fixture("freezer",Vector2i(0,2),1)
-	assert(staff.attraction()==12)
+	assert(staff.attraction()==13) # 계산대 2 + 진열대 1+1 + 냉장고 4+2 + 냉동고 3
 	for item in sim.decor.ITEMS:
 		sim.decor.owned[item[0]]=true
 		sim.decor.built[item[0]]=true
 	sim.decor.refresh()
-	assert(staff.attraction()==39)
+	assert(staff.attraction()==56) # 집기 13 + 야외 장식 25 + 벽 장식 18
 	sim._set_mode("edit")
 	shop.layout.add_fixture("counter")
 	shop.layout.check(Vector2i(5,4))

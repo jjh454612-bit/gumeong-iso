@@ -15,12 +15,13 @@ func new_shop():
 func run():
 	var shop = new_shop()
 	var d = shop.sim.decor
-	assert(shop.sim._item("slush_cup").is_empty() and d.price_of("slush_cup")==-1)
+	assert(d.price_of("slush_cup")==-1)  # 슬러시는 기계를 놓으면 열림 (연구 아님)
 	assert(load("res://shop3d/models/slush_cup.glb") is PackedScene)
 	d.gems = 38
 	d.open_research(true)
 	for id in d.WALL_SCALE:
 		d.buttons[id].pressed.emit()
+		d.tick_research(999.0)  # 연구 시간 건너뛰기
 		assert(d.unlocked(id))
 	assert(d.gems==0)
 	var slots := {"wall_calendar":Vector2i(0,2),"wall_clock":Vector2i(0,4),"pendulum_clock":Vector2i(1,2),"wood_window":Vector2i(1,4)}
@@ -51,13 +52,14 @@ func run():
 	shop.sim.COLS = 7+shop.sim.merchant.EXTRA_COLS
 	shop.sim.merchant.resize(1.0)
 	assert(is_equal_approx(before.z-d.wall_models.pendulum_clock.position.z,shop.extension))
-	d.place_wall("wall_clock",Vector2i(0,10))
-	assert(d.wall_slots.wall_clock==Vector2i(0,10))
+	assert(d.wall_count(0)==9 and d.wall_count(1)==8)
+	d.place_wall("wall_clock",Vector2i(0,8))
+	assert(d.wall_slots.wall_clock==Vector2i(0,8))
 	for i in 6: await process_frame
 	shop.free()
 	shop = new_shop()
 	d = shop.sim.decor
-	assert(d.wall_models.size()==4 and d.wall_slots.wall_clock==Vector2i(0,10))
+	assert(d.wall_models.size()==4 and d.wall_slots.wall_clock==Vector2i(0,8))
 	for i in 6: await process_frame
 	print("WALL_DECOR_OK")
 	shop.free()

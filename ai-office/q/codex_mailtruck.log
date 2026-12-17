@@ -1,0 +1,2368 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.178.0-alpha.5
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a282ca-1a5f-7ad2-9f05-40434d742147
+--------
+user
+gumeong-iso 폴더의 구멍가게 키우기 3D (Godot 4) 작업입니다. 한국어로 답하세요.
+
+8월에 갈매기 집배원이 날아와서 신청서를 넣는 것을, 우편차를 타고 와서 넣고 가는 것으로 바꿔 주세요. (shop3d/post.gd)
+우편차 그림: gumeong-iso/art/ref3d/mail_truck.webp — 이 그림대로 블렌더로 모델을 만들어 주세요.
+
+codex
+참고 그림과 `post.gd`의 8월 배달 동선을 먼저 확인하겠습니다. 우편차는 Blender에서 모델링하고, 집배원이 차를 타고 도착해 신청서를 넣고 떠나는 장면까지 게임에서 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/post.gd -Encoding utf8; git status --short; Get-Command godot,blender -ErrorAction SilentlyContinue; Get-ChildItem -Name; Get-ChildItem 'C:\\Program Files\\Blender Foundation',~/Downloads -Filter '*godot*' -ErrorAction SilentlyContinue | Select-Object Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1858ms:
+extends Node3D
+# 우편함과 갈매기 집배원 (대표님).
+# 가게 앞에 막대 우편함이 늘 서 있고, 8월이 되면 갈매기 집배원이 날아와
+# 우편함에 대회 참가 신청서를 넣고 간다. 그러면 우편함 위에 느낌표가 뜨고,
+# 우편함을 누르면 신청서가 열린다. 8월이 지나도록 안 열면 그해 대회는 넘어간다.
+
+const DIR := "res://shop3d/models/works/"
+# 평상 앞 잔디에 세우고 오른쪽 좌석 진입로를 비워 둔다.
+const MAILBOX_AT := Vector3(12.8, 0, 10.85)
+const START := Vector3(34, 5.6, 14.8)
+const HOVER := MAILBOX_AT + Vector3(0.76, 0.48, 2.08)
+const CRUISE := Vector3(10, 5.6, 14.8)
+const END_X := -34.0
+const APPROACH_TIME := 3.6
+const CLIMB_TIME := 1.2
+const SPEED := 8.0
+const DROP_TIME := 1.6        # 우편함 앞에서 편지 넣는 시간
+
+var shop
+var sim
+var mailbox: Node3D
+var mark := Label3D.new()     # 느낌표
+var gull: Node3D
+var gull_walk
+var letter: Node3D
+var stage := ""               # coming → drop → step_out(상승) → going
+var stage_t := 0.0
+var flap := 0.0
+var bob := 0.0
+
+func setup(game) -> void:
+	shop = game
+	sim = game.sim
+	name = "Post"
+	shop.add_child(self)
+	mailbox = load(DIR + "Mailbox.glb").instantiate()
+	mailbox.position = MAILBOX_AT
+	mailbox.rotation.y = 0.0   # 투입구가 인도(+z) 쪽을 보게
+	add_child(mailbox)
+	mark.text = "!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font_size = 150
+	mark.outline_size = 34
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.pixel_size = 0.02
+	mark.position = MAILBOX_AT + Vector3(0, 4.1, 0)
+	mark.visible = false
+	add_child(mark)
+	gull = load(DIR + "Seagull.glb").instantiate()
+	gull.visible = false
+	add_child(gull)
+	gull_walk = preload("res://shop3d/walk.gd").new()
+	gull_walk.bind(gull, "seagull")
+	# 날개 윗부분을 축으로 잡고 발은 뒤로 접어 둔다.
+	for wing in gull_walk.arms:
+		wing.position.y += 0.34
+		wing.get_child(0).position.y -= 0.34
+	for foot in gull_walk.feet:
+		foot.position += Vector3(0, 0.18, -0.32)
+		foot.rotation.x = 0.65
+	letter = load(DIR + "Letter.glb").instantiate()
+	letter.visible = false
+	add_child(letter)
+
+# contest.start_day(8월)에서 부름
+func deliver() -> void:
+	if stage != "": return
+	stage = "coming"
+	stage_t = 0.0
+	flap = 0.0
+	gull.visible = true
+	_move_gull(0.0)
+
+func has_mail() -> bool:
+	return sim.contest.data.get("phase", "") == "apply" and stage in ["", "step_out", "going"]
+
+func _process(dt: float) -> void:
+	_move_gull(dt)
+	var mail := has_mail()
+	mark.visible = mail and not sim.edit_mode
+	if mail:
+		bob += dt
+		mark.position.y = MAILBOX_AT.y + 4.1 + sin(bob * 4.0) * 0.18
+		mark.scale = Vector3.ONE * (1.0 + 0.08 * sin(bob * 8.0))
+	# 8월이 지나도록 안 열었으면 그해 대회는 넘어감
+	if sim.contest.data.get("phase", "") == "apply" and sim.month != 8:
+		sim.contest.enter(sim, [])
+
+func _move_gull(dt: float) -> void:
+	if stage == "": return
+	stage_t += dt
+	flap = fmod(flap + TAU * 2.6 * dt, TAU)
+	var glide := 0.0
+	var reach := 0.0
+	match stage:
+		"coming":
+			var t := minf(stage_t / APPROACH_TIME, 1.0)
+			gull.position = START.bezier_interpolate(Vector3(24, 5.6, 14.8), HOVER + Vector3(1, 0, 1.8), HOVER, t)
+			glide = 1.0 - smoothstep(0.66, 1.0, t)
+			if t >= 1.0:
+				stage = "drop"
+				stage_t = 0.0
+		"drop":
+			gull.position = HOVER
+			var k := clampf(stage_t / DROP_TIME, 0.0, 1.0)
+			# 가방에서 꺼내 투입구 폭에 맞춰 눕힌 뒤 밀어 넣는다.
+			var lift := smoothstep(0.0, 0.51, k)
+			var push := smoothstep(0.51, 0.84, k)
+			reach = lift - smoothstep(0.81, 1.0, k)
+			letter.visible = k < 0.84
+			letter.position = MAILBOX_AT + Vector3(0.04, 1.5, 1.7).lerp(Vector3(0, 2.005, 1.04), lift)
+			letter.position.z -= push * 0.56
+			letter.rotation.x = -PI * 0.5 * smoothstep(0.22, 0.51, k)
+			letter.scale = Vector3.ONE.lerp(Vector3(0.57, 1, 0.46), lift)
+			if stage_t >= DROP_TIME:
+				letter.visible = false
+				ShopAudio.play("bell")
+				stage = "step_out"
+				stage_t = 0.0
+		"step_out":
+			var t := minf(stage_t / CLIMB_TIME, 1.0)
+			gull.position = HOVER.bezier_interpolate(HOVER + Vector3.UP * 1.5, CRUISE + Vector3.RIGHT * SPEED * CLIMB_TIME / 3.0, CRUISE, t)
+			glide = smoothstep(0.0, 0.85, t)
+			if t >= 1.0:
+				stage = "going"
+		"going":
+			glide = 1.0
+			gull.position.y = CRUISE.y
+			gull.position.x = move_toward(gull.position.x, END_X, SPEED * dt)
+			if is_equal_approx(gull.position.x, END_X):
+				gull.visible = false
+				stage = ""
+	gull.position.y += 0.065 * sin(flap)
+	gull.rotation.y = -PI + PI * 0.5 * glide
+	gull_walk.torso.rotation.x = 0.42 * glide + 0.12 * reach
+	for wing in gull_walk.arms:
+		var hand := reach if wing.position.x > 0 else 0.0
+		wing.rotation.z = signf(wing.position.x) * (1.15 + 0.62 * cos(flap)) * (1.0 - hand)
+		wing.rotation.x = -1.86 * hand
+
+# shop.focus_tap에서 부름: 우편함을 누르면 신청서
+func hit(point: Vector2) -> bool:
+	if not mailbox.is_visible_in_tree(): return false
+	var center: Vector2 = shop.camera.unproject_position(mailbox.global_position + Vector3.UP * 1.6)
+	var radius := maxf(18.0, shop.get_viewport().get_visible_rect().size.y * 1.6 / shop.camera.size)
+	if point.distance_to(center) > radius:
+		if not mark.visible or point.distance_to(shop.camera.unproject_position(mark.global_position)) > radius: return false
+	if not has_mail(): return true
+	sim.contest.window.show_form()
+	return true
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M ../ai-office/q/build_claude.log
+ M ../ai-office/q/run_one.sh
+ M ../ai-office/status.json
+ M art/blender_ui/menu_decor.png
+ M art/blender_ui/menu_guest.png
+ M art/blender_ui/menu_record.png
+ M art/blender_ui/menu_setting.png
+ M art/blender_ui/menu_staff.png
+ M main.gd
+ M outputs/contest_apply.png
+ M outputs/contest_result.png
+ M outputs/expand.png
+ M outputs/merchant.png
+ M outputs/staff_rates.png
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/decor.gd
+ M shop3d/layout.gd
+ M shop3d/merchant.gd
+ M shop3d/opening.gd
+ M shop3d/post.gd
+ M shop3d/records.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/staff.gd
+ M shop3d/tutorial.gd
+ M tools/test_contest.gd
+ M tools/test_merchant.gd
+ M tools/test_staff.gd
+ M tools/test_wall_decor.gd
+?? ../ai-office/q/codex_cvscounter.log
+?? ../ai-office/q/codex_cvscounter.txt
+?? ../ai-office/q/codex_cvscounter_a.txt
+?? ../ai-office/q/codex_gull.log
+?? ../ai-office/q/codex_gull.txt
+?? ../ai-office/q/codex_gull_a.txt
+?? ../ai-office/q/codex_hud.log
+?? ../ai-office/q/codex_hud.txt
+?? ../ai-office/q/codex_hud_a.txt
+?? ../ai-office/q/codex_mailtruck.log
+?? ../ai-office/q/codex_mailtruck.txt
+?? ../ai-office/q/codex_mailtruck_a.txt
+?? ../ai-office/q/codex_menuicon.log
+?? ../ai-office/q/codex_menuicon.txt
+?? ../ai-office/q/codex_menuicon_a.txt
+?? ../ai-office/q/codex_recruit.log
+?? ../ai-office/q/codex_recruit.txt
+?? ../ai-office/q/codex_recruit_a.txt
+?? ../ai-office/q/codex_ui.log
+?? ../ai-office/q/codex_ui.txt
+?? ../ai-office/q/codex_ui2.log
+?? ../ai-office/q/codex_ui2.txt
+?? ../ai-office/q/codex_ui2_a.txt
+?? ../ai-office/q/codex_ui3.log
+?? ../ai-office/q/codex_ui3.txt
+?? ../ai-office/q/codex_ui3_a.txt
+?? ../ai-office/q/codex_ui4.log
+?? ../ai-office/q/codex_ui4.txt
+?? ../ai-office/q/codex_ui4_a.txt
+?? ../ai-office/q/codex_ui5.log
+?? ../ai-office/q/codex_ui5.txt
+?? ../ai-office/q/codex_ui5_a.txt
+?? ../ai-office/q/codex_ui_a.txt
+?? ../ai-office/q/preview_all.log
+?? ../ai-office/q/preview_start.log
+?? art/blender_ui/hud_build.png
+?? art/blender_ui/hud_build.png.import
+?? art/blender_ui/hud_cloud.png
+?? art/blender_ui/hud_cloud.png.import
+?? art/blender_ui/hud_order.png
+?? art/blender_ui/hud_order.png.import
+?? art/blender_ui/hud_rain.png
+?? art/blender_ui/hud_rain.png.import
+?? art/blender_ui/hud_snow.png
+?? art/blender_ui/hud_snow.png.import
+?? art/blender_ui/hud_sun.png
+?? art/blender_ui/hud_sun.png.import
+?? art/blender_ui/menu_rating.png
+?? art/blender_ui/menu_rating.png.import
+?? art/blender_ui/menu_research.png
+?? art/blender_ui/menu_research.png.import
+?? art/blender_ui/recruit_flyer.png
+?? art/blender_ui/recruit_flyer.png.import
+?? art/blender_ui/recruit_social.png
+?? art/blender_ui/recruit_social.png.import
+?? art/blender_ui/recruit_web.png
+?? art/blender_ui/recruit_web.png.import
+?? art/ref3d/mail_truck.png
+?? art/ref3d/mail_truck.png.import
+?? art/ref3d/mail_truck.webp
+?? outputs/charm_build.png
+?? outputs/charm_build.png.import
+?? outputs/charm_research.png
+?? outputs/charm_research.png.import
+?? outputs/cvs_place.png
+?? outputs/cvs_place.png.import
+?? outputs/cvsticket_build.png
+?? outputs/cvsticket_build.png.import
+?? outputs/cvsticket_merchant.png
+?? outputs/cvsticket_merchant.png.import
+?? outputs/cvsticket_research.png
+?? outputs/cvsticket_research.png.import
+?? outputs/cvsticket_research_done.png
+?? outputs/cvsticket_research_done.png.import
+?? outputs/edit_view.png
+?? outputs/edit_view.png.import
+?? outputs/menu_icons_preview.png
+?? outputs/settings.png
+?? outputs/settings.png.import
+?? outputs/staff_recruit_0.png
+?? outputs/staff_recruit_0.png.import
+?? outputs/staff_recruit_1.png
+?? outputs/staff_recruit_1.png.import
+?? outputs/staff_recruit_2.png
+?? outputs/staff_recruit_2.png.import
+?? outputs/ui_build.png
+?? outputs/ui_build.png.import
+?? outputs/ui_feedback/
+?? outputs/ui_hud_cloud.png
+?? outputs/ui_hud_cloud.png.import
+?? outputs/ui_hud_rain.png
+?? outputs/ui_hud_rain.png.import
+?? outputs/ui_hud_snow.png
+?? outputs/ui_hud_snow.png.import
+?? outputs/ui_hud_sun.png
+?? outputs/ui_hud_sun.png.import
+?? outputs/ui_main.png
+?? outputs/ui_main.png.import
+?? outputs/ui_mockup.html
+?? outputs/ui_mockup.png
+?? outputs/ui_mockup.png.import
+?? outputs/ui_notice.png
+?? outputs/ui_notice.png.import
+?? outputs/ui_order.png
+?? outputs/ui_order.png.import
+?? outputs/ui_research.png
+?? outputs/ui_research.png.import
+?? outputs/ui_staff.png
+?? outputs/ui_staff.png.import
+?? shop3d/storefront.gd
+?? shop3d/storefront.gd.uid
+?? tools/cap_charm.gd
+?? tools/cap_charm.gd.uid
+?? tools/cap_cvs_place.gd
+?? tools/cap_cvs_place.gd.uid
+?? tools/cap_cvs_ticket.gd
+?? tools/cap_cvs_ticket.gd.uid
+?? tools/cap_edit.gd
+?? tools/cap_edit.gd.uid
+?? tools/cap_settings.gd
+?? tools/cap_settings.gd.uid
+?? tools/cap_storefront.gd
+?? tools/cap_storefront.gd.uid
+?? tools/cap_ui_all.gd
+?? tools/cap_ui_all.gd.uid
+?? tools/menu_stickers.py
+?? tools/preview_all.gd
+?? tools/preview_all.gd.uid
+?? tools/preview_start.gd
+?? tools/preview_start.gd.uid
+?? tools/render_menu.py
+?? tools/render_recruit.py
+?? tools/test_research.gd
+?? tools/test_research.gd.uid
+.godot
+art
+audio
+build
+docs
+fonts
+gumeong-iso
+outputs
+shop3d
+tools
+web
+.gitignore
+AGENTS.md
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+slot_capture.gd
+slot_capture.gd.uid
+slot_capture.tscn
+staff_probe.gd
+staff_probe.gd.uid
+staff_probe.tscn
+
+Name                             
+----                             
+Godot_v4.7.2-stable_win64.exe    
+Godot_v4.7.2-stable_win64.exe.zip
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem 'C:\\Program Files\\Blender Foundation' -Name; Get-Content shop3d/walk.gd -Encoding utf8 | Select-Object -First 105; rg -n 'post\\.|road|ROAD|도로' shop3d/*.gd tools/test_contest.gd; Get-ChildItem tools -Name | Select-String 'gull|post|truck|car|mail'; Get-Command python" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 1745ms:
+Blender 5.0
+extends Node
+
+signal landed(point: Vector3, yaw: float, size: float)
+
+var stride := 1.46
+var phase := 0.0
+var weight := 0.0
+var species: String
+var torso := Node3D.new()
+var feet: Array[Node3D] = []
+var rest: Array[Vector3] = []
+var arms: Array[Node3D] = []
+var cane: Node3D
+var grip: Node3D
+var breath := 0.0
+
+func bind(actor: Node3D, kind: String) -> void:
+	name = "Walk"
+	actor.add_child(self)
+	species = kind
+	breath = float(actor.get_instance_id()%100)*0.0628
+	stride = {"turtle":1.14, "penguin":1.23, "chick":1.26, "duck":1.26, "hen":1.26, "raccoon":1.62}.get(kind,1.46)
+	torso.name = "Torso"
+	actor.add_child(torso)
+	torso.position.y = 0.58
+	for node in actor.get_children():
+		if node == self or node == torso: continue
+		match node.name:
+			&"Left", &"Right":
+				feet.append(node)
+				rest.append(node.position)
+			&"Cane": cane = node
+			&"Grip": grip = node
+			&"ArmL", &"ArmR":
+				var shoulder := Node3D.new()
+				torso.add_child(shoulder)
+				shoulder.position = Vector3(node.position.x,0.44,0.03)
+				node.reparent(shoulder,true)
+				arms.append(shoulder)
+			_: node.reparent(torso,true)
+
+# A planted foot travels backwards in local space at the exact forward speed.
+func step_at(t: float, stance: float) -> Vector2:
+	var half := stride * stance * 0.5
+	if t < stance: return Vector2(half - stride*t,0)
+	var u := (t-stance)/(1.0-stance)
+	return Vector2(lerpf(-half,half,smoothstep(0,1,u)),sin(PI*u)**2)
+
+func advance(distance: float, dt: float, sit := 0.0, seconds := 0.0) -> void:
+	var previous := phase
+	if distance > 0.00001:
+		# Each half stride starts a new stance. Interpolate across long frames.
+		var actor: Node3D = get_parent()
+		var end := previous + distance / stride
+		if actor.is_visible_in_tree() and distance < 5.0:
+			for k in range(floori(previous*2)+1, floori(end*2)+1):
+				var j := k % 2
+				if j >= feet.size(): continue
+				var offset := rest[j]
+				# The courier mesh has its boots baked relative to the body origin.
+				if is_zero_approx(offset.x):
+					offset.x = -0.29 if feet[j].name == &"Left" else 0.29
+				offset.z += stride * (0.265 - (end - k*0.5))
+				landed.emit(actor.to_global(offset), actor.rotation.y, actor.scale.x)
+		phase = fposmod(phase+distance/stride,1.0)
+		weight = move_toward(weight,1.0,dt*10)
+	else:
+		weight = move_toward(weight,0.0,dt*7)
+	var sway := sin(TAU*phase)*weight
+	var rise := sway*sway
+	var waddling := species in ["penguin","chick","duck","hen"]
+	torso.position.x = (-0.083 if waddling else -0.04)*sway
+	breath = fmod(breath+dt*2.65,TAU)
+	var idle := (1.0-weight)*(1.0-sit)
+	torso.position.y = 0.58 + rise*(0.027 if cane else 0.051) + idle*0.019*sin(breath)
+	torso.rotation.z = sway*(0.084 if waddling else 0.033)
+	torso.rotation.y = cos(TAU*phase)*weight*0.047 + idle*0.045*sin(breath*0.5)
+	torso.rotation.x = (0.044 if cane else 0.019)*weight
+	for j in feet.size():
+		var step := step_at(fposmod(phase+j*0.5,1),0.53)
+		var lift := step.y*(0.105 if cane else 0.166)
+		feet[j].position = rest[j]+Vector3(0,lift,step.x)*weight
+		if species != "raccoon":
+			feet[j].rotation.x = -step.y*step.x*weight*1.2
+	for j in arms.size():
+		var amount := 0.07 if j==1 and species in ["bear","penguin"] else 0.39
+		arms[j].rotation.x = cos(TAU*phase)*weight*amount*(1 if j==0 else -1)
+	if cane:
+		var step := step_at(phase,0.61)
+		var z := step.x*weight
+		var pitch := -z*0.86
+		var tip := Vector3(0.809,0.049,0.344)
+		cane.rotation.x = pitch
+		cane.position = tip + Vector3(0,0.145*step.y*weight,z) - cane.basis*tip
+		grip.transform = cane.transform
+	if sit>0:
+		torso.rotation.x -= sit*(0.10+0.035*sin(seconds*2.5))
+		torso.position.y += sit*0.018*sin(seconds*3.0)
+		for j in feet.size():
+			var swing := sin(seconds*4.2+PI*j)
+			feet[j].position += Vector3(0,0.26+swing*0.055,0.49+swing*0.055)*sit
+			feet[j].rotation.x -= (0.64+swing*0.12)*sit
+		for arm in arms: arm.rotation.x -= 0.42*sit
+rg: shop3d/*.gd: 파일 이름, 디렉터리 이름 또는 볼륨 레이블 구문이 잘못되었습니다. (os error 123)
+tools/test_contest.gd:41:	assert(not c.window.visible and c.data.phase=="apply" and sim.get_parent().post.stage=="coming")
+tools/test_contest.gd:47:	assert(not paused and c.data == original and sim.get_parent().post.has_mail())
+
+cap_post.gd
+cap_post.gd.uid
+Get-Command : 'python' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다
+음 다시 시도하십시오.
+위치 줄:2 문자:263
++ ...  -Name | Select-String 'gull|post|truck|car|mail'; Get-Command python
++                                                        ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [Get-Command], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException,Microsoft.PowerShell.Commands.GetCommandCommand
+ 
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'post\\.|road|ROAD|도로' shop3d -g '*.gd' | Select-Object -First 50; Get-Content tools/cap_post.gd; Get-Content tools/test_contest.gd | Select-Object -First 55; Get-ChildItem art -Name; "'$b=[IO.File]::ReadAllBytes((Resolve-Path shop3d/models/works/Seagull.glb)); $j=[Text.Encoding]::UTF8.GetString($b,20,[BitConverter]::ToInt32($b,12))|ConvertFrom-Json; $j.nodes|Format-Table name,translation,mesh; $j.accessors|Where-Object min|Format-Table min,max' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 395ms:
+shop3d\contest.gd:129:		if shop and "post" in shop: shop.post.deliver()
+shop3d\shop.gd:11:var post := preload("res://shop3d/post.gd").new()
+shop3d\shop.gd:98:	post.setup(self)
+shop3d\shop.gd:114:	post.position.x = width
+shop3d\shop.gd:313:	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+shop3d\shop.gd:445:	if post.hit(point): return
+shop3d\simulation.gd:316:	var box: Vector3 = get_parent().post.mailbox.global_position
+shop3d\staff.gd:374:		var arrow := button(scene,Rect2(5 if step<0 else 233,45,40,40),"",turn_post.bind(step))
+shop3d\staff.gd:398:	var action := button(sheet,Rect2(12,239,270,44),"",post.bind(i))
+extends SceneTree
+# ?고렪 諛곕떖 ?뺤씤: 8?붾줈 留욎텛怨?媛덈ℓ湲?諛곕떖 ???먮굦?????고렪???꾨Ⅴ硫??좎껌??var render := DisplayServer.get_name() != "headless"
+func _initialize():
+	run.call_deferred()
+func run():
+	var out: String = OS.get_cmdline_user_args()[0]
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var prefix := "res://.godot/post_%s_" % Time.get_ticks_usec()
+	shop.sim.layout_path = prefix + "layout.cfg"
+	shop.sim.decor_path = prefix + "decor.cfg"
+	root.add_child(shop)
+	await create_timer(0.5).timeout
+	var sim = shop.sim
+	var box := Vector2(shop.post.MAILBOX_AT.x, shop.post.MAILBOX_AT.z)
+	var route: Array = sim.street_route({"end": -10, "side_route": false}, true)
+	for i in range(1, route.size()):
+		var a: Vector2 = (route[i-1] - Vector2(3,3)) * shop.CELL
+		var b: Vector2 = (route[i] - Vector2(3,3)) * shop.CELL
+		if box.distance_to(Geometry2D.get_closest_point_to_segment(box, a, b)) < 1.8:
+			push_error("?됱씤 寃쎈줈媛 ?고렪?④낵 寃뱀묩?덈떎.")
+			quit(1)
+			return
+	sim.month = 8
+	sim.contest.draw(sim)
+	shop.post.deliver()
+	var t := 0.0
+	var walked := false
+	while not shop.post.mark.visible and t < 40.0:
+		await process_frame
+		t += shop.post.get_process_delta_time()
+		if not walked and shop.post.gull.position.x < shop.post.MAILBOX_AT.x + 8.0:
+			walked = true
+			if render:
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_png(out+"_walk.png")
+	if not walked or not shop.post.mark.visible or shop.post.stage != "step_out":
+		push_error("諛곕떖 ?쒓컙 珥덇낵 " + shop.post.stage)
+		quit(1)
+		return
+	await create_timer(0.5).timeout
+	await process_frame
+	if render:
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(out+"_mark.png")
+	print("諛곕떖 ?꾨즺 ", t, "珥?)
+	var p: Vector2 = shop.camera.unproject_position(shop.post.MAILBOX_AT + Vector3.UP*1.6)
+	var opened: bool = shop.post.hit(p) and sim.contest.window.visible
+	print("?좎껌???대┝ ", opened)
+	await process_frame
+	if render:
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(out+"_form.png")
+	quit(0 if opened else 1)
+extends SceneTree
+
+var prefix := "res://.godot/contest_test_%d_"%Time.get_ticks_usec()
+var shop
+var sim
+var c
+
+func _initialize():
+	run.call_deferred()
+
+func restore():
+	if shop:
+		shop.free()
+		paused = false
+	shop = load("res://shop3d/shop.tscn").instantiate()
+	sim = shop.sim
+	sim.layout_path = prefix+"layout.cfg"
+	sim.decor_path = prefix+"decor.cfg"
+	root.add_child(shop)
+	sim.set_process(false)
+	c = sim.contest
+
+func capture(id):
+	if DisplayServer.get_name() == "headless": return
+	await create_timer(.3,true).timeout
+	await RenderingServer.frame_post_draw
+	assert(root.get_texture().get_image().save_png("res://outputs/contest_"+id+".png")==OK)
+
+func advance():
+	sim.day_t = sim.DAY_LEN-.01
+	sim._tick_calendar(.02)
+
+func run():
+	restore()
+	sim.money = 28300
+	sim.decor.gems = 7
+	sim.month = 7
+	seed(42)
+	advance()
+	# 8?? ?좎껌?쒕뒗 諛붾줈 ???④퀬 媛덈ℓ湲곌? ?고렪?⑥뿉 ?ｌ쓬 ???고렪???꾨Ⅴ硫??대┝
+	assert(not c.window.visible and c.data.phase=="apply" and sim.get_parent().post.stage=="coming")
+	c.window.show_form()
+	assert(paused and c.window.visible and c.data.events.size()==3)
+	var original = c.data.duplicate(true)
+	restore()
+	# ?ㅼ떆 耳쒕룄 ?좎껌?쒕뒗 ?고렪?⑥뿉 ?⑥븘 ?덉쓬 (?먮굦??
+	assert(not paused and c.data == original and sim.get_parent().post.has_mail())
+	assert(not c.enter(sim,[c.data.major,c.data.major]))
+	sim.decor.gems = 2
+	assert(not c.enter(sim,[c.data.major]))
+	sim.decor.gems = 7
+	# Fixed fixture with both currencies for reproducible screenshots.
+	c.data.events = ["?숇꽕 ?쒖씠??,"?ы깢 ?먮ℓ??,"?④낏"]
+	c.data.major = "?④낏"
+	for id in c.data.events: c.data.rivals[id]=c.TARGETS[id].duplicate()
+blender_ui
+chars
+gemini_raw
+gemini_ui
+hud
+items
+items_iso
+opening
+out
+raw
+ref3d
+regulars
+soft
+tips
+ui
+ui_c
+ui_concept
+counter.png
+counter.png.import
+counter_small.png
+counter_small.png.import
+floor.png
+floor.png.import
+fridge.png
+fridge.png.import
+shelf.png
+shelf.png.import
+shelf_empty.png
+shelf_empty.png.import
+shelf_full.png
+shelf_full.png.import
+wall_door.png
+wall_door.png.import
+wall_left.png
+wall_left.png.import
+wall_right.png
+wall_right.png.import
+
+name  translation                                                      mesh
+----  -----------                                                      ----
+Body                                                                      0
+ArmL  {-0.6110000014305115, 0.6919999718666077, 0.0989999994635582}       1
+Left  {-0.26899999380111694, 0.17299999296665192, 0.05700000002980232}    2
+ArmR  {0.6110000014305115, 0.6919999718666077, 0.0989999994635582}        3
+Right {0.26899999380111694, 0.17299999296665192, 0.05700000002980232}     4
+Tail                                                                      5
+
+
+
+min                                                                 max                                                
+---                                                                 ---                                                
+{-0.7009999752044678, 0.20999999344348907, -0.6899999976158142}     {0.7009999752044678, 2.4830000400543213, 0.68999...
+{-0.4163558781147003, 1.9140000343322754, 0.5364102125167847}       {0.4163558781147003, 2.115999937057495, 0.653589...
+{-0.5411777496337891, 1.809000015258789, 0.4312911927700043}        {0.5411777496337891, 1.906999945640564, 0.562708...
+{-0.6859999895095825, 0.8969349265098572, -0.7080000042915344}      {0.6859999895095825, 2.8970000743865967, 0.90299...
+{-0.6079999804496765, 2.2799999713897705, -0.6349999904632568}      {0.6079999804496765, 2.4100000858306885, 0.63499...
+{-0.11711906641721725, 2.5171144008636475, 0.6359999775886536}      {0.11711906641721725, 2.73305344581604, 0.720000...
+{-0.6000000238418579, 2.2990000247955322, 0.20999999344348907}      {0.6000000238418579, 2.3910000324249268, 0.30199...
+{-0.23600000143051147, 1.687000036239624, 0.4659999907016754}       {0.23600000143051147, 1.8990000486373901, 1.0900...
+{-0.27300000190734863, 1.74399995803833, 0.4830000102519989}        {0.27300000190734863, 2.055000066757202, 1.16700...
+{-0.4794316589832306, 1.2372784614562988, 0.2709999978542328}       {0.4794316589832306, 1.4804819822311401, 0.51700...
+{-0.11400000005960464, 1.2300000190734863, 0.4410000145435333}      {0.11400000005960464, 1.4079999923706055, 0.6269...
+{-0.5729221105575562, 0.414000004529953, -0.6546728014945984}       {0.9539999961853027, 1.4910000562667847, 0.69443...
+{0.5504999756813049, 0.6499999761581421, -0.34599998593330383}      {0.9614999890327454, 0.8999999761581421, 0.51800...
+{0.9190000295639038, 0.6119999885559082, 0.17649999260902405}       {0.9929999709129333, 0.7440000176429749, 0.29750...
+{-0.4342971444129944, 0.020758330821990967, -0.375}                 {0.10629713535308838, 0.7892417311668396, 0.2669...
+{-0.4920390248298645, 0.02033895254135132, -0.5329999923706055}     {-0.14996099472045898, 0.5936611294746399, 0.063...
+{-0.40401583909988403, 0.13400256633758545, -0.4399999976158142}    {-0.05198413133621216, 0.6799975037574768, 0.153...
+{-0.09400001168251038, -0.08399999141693115, -0.12099999189376831}  {0.034000009298324585, 0.2029999941587448, 0.006...
+{-0.1730000078678131, -0.17299999296665192, -0.16300000250339508}   {0.11299999058246613, -0.014999985694885254, 0.1...
+{-0.22170868515968323, -0.17299999296665192, -0.017999999225139618} {0.16170866787433624, -0.06299999356269836, 0.29...
+{-0.10629713535308838, 0.020758330821990967, -0.375}                {0.4342971444129944, 0.7892417311668396, 0.26699...
+{0.14996099472045898, 0.02033895254135132, -0.5329999923706055}     {0.4920390248298645, 0.5936611294746399, 0.06300...
+{0.05198413133621216, 0.13400256633758545, -0.4399999976158142}     {0.40401583909988403, 0.6799975037574768, 0.1539...
+{-0.034000009298324585, -0.08399999141693115, -0.12099999189376831} {0.09400001168251038, 0.2029999941587448, 0.0069...
+{-0.11299999058246613, -0.17299999296665192, -0.16300000250339508}  {0.1730000078678131, -0.014999985694885254, 0.19...
+{-0.16170866787433624, -0.17299999296665192, -0.017999999225139618} {0.22170868515968323, -0.06299999356269836, 0.29...
+{-0.23493431508541107, 0.7620000243186951, -1.1649999618530273}     {0.23493431508541107, 0.906000018119812, -0.7889...
+{-0.2640327513217926, 0.6100000143051147, -1.0099999904632568}      {0.2640327513217926, 0.8759999871253967, -0.3819...
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/delivery.gd -Encoding utf8 | Select-Object -First 110; rg -n 'camera.position|camera.look|van|street|asphalt|차도' shop3d/shop.gd shop3d/merchant.gd; Get-Content shop3d/shop.gd | Select-Object -Skip 303 -First 35; Get-Content .gitignore" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 298ms:
+extends Node3D
+
+const PARK := Vector3(-1.75,0.18,19.1)
+const SEAT := Vector3(1.72,0.59,0)
+const STEP := Vector3(0,0,21.69)
+const LOAD := Vector3(-3,0,21.69)
+const CORNER := Vector3(2.55,0,21.69)
+const CURB := Vector3(2.55,0,17.4)
+var shop
+var sim
+var driver: Node3D
+var parcel: Node3D
+var walk
+var van := Node3D.new()
+var door := Node3D.new()
+var shutter := Node3D.new()
+var wheels: Array[Node3D] = []
+var blinkers: Array[Node3D] = []
+var shoulders: Array[Node3D] = []
+var waiting := {}
+var batch := {}
+var stocker := preload("res://shop3d/stocker.gd").new()
+var running := false
+var busy: bool:
+	get: return running or not stocker.boxes.is_empty() or stocker.active()
+var driving := false
+var stage := ""
+var carrying := false
+var clock := 0.0
+
+func setup(game) -> void:
+	shop = game
+	sim = shop.sim
+	driver = shop.courier
+	driver.hide()
+	walk = driver.get_node("Walk")
+	parcel = walk.torso.get_node("Parcel")
+	for side in [-1,1]:
+		var pivot := Node3D.new()
+		walk.torso.add_child(pivot)
+		pivot.position = Vector3(side*0.49,0.44,0.065)
+		walk.torso.get_node("CarryL" if side<0 else "CarryR").reparent(pivot,true)
+		shoulders.append(pivot)
+	add_child(van)
+	van.hide()
+	build_van()
+	shop.weather_fx.lighting.add_headlights(van,["fff7dc"],["fd3029"])
+	add_child(stocker)
+	stocker.setup(self)
+
+func block(p: Node, at: Vector3, size: Vector3, color: String) -> void:
+	shop.block(p,at,size,color)
+
+func build_van() -> void:
+	var red := "dc5034"
+	var cream := "fff0c8"
+	var ink := "313340"
+	shop.model("delivery_van",van)
+	var glass := MeshInstance3D.new()
+	var pane := BoxMesh.new()
+	pane.size = Vector3(0.036,1.64,2.55)
+	var tint := StandardMaterial3D.new()
+	tint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	tint.albedo_color = Color(0.46,0.82,0.89,0.19)
+	pane.material = tint
+	glass.mesh = pane
+	glass.position = Vector3(3.18,2.57,0)
+	van.add_child(glass)
+	for side in [-1,1]:
+		block(van,Vector3(3.46,0.93,side*1.02),Vector3(0.056,0.128,0.32),"ffbb18")
+		blinkers.append(van.get_child(-1))
+		for x in [-2.08,2.12]:
+			var wheel: Node3D = shop.model("van_tire",van)
+			wheel.position = Vector3(x,0.419,side*1.406)
+			wheels.append(wheel)
+	van.add_child(door)
+	door.position = Vector3(3.05,1.31,1.41)
+	block(door,Vector3(-1.18,0.04,0),Vector3(2.34,0.92,0.13),red)
+	block(door,Vector3(-1.92,0.21,0.08),Vector3(0.44,0.091,0.075),ink)
+	block(van,Vector3(-1.33,2.13,1.4),Vector3(2.52,2.45,0.07),"67422e")
+	van.add_child(shutter)
+	shutter.position = Vector3(-1.33,2.13,1.55)
+	for j in range(1,10):
+		block(shutter,Vector3(0,1.23-j*0.246,0.046),Vector3(2.48,0.018,0.006),"d6b37f")
+	block(shutter,Vector3.ZERO,Vector3(2.55,2.46,0.09),cream)
+	block(shutter,Vector3(0,-0.85,0.05),Vector3(2.56,0.32,0.022),red)
+	block(shutter,Vector3(0,0.15,0.06),Vector3(1.04,0.78,0.05),"c17a44")
+	block(shutter,Vector3(0,0.36,0.09),Vector3(0.2,0.35,0.04),cream)
+	block(shutter,Vector3(0,-0.49,0.09),Vector3(0.57,0.09,0.06),ink)
+
+func focus() -> Vector3:
+	if stocker.active(): return stocker.person.actor.position
+	if not running: return Vector3.ZERO
+	if driving: return Vector3(clampf(van.position.x,-10,10),0,19.1)
+	return driver.position
+
+func status(id: String) -> String:
+	if stocker.boxes.has(id): return "진열" if stocker.id==id else "도착"
+	if batch.has(id): return "배송"
+	return "대기" if not batch.is_empty() else "출발"
+
+func enqueue() -> void:
+	for id in sim.pending:
+		if sim.pending[id].has("box_cell"):
+			if not stocker.boxes.has(id): stocker.add_box(id)
+			continue
+		if waiting.has(id) or batch.has(id): continue
+		waiting[id] = sim.pending[id]
+	if not running and not waiting.is_empty():
+		running = true
+shop3d/merchant.gd:154:	eagle.get_node("Walk").advance(minf(before.distance_to(eagle.position),dt*5),dt)
+shop3d/shop.gd:313:	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+shop3d/shop.gd:544:		walk.advance(0,delta)
+shop3d/shop.gd:611:		actor.get_node("Walk").advance(travel/actor.scale.x,delta,sit,cu.get("rest_time",0.0))
+shop3d/shop.gd:628:	camera.position=camera.position.lerp(desired,1.0-exp(-7*delta))
+shop3d/shop.gd:629:	camera.look_at(target)
+shop3d/shop.gd:641:	camera.position += move
+	ground.mesh = plane
+	ground.position = Vector3(0,-0.45,0)
+	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ground)
+
+func warm_up() -> void:
+	var holder := Node3D.new()
+	add_child(holder)
+	var sources: Array = [delivery.van, delivery.driver, delivery.parcel, sim.merchant.car, sim.merchant.eagle, post.gull, post.letter]
+	var works = sim.merchant.works
+	if works.get("truck"): sources.append(works.truck)
+	for mole in works.get("crew") if works.get("crew") else []: sources.append(mole)
+	var i := 0
+	for source in sources:
+		if source == null: continue
+		var copy: Node3D = source.duplicate()
+		for child in copy.find_children("*","Node3D",true,false): child.visible = true
+		copy.visible = true
+		copy.scale = Vector3.ONE*0.02
+		holder.add_child(copy)
+		copy.set_meta("slot",i)
+		i += 1
+	for frame in 4:
+		var forward := -camera.global_transform.basis.z
+		for copy in holder.get_children():
+			var slot: int = copy.get_meta("slot")
+			copy.global_position = camera.global_position + forward*(camera.near+2.0) + camera.global_transform.basis.x*(slot-i*0.5)*0.05
+		await get_tree().process_frame
+	holder.queue_free()
+
+func frame_shop() -> void:
+	if sim.edit_mode and layout.visible:
+		layout.fit_shop()
+		return
+	var extra := yard_shift + _yard_depth()
+build/
+outputs/*.zip
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/shop.gd | Select-Object -Skip 614 -First 17; rg -n '19\\.1|17\\.4|21\\.69|23\\.\\d|16\\.\\d|camera_offset|CAMERA|desired' shop3d/shop.gd shop3d/merchant.gd shop3d/delivery.gd; Get-Content shop3d/shop.gd | Select-Object -Skip 107 -First 21; Get-ChildItem -Recurse -Filter '*.blend'|Select-Object -First 3 FullName" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 382ms:
+	if sim.edit_mode: return
+	var focus := Vector3(yard_shift*.5,0.55,-_yard_depth()*.5)
+	if close:
+		focus = (delivery.focus() if pan.is_zero_approx() and not sim.edit_mode else pan) + Vector3.UP*1.5
+	var yaw:=deg_to_rad(orbit_yaw)
+	var pitch:=deg_to_rad(clampf(orbit_pitch,10 if previous_view.z>0 else 12,62))
+	var target:=focus+free_pan+Vector3.UP*1.2
+	# ??쾶 ?뺥엳硫??붾㈃ ?꾨옯?⑥씠 ??諛묒뿉???쒖옉???섎젮 蹂댁씤??(??쒕떂). ?뺤궗?곸씠???ㅻ줈 臾쇰윭?섎룄 ?ш린??媛숈쑝??
+	# ?붾㈃ ?꾨옒 ?앹씠 ???꾩뿉 ?ㅻ룄濡??꾩슂??留뚰겮 臾쇰윭?섍퀬 洹몃쭔??洹몃┝??嫄곕━???섎┛??
+	var reach:=maxf(orbit_distance,camera.size*0.5/maxf(tan(pitch),0.05)+3.0)
+	$Sun.directional_shadow_max_distance=70.0+(reach-orbit_distance)
+	var desired:=target+Vector3(cos(pitch)*sin(yaw),sin(pitch),cos(pitch)*cos(yaw))*reach
+	camera.position=camera.position.lerp(desired,1.0-exp(-7*delta))
+	camera.look_at(target)
+
+# ?붾㈃????留뚰겮 ?낆씠 ?곕씪 ?吏곸씠寃?(吏곴탳 移대찓?쇰씪 ?붾㈃ 1?쎌? = camera.size/?붾㈃?믪씠)
+func pan_camera(delta: Vector2) -> void:
+shop3d/delivery.gd:3:const PARK := Vector3(-1.75,0.18,19.1)
+shop3d/delivery.gd:5:const STEP := Vector3(0,0,21.69)
+shop3d/delivery.gd:6:const LOAD := Vector3(-3,0,21.69)
+shop3d/delivery.gd:7:const CORNER := Vector3(2.55,0,21.69)
+shop3d/delivery.gd:8:const CURB := Vector3(2.55,0,17.4)
+shop3d/delivery.gd:94:	if driving: return Vector3(clampf(van.position.x,-10,10),0,19.1)
+shop3d/delivery.gd:241:	await go(Vector3(2.55,0,16.51))
+shop3d/delivery.gd:264:	await go(Vector3(2.55,0,16.51))
+shop3d/shop.gd:134:	block(sidewalk,Vector3(-16.9,-0.1,-34.2),Vector3(0.4,0.2,90),"f8ebd4")
+shop3d/shop.gd:627:	var desired:=target+Vector3(cos(pitch)*sin(yaw),sin(pitch),cos(pitch)*cos(yaw))*reach
+shop3d/shop.gd:628:	camera.position=camera.position.lerp(desired,1.0-exp(-7*delta))
+	var shift := width - yard_shift
+	if is_zero_approx(shift): return
+	yard_shift = width
+	for prop in $Yard.get_children():
+		if prop.position.x >= 10.0:
+			prop.position.x += shift
+	post.position.x = width
+	frame_shop()
+	sim.decor.move_seats(shift)
+
+func build_left_sidewalk() -> void:
+	# Continue the three courses of Yard/Lawn around the corner.
+	for prop in $Yard.get_children():
+		if prop.position.x < -11 and (prop.name.begins_with("Tree") or prop.name.begins_with("Bush")):
+			prop.position.x -= 6.7
+	$Yard/Streetlamp.position.x = -18.0
+	var sidewalk := Node3D.new()
+	sidewalk.name = "LeftSidewalk"
+	$Yard.add_child(sidewalk)
+	var lawn: Mesh = $Yard/Lawn.mesh
+	var finishes := {}
+
+FullName                                                                                      
+--------                                                                                      
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\penguin\penguin.blend
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\art\blender_ui\hud.blend    
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\art\blender_ui\menu.blend   
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'orbit_yaw|orbit_pitch' shop3d/shop.gd; rg -n 'PARK|START|Vector3\\(' shop3d/merchant.gd | Select-Object -First 20; rg -n 'Street|Road|Lawn|Yard|Lamp' shop3d/shop.tscn |Select-Object -First 27; Get-ChildItem shop3d/models/works -Name |Select-Object -First 20; Get-Content project.godot | Select-String 'viewport|renderer|blend'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 312ms:
+29:var orbit_yaw := 45.0
+30:var orbit_pitch := 38.0
+352:	orbit_yaw = 45.0
+353:	orbit_pitch = 38.0
+433:			orbit_yaw=wrapf(orbit_yaw+rad_to_deg(angle_difference(twist_angle,a)),-180,180)
+436:			orbit_pitch=clampf(orbit_pitch+event.relative.y*0.12,10 if previous_view.z>0 else 12,62)
+447:		orbit_yaw = previous_view.x
+448:		orbit_pitch = previous_view.y
+462:			previous_view = Vector3(orbit_yaw,orbit_pitch,orbit_distance)
+467:			orbit_yaw = -9 if chair else 102
+468:			orbit_pitch = 18 if chair else 30
+620:	var yaw:=deg_to_rad(orbit_yaw)
+621:	var pitch:=deg_to_rad(clampf(orbit_pitch,10 if previous_view.z>0 else 12,62))
+638:	var move := (-right.normalized()*delta.x + forward.normalized()*delta.y/maxf(sin(deg_to_rad(orbit_pitch)),0.3)) * per_pixel
+644:	orbit_yaw=wrapf(orbit_yaw-delta.x*0.32,-180,180)
+645:	orbit_pitch=clampf(orbit_pitch+delta.y*0.24,10 if previous_view.z>0 else 12,62)
+31:const PARK := Vector3(7.8,0,19.22)
+32:const STAND := Vector3(6.85,0,13.75)
+134:	car.position = PARK + Vector3.RIGHT * travel * (-49 if arriving else 43)
+137:		var turn := smoothstep(3.8 if shop.delivery.running else -12.0,PARK.x,car.position.x)
+149:	eagle.position = (PARK+Vector3(0,.1,-.77)).lerp(PARK+Vector3(-.52,0,-2.64),hop)
+330:	shop.block(works, Vector3(width/2,-0.035,-10.8-depth/2),Vector3(21.6+width,.1,depth),"c49970")
+331:	shop.block(works, Vector3(10.8+width/2,-0.035,0),Vector3(width,.1,21.6),"c49970")
+336:		shop.block(works,Vector3(-10.8+(i+.5)*cell,1.85,rear),Vector3(cell-.04,3.7,.2),"60c4bc" if i%2 else "49aca9")
+342:	frame.position = Vector3(x,0,rear)
+345:		shop.block(frame,Vector3(0,1.86,z),Vector3(.17,3.7,cell-.04),"49aca9" if i%2 else "60c4bc")
+346:		shop.block(frame,Vector3(0,.57,z),Vector3(.21,.44,cell),"ffb631")
+347:		shop.block(frame,Vector3(0,4.6,z),Vector3(.15,4.3,.15),"486478")
+350:		shop.block(frame,Vector3(0,3.53,i*cell),Vector3(.21,7.06,.21),"d1dce2")
+352:		shop.block(frame,Vector3(0,h,rows*cell/2),Vector3(.38,.18,rows*cell+.4),"ffc355")
+21:[node name="Yard" parent="." instance=ExtResource("4")]
+Barrier.glb
+Barrier.glb.import
+Bricks.glb
+Bricks.glb.import
+Cone.glb
+Cone.glb.import
+Letter.glb
+Letter.glb.import
+Mailbox.glb
+Mailbox.glb.import
+Mole.glb
+Mole.glb.import
+MoleHammer.glb
+MoleHammer.glb.import
+MoleShovel.glb
+MoleShovel.glb.import
+Seagull.glb
+Seagull.glb.import
+WorkTruck.glb
+WorkTruck.glb.import
+
+window/size/viewport_width=360
+window/size/viewport_height=640
+import/blender/enabled=false
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/merchant.gd -Encoding utf8|Select-Object -Skip 115 -First 52; Get-Content shop3d/shop.gd -Encoding utf8|Select-Object -Skip 337 -First 23; rg 'DAY_LEN' shop3d/simulation.gd; Get-Content shop3d/shop.tscn | Select-Object -First 24" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 290ms:
+	decor.save()
+
+func pose(dt: float) -> void:
+	# 3월 초에 와서 한 달의 반이 지나면 떠남 (대표님)
+	var half: float = sim.DAY_LEN*0.5
+	var arriving: bool = sim.month==3 and sim.day_t<half
+	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+5.4
+	var t: float = sim.day_t if arriving else sim.day_t-half
+	if arriving and (t < dt or (dt == 0 and t == 0)): ShopAudio.play("sport_in")
+	if leaving and t >= 2.4 and t-dt < 2.4: ShopAudio.play("sport_out")
+	if not arriving and panel.visible: panel.hide()
+	car.visible = arriving or leaving
+	trading = arriving and t>=5.4
+	if not car.visible:
+		eagle.hide()
+		return
+	var stage := minf(t,5.4) if arriving else 5.4-t
+	var travel := pow(1.0-minf(stage/3.0,1.0),2)
+	car.position = PARK + Vector3.RIGHT * travel * (-49 if arriving else 43)
+	# 배송차가 정차하는 구간은 바깥 차선으로 통과한다.
+	if arriving and stage<3:
+		var turn := smoothstep(3.8 if shop.delivery.running else -12.0,PARK.x,car.position.x)
+		car.position.z += 4.0*(1.0-turn)
+		car.rotation.y = .30*sin(PI*turn)
+	else:
+		car.rotation.y = 0
+	for part in car.get_children():
+		if part.name.begins_with("Wheel"): part.rotation.z = -car.position.x/.737
+	car.get_node("Door").rotation.y = -1.08*(smoothstep(3,3.55,stage)-smoothstep(4.1,4.74,stage))
+	eagle.visible = stage>3.39
+	if not eagle.visible: return
+	var before := eagle.position
+	var hop := smoothstep(3.39,4.14,stage)
+	eagle.position = (PARK+Vector3(0,.1,-.77)).lerp(PARK+Vector3(-.52,0,-2.64),hop)
+	eagle.position.y += sin(hop*PI)*.48
+	eagle.position = eagle.position.lerp(STAND,smoothstep(4.14,5.4,stage))
+	eagle.scale = Vector3.ONE*lerpf(.44,1.16,hop)
+	eagle.rotation.y = lerpf(PI,0.12,smoothstep(4.76,5.4,stage)) if arriving else .18
+	eagle.get_node("Walk").advance(minf(before.distance_to(eagle.position),dt*5),dt)
+
+func hit(point: Vector2) -> bool:
+	if not trading: return false
+	var center: Vector2 = shop.camera.unproject_position(STAND+Vector3.UP*1.65)
+	if point.distance_to(center)>maxf(19,sim.SH*1.65/shop.camera.size): return false
+	if sim.drop_open: sim._toggle_drop()
+	open()
+	return true
+
+func eligible() -> bool:
+	if sim.month!=3 or decor.gems<30 or permit or expanded or remaining>0: return false
+	return not sim.edit_mode and sim.STORE_FIXTURES.keys().all(sim.installed)
+
+		return
+	var extra := yard_shift + _yard_depth()
+	if extra > 0.0:
+		# 기본 사선 구도에서 간판 돌출부와 양쪽 모서리까지 화면 폭에 넣는다.
+		var screen := get_viewport().get_visible_rect().size
+		var span := (21.6 * 2.0 + extra) / sqrt(2.0) + 6.0
+		extra = maxf(extra * 1.27, span * screen.y / maxf(screen.x, 1.0) - 59.0)
+	camera.size = orbit_distance + extra * smoothstep(31,59,orbit_distance)
+
+func show_completed_shop() -> void:
+	previous_view = Vector3.ZERO
+	pan = Vector3.ZERO
+	free_pan = Vector3.ZERO
+	close = false
+	orbit_yaw = 45.0
+	orbit_pitch = 38.0
+	orbit_distance = 59.0
+	front.wanted_up = true
+	frame_shop()
+
+func toggle_zoom() -> void:
+	close = not close
+	pan = Vector3.ZERO
+	if day_t+dt >= DAY_LEN:
+			day_t = DAY_LEN
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shop3d/shop.gd" id="1"]
+[ext_resource type="PackedScene" path="res://shop3d/store.glb" id="2"]
+[ext_resource type="PackedScene" path="res://shop3d/courier.glb" id="3"]
+
+[ext_resource type="PackedScene" path="res://shop3d/models/yard.glb" id="4"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.52, 0.69, 0.67, 1)
+ambient_light_source = 3
+ambient_light_color = Color(1, 0.96, 0.91, 1)
+ambient_light_energy = 0.42
+
+[node name="Shop3D" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Store" parent="." instance=ExtResource("2")]
+
+[node name="Yard" parent="." instance=ExtResource("4")]
+
+[node name="Courier" parent="." instance=ExtResource("3")]
+
+
+codex
+참고 그림의 산호색 차체, 흰 봉투 문양, 둥근 전조등과 뒷문을 입체로 만들고 있습니다. 운전석에는 기존 갈매기 모델을 앉히고, 정차하면 인도 쪽 문으로 내려 우편함까지 걷도록 하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/delivery.gd |Select-String 'van.position|van.rotation'; rg 'const DAY_LEN' shop3d; Get-ChildItem 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe'; Test-Path ~/Downloads/Godot_v4.7.2-stable_win64.exe" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 332ms:
+
+	if driving: return Vector3(clampf(van.position.x,-10,10),0,19.1)
+	var start := van.position.x
+		van.position.x = lerpf(start,x,u)
+			van.position.z = PARK.z+4.1*smoothstep(start,1.0,van.position.x)
+		driver.position = van.position+SEAT
+		for wheel in wheels: wheel.rotation.z = -(van.position.x-start)/0.60
+		van.position = Vector3(-38,PARK.y,PARK.z)
+		driver.position = van.position+SEAT
+
+LastWriteTime : 2025-12-16 오전 2:35:34
+Length        : 93353104
+Name          : blender.exe
+
+True
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+\"\"\"Build the postal van with Blender 5 in background mode. Front is -X.\"\"\"
+import bpy
+from math import pi, sin, cos
+from mathutils import Vector
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+bpy.ops.wm.read_factory_settings(use_empty=True)
+bpy.context.preferences.filepaths.save_version = 0
+parts = []
+mats = {}
+
+def finish(o, color, bevel=0):
+    if color not in mats:
+        m = bpy.data.materials.new(color)
+        rgb = [((v/255+.055)/1.055)**2.4 for v in bytes.fromhex(color)]
+        m.diffuse_color = (*rgb, .14 if color == glass else 1)
+        m.use_nodes = True
+        shader = m.node_tree.nodes.get('Principled BSDF')
+        shader.inputs['Base Color'].default_value = (*rgb, 1)
+        shader.inputs['Roughness'].default_value = .69
+        if color == glass:
+            shader.inputs['Alpha'].default_value = .14
+            m.surface_render_method = 'BLENDED'
+        mats[color] = m
+    o.data.materials.append(mats[color])
+    if bevel:
+        mod = o.modifiers.new('Round','BEVEL')
+        mod.width, mod.segments = bevel, 2
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    parts.append(o)
+    return o
+
+def box(p, dims, color, bevel=.03, angle=0):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=p)
+    o = bpy.context.object
+    o.dimensions = dims
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    o.rotation_euler.y = angle
+    return finish(o,color,bevel)
+
+def disc(p,r,d,c,axis='y',b=.02):
+    rot = (pi/2,0,0) if axis=='y' else (0,pi/2,0)
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16,radius=r,depth=d,location=p,rotation=rot)
+    return finish(bpy.context.object,c,b)
+
+def bar(a,b,w,c):
+    a,b = Vector(a),Vector(b)
+    o = box((a+b)/2,(w,w,(a-b).length+w*.45),c,w*.2)
+    o.rotation_euler = (b-a).to_track_quat('Z','Y').to_euler()
+
+def group(name, pivot):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in parts:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    bpy.ops.object.join()
+    o = bpy.context.object
+    o.name = o.data.name = name
+    bpy.ops.object.transform_apply(location=False,rotation=True,scale=True)
+    bpy.context.scene.cursor.location = pivot
+    bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+    parts.clear()
+
+red,edge,shade = 'ec5144','ff6855','ab342d'
+cream,metal,ink = 'fff2d9','d2bcaa','393439'
+glass = 'a1dcea'
+# Cargo box, running board, sloped hood and cab
+box((1.46,0,2.77),(3.08,3.16,4.04),red,.27)
+box((0,0,.88),(5.96,2.91,.38),shade,.15)
+box((-2.57,0,1.67),(1.27,3,1.85),red,.24)
+box((-2.53,0,2.45),(1.27,2.96,.45),red,.16,-.29)
+box((-1,0,1.18),(2.24,2.96,.66),red,.1)
+box((-1.06,0,4.28),(2.14,3.08,.42),red,.2)
+box((-.2,0,2.85),(.33,3.03,2.89),red,.11)
+box((-2.225,0,3.415),(.025,2.81,1.56),glass,0,.30)
+box((-2.06,0,2.4),(.73,2.77,.32),ink,.1)
+for s in [-1,1]:
+    y = s*1.43
+    bar((-2.49,y,2.59),(-1.97,y,4.24),.19,red)
+    bar((-2.38,y,2.54),(-1.88,y,4.11),.09,ink)
+    box((-1.04,s*.69,1.53),(1.06,1.13,.31),ink,.13)
+    box((-.53,s*.69,2.19),(.29,1.13,1.58),ink,.14)
+    box((1.49,s*1.59,2.16),(2.55,.085,.13),edge,.04)
+    # Letter emblem, raised fold lines
+    box((1.48,s*1.59,3.33),(1.59,.044,1.08),cream,.02)
+    for k in [-1,1]:
+        bar((1.48,s*1.617,3.18),(1.48+k*.8,s*1.617,3.87),.065,red)
+        bar((1.48+k*.8,s*1.616,2.79),(1.48+k*.23,s*1.616,3.36),.054,red)
+    # Wheel arches
+    for x in [-1.86,1.81]:
+        for j in range(8):
+            a = (j+.5)*pi/8
+            box((x+.94*cos(a),s*1.547,.69+.94*sin(a)),(.166,.245,.397),edge,.025,-a)
+    disc((-3.19,s*1.04,1.68),.322,.13,metal,'x',.045)
+    disc((-3.27,s*1.04,1.68),.254,.085,'ffedac','x',.038)
+    box((-3.215,s*1.04,1.19),(.11,.31,.155),'ffa334',.045)
+    box((-3.36,s*.78,.88),(.16,.195,.53),metal,.05)
+    box((3.008,s*.579,2.667),(.052,1.16,3.33),shade,.024)
+    box((3.033,s*.58,2.667),(.065,1.115,3.267),red,.03)
+    for h in [1.55,3.88]:
+        box((3.087,s*1.129,h),(.135,.287,.185),metal,.045)
+    box((3.11,s*.225,2.42),(.105,.102,.38),metal)
+    box((3.005,s*1.329,1.52),(.13,.327,.65),metal,.06)
+    for h,c in [(1.41,shade),(1.66,'ff4025')]:
+        box((3.08,s*1.329,h),(.092,.25,.236),c,.04)
+for x in [-3.16,2.98]:
+    box((x,0,.89),(.405,3.245,.39),cream,.115)
+    box((x+(.22 if x>0 else -.22),0,.788),(.075,.82,.345),'fff9e9')
+box((-3.21,0,1.49),(.23,1.376,.684),metal,.114)
+box((-3.31,0,1.49),(.08,1.215,.507),ink,.037)
+for h in [1.405,1.575]:
+    box((-3.363,0,h),(.05,1.217,.053),cream,.018)
+bpy.ops.mesh.primitive_torus_add(major_segments=16,minor_segments=6,major_radius=.35,minor_radius=.055,location=(-1.89,-.69,2.77),rotation=(0,-.92,0))
+finish(bpy.context.object,ink)
+bar((-2.24,-.69,2.47),(-1.88,-.69,2.77),.13,ink)
+group('Body',(0,0,0))
+
+for s in [-1,1]:
+    box((-1.237,s*1.462,1.787),(1.93,.155,1.51),red,.072)
+    box((-1.335,s*1.47,2.473),(2.131,.158,.278),red,.074)
+    box((-.635,s*1.569,2.28),(.393,.081,.116),metal)
+    box((-.335,s*1.466,3.343),(.151,.146,1.682),red)
+    box((-1.171,s*1.467,4.108),(1.84,.143,.146),red)
+    bar((-2.321,s*1.46,2.55),(-1.848,s*1.46,4.093),.132,red)
+    bar((-2.104,s*1.53,2.483),(-2.19,s*1.861,2.815),.079,metal)
+    box((-2.186,s*1.885,2.87),(.188,.32,.49),metal,.08)
+    box((-2.09,s*1.885,2.87),(.035,.254,.397),'a2b6bb')
+    group('Door' if s<0 else 'Passenger',(-2.24,s*1.51,2.5))
+    for x in [-1.86,1.81]:
+        center = (x,s*1.464,.705)
+        disc(center,.705,.472,'302e30',b=.089)
+        disc((x,s*1.706,.705),.409,.071,metal)
+        disc((x,s*1.754,.705),.325,.054,'867568')
+        disc((x,s*1.786,.705),.236,.094,cream,b=.045)
+        for j in range(6):
+            a = j*pi/3
+            box((x+.312*cos(a),s*1.786,.705+.312*sin(a)),(.165,.043,.063),metal,.015,-a)
+        group('Wheel'+('L' if s<0 else 'R')+('Front' if x<0 else 'Rear'),center)
+
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'art/MailTruck.blend'))
+bpy.ops.export_scene.gltf(filepath=str(root/'shop3d/models/works/MailTruck.glb'),export_format='GLB',export_animations=False)
+'@ | Set-Content tools/make_mail_truck.py -Encoding utf8
+& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 4 --factory-startup --python-exit-code 1 -P tools/make_mail_truck.py" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 3321ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\make_mail_truck.py:18: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m.use_nodes = True
+Extensions: writing cache failed ([WinError 183] 파일이 이미 있으므로 만들 수 없습니다: 'C:\\Users\\jjh45\\AppData\\Roaming\\Blender Foundation\\Blender\\5.0\\extensions\\.cache').
+Info: Saved as "MailTruck.blend"
+INFO Draco mesh compression is available, use library at C:\Program Files\Blender Foundation\Blender 5.0\5.0\scripts\addons_core\io_scene_gltf2\extern_draco.dll
+15:59:10 | INFO: Starting glTF 2.0 export
+15:59:10 | INFO: Extracting primitive: Body
+15:59:10 | INFO: Primitives created: 11
+15:59:10 | INFO: Extracting primitive: Door
+15:59:10 | INFO: Primitives created: 3
+15:59:10 | INFO: Extracting primitive: WheelLFront
+15:59:10 | INFO: Primitives created: 4
+15:59:10 | INFO: Extracting primitive: WheelLRear
+15:59:10 | INFO: Primitives created: 4
+15:59:10 | INFO: Extracting primitive: Passenger
+15:59:10 | INFO: Primitives created: 3
+15:59:10 | INFO: Extracting primitive: WheelRFront
+15:59:10 | INFO: Primitives created: 4
+15:59:10 | INFO: Extracting primitive: WheelRRear
+15:59:10 | INFO: Primitives created: 4
+15:59:10 | INFO: Finished glTF 2.0 export in 0.03804492950439453 s
+
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+codex
+Blender 원본과 Godot용 GLB를 만들었습니다. 운전석 문과 바퀴 네 개를 따로 움직일 수 있게 분리했고, 이제 기존 배송차와 경로가 겹치지 않도록 진입 동선을 맞추고 있습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '& "$HOME'"\\Downloads\\Godot_v4.7.2-stable_win64.exe\" --headless --path . --import --log-file .godot/mail-import.log; Get-Content .godot/mail-import.log -Tail 6; rg 'DAY_LEN :?=' -g '*.gd'|Select-Object -First 6" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 316ms:
+& : 'C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이
+름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다음 다시 시도하십시오.
+위치 줄:2 문자:3
++ & "$HOME\Downloads\Godot_v4.7.2-stable_win64.exe" --headless --path . ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\jjh45\...table_win64.exe:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+Get-Content : 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\mail-import.log' 경로는 존재하지 않으므로 
+찾을 수 없습니다.
+위치 줄:2 문자:115
++ ... t/mail-import.log; Get-Content .godot/mail-import.log -Tail 6; rg 'DA ...
++                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\jjh45\...mail-import.log:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem ~/Downloads/Godot*exe -Recurse -Filter '*.exe'|Select-Object FullName; rg 'DAY_LEN' shop3d | Select-Object -First 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 291ms:
+
+FullName                                                                                    
+--------                                                                                    
+C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64_console.exe
+shop3d\decor.gd:		sim.day_t = clampf(cfg.get_value("calendar","elapsed",0.0),0.0,sim.DAY_LEN)
+shop3d\merchant.gd:	works.pose(remaining, sim.DAY_LEN * 2, 0.0)
+shop3d\merchant.gd:	var half: float = sim.DAY_LEN*0.5
+shop3d\merchant.gd:	remaining = sim.DAY_LEN*2
+shop3d\merchant.gd:	works.pose(remaining, sim.DAY_LEN * 2, 0.0)
+shop3d\merchant.gd:	works.pose(remaining, sim.DAY_LEN * 2, dt)
+shop3d\simulation.gd:	if day_t+dt >= DAY_LEN:
+shop3d\simulation.gd:			day_t = DAY_LEN
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '& "$HOME'"\\Downloads\\Godot_v4.7.2-stable_win64.exe\\Godot_v4.7.2-stable_win64_console.exe\" --headless --path . --import --log-file .godot/mail-import.log" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ exited 1 in 47ms:
+Main executable C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe\Godot_v4.7.2-stable_win64.exe not found.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -Force ~/Downloads/Godot*exe/*; Get-ChildItem ..,~/Documents/Codex -Recurse -Filter 'Godot*.exe' -File -ErrorAction SilentlyContinue |Select-Object -First 12 FullName; Get-ChildItem -Force .godot -Name|Select-String 'godot|exe'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 419ms:
+
+
+    디렉터리: C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-02   오후 6:59         198152 Godot_v4.7.2-stable_win64_console.exe                                
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2-stable_win64.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2-stable_win64_conso
+           le.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\colorcheck\Godot_v4.7.2-stable_win6
+           4.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\colorcheck\Godot_v4.7.2-stable_win6
+           4_console.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\engine\Godot_v4.7.2-stable_win64.ex
+           e
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\engine\Godot_v4.7.2-stable_win64_co
+           nsole.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\localengine\Godot_v4.7.2-stable_win
+           64.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\localengine\Godot_v4.7.2-stable_win
+           64_console.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\menu_engine\Godot_v4.7.2-stable_win
+           64.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\menu_engine\Godot_v4.7.2-stable_win
+           64_console.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\pedestrian-test\Godot_v4.7.2-stable
+           _win64.exe
+
+
+FullName : C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\pedestrian-test\Godot_v4.7.2-stable
+           _win64_console.exe
+
+
+IgnoreCase : True
+LineNumber : 10
+Line       : Godot
+Filename   : InputStream
+Path       : InputStream
+Pattern    : godot|exe
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 44
+Line       : apron_godot.log
+Filename   : InputStream
+Path       : InputStream
+Pattern    : godot|exe
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 422
+Line       : hudgodot.log
+Filename   : InputStream
+Path       : InputStream
+Pattern    : godot|exe
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 555
+Line       : menu_godot.log
+Filename   : InputStream
+Path       : InputStream
+Pattern    : godot|exe
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 787
+Line       : prod_original.godot
+Filename   : InputStream
+Path       : InputStream
+Pattern    : godot|exe
+Context    : 
+Matches    : {0}
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command ".\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --path . --import --log-file .godot/mail-import.log" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 3674ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Unable to open Android 'build-tools' directory.
+[   0% ] [90m[1mfirst_scan_filesystem[22m | Started 프로젝트 초기화 (5 steps)[39m[0m
+[   0% ] [90m[1mfirst_scan_filesystem[22m | 파일 구조 스캔 중...[39m[0m
+[  16% ] [90m[1mfirst_scan_filesystem[22m | 전역 클래스 이름을 불러오는 중...[39m[0m
+[  33% ] [90m[1mfirst_scan_filesystem[22m | GDExtensions 검증 중...[39m[0m
+[  50% ] [90m[1mfirst_scan_filesystem[22m | 오토로드 스크립트를 만드는 중...[39m[0m
+[  66% ] [90m[1mfirst_scan_filesystem[22m | 플러그인을 초기화 중...[39m[0m
+[  83% ] [90m[1mfirst_scan_filesystem[22m | 파일 스캔 시작 중...[39m[0m
+[92m[ DONE ][39m [1mfirst_scan_filesystem[22m
+[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | Started 전역 클래스를 등록하는 중... (2 steps)[39m[0m
+[   0% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[  33% ] [90m[1mupdate_scripts_classes[22m | [39m[0m
+[92m[ DONE ][39m [1mupdate_scripts_classes[22m
+[0m
+[   0% ] [90m[1m_update_scan_actions[22m | Started 액션 스캔 중... (12 steps)[39m[0m
+[   0% ] [90m[1m_update_scan_actions[22m | menu_decor.png[39m[0m
+[   7% ] [90m[1m_update_scan_actions[22m | menu_guest.png[39m[0m
+[  15% ] [90m[1m_update_scan_actions[22m | menu_rating.png[39m[0m
+[  23% ] [90m[1m_update_scan_actions[22m | menu_record.png[39m[0m
+[  30% ] [90m[1m_update_scan_actions[22m | menu_research.png[39m[0m
+[  38% ] [90m[1m_update_scan_actions[22m | menu_setting.png[39m[0m
+[  46% ] [90m[1m_update_scan_actions[22m | menu_staff.png[39m[0m
+[  53% ] [90m[1m_update_scan_actions[22m | mail_truck.webp[39m[0m
+[  61% ] [90m[1m_update_scan_actions[22m | expand.png[39m[0m
+[  69% ] [90m[1m_update_scan_actions[22m | menu_icons_preview.png[39m[0m
+[  76% ] [90m[1m_update_scan_actions[22m | merchant.png[39m[0m
+[  84% ] [90m[1m_update_scan_actions[22m | MailTruck.glb[39m[0m
+[92m[ DONE ][39m [1m_update_scan_actions[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started 애셋 (다시) 가져오는 중 (5 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | 다시 가져올 파일을 준비 중...[39m[0m
+[  16% ] [90m[1mreimport[22m | 다시 가져올 파일을 준비 중...[39m[0m
+[  33% ] [90m[1mreimport[22m | 다시 가져올 파일을 준비 중...[39m[0m
+[  50% ] [90m[1mreimport[22m | 다시 가져올 파일을 준비 중...[39m[0m
+[  66% ] [90m[1mreimport[22m | 다시 가져올 파일을 준비 중...[39m[0m
+[   0% ] [90m[1mreimport[22m | 다시 가져오기 전 작업을 수행 중...[39m[0m
+[   0% ] [90m[1mreimport[22m | mail_truck.webp[39m[0m
+[  16% ] [90m[1mreimport[22m | expand.png[39m[0m
+[  33% ] [90m[1mreimport[22m | menu_icons_preview.png[39m[0m
+[  50% ] [90m[1mreimport[22m | merchant.png[39m[0m
+[  66% ] [90m[1mreimport[22m | MailTruck.glb[39m[0m
+[   0% ] [90m[1mimport[22m | Started 씬 가져오기 (104 steps)[39m[0m
+[   0% ] [90m[1mimport[22m | 씬 가져오는 중...[39m[0m
+[   1% ] [90m[1mimport[22m | 커스텀 스크립트 실행 중...[39m[0m
+[  99% ] [90m[1mimport[22m | 저장 중...[39m[0m
+[92m[ DONE ][39m [1mimport[22m
+[0m
+[  83% ] [90m[1mreimport[22m | 애셋 가져오기 마무리 중...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mreimport[22m | Started 애셋 (다시) 가져오는 중 (5 steps)[39m[0m
+[   0% ] [90m[1mreimport[22m | 다시 가져오기 후 작업을 수행 중...[39m[0m
+[92m[ DONE ][39m [1mreimport[22m
+[0m
+[   0% ] [90m[1mloading_editor_layout[22m | Started 편집기를 불러오는 중 (5 steps)[39m[0m
+[   0% ] [90m[1mloading_editor_layout[22m | 편집기 레이아웃을 불러오는 중...[39m[0m
+[  16% ] [90m[1mloading_editor_layout[22m | 독을 불러오는 중...[39m[0m
+[92m[ DONE ][39m [1mloading_editor_layout[22m
+[0m
+ERROR: Could not create child process: C:\Users\jjh45\AppData\Local\Android\Sdk\platform-tools\adb.exe kill-server
+   at: execute (platform/windows/os_windows.cpp:1495)
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+   at: save (scene/resources/resource_format_text.cpp:1768)
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+   at: save (editor/settings/editor_settings.cpp:1525)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Test-Path shop3d/models/works/MailTruck.glb.import; Get-Content .godot/mail-import.log | Select-String 'MailTruck'; Get-Content shop3d/post.gd -Encoding utf8 | Select-Object -First 8; git status --short -- shop3d/models/works/ art/MailTruck.blend" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 306ms:
+True
+
+[  84% ] _update_scan_actions | MailTruck.glb
+[  66% ] reimport | MailTruck.glb
+extends Node3D
+# 우편함과 갈매기 집배원 (대표님).
+# 가게 앞에 막대 우편함이 늘 서 있고, 8월이 되면 갈매기 집배원이 날아와
+# 우편함에 대회 참가 신청서를 넣고 간다. 그러면 우편함 위에 느낌표가 뜨고,
+# 우편함을 누르면 신청서가 열린다. 8월이 지나도록 안 열면 그해 대회는 넘어간다.
+
+const DIR := "res://shop3d/models/works/"
+# 평상 앞 잔디에 세우고 오른쪽 좌석 진입로를 비워 둔다.
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+?? art/MailTruck.blend
+?? shop3d/models/works/MailTruck.glb
+?? shop3d/models/works/MailTruck.glb.import
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content shop3d/post.gd -Encoding utf8 -Raw' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 193ms:
+extends Node3D
+# 우편함과 갈매기 집배원 (대표님).
+# 가게 앞에 막대 우편함이 늘 서 있고, 8월이 되면 갈매기 집배원이 날아와
+# 우편함에 대회 참가 신청서를 넣고 간다. 그러면 우편함 위에 느낌표가 뜨고,
+# 우편함을 누르면 신청서가 열린다. 8월이 지나도록 안 열면 그해 대회는 넘어간다.
+
+const DIR := "res://shop3d/models/works/"
+# 평상 앞 잔디에 세우고 오른쪽 좌석 진입로를 비워 둔다.
+const MAILBOX_AT := Vector3(12.8, 0, 10.85)
+const START := Vector3(34, 5.6, 14.8)
+const HOVER := MAILBOX_AT + Vector3(0.76, 0.48, 2.08)
+const CRUISE := Vector3(10, 5.6, 14.8)
+const END_X := -34.0
+const APPROACH_TIME := 3.6
+const CLIMB_TIME := 1.2
+const SPEED := 8.0
+const DROP_TIME := 1.6        # 우편함 앞에서 편지 넣는 시간
+
+var shop
+var sim
+var mailbox: Node3D
+var mark := Label3D.new()     # 느낌표
+var gull: Node3D
+var gull_walk
+var letter: Node3D
+var stage := ""               # coming → drop → step_out(상승) → going
+var stage_t := 0.0
+var flap := 0.0
+var bob := 0.0
+
+func setup(game) -> void:
+	shop = game
+	sim = game.sim
+	name = "Post"
+	shop.add_child(self)
+	mailbox = load(DIR + "Mailbox.glb").instantiate()
+	mailbox.position = MAILBOX_AT
+	mailbox.rotation.y = 0.0   # 투입구가 인도(+z) 쪽을 보게
+	add_child(mailbox)
+	mark.text = "!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font_size = 150
+	mark.outline_size = 34
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.pixel_size = 0.02
+	mark.position = MAILBOX_AT + Vector3(0, 4.1, 0)
+	mark.visible = false
+	add_child(mark)
+	gull = load(DIR + "Seagull.glb").instantiate()
+	gull.visible = false
+	add_child(gull)
+	gull_walk = preload("res://shop3d/walk.gd").new()
+	gull_walk.bind(gull, "seagull")
+	# 날개 윗부분을 축으로 잡고 발은 뒤로 접어 둔다.
+	for wing in gull_walk.arms:
+		wing.position.y += 0.34
+		wing.get_child(0).position.y -= 0.34
+	for foot in gull_walk.feet:
+		foot.position += Vector3(0, 0.18, -0.32)
+		foot.rotation.x = 0.65
+	letter = load(DIR + "Letter.glb").instantiate()
+	letter.visible = false
+	add_child(letter)
+
+# contest.start_day(8월)에서 부름
+func deliver() -> void:
+	if stage != "": return
+	stage = "coming"
+	stage_t = 0.0
+	flap = 0.0
+	gull.visible = true
+	_move_gull(0.0)
+
+func has_mail() -> bool:
+	return sim.contest.data.get("phase", "") == "apply" and stage in ["", "step_out", "going"]
+
+func _process(dt: float) -> void:
+	_move_gull(dt)
+	var mail := has_mail()
+	mark.visible = mail and not sim.edit_mode
+	if mail:
+		bob += dt
+		mark.position.y = MAILBOX_AT.y + 4.1 + sin(bob * 4.0) * 0.18
+		mark.scale = Vector3.ONE * (1.0 + 0.08 * sin(bob * 8.0))
+	# 8월이 지나도록 안 열었으면 그해 대회는 넘어감
+	if sim.contest.data.get("phase", "") == "apply" and sim.month != 8:
+		sim.contest.enter(sim, [])
+
+func _move_gull(dt: float) -> void:
+	if stage == "": return
+	stage_t += dt
+	flap = fmod(flap + TAU * 2.6 * dt, TAU)
+	var glide := 0.0
+	var reach := 0.0
+	match stage:
+		"coming":
+			var t := minf(stage_t / APPROACH_TIME, 1.0)
+			gull.position = START.bezier_interpolate(Vector3(24, 5.6, 14.8), HOVER + Vector3(1, 0, 1.8), HOVER, t)
+			glide = 1.0 - smoothstep(0.66, 1.0, t)
+			if t >= 1.0:
+				stage = "drop"
+				stage_t = 0.0
+		"drop":
+			gull.position = HOVER
+			var k := clampf(stage_t / DROP_TIME, 0.0, 1.0)
+			# 가방에서 꺼내 투입구 폭에 맞춰 눕힌 뒤 밀어 넣는다.
+			var lift := smoothstep(0.0, 0.51, k)
+			var push := smoothstep(0.51, 0.84, k)
+			reach = lift - smoothstep(0.81, 1.0, k)
+			letter.visible = k < 0.84
+			letter.position = MAILBOX_AT + Vector3(0.04, 1.5, 1.7).lerp(Vector3(0, 2.005, 1.04), lift)
+			letter.position.z -= push * 0.56
+			letter.rotation.x = -PI * 0.5 * smoothstep(0.22, 0.51, k)
+			letter.scale = Vector3.ONE.lerp(Vector3(0.57, 1, 0.46), lift)
+			if stage_t >= DROP_TIME:
+				letter.visible = false
+				ShopAudio.play("bell")
+				stage = "step_out"
+				stage_t = 0.0
+		"step_out":
+			var t := minf(stage_t / CLIMB_TIME, 1.0)
+			gull.position = HOVER.bezier_interpolate(HOVER + Vector3.UP * 1.5, CRUISE + Vector3.RIGHT * SPEED * CLIMB_TIME / 3.0, CRUISE, t)
+			glide = smoothstep(0.0, 0.85, t)
+			if t >= 1.0:
+				stage = "going"
+		"going":
+			glide = 1.0
+			gull.position.y = CRUISE.y
+			gull.position.x = move_toward(gull.position.x, END_X, SPEED * dt)
+			if is_equal_approx(gull.position.x, END_X):
+				gull.visible = false
+				stage = ""
+	gull.position.y += 0.065 * sin(flap)
+	gull.rotation.y = -PI + PI * 0.5 * glide
+	gull_walk.torso.rotation.x = 0.42 * glide + 0.12 * reach
+	for wing in gull_walk.arms:
+		var hand := reach if wing.position.x > 0 else 0.0
+		wing.rotation.z = signf(wing.position.x) * (1.15 + 0.62 * cos(flap)) * (1.0 - hand)
+		wing.rotation.x = -1.86 * hand
+
+# shop.focus_tap에서 부름: 우편함을 누르면 신청서
+func hit(point: Vector2) -> bool:
+	if not mailbox.is_visible_in_tree(): return false
+	var center: Vector2 = shop.camera.unproject_position(mailbox.global_position + Vector3.UP * 1.6)
+	var radius := maxf(18.0, shop.get_viewport().get_visible_rect().size.y * 1.6 / shop.camera.size)
+	if point.distance_to(center) > radius:
+		if not mark.visible or point.distance_to(shop.camera.unproject_position(mark.global_position)) > radius: return false
+	if not has_mail(): return true
+	sim.contest.window.show_form()
+	return true
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$src = @'"'
+extends Node3D
+# 우편함과 갈매기 집배원 (대표님).
+# 가게 앞에 막대 우편함이 늘 서 있고, 8월이 되면 갈매기 집배원이 우편차로 와서
+# 우편함에 대회 참가 신청서를 넣고 간다. 그러면 우편함 위에 느낌표가 뜨고,
+# 우편함을 누르면 신청서가 열린다. 8월이 지나도록 안 열면 그해 대회는 넘어간다.
+
+const DIR := \"res://shop3d/models/works/\"
+# 평상 앞 잔디에 세우고 오른쪽 좌석 진입로를 비워 둔다.
+const MAILBOX_AT := Vector3(12.8, 0, 10.85)
+const PARK := Vector3(10.35, 0, 19.1)
+const SEAT := Vector3(1.12, 1.2, -0.69)
+const CURB := PARK + Vector3(0.85, 0, -3.05)
+const STAND := MAILBOX_AT + Vector3(0.76, 0, 2.08)
+const DRIVE_TIME := 3.3
+const WALK_TIME := 2.35 # 문 열기부터 우편함 앞에 서기까지
+const DROP_TIME := 1.6        # 우편함 앞에서 편지 넣는 시간
+
+var shop
+var sim
+var mailbox: Node3D
+var mark := Label3D.new()     # 느낌표
+var gull: Node3D
+var gull_walk
+var letter: Node3D
+var truck: Node3D
+var door: Node3D
+var wheels: Array[Node3D] = []
+var stage := \"\"
+var stage_t := 0.0
+var bob := 0.0
+
+func setup(game) -> void:
+	shop = game
+	sim = game.sim
+	name = \"Post\"
+	shop.add_child(self)
+	mailbox = load(DIR + \"Mailbox.glb\").instantiate()
+	mailbox.position = MAILBOX_AT
+	mailbox.rotation.y = 0.0   # 투입구가 인도(+z) 쪽을 보게
+	add_child(mailbox)
+	mark.text = \""'!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font_size = 150
+	mark.outline_size = 34
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.pixel_size = 0.02
+	mark.position = MAILBOX_AT + Vector3(0, 4.1, 0)
+	mark.visible = false
+	add_child(mark)
+	truck = load(DIR + "MailTruck.glb").instantiate()
+	truck.hide()
+	add_child(truck)
+	door = truck.get_node("Door")
+	for part in truck.get_children():
+		if part.name.begins_with("Wheel"):
+			wheels.append(part)
+	gull = load(DIR + "Seagull.glb").instantiate()
+	gull.visible = false
+	add_child(gull)
+	gull_walk = preload("res://shop3d/walk.gd").new()
+	gull_walk.bind(gull, "seagull")
+	# 운전대를 잡거나 편지를 넣을 때 날개 윗부분을 축으로 쓴다.
+	for wing in gull_walk.arms:
+		wing.position.y += 0.34
+		wing.get_child(0).position.y -= 0.34
+	letter = load(DIR + "Letter.glb").instantiate()
+	letter.visible = false
+	add_child(letter)
+
+# contest.start_day(8월)에서 부름
+func deliver() -> void:
+	if stage != "": return
+	stage = "coming"
+	stage_t = 0.0
+	truck.show()
+	gull.visible = true
+	_deliver_step(0.0)
+
+func has_mail() -> bool:
+	return sim.contest.data.get("phase", "") == "apply" and stage in ["", "step_out", "going"]
+
+func _process(dt: float) -> void:
+	_deliver_step(dt)
+	var mail := has_mail()
+	mark.visible = mail and not sim.edit_mode
+	if mail:
+		bob += dt
+		mark.position.y = MAILBOX_AT.y + 4.1 + sin(bob * 4.0) * 0.18
+		mark.scale = Vector3.ONE * (1.0 + 0.08 * sin(bob * 8.0))
+	# 8월이 지나도록 안 열었으면 그해 대회는 넘어감
+	if sim.contest.data.get("phase", "") == "apply" and sim.month != 8:
+		sim.contest.enter(sim, [])
+
+func _deliver_step(dt: float) -> void:
+	if stage == "": return
+	stage_t += dt
+	match stage:
+		"coming", "going":
+			var arriving := stage == "coming"
+			var t := minf(stage_t / DRIVE_TIME, 1.0)
+			_drive(1.0 - t if arriving else t, arriving, dt)
+			if t >= 1.0:
+				stage_t = 0.0
+				stage = "walk" if arriving else ""
+				if not arriving:
+					truck.hide()
+					gull.hide()
+		"walk", "step_out":
+			var returning := stage == "step_out"
+			var t := minf(stage_t, WALK_TIME)
+			_walk_to_box(WALK_TIME - t if returning else t, returning, dt)
+			if t >= WALK_TIME:
+				stage_t = 0.0
+				stage = "going" if returning else "drop"
+		"drop":
+			gull_walk.advance(0, dt)
+			var k := clampf(stage_t / DROP_TIME, 0.0, 1.0)
+			# 가방에서 꺼내 투입구 폭에 맞춰 눕힌 뒤 밀어 넣는다.
+			var lift := smoothstep(0.0, 0.51, k)
+			var push := smoothstep(0.51, 0.84, k)
+			var reach := lift - smoothstep(0.81, 1.0, k)
+			letter.visible = k < 0.84
+			letter.position = MAILBOX_AT + Vector3(0.04, 1.08, 1.7).lerp(Vector3(0, 2.005, 1.04), lift)
+			letter.position.z -= push * 0.56
+			letter.rotation.x = -PI * 0.5 * smoothstep(0.22, 0.51, k)
+			letter.scale = Vector3.ONE.lerp(Vector3(0.57, 1, 0.46), lift)
+			gull_walk.torso.rotation.x += 0.12 * reach
+			for wing in gull_walk.arms:
+				if wing.position.x > 0:
+					wing.rotation.x = -1.86 * reach
+			if stage_t >= DROP_TIME:
+				letter.visible = false
+				ShopAudio.play("bell")
+				stage = "step_out"
+				stage_t = 0.0
+
+func _drive(t: float, arriving: bool, dt: float) -> void:
+	# 왼쪽에서 바깥 차선으로 들어와 배송차를 지난 뒤 인도에 붙인다.
+	var start_x := -38.0 - position.x
+	var x := lerpf(PARK.x, start_x if arriving else 46.0, t * t)
+	var turn := smoothstep(2.6, PARK.x, x) if arriving else 1.0
+	truck.position = Vector3(x, PARK.y, PARK.z + 4.1 * (1.0 - turn))
+	truck.rotation.y = PI + 0.44 * sin(PI * turn)
+	for wheel in wheels:
+		wheel.rotation.z = (x - PARK.x) / 0.705
+	gull.position = truck.position + truck.basis * -SEAT
+	gull.rotation.y = truck.rotation.y - PI / 2
+	_pose_driver(dt, 1.0)
+
+func _pose_driver(dt: float, seated: float) -> void:
+	gull_walk.advance(0, dt, seated)
+	for wing in gull_walk.arms:
+		wing.rotation.x = -1.45 * seated
+
+func _walk_to_box(t: float, returning: bool, dt: float) -> void:
+	# 같은 경로를 반대로 따라가 승차한다.
+	door.rotation.y = -1.18 * (smoothstep(0, 0.45, t) - smoothstep(1.0, 1.43, t))
+	var hop := smoothstep(0.39, 1.08, t)
+	var walk := smoothstep(1.08, WALK_TIME, t)
+	var before := gull.position
+	gull.position = (PARK + SEAT).lerp(CURB, hop).lerp(STAND, walk)
+	gull.position.y += 0.34 * sin(PI * hop)
+	var heading := atan2(STAND.x - CURB.x, STAND.z - CURB.z)
+	var facing := heading - PI if returning else heading
+	gull.rotation.y = lerp_angle(PI / 2, facing, smoothstep(0.14, 1.1, t))
+	gull.rotation.y = lerp_angle(gull.rotation.y, PI, smoothstep(1.94, WALK_TIME, t))
+	if t < 1.08:
+		_pose_driver(dt, 1.0 - hop)
+	else:
+		gull_walk.advance(minf(before.distance_to(gull.position), dt * 5.5), dt)
+
+# shop.focus_tap에서 부름: 우편함을 누르면 신청서
+func hit(point: Vector2) -> bool:
+	if not mailbox.is_visible_in_tree(): return false
+	var center: Vector2 = shop.camera.unproject_position(mailbox.global_position + Vector3.UP * 1.6)
+	var radius := maxf(18.0, shop.get_viewport().get_visible_rect().size.y * 1.6 / shop.camera.size)
+	if point.distance_to(center) > radius:
+		if not mark.visible or point.distance_to(shop.camera.unproject_position(mark.global_position)) > radius: return false
+	if not has_mail(): return true
+	sim.contest.window.show_form()
+	return true
+'"'@
+[IO.File]::WriteAllText((Resolve-Path shop3d/post.gd),"'$src + "`n",[Text.UTF8Encoding]::new($false))
+.'"\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --log-file .godot/testmail.log -s tools/cap_post.gd -- .godot/mail" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 9564ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+배달 완료 7.26980266666672초
+신청서 열림 true
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+codex
+Godot에서 8월 배달을 실행해 약 7.3초 뒤 느낌표가 뜨고 우편함을 누르면 신청서가 열리는 것을 확인했습니다. 이제 운전석에 앉은 자세와 편지가 투입구에 들어가는 위치를 확대 화면에서 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p=(Resolve-Path shop3d/post.gd)
+[IO.File]::WriteAllText($p, [IO.File]::ReadAllText($p).Replace("truck.basis * -SEAT","truck.basis * Vector3(-SEAT.x, SEAT.y, -SEAT.z)"))
+@'"'
+extends SceneTree
+func _initialize():
+	run.call_deferred()
+func run():
+	var shop = load(\"res://shop3d/shop.tscn\").instantiate()
+	shop.sim.layout_path = \"res://.godot/mail_view.cfg\"
+	shop.sim.decor_path = \"res://.godot/mail_decor.cfg\"
+	root.add_child(shop)
+	shop.sim.set_process(false)
+	shop.set_process(false)
+	shop.sim.month = 8
+	shop.sim.contest.draw(shop.sim)
+	var post = shop.post
+	post.set_process(false)
+	post.deliver()
+	for i in 370:
+		post._process(1.0/30)
+		if i in [96,97,98,99,100,110,127,161,194,226,295,365]:
+			var focus = post.truck.position + Vector3.UP*2.3
+			var offset = Vector3(11,4,7)
+			shop.camera.size = 7.6
+			if i==100: offset=Vector3(-11,4,7)
+			if i>100 and i<295:
+				offset = Vector3(9,11,13)
+				focus = Vector3(11.7,1.6,15.5)
+				shop.camera.size=13
+			shop.camera.position = focus + offset
+			shop.camera.look_at(focus)
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(\"res://.godot/mail%d.png\"%i)
+	print(post.stage, post.truck.visible, post.gull.visible, post.has_mail())
+	quit()
+'@ | Set-Content .godot/mailview.gd -Encoding utf8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 250ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command ".\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/mailview.log --resolution 900x700 --fixed-fps 30 --disable-vsync -s .godot/mailview.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-17T07:01:02.375703Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-17T07:01:02.380657Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/post.gd -Encoding utf8 |Select-Object -Last 92; Get-ChildItem .godot/bin -Name; git status --short -- art/ref3d/mail* shop3d/post.gd tools/make_mail_truck.py' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 301ms:
+	# 8월이 지나도록 안 열었으면 그해 대회는 넘어감
+	if sim.contest.data.get("phase", "") == "apply" and sim.month != 8:
+		sim.contest.enter(sim, [])
+
+func _deliver_step(dt: float) -> void:
+	if stage == "": return
+	stage_t += dt
+	match stage:
+		"coming", "going":
+			var arriving := stage == "coming"
+			var t := minf(stage_t / DRIVE_TIME, 1.0)
+			_drive(1.0 - t if arriving else t, arriving, dt)
+			if t >= 1.0:
+				stage_t = 0.0
+				stage = "walk" if arriving else ""
+				if not arriving:
+					truck.hide()
+					gull.hide()
+		"walk", "step_out":
+			var returning := stage == "step_out"
+			var t := minf(stage_t, WALK_TIME)
+			_walk_to_box(WALK_TIME - t if returning else t, returning, dt)
+			if t >= WALK_TIME:
+				stage_t = 0.0
+				stage = "going" if returning else "drop"
+		"drop":
+			gull_walk.advance(0, dt)
+			var k := clampf(stage_t / DROP_TIME, 0.0, 1.0)
+			# 가방에서 꺼내 투입구 폭에 맞춰 눕힌 뒤 밀어 넣는다.
+			var lift := smoothstep(0.0, 0.51, k)
+			var push := smoothstep(0.51, 0.84, k)
+			var reach := lift - smoothstep(0.81, 1.0, k)
+			letter.visible = k < 0.84
+			letter.position = MAILBOX_AT + Vector3(0.04, 1.08, 1.7).lerp(Vector3(0, 2.005, 1.04), lift)
+			letter.position.z -= push * 0.56
+			letter.rotation.x = -PI * 0.5 * smoothstep(0.22, 0.51, k)
+			letter.scale = Vector3.ONE.lerp(Vector3(0.57, 1, 0.46), lift)
+			gull_walk.torso.rotation.x += 0.12 * reach
+			for wing in gull_walk.arms:
+				if wing.position.x > 0:
+					wing.rotation.x = -1.86 * reach
+			if stage_t >= DROP_TIME:
+				letter.visible = false
+				ShopAudio.play("bell")
+				stage = "step_out"
+				stage_t = 0.0
+
+func _drive(t: float, arriving: bool, dt: float) -> void:
+	# 왼쪽에서 바깥 차선으로 들어와 배송차를 지난 뒤 인도에 붙인다.
+	var start_x := -38.0 - position.x
+	var x := lerpf(PARK.x, start_x if arriving else 46.0, t * t)
+	var turn := smoothstep(2.6, PARK.x, x) if arriving else 1.0
+	truck.position = Vector3(x, PARK.y, PARK.z + 4.1 * (1.0 - turn))
+	truck.rotation.y = PI + 0.44 * sin(PI * turn)
+	for wheel in wheels:
+		wheel.rotation.z = (x - PARK.x) / 0.705
+	gull.position = truck.position + truck.basis * Vector3(-SEAT.x, SEAT.y, -SEAT.z)
+	gull.rotation.y = truck.rotation.y - PI / 2
+	_pose_driver(dt, 1.0)
+
+func _pose_driver(dt: float, seated: float) -> void:
+	gull_walk.advance(0, dt, seated)
+	for wing in gull_walk.arms:
+		wing.rotation.x = -1.45 * seated
+
+func _walk_to_box(t: float, returning: bool, dt: float) -> void:
+	# 같은 경로를 반대로 따라가 승차한다.
+	door.rotation.y = -1.18 * (smoothstep(0, 0.45, t) - smoothstep(1.0, 1.43, t))
+	var hop := smoothstep(0.39, 1.08, t)
+	var walk := smoothstep(1.08, WALK_TIME, t)
+	var before := gull.position
+	gull.position = (PARK + SEAT).lerp(CURB, hop).lerp(STAND, walk)
+	gull.position.y += 0.34 * sin(PI * hop)
+	var heading := atan2(STAND.x - CURB.x, STAND.z - CURB.z)
+	var facing := heading - PI if returning else heading
+	gull.rotation.y = lerp_angle(PI / 2, facing, smoothstep(0.14, 1.1, t))
+	gull.rotation.y = lerp_angle(gull.rotation.y, PI, smoothstep(1.94, WALK_TIME, t))
+	if t < 1.08:
+		_pose_driver(dt, 1.0 - hop)
+	else:
+		gull_walk.advance(minf(before.distance_to(gull.position), dt * 5.5), dt)
+
+# shop.focus_tap에서 부름: 우편함을 누르면 신청서
+func hit(point: Vector2) -> bool:
+	if not mailbox.is_visible_in_tree(): return false
+	var center: Vector2 = shop.camera.unproject_position(mailbox.global_position + Vector3.UP * 1.6)
+	var radius := maxf(18.0, shop.get_viewport().get_visible_rect().size.y * 1.6 / shop.camera.size)
+	if point.distance_to(center) > radius:
+		if not mark.visible or point.distance_to(shop.camera.unproject_position(mark.global_position)) > radius: return false
+	if not has_mail(): return true
+	sim.contest.window.show_form()
+	return true
+Godot_v4.7.2-stable_win64.exe
+Godot_v4.7.2-stable_win64_console.exe
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M shop3d/post.gd
+?? art/ref3d/mail_truck.png
+?? art/ref3d/mail_truck.png.import
+?? art/ref3d/mail_truck.webp
+?? art/ref3d/mail_truck.webp.import
+?? tools/make_mail_truck.py
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$s=Get-Content .godot/mailview.gd -Raw -Encoding utf8
+$s=$s.Substring(0,$s.IndexOf("		if i in"))+@'"'
+		if i in [99,127,194,295]:
+			var scene = Node3D.new()
+			for obj in [post.truck,post.gull,post.letter,post.mailbox]:
+				if obj.visible: scene.add_child(obj.duplicate(0))
+			var doc = GLTFDocument.new()
+			var state = GLTFState.new()
+			doc.append_from_scene(scene,state)
+			print(doc.write_to_filesystem(state,\"res://.godot/post%d.glb\"%i))
+			scene.free()
+	print(post.stage, post.truck.visible, post.gull.visible, post.has_mail())
+	quit()
+'@
+"'$s|Set-Content .godot/mailpose.gd -Encoding utf8
+.'"\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --log-file .godot/mailpose.log -s .godot/mailpose.gd; Get-ChildItem .godot/post*.glb |Select-Object Name,Length" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1734ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+0
+0
+0
+0
+goingtruetruetrue
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+Name         Length
+----         ------
+post127.glb 2904112
+post194.glb 2954696
+post295.glb 2904252
+post99.glb  2904012
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import bpy as b
+from mathutils import Vector
+for i in [99,194,127]:
+ b.ops.wm.read_factory_settings(use_empty=True)
+ b.ops.import_scene.gltf(filepath=f'.godot/post{i}.glb')
+ s=b.context.scene
+ s.render.engine='CYCLES'
+ s.cycles.samples=4
+ s.world=b.data.worlds.new('white')
+ s.world.color=(.86,.86,.86)
+ b.ops.mesh.primitive_plane_add(size=200)
+ b.ops.object.light_add(type='AREA',location=(15,-13,10))
+ b.context.object.data.energy=1100
+ b.context.object.data.size=6
+ c=Vector((10.35,-19.1,2.3) if i==99 else (11.8,-15.6,1.6))
+ d=Vector((11,7,3.4) if i==99 else (9,-13,11) if i==194 else (6,13,7))
+ b.ops.object.camera_add(location=c+d)
+ s.camera=b.context.object
+ s.camera.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler()
+ s.camera.data.type='ORTHO'
+ s.camera.data.ortho_scale=9 if i==99 else 14
+ s.render.resolution_x=660
+ s.render.resolution_y=510
+ s.render.filepath=f'//.godot/mail{i}.png'
+ b.ops.render.render(write_still=True)
+'@|Set-Content .godot/postrender.py -Encoding utf8
+& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 4 --factory-startup --python-exit-code 1 -P .godot/postrender.py *> .godot/rend.log; Get-Content .godot/rend.log -Tail 5" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 7469ms:
+16:01:40 | INFO: glTF import finished in 0.07s
+00:07.031  render           | Saved: '.godot\mail127.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+codex
+Godot 테스트 창 실행 승인이 처리되지 않아, 게임에서 배달 동작을 프레임별로 추출해 Blender에서 렌더링했습니다. 갈매기 가방이 차문 밖으로 튀어나오고 내릴 때 부리가 문과 겹치는 부분이 보여 좌석 위치와 문이 열리는 각도를 조정하고 있습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$p=(Resolve-Path shop3d/post.gd)
+$s=[IO.File]::ReadAllText($p).Replace('"'1.12, 1.2, -0.69','1.12, 1.39, -0.47').Replace('0.85, 0, -3.05','0.48, 0, -3.08').Replace('-1.18 *','-1.48 *').Replace('0.34 * sin(PI * hop)','0.16 * sin(PI * hop)').Replace('gull_walk.advance(0, dt, seated)',\"gull.scale = Vector3.ONE * lerpf(1.0, 0.86, seated)"'`n`tgull_walk.advance(0, dt, seated)").Replace('"'wing.rotation.x = -1.86 * reach','wing.rotation.x = -2.22 * reach').Replace('0.12 * reach','0.06 * reach')
+[IO.File]::WriteAllText("'$p,$s)
+(Get-Content .godot/mailpose.gd -Raw).Replace('"'in 370','in 410').Replace('99,127','99,120,127')|Set-Content .godot/mailpose.gd -Encoding utf8
+(Get-Content .godot/postrender.py -Raw).Replace('99,194,127','99,120,127,194').Replace('(9,-13,11)','(-8,-13,8)').Replace('(.86,.86,.86)','(1.5,1.5,1.5)')|Set-Content .godot/postrender.py -Encoding utf8
+.\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --log-file .godot/mailpose.log -s .godot/mailpose.gd
+& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 4 --factory-startup --python-exit-code 1 -P .godot/postrender.py *> .godot/rend.log; Get-Content .godot/rend.log -Tail 5" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 10598ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+0
+0
+0
+0
+0
+falsefalsetrue
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+16:02:14 | INFO: glTF import finished in 0.07s
+00:08.563  render           | Saved: '.godot\mail194.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/post.gd -Encoding utf8 |Select-Object -First 85; Get-ChildItem art/MailTruck.blend,shop3d/models/works/MailTruck.glb|Select-Object Name,Length; git diff --check -- shop3d/post.gd; Get-Content .godot/postrender.py' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 307ms:
+extends Node3D
+# 우편함과 갈매기 집배원 (대표님).
+# 가게 앞에 막대 우편함이 늘 서 있고, 8월이 되면 갈매기 집배원이 우편차로 와서
+# 우편함에 대회 참가 신청서를 넣고 간다. 그러면 우편함 위에 느낌표가 뜨고,
+# 우편함을 누르면 신청서가 열린다. 8월이 지나도록 안 열면 그해 대회는 넘어간다.
+
+const DIR := "res://shop3d/models/works/"
+# 평상 앞 잔디에 세우고 오른쪽 좌석 진입로를 비워 둔다.
+const MAILBOX_AT := Vector3(12.8, 0, 10.85)
+const PARK := Vector3(10.35, 0, 19.1)
+const SEAT := Vector3(1.12, 1.39, -0.47)
+const CURB := PARK + Vector3(0.48, 0, -3.08)
+const STAND := MAILBOX_AT + Vector3(0.76, 0, 2.08)
+const DRIVE_TIME := 3.3
+const WALK_TIME := 2.35 # 문 열기부터 우편함 앞에 서기까지
+const DROP_TIME := 1.6        # 우편함 앞에서 편지 넣는 시간
+
+var shop
+var sim
+var mailbox: Node3D
+var mark := Label3D.new()     # 느낌표
+var gull: Node3D
+var gull_walk
+var letter: Node3D
+var truck: Node3D
+var door: Node3D
+var wheels: Array[Node3D] = []
+var stage := ""
+var stage_t := 0.0
+var bob := 0.0
+
+func setup(game) -> void:
+	shop = game
+	sim = game.sim
+	name = "Post"
+	shop.add_child(self)
+	mailbox = load(DIR + "Mailbox.glb").instantiate()
+	mailbox.position = MAILBOX_AT
+	mailbox.rotation.y = 0.0   # 투입구가 인도(+z) 쪽을 보게
+	add_child(mailbox)
+	mark.text = "!"
+	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font_size = 150
+	mark.outline_size = 34
+	mark.modulate = Color("ff4b3e")
+	mark.outline_modulate = Color("ffffff")
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.no_depth_test = true
+	mark.pixel_size = 0.02
+	mark.position = MAILBOX_AT + Vector3(0, 4.1, 0)
+	mark.visible = false
+	add_child(mark)
+	truck = load(DIR + "MailTruck.glb").instantiate()
+	truck.hide()
+	add_child(truck)
+	door = truck.get_node("Door")
+	for part in truck.get_children():
+		if part.name.begins_with("Wheel"):
+			wheels.append(part)
+	gull = load(DIR + "Seagull.glb").instantiate()
+	gull.visible = false
+	add_child(gull)
+	gull_walk = preload("res://shop3d/walk.gd").new()
+	gull_walk.bind(gull, "seagull")
+	# 운전대를 잡거나 편지를 넣을 때 날개 윗부분을 축으로 쓴다.
+	for wing in gull_walk.arms:
+		wing.position.y += 0.34
+		wing.get_child(0).position.y -= 0.34
+	letter = load(DIR + "Letter.glb").instantiate()
+	letter.visible = false
+	add_child(letter)
+
+# contest.start_day(8월)에서 부름
+func deliver() -> void:
+	if stage != "": return
+	stage = "coming"
+	stage_t = 0.0
+	truck.show()
+	gull.visible = true
+	_deliver_step(0.0)
+
+func has_mail() -> bool:
+	return sim.contest.data.get("phase", "") == "apply" and stage in ["", "step_out", "going"]
+
+func _process(dt: float) -> void:
+
+warning: in the working copy of 'gumeong-iso/shop3d/post.gd', LF will be replaced by CRLF the next time Git touches it
+Name             Length
+----             ------
+MailTruck.blend  282721
+MailTruck.glb   1242904
+import bpy as b
+from mathutils import Vector
+for i in [99,120,127,194]:
+ b.ops.wm.read_factory_settings(use_empty=True)
+ b.ops.import_scene.gltf(filepath=f'.godot/post{i}.glb')
+ s=b.context.scene
+ s.render.engine='CYCLES'
+ s.cycles.samples=4
+ s.world=b.data.worlds.new('white')
+ s.world.color=(1.5,1.5,1.5)
+ b.ops.mesh.primitive_plane_add(size=200)
+ b.ops.object.light_add(type='AREA',location=(15,-13,10))
+ b.context.object.data.energy=1100
+ b.context.object.data.size=6
+ c=Vector((10.35,-19.1,2.3) if i==99 else (11.8,-15.6,1.6))
+ d=Vector((11,7,3.4) if i==99 else (-8,-13,8) if i==194 else (6,13,7))
+ b.ops.object.camera_add(location=c+d)
+ s.camera=b.context.object
+ s.camera.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler()
+ s.camera.data.type='ORTHO'
+ s.camera.data.ortho_scale=9 if i==99 else 14
+ s.render.resolution_x=660
+ s.render.resolution_y=510
+ s.render.filepath=f'//.godot/mail{i}.png'
+ b.ops.render.render(write_still=True)
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+import bpy as b
+from mathutils import Vector, Matrix
+b.ops.wm.read_factory_settings(use_empty=True)
+b.ops.import_scene.gltf(filepath='.godot/post99.glb')
+s=b.context.scene
+base=Vector((10.35,-19.1,0))
+for obj in list(s.objects):
+ if obj.type"'!='"'MESH': continue
+ mat=obj.matrix_world.copy()
+ obj.hide_render=True
+ if (mat.translation-base).xy.length>4: continue
+ for x,a in [(-6.6,-2.02),(0,3.14159),(6.6,2.05)]:
+  copy=obj.copy()
+  s.collection.objects.link(copy)
+  copy.parent=None
+  copy.hide_render=False
+  copy.matrix_world=Matrix.Translation((x,0,0)) @ Matrix.Rotation(a,4,'Z') @ Matrix.Translation(-base) @ mat
+s.render.engine='CYCLES'
+s.cycles.samples=10
+s.world=b.data.worlds.new('white')
+s.world.color=(1.2,1.2,1.2)
+b.ops.mesh.primitive_plane_add(size=500)
+b.ops.object.light_add(type='AREA',location=(-4,-7,12))
+b.context.object.data.energy=2500
+b.context.object.data.size=9
+d=Vector((0,-18,4))
+b.ops.object.camera_add(location=Vector((0,0,2.3))+d)
+s.camera=b.context.object
+s.camera.rotation_euler=(-d).to_track_quat('-Z','Y').to_euler()
+s.camera.data.type='ORTHO'
+s.camera.data.ortho_scale=20.5
+s.render.resolution_x=1440
+s.render.resolution_y=530
+s.render.filepath='//outputs/mail_truck_preview.png'
+b.ops.render.render(write_still=True)
+'@|Set-Content .godot/mailpreview.py -Encoding utf8
+& 'C:\\Program Files\\Blender Foundation\\Blender 5.0\\blender.exe' -b -t 4 --factory-startup --python-exit-code 1 -P .godot/mailpreview.py *> .godot/rend.log; Get-Content .godot/rend.log -Tail 5" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 8772ms:
+16:02:45 | INFO: glTF import finished in 0.07s
+00:08.328  render           | Saved: 'outputs\mail_truck_preview.png'
+Blender 5.0.1 (hash a3db93c5b259 built 2025-12-16 01:32:30)
+
+Blender quit
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command ".\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --log-file .godot/mailfinal.log -s tools/cap_post.gd -- .godot/mail
+.\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --headless --fixed-fps 60 --log-file .godot/mailcontest.log -s tools/test_contest.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 4000ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+배달 완료 7.31666666666665초
+신청서 열림 true
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+CONTEST OK
+WARNING: 3 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 13 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+
+codex
+8월 갈매기 집배원 배달 연출을 변경했습니다. 참고 그림을 바탕으로 Blender에서 우편차를 직접 모델링했습니다.
+
+![우편차 모델 미리보기](outputs/mail_truck_preview.png)
+
+이제 우편차가 가게 앞에 정차하면 갈매기가 문을 열고 내려서 우편함에 신청서를 넣습니다. 이후 다시 차에 올라 운전해서 떠납니다.
+
+[Blender 원본](art/MailTruck.blend) · [Godot 모델](shop3d/models/works/MailTruck.glb) · [배달 스크립트](shop3d/post.gd)
+
+Godot 헤드리스 테스트에서 배달 완료, 느낌표 표시, 신청서 열기와 대회 기능을 확인했습니다. 동작은 Blender 렌더링으로 검토했으며, 실제 게임 창에서의 최종 화면은 확인하지 못했습니다.
+tokens used
+50,214
+8월 갈매기 집배원 배달 연출을 변경했습니다. 참고 그림을 바탕으로 Blender에서 우편차를 직접 모델링했습니다.
+
+![우편차 모델 미리보기](outputs/mail_truck_preview.png)
+
+이제 우편차가 가게 앞에 정차하면 갈매기가 문을 열고 내려서 우편함에 신청서를 넣습니다. 이후 다시 차에 올라 운전해서 떠납니다.
+
+[Blender 원본](art/MailTruck.blend) · [Godot 모델](shop3d/models/works/MailTruck.glb) · [배달 스크립트](shop3d/post.gd)
+
+Godot 헤드리스 테스트에서 배달 완료, 느낌표 표시, 신청서 열기와 대회 기능을 확인했습니다. 동작은 Blender 렌더링으로 검토했으며, 실제 게임 창에서의 최종 화면은 확인하지 못했습니다.

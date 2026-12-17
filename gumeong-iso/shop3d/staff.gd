@@ -20,12 +20,37 @@ const SALARY = [1800,3000,4200,6000,18000,24000,36000]
 const NEED = [0,0,0,20,40,70,100]
 const RATES = [[10,30,35,17,8,0,0],[0,0,0,0,35,50,15],[0,0,0,0,20,50,30]]
 const PRICE = [500,15,25]
-const POST_TITLES = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"]
+const POST_TITLES = ["전단지 배포","SNS 게시물","인터넷 채용공고"]
+const POST_DESCRIPTIONS = [
+	"가게 근처에 전단지를 나눠 줘요.",
+	"SNS에서 B등급 이상 직원을 모집해요.",
+	"S등급 지원 확률이 SNS의 2배예요."
+]
+const POST_ART = [
+	preload("res://art/blender_ui/recruit_flyer.png"),
+	preload("res://art/blender_ui/recruit_social.png"),
+	preload("res://art/blender_ui/recruit_web.png")
+]
+var post_index := 0
 const GRADE_COLORS = ["ac9583","99bf73","51c3b4","65b7ef","ab94ef","ff8c83","ffc444"]
 const PERSUADE = 3 # 임시
 const STAY := 40.0 # 입장 후 둘러보는 시간(초)
-const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
-	"SandwichBoard":5,"Streetlamp":5,"ParasolSet":8,"counter_deluxe":10}
+# 매력도: 10 단위로 딱 떨어지지 않게 가구마다 다르게 (대표님 2026-12-17)
+const POINTS = {"counter":2,"shelf":1,"fridge":4,"freezer":3,"Flowerpot":2,"Mailbox":3,"Doormat":1,
+	"SandwichBoard":4,"Streetlamp":6,"ParasolSet":9,"counter_deluxe":7,
+	"cvs_counter":17,"cvs_shelf":12,"cvs_fridge":19,
+	"wall_calendar":2,"wall_clock":3,"pendulum_clock":8,"wood_window":5,
+	"shelf_metal":6,"shelf_double":11,"shelf_wall":7,"shelf_endcap":9,"shelf_candy":8,
+	"fridge_double":13,"fridge_triple":18,"freezer_icecream":12,"freezer_upright":14,
+	"bakery_case":16,"produce_stand":13,"warmer":11,"basket_stack":4,
+	"coffee_counter":15,"magazine_rack":6,"microwave_counter":10,"recycling_station":5,
+	"slush_counter":14,"umbrella_stand":3,"snack_table":12}
+
+## 가구 하나가 처음 놓일 때 오르는 매력도 (목록 칸 오른쪽 위에 표시)
+func charm_of(id: String) -> int:
+	if POINTS.has(id): return POINTS[id]
+	if id in sim.merchant.FURNITURE: return clampi(sim.cost_of(id)/50,10,20)
+	return 0
 var sim
 var shop
 var workers := []
@@ -42,10 +67,10 @@ func setup(game) -> void:
 	sim = game
 	shop = sim.get_parent()
 	theme = sim.mode_btn.theme
-	color = Color("31203580")
-	size = Vector2(360,sim.SH)
+	color = Color("10293999")
+	sim.center_overlay(self)
 	hide()
-	dot = sim._art(sim.drop.get_child(0).get_node("menu_staff"),"09_alert",Rect2(100,2,12,12))
+	dot = sim.staff_alert  # 메뉴의 직원 고용 칸 빨간 점 (세로·가로 화면 모두)
 	sync()
 	shop.add_child(view)
 	view.setup(self)
@@ -97,9 +122,7 @@ func attraction() -> int:
 	var ids: Array = sim.decor.built.keys()
 	for f in sim.furniture: ids.append(f.kind)
 	for id in ids:
-		var points: int = POINTS.get(id,0)
-		if id in sim.merchant.FURNITURE:
-			points = clampi(sim.cost_of(id)/50,10,20)
+		var points: int = charm_of(id)  # 건설 카드에 보이는 숫자와 같게
 		score += maxi(1,roundi(points*0.4)) if points>0 and seen.has(id) else points
 		seen[id] = true
 	return score
@@ -266,7 +289,7 @@ func face(parent: Control, person: Dictionary, area: Rect2) -> void:
 func show_rates(message: String) -> void:
 	var h := minf(492,sim.SH-28)
 	panel("menu_panel",h)
-	sim._caption(board,"지원자 등급별 확률",Rect2(16,19,308,32),19)
+	sim._caption(board,"직원 고용 안내",Rect2(16,19,308,32),19)
 	var scroll := ScrollContainer.new()
 	scroll.position = Vector2(24,52)
 	scroll.size = Vector2(294,h-112)
@@ -274,12 +297,14 @@ func show_rates(message: String) -> void:
 	board.add_child(scroll)
 	var body := Control.new()
 	scroll.add_child(body)
-	var y := 0
+	var y := 72
+	var guide: Label = sim._caption(body,"공고 한 번에 세 명이 지원해요.\n매력도가 높으면 만족도가 올라요.\n월급은 직원 등급에 따라 달라져요.",Rect2(4,0,282,68),13)
+	guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	for level in RATES.size():
 		var header := Panel.new()
 		header.position = Vector2(0,y)
 		header.size = Vector2(288,28)
-		header.add_theme_stylebox_override("panel",sim._sbox("ffda89","eeb460",1,10))
+		header.add_theme_stylebox_override("panel",sim._sbox("a6efdc","398579",1,10))
 		body.add_child(header)
 		sim._caption(header,POST_TITLES[level],Rect2(12,0,152,28),14).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		sim._price_row(header,Rect2(164,0,112,28),PRICE[level],"coin" if level==0 else "diamond","",13).alignment = BoxContainer.ALIGNMENT_END
@@ -293,78 +318,123 @@ func show_rates(message: String) -> void:
 			badge.add_theme_stylebox_override("normal",style)
 			view.meter(body,Rect2(47,y+5,181,10),rate/100.0,GRADE_COLORS[j])
 			sim._caption(body,"%d%%"%rate,Rect2(229,y,48,20),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			y += 24
+			y += 22
 		y += 5
 	body.custom_minimum_size = Vector2(288,y-5)
 	button(board,Rect2(110,h-51,120,34),"닫기",open.bind(message))
 
 func show_results() -> void:
 	results_ready = true
-	var h := 134 + 76*applicants.size()
+	var h := 134 + 62*applicants.size()
 	panel("menu_panel",h)
 	sim._art(board,"menu_staff",Rect2(89,17,33,33))
 	sim._caption(board,"면접 결과",Rect2(120,16,116,36),20)
 	for i in applicants.size():
 		var p: Dictionary = applicants[i]
-		var y := 57+i*76
-		sim._art(board,"menu_row",Rect2(17,y,306,72))
+		var y := 57+i*62
+		sim._art(board,"menu_row",Rect2(17,y,306,58))
 		var row := Button.new()
 		row.flat = true
-		row.position = Vector2(23,y+5)
-		row.size = Vector2(185,62)
+		row.position = Vector2(23,y+1)
+		row.size = Vector2(185,56)
 		row.accessibility_name = p.title+" 직원 카드"
 		row.pressed.connect(card.bind(p))
 		board.add_child(row)
 		var photo := Panel.new()
 		photo.mouse_filter = MOUSE_FILTER_IGNORE
-		photo.position = Vector2(7,4)
-		photo.size = Vector2(54,54)
-		photo.add_theme_stylebox_override("panel",sim._sbox("fff4d9","d69c5e",2,27))
+		photo.position = Vector2(11,5)
+		photo.size = Vector2(46,46)
+		photo.add_theme_stylebox_override("panel",sim._sbox("fff9e9","18354a",2,27))
 		photo.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 		row.add_child(photo)
-		face(photo,p,Rect2(-2,2,58,58))
-		sim._caption(row,p.title,Rect2(72,5,108,26),17).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		face(photo,p,Rect2(-2,1,50,50))
+		sim._caption(row,p.title,Rect2(72,3,108,25),17).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var full: bool = p.progress>=1.0
 		var percent := 100 if full else mini(99,roundi(p.progress*100))
-		sim._caption(row,"만족도 %d%%"%percent,Rect2(72,31,110,23),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var action := button(board,Rect2(209,y+16,95,40),"고용" if full else "",decide.bind(p,true))
+		sim._caption(row,"만족도 %d%%"%percent,Rect2(72,28,110,23),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var action := button(board,Rect2(209,y+11,95,36),"고용" if full else "",decide.bind(p,true))
 		if not full:
 			action.accessibility_name = "설득 다이아 %d개"%PERSUADE
-			sim._price_row(action,Rect2(0,0,95,40),PERSUADE,"diamond","설득")
+			sim._price_row(action,Rect2(0,0,95,36),PERSUADE,"diamond","설득")
 	status = sim._caption(board,"닫으면 남은 지원자는 고용할 수 없어요",Rect2(16,h-76,308,22),12)
 	button(board,Rect2(110,h-51,120,34),"닫기",close_results)
+
+func turn_post(step: int) -> void:
+	post_index = wrapi(post_index+step,0,RATES.size())
+	open()
+
+func recruitment_card(body: Control) -> void:
+	var i := post_index
+	var sheet: Panel = sim._plate(body,Rect2(0,0,294,296),"fffdf8")
+	var scene: Panel = sim._plate(sheet,Rect2(8,8,278,130),["fff0ce","fce8ef","e3f4ee"][i])
+	var art := TextureRect.new()
+	art.texture = POST_ART[i]
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.position = Vector2(21,6)
+	art.size = Vector2(236,118)
+	art.mouse_filter = MOUSE_FILTER_IGNORE
+	scene.add_child(art)
+	for step in [-1,1]:
+		var arrow := button(scene,Rect2(5 if step<0 else 233,45,40,40),"",turn_post.bind(step))
+		arrow.name = "Previous" if step<0 else "Next"
+		arrow.accessibility_name = "이전 모집 방법" if step<0 else "다음 모집 방법"
+		sim._tab_style(arrow,false)
+		var line := Line2D.new()
+		line.points = PackedVector2Array([Vector2(20-3*step,13),Vector2(20+4*step,20),Vector2(20-3*step,27)])
+		line.width = 3
+		line.default_color = Color("4a3426")
+		line.antialiased = true
+		arrow.add_child(line)
+	sim._caption(sheet,POST_TITLES[i],Rect2(48,144,198,26),17)
+	sim._caption(sheet,"%d/%d"%[i+1,RATES.size()],Rect2(241,144,42,26),13).add_theme_color_override("font_color",Color("8c7058"))
+	sim._caption(sheet,POST_DESCRIPTIONS[i],Rect2(6,171,282,23),13)
+	var count: int = GRADES.size()-RATES[i].count(0)
+	var x := (294-76-count*32)/2.0
+	sim._caption(sheet,"지원 등급",Rect2(x,201,68,25),13)
+	x += 78
+	for j in GRADES.size():
+		if not RATES[i][j]: continue
+		var badge: Label = sim._caption(sheet,GRADES[j],Rect2(x,201,27,25),14)
+		var style: StyleBoxFlat = sim._sbox(GRADE_COLORS[j],"835733",0,8)
+		style.set_content_margin_all(0)
+		badge.add_theme_stylebox_override("normal",style)
+		x += 32
+	var action := button(sheet,Rect2(12,239,270,44),"",post.bind(i))
+	action.name = "Recruit"
+	sim._caption(action,"모집하기",Rect2(27,0,108,44),16)
+	action.accessibility_name = POST_TITLES[i]+" 모집하기 "
+	if i>0 and sim.merchant.tickets>0:
+		sim._caption(action,"공고권 1장",Rect2(135,0,108,44),14)
+		action.accessibility_name += "공고권 1장"
+	else:
+		var price: HBoxContainer = sim._price_row(action,Rect2(135,0,108,44),PRICE[i],"coin" if i==0 else "diamond","",16)
+		action.accessibility_name += price.accessibility_name
 
 func open(message := "") -> void:
 	if results_ready:
 		show_results()
 		return
-	var h := minf(330 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+	var h := minf(456,sim.SH-28)
+	if applicants.is_empty():
+		h = minf((418 if workers.is_empty() else 540)+(24 if message else 0),sim.SH-28)
 	panel("menu_panel",h)
-	sim._art(board,"menu_staff",Rect2(89,17,33,33))
-	sim._caption(board,"직원 고용",Rect2(120,16,116,36),20)
-	sim._caption(board,"매력도 %d   ·   공고권 %d장   ·   직원 %d명" % [attraction(),sim.merchant.tickets,workers.size()],Rect2(12,52,316,22),12)
+	sim._window_header(board,"직원 고용",hide,show_rates.bind(message),"staff_help")
+	for i in 3:
+		var x := 17+i*102
+		sim._caption(board,["매력도","공고권","직원"][i],Rect2(x,52,102,18),12).add_theme_color_override("font_color",Color("57716f"))
+		sim._caption(board,str([attraction(),sim.merchant.tickets,workers.size()][i]),Rect2(x,70,102,24),16)
 	var scroll := ScrollContainer.new()
-	scroll.position = Vector2(22,82)
-	scroll.size = Vector2(298,h-153)
+	scroll.position = Vector2(18,103)
+	scroll.size = Vector2(304,h-116-(24 if message else 0))
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	board.add_child(scroll)
 	var body := Control.new()
 	scroll.add_child(body)
 	var y := 0
 	if applicants.is_empty():
-		var help := preload("res://shop3d/art_button.gd").new("staff_help",Rect2(275,15,44,44),sim.HUD_ART)
-		help.face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		help.accessibility_name = "지원자 등급별 확률"
-		help.pressed.connect(show_rates.bind(message))
-		board.add_child(help)
-		for i in RATES.size():
-			var ticket: bool = i>0 and sim.merchant.tickets>0
-			var title: String = POST_TITLES[i]
-			var post_btn := button(body,Rect2(11 if workers.is_empty() else 3,y,276,41),title+"   ·   공고권 1장" if ticket else "",post.bind(i))
-			if not ticket:
-				sim._price_row(post_btn,Rect2(0,0,276,41),PRICE[i],"coin" if i==0 else "diamond",title+"  ",15)
-				post_btn.accessibility_name = title
-			y += 53
+		recruitment_card(body)
+		y += 306
 	else:
 		sim._caption(body,"면접 중인 지원자",Rect2(0,0,282,25),15)
 		y += 29
@@ -378,12 +448,16 @@ func open(message := "") -> void:
 			if is_same(group,workers):
 				var index := workers.find(p)+1
 				label = "%d번 계산대"%(index+1) if index<desks().size() else "대기 중"
-			var row := button(body,Rect2(3,y,276,42),"%s    %s등급    %s"%[p.title,GRADES[grade(p.stats)],label],card.bind(p))
-			face(row,p,Rect2(8,2,37,37))
-			y += 47
-	body.custom_minimum_size = Vector2(282,y)
-	sim._caption(board,message,Rect2(16,h-74,308,22),12)
-	button(board,Rect2(110,h-51,120,34),"닫기",hide)
+			var row := button(body,Rect2(0,y,294,40),"",card.bind(p))
+			sim._tab_style(row,false)
+			face(row,p,Rect2(11,3,34,34))
+			row.accessibility_name = "%s %s등급 %s"%[p.title,GRADES[grade(p.stats)],label]
+			sim._caption(row,p.title,Rect2(58,0,68,40),15).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			sim._caption(row,GRADES[grade(p.stats)]+"등급",Rect2(126,0,58,40),13)
+			sim._caption(row,label,Rect2(184,0,105,40),13)
+			y += 44
+	body.custom_minimum_size = Vector2(294,y-4)
+	if message: sim._caption(board,message,Rect2(16,h-34,308,22),12)
 
 func card(p: Dictionary, confirm := false) -> void:
 	panel("staff_card",230)
@@ -399,7 +473,7 @@ func card(p: Dictionary, confirm := false) -> void:
 	status = sim._caption(board,"",Rect2(12,167,316,19),12)
 	button(board,Rect2(19 if workers.has(p) else 117,187,68 if workers.has(p) else 106,30),"닫기",show_results if results_ready else hide)
 	if workers.has(p):
-		status.text = "정말 해고할까요?" if confirm else ("근무 중" if workers.find(p)+1<desks().size() else "대기 중 · 건설에서 직원 계산대를 놓아 주세요")
+		status.text = "정말 해고할까요?" if confirm else ("근무 중" if workers.find(p)+1<desks().size() else "대기 중 · 건설에서 계산대를 하나 더 놓아 주세요")
 		button(board,Rect2(191,187,130,30),"해고 확정" if confirm else "해고",decide.bind(p,false) if confirm else card.bind(p,true))
 	else:
 		selected = p

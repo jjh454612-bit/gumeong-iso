@@ -10,6 +10,7 @@ func run():
 	sim.layout_path = path + "_layout.cfg"
 	sim.decor_path = path + "_decor.cfg"
 	root.add_child(shop)
+	shop.delivery.prep_time = 0.0  # 시험은 배송 준비 시간 없이
 	sim._menu_pick("배치")
 	assert(sim.edit_mode and shop.layout.back_button.visible and not shop.layout.panel.visible)
 	shop.layout.back_button.pressed.emit()

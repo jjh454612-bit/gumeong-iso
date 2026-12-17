@@ -1,5 +1,7 @@
 extends Node3D
 
+const Lot := preload("res://shop3d/mart_parking.gd")
+
 const PARK := Vector3(-1.75,0.18,19.1)
 const SEAT := Vector3(1.72,0.59,0)
 const STEP := Vector3(0,0,21.69)
@@ -24,6 +26,7 @@ var running := false
 var busy: bool:
 	get: return running or not stocker.boxes.is_empty() or stocker.active()
 var driving := false
+var at_mart := false
 var stage := ""
 var carrying := false
 var clock := 0.0
@@ -45,6 +48,7 @@ func setup(game) -> void:
 	van.hide()
 	build_van()
 	shop.weather_fx.lighting.add_headlights(van,["fff7dc"],["fd3029"])
+	shop.weather_fx.track_car(van, shop.weather_fx.lighting._aabb_of(van).size.z*0.36)
 	add_child(stocker)
 	stocker.setup(self)
 
@@ -96,8 +100,8 @@ func focus() -> Vector3:
 
 func status(id: String) -> String:
 	if stocker.boxes.has(id): return "진열" if stocker.id==id else "도착"
-	if batch.has(id): return "배송"
-	return "대기" if not batch.is_empty() else "출발"
+	if batch.has(id): return "준비" if stage == "준비 중" else "배송"
+	return "대기"
 
 func enqueue() -> void:
 	for id in sim.pending:
@@ -129,6 +133,13 @@ func drive(x: float, arriving: bool) -> void:
 	var start := van.position.x
 	await animate(4.5 if arriving else 3.1,func(t):
 		var u: float = 1.0-(1.0-t)**2 if arriving else t*t
+		if at_mart:
+			var distance := Lot.drive(van, Lot.VAN, 1.0-t if arriving else t, arriving)
+			van.position.y += PARK.y * Lot.SIZE
+			driver.position = van.position + van.basis * SEAT
+			driver.rotation.y = PI/2 + van.rotation.y
+			for wheel in wheels: wheel.rotation.z = -distance / (0.60 * Lot.SIZE)
+			return
 		van.position.x = lerpf(start,x,u)
 		if not arriving and sim.merchant.car.visible:
 			van.position.z = PARK.z+4.1*smoothstep(start,1.0,van.position.x)
@@ -137,13 +148,19 @@ func drive(x: float, arriving: bool) -> void:
 	)
 	driving = false
 
+func _beside_van(point: Vector3) -> Vector3:
+	if not at_mart: return point
+	var pos := van.position + van.basis * (point - PARK)
+	pos.y = 0
+	return pos
+
 func board(leaving: bool) -> void:
 	await animate(0.35,func(t): door.rotation.y = smoothstep(0,1,t)*1.38)
 	await animate(0.71,func(t):
 		var u: float = smoothstep(0,1,t if leaving else 1.0-t)
-		driver.position = (PARK+SEAT).lerp(STEP,u)+Vector3.UP*sin(u*PI)*0.53
+		driver.position = (van.position+van.basis*SEAT).lerp(_beside_van(STEP),u)+Vector3.UP*sin(u*PI)*0.53
 		driver.scale = Vector3.ONE*lerpf(0.8,1.0,u)
-		driver.rotation.y = lerpf(PI/2,0,u)
+		driver.rotation.y = lerpf(PI/2,0,u) + van.rotation.y
 		pose(lerpf(0.0,1.01,u))
 	)
 	await animate(0.35,func(t): door.rotation.y = (1.0-smoothstep(0,1,t))*1.38)
@@ -177,9 +194,9 @@ func settle() -> void:
 
 func pickup() -> void:
 	stage = "상자 꺼내는 중"
-	await face(PARK+Vector3(-1.33,0,0))
+	await face(van.position+van.basis*Vector3(-1.33,0,0))
 	await animate(0.42,func(t): roll_up(smoothstep(0,1,t)))
-	var origin := PARK + Vector3(-1.33,1.08,1.57)
+	var origin := van.global_position + van.global_basis * Vector3(-1.33,1.08,1.57)
 	parcel.show()
 	parcel.global_position = origin - parcel.global_basis*Vector3(0,0.794,0.964)
 	var initial := parcel.position
@@ -194,9 +211,17 @@ func roll_up(amount: float) -> void:
 	shutter.scale.y = 1.0-0.96*amount
 	shutter.position.y = 2.13+1.23*(1-shutter.scale.y)
 
+## 발주하고 배송차가 출발하기까지 기다리는 시간(게임 초) (대표님 2026-12-17: 30초)
+## 차에 실을 물건은 준비 시작할 때 정해진다. 그 뒤에 더 시킨 건 이 차가 다녀간 다음 차로 따로 온다
+var prep_time := 30.0
 func run() -> void:
 	while not waiting.is_empty():
+		batch = waiting
+		waiting = {}
+		stage = "준비 중"
+		if prep_time > 0.0: await get_tree().create_timer(prep_time).timeout
 		stage = "가게로 오는 중"
+		at_mart = sim.merchant.mart
 		van.position = Vector3(-38,PARK.y,PARK.z)
 		van.show()
 		driver.position = van.position+SEAT
@@ -206,15 +231,13 @@ func run() -> void:
 		parcel.hide()
 		driver.show()
 		await drive(PARK.x,true)
-		batch = waiting
-		waiting = {}
 		stage = "하차 중"
 		await board(true)
 		while not batch.is_empty():
 			await unload()
-		await go(STEP)
+		await go(_beside_van(STEP))
 		await settle()
-		await face(STEP+Vector3.BACK)
+		await face(_beside_van(STEP+Vector3.BACK))
 		await board(false)
 		stage = "출발"
 		await drive(40,false)
@@ -224,7 +247,7 @@ func run() -> void:
 	running = false
 
 func unload() -> void:
-	await go(LOAD)
+	await go(_beside_van(LOAD))
 	await settle()
 	var load_ids := batch.keys().slice(0,3)
 	var extra := []
@@ -236,9 +259,12 @@ func unload() -> void:
 	for box in extra: parcel.add_child(box)
 	await pickup()
 	stage = "매장으로 이동 중"
-	await go(CORNER)
-	await go(CURB)
-	await go(Vector3(2.55,0,16.51))
+	if at_mart:
+		await go(Vector3(driver.position.x,0,Lot.AISLE))
+	else:
+		await go(CORNER)
+		await go(CURB)
+		await go(Vector3(2.55,0,16.51))
 	var spot: Vector3 = stocker.pile_position()
 	await go(spot+Vector3.BACK*1.18)
 	await settle()
@@ -261,6 +287,9 @@ func unload() -> void:
 	sim._save_stock()
 	sim._refresh_ui()
 	stage = "배송 완료 · 복귀 중"
-	await go(Vector3(2.55,0,16.51))
-	await go(CURB)
-	await go(CORNER)
+	if at_mart:
+		await go(Vector3(_beside_van(LOAD).x,0,Lot.AISLE))
+	else:
+		await go(Vector3(2.55,0,16.51))
+		await go(CURB)
+		await go(CORNER)

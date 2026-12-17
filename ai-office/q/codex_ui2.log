@@ -1,0 +1,3463 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.178.0-alpha.5
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a28213-2c0a-7a43-b8b6-c5b58b34d987
+--------
+user
+gumeong-iso 폴더의 구멍가게 키우기 3D (Godot 4) 작업입니다. 한국어로 답하세요.
+
+방금 새로 만든 UI에 대한 대표님 의견입니다. 대표님이 짚은 화면 캡처: gumeong-iso/outputs/ui_feedback/12.png ~ 20.png
+
+- 건설 창 아래 버튼(연구·닫기)을 없애고, 닫기는 오른쪽 위 X 버튼으로.
+- 테두리가 너무 굵음. 선택된 버튼 테두리도 너무 굵음.
+- 알약 모양 말고 꼭짓점이 둥근 네모로 통일.
+- 버튼들이 전체적으로 따로 노는 느낌. 글씨·배치가 이상하고 아이콘도 구림.
+- 직원 고용 화면을 좀 더 성의 있게.
+- 경고창에 나오는 진열대가 우리 게임에서 쓰는 진열대가 아님.
+- 발주 창이 난잡함. 깔끔하고 색상 조화가 잘 되게.
+- 정말 필요한 정보가 아니면 동그라미 안 물음표 버튼에 다 넣기.
+- 전체적으로 난잡하고 정돈이 안 돼 있음. AI 티를 다 빼 주세요.
+(금액 표시 규칙은 gumeong-iso/AGENTS.md를 따라 주세요.)
+
+codex
+먼저 캡처 9장과 Godot 화면 코드를 대조해 공통 스타일과 화면별 문제를 구분하겠습니다. 수정 후에는 실제 게임 화면을 띄워 배치와 동작을 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content AGENTS.md -Encoding UTF8; git status --short | Select-Object -First 20; Get-ChildItem -Name; Get-Command godot,magick,python -ErrorAction SilentlyContinue; rg --files -g 'main.gd' -g '*.exe' | Select-Object -First 30" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 2037ms:
+# 게임 UI
+
+새 화면을 만들거나 기존 화면을 수정할 때 금액은 항상 통화 아이콘과 숫자로 표시한다. main.gd의 _price_row를 사용하고 돈은 coin, 다이아는 diamond를 지정한다. 변동 금액은 Price/Amount에 _comma로 넣는다. 화면에 원, 다이아, 개 등 통화 단위를 붙이지 않는다. 화면 읽기 프로그램용 접근성 이름에는 통화를 명시한다.
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M ../ai-office/q/build_claude.log
+ M ../ai-office/q/run_one.sh
+ M ../ai-office/status.json
+ M main.gd
+ M outputs/contest_apply.png
+ M outputs/contest_result.png
+ M outputs/expand.png
+ M outputs/merchant.png
+ M shop3d/contest_window.gd
+ M shop3d/decor.gd
+ M shop3d/layout.gd
+ M shop3d/merchant.gd
+ M shop3d/opening.gd
+ M shop3d/records.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/staff.gd
+ M shop3d/tutorial.gd
+.godot
+art
+audio
+build
+docs
+fonts
+gumeong-iso
+outputs
+shop3d
+tools
+web
+.gitignore
+AGENTS.md
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+slot_capture.gd
+slot_capture.gd.uid
+slot_capture.tscn
+staff_probe.gd
+staff_probe.gd.uid
+staff_probe.tscn
+main.gd
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-ChildItem outputs/ui_feedback; Get-ChildItem tools -Name; Get-ChildItem $HOME'"\\Downloads, .., "'$HOME -Filter '"'*godot*' | Select-Object FullName; rg -n '"'^func .*?(build|order|staff|hire|warn|style|button|popup|dialog|price|help)'"' main.gd; rg -n '발주|건설' shop3d -g '*.gd' | Select-Object -First 35" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 395ms:
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\outputs\ui_feedback
+
+
+Mode                 LastWriteTime         Length Name                                                                 
+----                 -------------         ------ ----                                                                 
+-a----        2026-12-17  오후 12:37          10864 12.png                                                               
+-a----        2026-12-17  오후 12:37           2383 13.png                                                               
+-a----        2026-12-17  오후 12:37           4181 14.png                                                               
+-a----        2026-12-17  오후 12:37          27620 15.png                                                               
+-a----        2026-12-17  오후 12:37          38498 16.png                                                               
+-a----        2026-12-17  오후 12:37           6062 17.png                                                               
+-a----        2026-12-17  오후 12:37          37312 18.png                                                               
+-a----        2026-12-17  오후 12:37          20414 19.png                                                               
+-a----        2026-12-17  오후 12:37         128309 20.png                                                               
+__pycache__
+animals4.py
+apron_sheet.py
+bottom_bar_fix.png
+bottom_bar_fix.png.import
+build_aprons.py
+build_guests.py
+build_merchant.py
+build_seaotter.py
+build_store.py
+build_wall_decor.py
+build_yard.py
+cap.gd
+cap.gd.uid
+cap_charm.gd
+cap_charm.gd.uid
+cap_cvs_place.gd
+cap_cvs_place.gd.uid
+cap_cvs_ticket.gd
+cap_cvs_ticket.gd.uid
+cap_freezer.gd
+cap_freezer.gd.uid
+cap_front.gd
+cap_front.gd.uid
+cap_gemini.gd
+cap_gemini.gd.uid
+cap_headlight.gd
+cap_headlight.gd.uid
+cap_low.gd
+cap_low.gd.uid
+cap_menu.gd
+cap_menu.gd.uid
+cap_order.gd
+cap_order.gd.uid
+cap_post.gd
+cap_post.gd.uid
+cap_records.gd
+cap_records.gd.uid
+cap_stock.gd
+cap_stock.gd.uid
+cap_storefront.gd
+cap_storefront.gd.uid
+cap_street.gd
+cap_street.gd.uid
+cap_tips.gd
+cap_tips.gd.uid
+cap_tutorial.gd
+cap_tutorial.gd.uid
+cap_upgrade.gd
+cap_upgrade.gd.uid
+cap_walldecor.gd
+cap_walldecor.gd.uid
+cap_wide.gd
+cap_wide.gd.uid
+cap_works.gd
+cap_works.gd.uid
+cap_yard.gd
+cap_yard.gd.uid
+cut.gd
+cut.gd.uid
+cut_hud.py
+cut_out.py
+cut_road.py
+gen_sfx.js
+measure.gd
+measure.gd.uid
+order_title_fix.png
+order_title_fix.png.import
+prepare_gemini.gd
+prepare_gemini.gd.uid
+preview.png
+preview.png.import
+preview_all.gd
+preview_all.gd.uid
+preview_august.gd
+preview_august.gd.uid
+preview_cvs.gd
+preview_cvs.gd.uid
+preview_freezer.gd
+preview_freezer.gd.uid
+preview_hud.png
+preview_hud.png.import
+preview_out.png
+preview_out.png.import
+preview_road.png
+preview_road.png.import
+preview_small.png
+preview_small.png.import
+preview_start.gd
+preview_start.gd.uid
+preview_stock.png
+preview_stock.png.import
+preview_stock2.png
+preview_stock2.png.import
+preview_ui.png
+preview_ui.png.import
+preview_works.gd
+preview_works.gd.uid
+render_arrange.py
+render_contest.py
+render_products.gd
+render_products.gd.uid
+render_staff.py
+render_staff_help.py
+render_variants.gd
+render_variants.gd.uid
+render_variants.py
+run.log
+sales_meter.gd
+sales_meter.gd.uid
+serve_web.js
+street_view.png
+street_view.png.import
+sz_menu.gd
+sz_menu.gd.uid
+test_aprons.gd
+test_aprons.gd.uid
+test_arrange.gd
+test_arrange.gd.uid
+test_box.gd
+test_box.gd.uid
+test_contest.gd
+test_contest.gd.uid
+test_day.gd
+test_day.gd.uid
+test_decor.gd
+test_decor.gd.uid
+test_editcam.gd
+test_editcam.gd.uid
+test_layout_nav.gd
+test_layout_nav.gd.uid
+test_levels.gd
+test_levels.gd.uid
+test_merchant.gd
+test_merchant.gd.uid
+test_motion.gd
+test_motion.gd.uid
+test_order_scroll.gd
+test_order_scroll.gd.uid
+test_staff.gd
+test_staff.gd.uid
+test_store.gd
+test_store.gd.uid
+test_wall_decor.gd
+test_wall_decor.gd.uid
+test_weather.gd
+test_weather.gd.uid
+top_menu_fix.png
+top_menu_fix.png.import
+
+FullName : C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe
+
+
+FullName : C:\Users\jjh45\Downloads\Godot_v4.7.2-stable_win64.exe.zip
+
+Get-ChildItem : 'C:\Users\jjh45' 경로에 대한 액세스가 거부되었습니다.
+위치 줄:2 문자:63
++ ... ools -Name; Get-ChildItem $HOME\Downloads, .., $HOME -Filter '*godot* ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (C:\Users\jjh45:String) [Get-ChildItem], UnauthorizedAccessException
+    + FullyQualifiedErrorId : DirUnauthorizedAccessError,Microsoft.PowerShell.Commands.GetChildItemCommand
+ 
+102:func sale_price(it: Dictionary) -> int:
+196:func _build_room() -> void:
+209:func _build_outside() -> void:
+317:func _rebuild_nav() -> void:
+502:func _order_tap(action: Callable) -> void:
+572:func _order(id: String) -> void:
+583:func _order_amount(id: String, option: int) -> int:
+587:func _place_order(id: String, option: int) -> void:
+640:func _tick_orders(dt: float) -> void:
+673:func _build_ui() -> void:
+700:func _sbox(bg: String, border: String, bw := 2, r := 6) -> StyleBoxFlat:
+733:func _order_button(px: int) -> Button:
+740:func _build_order_ui(ui: CanvasLayer, theme: Theme) -> void:
+932:func _price_row(parent: Control, area: Rect2, amount: int, currency := "coin", title := "", px := 14) -> HBoxContainer:
+987:func _build_hud(ui: CanvasLayer, theme: Theme) -> void:
+1101:func _toggle_order() -> void:
+1150:func _price_hint(title: String, amount: int) -> void:
+shop3d\contest.gd:3:const LOCAL := ["동네 순이익","발주","단골","사탕 판매왕","무품절","평상 손님"]
+shop3d\contest.gd:9:	"동네 순이익":[68000,52000,36000,18000], "발주":[14,10,7,3],
+shop3d\decor.gd:320:	sim._caption(card,"건설",Rect2(0,10,328,28),20)
+shop3d\layout.gd:193:	sim._hint("발주에서 불량식품을 주문해 주세요" if sim.installed("shelf") and sim._stocked_shelves().is_empty() else "")
+shop3d\contest_window.gd:7:	"동네 순이익":"매출에서 판매 원가와 급여 차감", "발주":"유료 발주 횟수",
+shop3d\shop.gd:280:# 처음 화면에 나올 때 끊기지 않게 (대표님: 발주 트럭 들어올 때 뚝 끊김).
+shop3d\simulation.gd:729:		if contest.tracking("발주"):
+shop3d\simulation.gd:730:			contest.add("발주")
+shop3d\simulation.gd:801:				btn.text = "발주"
+shop3d\simulation.gd:992:	if what=="건설":
+shop3d\staff.gd:409:		status.text = "정말 해고할까요?" if confirm else ("근무 중" if workers.find(p)+1<desks().size() else "대기 중 · 건설에서 계산대를 하나 더 놓아 주세요")
+shop3d\tutorial.gd:3:# 1) 처음 시작: 건설에서 진열대 놓기 → 발주에서 사탕 주문까지 말풍선과 화살표로 안내
+shop3d\tutorial.gd:8:	"build": ["건설", "진열대·냉장고 같은 설비와\n야외 시설, 장식을 사서 가게를 꾸며요."],
+shop3d\tutorial.gd:10:	"order": ["발주", "물품을 골라 주문하면 트럭이 가져다줘요.\n진열대 빈자리만큼 주문할 수 있어요."],
+shop3d\tutorial.gd:11:	"research": ["연구", "다이아로 새 물품과 가구를 열어요.\n열린 물품은 발주에서 주문할 수 있어요."],
+shop3d\tutorial.gd:138:		else: _say("먼저 진열대를 놓아 볼까요?\n건설을 눌러요", build_x)
+shop3d\tutorial.gd:143:		elif sim.decor.modal.visible: _say("닫기를 누르고 발주로 가요", -1, true)
+shop3d\tutorial.gd:144:		else: _say("이제 물건을 들여와요!\n발주를 눌러요", order_x)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 main.gd | Select-Object -Index (673..986)' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 309ms:
+	_screen_metrics()
+	var ui := CanvasLayer.new(); add_child(ui)
+	var font: FontFile = load("res://fonts/NanumGothicBold.ttf")
+	var theme := Theme.new(); theme.default_font = font; theme.default_font_size = 16
+	for state in ["scroll","grabber","grabber_highlight","grabber_pressed"]:
+		var track := StyleBoxFlat.new()
+		track.bg_color = Color("d6e6e2") if state=="scroll" else Color("398579")
+		track.set_corner_radius_all(4)
+		track.set_content_margin_all(4)
+		theme.set_stylebox(state,"VScrollBar",track)
+	_build_hud(ui, theme)
+	_build_order_ui(ui, theme)
+	# 배치 중에만 보이는 '나가기' 버튼 (배치는 메뉴에서 시작)
+	mode_btn = Button.new(); mode_btn.theme = theme; mode_btn.text = "나가기"; mode_btn.focus_mode = Control.FOCUS_NONE
+	mode_btn.position = Vector2(120, SH - 120); mode_btn.size = Vector2(120, 44); _gold_btn(mode_btn)
+	mode_btn.pressed.connect(_toggle_edit); mode_btn.visible = false
+	ui.add_child(mode_btn)
+	hint_label = Label.new(); hint_label.theme = theme
+	hint_label.position = Vector2(52, SAFE + 78); hint_label.size = Vector2(308, 30)
+	hint_label.add_theme_font_size_override("font_size",14)
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	hint_label.add_theme_constant_override("outline_size", 4)
+	ui.add_child(hint_label)
+	_refresh_ui()
+
+func _sbox(bg: String, border: String, bw := 2, r := 6) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new(); b.bg_color = Color(bg); b.border_color = Color(border)
+	b.set_border_width_all(bw); b.set_corner_radius_all(r)
+	b.content_margin_left = 8; b.content_margin_right = 8; b.content_margin_top = 4; b.content_margin_bottom = 4
+	return b
+
+## 발주 창
+const C_WOOD := "8a5a34"; const C_WOOD_D := "4a2a16"; const C_CREAM := "f7ead0"; const C_CARD := "fbf2dc"
+const C_LINE := "c9a77a"; const C_TEXT := "18354a"; const C_GOLD := "f5c542"; const C_GOLD_D := "a8761c"
+var order_dim: ColorRect
+
+func _inset(bg: String, edge: String, pad: Vector4) -> StyleBoxFlat:
+	var box := _soft(bg,edge)
+	box.content_margin_left = pad.x
+	box.content_margin_top = pad.y
+	box.content_margin_right = pad.z
+	box.content_margin_bottom = pad.w
+	return box
+
+func _soft(bg: String, depth: String, radius := 13) -> StyleBoxFlat:
+	if depth in ["edc991","daa66b","deb584","c38555"]:
+		return Storefront.box(Color.WHITE if bg in ["fffaf0","fffdf6"] else Color(bg),10,0,Color("a9c6c6"))
+	return Storefront.box(Color(bg),radius)
+
+func _gold_btn(btn: Button) -> void:
+	var colors := {"normal":Storefront.SUN,"hover":Color("ffe484"),"pressed":Color("ffae53"),"disabled":Color("dde6e5")}
+	for state in colors:
+		var fill: Color = colors[state]
+		btn.add_theme_stylebox_override(state,Storefront.box(fill,11,1 if state=="pressed" else 2))
+	btn.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
+	for k in ["font_color","font_hover_color","font_pressed_color","font_disabled_color"]:
+		btn.add_theme_color_override(k,Storefront.INK)
+
+func _order_button(px: int) -> Button:
+	var button := _menu_row()
+	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_PASS
+	button.add_theme_font_size_override("font_size",px)
+	return button
+
+func _build_order_ui(ui: CanvasLayer, theme: Theme) -> void:
+	# 창 뒤 가게를 어둡게 (누르면 닫힘)
+	order_dim = ColorRect.new(); order_dim.color = Color("1029399e")
+	order_dim.position = Vector2.ZERO; order_dim.size = Vector2(360, SH); order_dim.visible = false
+	order_dim.gui_input.connect(func(e): if e is InputEventMouseButton and e.pressed: _toggle_order())
+	ui.add_child(order_dim)
+	var height := minf(468, SH - SAFE - 96)
+	order_panel = Control.new(); order_panel.theme = theme; order_panel.visible = false
+	order_panel.position = Vector2(10, SH - 90 - height)
+	order_panel.size = Vector2(340, height)
+	ui.add_child(order_panel)
+	order_panel.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	_art(order_panel,"menu_panel",Rect2(Vector2.ZERO,order_panel.size))
+	_caption(order_panel,"발주",Rect2(0,14,340,36),20)
+	var close := Button.new()
+	close.flat = true
+	close.position = Vector2(284,14)
+	close.size = Vector2(38,38)
+	_icon(close,"close",4,4,30)
+	close.pressed.connect(_toggle_order)
+	order_panel.add_child(close)
+	# 상품 카드 목록
+	var sc := ScrollContainer.new(); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	# 카드와 버튼에서 시작한 입력도 목록에 전달해 드래그 시 버튼 누름을 취소한다.
+	order_scroll = sc
+	sc.scroll_deadzone = 100000   # 기본 끌기는 끄고 _input에서 직접 처리
+	sc.position = Vector2(20,52)
+	sc.size = Vector2(300,height-78)
+	order_panel.add_child(sc)
+	var list := VBoxContainer.new()
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list.add_theme_constant_override("separation", 4)
+	sc.add_child(list)
+	for it in ITEMS:
+		var card := PanelContainer.new()
+		card.mouse_filter = Control.MOUSE_FILTER_PASS
+		card.add_theme_stylebox_override("panel", _inset("fffaf0","edc991", Vector4(8, 6, 8, 8)))
+		list.add_child(card)
+		var body := VBoxContainer.new()
+		body.add_theme_constant_override("separation", 6)
+		card.add_child(body)
+		var header := Control.new()
+		header.custom_minimum_size.y = 46
+		body.add_child(header)
+		_art(header,it.id,Rect2(3,-3,38,38))
+		var badge := _art(header,"frame",Rect2(2,30,40,17))
+		var level := _caption(badge,"",Rect2(0,-2,40,17),11)
+		level.add_theme_constant_override("outline_size",0)
+		level.add_theme_color_override("font_color",Storefront.INK)
+		_caption(header,it.name,Rect2(44,0,90,22),14)
+		var cnt := _caption(header,"",Rect2(132,0,86,22),13)
+		cnt.add_theme_constant_override("outline_size",0)
+		cnt.add_theme_color_override("font_color",Color("456674"))
+		_price_row(header,Rect2(44,23,86,22),it.cost,"coin","매입",12)
+		var sale := _price_row(header,Rect2(130,23,90,22),sale_price(it),"coin","판매",12)
+		sale.get_node("Amount").add_theme_color_override("font_color",Color("28735c"))
+		var btn := _order_button(14)
+		btn.position = Vector2(222,2)
+		btn.size = Vector2(62,42)
+		header.add_child(btn)
+		btn.pressed.connect(_order_tap.bind(_order.bind(it.id)))
+		var hit := Button.new()
+		hit.flat = true
+		hit.focus_mode = Control.FOCUS_NONE
+		hit.mouse_filter = Control.MOUSE_FILTER_PASS
+		hit.size = Vector2(218,46)
+		header.add_child(hit)
+		hit.pressed.connect(_order_tap.bind(_order.bind(it.id)))
+		var choices := HBoxContainer.new()
+		choices.add_theme_constant_override("separation", 6)
+		body.add_child(choices)
+		var buttons := {}
+		for option in [10, 20, 0]:
+			var pick := _order_button(13)
+			pick.custom_minimum_size = Vector2(0, 48)
+			pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			pick.pressed.connect(_order_tap.bind(_place_order.bind(it.id, option)))
+			choices.add_child(pick)
+			_caption(pick,"",Rect2(0,3,0,20),13).name = "Quantity"
+			pick.get_node("Quantity").set_anchor(SIDE_RIGHT,1.0,true)
+			_price_row(pick,Rect2(0,23,0,21),0,"coin","",12).set_anchor(SIDE_RIGHT,1.0,true)
+			buttons[option] = pick
+		order_rows[it.id] = {"card":card, "cnt":cnt, "btn":btn,
+			"level":level, "sale":sale,
+			"hit":hit, "choices":choices, "buttons":buttons}
+
+# ---------- 상단·하단 화면 ----------
+## 영업일 하나가 달력의 한 달이다. 4분 = 낮 2분 + 밤 2분 (대표님)
+const DAY_LEN := 240.0
+const OPEN_H := 9.0
+const CLOSE_H := 21.0
+var year := 0   # 0년 1월부터 시작 (대표님 2026-12-17)
+var month := 1
+var day_t := 0.0
+var day_bar: ProgressBar
+var clock_label: Label
+var weather := "sun":
+	set(value):
+		weather = value
+		if weather_icon: _refresh_hud()
+var weather_icon: TextureRect
+var season_label: Label
+var date_label: Label
+var drop: Control
+var drop_open := false
+var drop_tween: Tween
+
+func _hud(name: String) -> Texture2D:
+	return load("res://art/soft/%s.svg" % name)
+
+func _icon(parent: Control, id: String, x: float, y: float, side: float) -> TextureRect:
+	var icon := TextureRect.new()
+	if id=="close":
+		parent.accessibility_name = "닫기"
+		Storefront.skin(icon,Storefront.RED,10,1)
+		icon.draw.connect(func():
+			icon.draw_line(Vector2(9,8),Vector2(21,20),Storefront.INK,3,true)
+			icon.draw_line(Vector2(21,8),Vector2(9,20),Storefront.INK,3,true))
+	else:
+		icon.texture = _hud(id)
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.position = Vector2(x,y)
+	icon.size = Vector2.ONE*side
+	parent.add_child(icon)
+	return icon
+
+func _plate(parent: Control, area: Rect2, bg := "fff6dc", edge := "e4b880") -> Panel:
+	var panel := Panel.new()
+	panel.position = area.position
+	panel.size = area.size
+	panel.add_theme_stylebox_override("panel",_soft(bg,edge,16))
+	if edge=="b87042" and area.size.y>100:
+		panel.add_theme_stylebox_override("panel",Storefront.box(Storefront.PAPER,16,4))
+		Storefront.awning(panel)
+	parent.add_child(panel)
+	return panel
+
+func _caption(parent: Control, title: String, area: Rect2, px := 14) -> Label:
+	var label := _hud_label(title,px)
+	label.position = area.position
+	label.size = area.size
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(label)
+	return label
+
+var gem_label: Label
+
+func _hud_label(t: String, size := 15) -> Label:
+	var l := Label.new(); l.text = t; l.add_theme_constant_override("outline_size",0); l.add_theme_color_override("font_outline_color",Color(C_TEXT)); l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color(C_TEXT))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	return l
+
+func _season() -> String:
+	if month >= 3 and month <= 5: return "봄"
+	if month >= 6 and month <= 8: return "여름"
+	if month >= 9 and month <= 11: return "가을"
+	return "겨울"
+
+func _pick_weather() -> void:
+	var pool: Array = {"봄": ["sun", "sun", "cloud", "rain"], "여름": ["sun", "sun", "rain", "rain", "cloud"],
+		"가을": ["sun", "cloud", "cloud", "rain"], "겨울": ["snow", "snow", "cloud", "sun"]}[_season()]
+	weather = pool[randi() % pool.size()]
+
+const ArtButton = preload("res://shop3d/art_button.gd")
+const HUD_ART := "res://art/blender_ui/"
+var order_alert: TextureRect
+var build_alert: TextureRect
+var menu_alert: TextureRect
+var research_alert: TextureRect
+var guest_alert: TextureRect
+var hud_root: Control
+
+func _art(parent: Control, id: String, area: Rect2) -> TextureRect:
+	var art := TextureRect.new()
+	match id:
+		"menu_panel","contest_paper","staff_card": Storefront.sheet(art)
+		"menu_row": Storefront.skin(art,Color.WHITE,10,0)
+		"frame": Storefront.skin(art,Storefront.MINT,7,0)
+		_: art.texture = load(HUD_ART+id+".png")
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art.position = area.position
+	art.size = area.size
+	parent.add_child(art)
+	return art
+
+# 모든 비용은 통화 아이콘과 숫자를 함께 표시한다. 변동 금액은 Price/Amount만 갱신한다.
+func _price_row(parent: Control, area: Rect2, amount: int, currency := "coin", title := "", px := 14) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.name = "Price"
+	row.position = area.position
+	row.size = area.size
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation",2)
+	parent.add_child(row)
+	if title: _caption(row,title,Rect2(),px)
+	var icon := _art(row,currency,Rect2())
+	icon.name = "Icon"
+	icon.custom_minimum_size = Vector2.ONE * minf(area.size.y,px+7)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var value := _caption(row,_comma(amount),Rect2(),px)
+	value.name = "Amount"
+	row.accessibility_name = title + (" 다이아 " if currency=="diamond" else " 동전 ") + value.text
+	value.add_theme_constant_override("outline_size",0)
+	return row
+
+func _balance(root: Control, area: Rect2, currency: String) -> Label:
+	var panel := _plate(root,area,"fff9e9")
+	var row := _price_row(panel,Rect2(2,0,area.size.x-4,area.size.y-2),0,currency,"",16)
+	return row.get_node("Amount")
+
+func _update_balance(label: Label, amount: int, currency: String) -> void:
+	var formatted := _comma(amount)
+	if label.text == formatted: return
+	label.text = formatted
+	var row := label.get_parent() as HBoxContainer
+	row.accessibility_name = currency + " " + formatted
+	var px := 16
+	var font := label.get_theme_font("font")
+	while px > 8 and font.get_string_size(formatted,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x > row.get_parent().size.x-32:
+		px -= 1
+	label.add_theme_font_size_override("font_size",px)
+
+func _action(parent: Control, id: String, area: Rect2, title: String, callback: Callable) -> ArtButton:
+	var button := ArtButton.new(id,area,HUD_ART)
+	parent.add_child(button)
+	button.face.texture = null
+	Storefront.action(button.face,id)
+	var wide := area.size.x > area.size.y
+	var label := _caption(button.face,title,Rect2(56,0,74,56) if wide else Rect2(0,26,50,18),22 if wide else 11)
+	label.add_theme_color_override("font_color",Storefront.INK if wide else Color.WHITE)
+	if wide: label.add_theme_constant_override("outline_size",1)
+	button.accessibility_name = title
+	button.pressed.connect(callback)
+	return button
+
+func _menu_row() -> Button:
+	var button := Button.new()
+	_gold_btn(button)
+	return button
+
+func _build_hud(ui: CanvasLayer, theme: Theme) -> void:
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/storefront.gd -Encoding utf8; rg -n 'func |연구|닫기|help|shelf\"|Storefront' shop3d/decor.gd shop3d/staff.gd shop3d/tutorial.gd; Get-ChildItem \""'$HOME/Downloads/Godot_v4.7.2-stable_win64.exe" -Name' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 253ms:
+extends RefCounted
+
+const INK := Color("18354a")
+const PAPER := Color("fff9e9")
+const MINT := Color("64e1c1")
+const SUN := Color("ffcf54")
+const RED := Color("ff6656")
+
+static func box(fill: Color, radius := 12, depth := 2, edge := INK) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = fill
+	b.set_content_margin_all(0)
+	b.set_corner_radius_all(radius)
+	b.border_color = edge
+	b.set_border_width_all(1 if depth == 0 else 2)
+	b.border_width_bottom += depth
+	b.shadow_color = Color("11274126")
+	b.shadow_size = depth
+	b.shadow_offset.y = depth
+	return b
+
+static func skin(c: Control, fill: Color, radius := 12, depth := 2) -> void:
+	var style := box(fill,radius,depth)
+	c.draw.connect(func(): c.draw_style_box(style,Rect2(Vector2.ZERO,c.size)))
+
+static func awning(c: Control) -> void:
+	var stripe := box(RED,5,0)
+	stripe.corner_radius_top_left = 0
+	stripe.corner_radius_top_right = 0
+	var cream := stripe.duplicate() as StyleBoxFlat
+	cream.bg_color = PAPER
+	c.draw.connect(func():
+		var count := 2*roundi(c.size.x/38)+1
+		var w := (c.size.x-24)/count
+		for i in count:
+			c.draw_style_box(stripe if i%2==0 else cream,Rect2(12+i*w,0,w+1,10))
+	)
+
+static func sheet(c: Control) -> void:
+	skin(c,PAPER,16,4)
+	awning(c)
+
+static func action(c: Control, id: String) -> void:
+	if id == "04_menu":
+		skin(c,INK,13)
+		c.draw.connect(func():
+			for i in 4:
+				c.draw_circle(Vector2(20+10*(i%2),12+10*floori(i/2.0)),4,[SUN,PAPER,PAPER,MINT][i])
+		)
+		return
+	var truck := id == "07_order"
+	skin(c,SUN if truck else MINT,17,4)
+	var body := box(PAPER,5,1)
+	var cab := box(RED,4,1)
+	c.draw.connect(func():
+		c.draw_circle(Vector2(35,28),22,Color("ffffff66"))
+		if truck:
+			c.draw_style_box(cab,Rect2(37,22,16,15))
+			c.draw_rect(Rect2(41,25,8,5),PAPER)
+			c.draw_style_box(body,Rect2(14,15,26,22))
+			c.draw_rect(Rect2(24,17,6,8),SUN)
+			for x in [22,45]:
+				c.draw_circle(Vector2(x,37),5,INK)
+				c.draw_circle(Vector2(x,37),2,PAPER)
+		else:
+			c.draw_set_transform(Vector2(35,28),PI/4)
+			c.draw_style_box(cab,Rect2(-5,-10,10,31))
+			c.draw_style_box(body,Rect2(-16,-15,32,13))
+			c.draw_line(Vector2(8,-13),Vector2(8,-4),INK,2)
+			c.draw_set_transform(Vector2.ZERO)
+		c.draw_polyline(PackedVector2Array([Vector2(138,23),Vector2(144,29),Vector2(138,35)]),INK,3,true)
+	)
+Godot_v4.7.2-stable_win64_console.exe
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 shop3d/decor.gd | Select-Object -Index (300..435);Get-Content -Encoding UTF8 shop3d/staff.gd | Select-Object -Index (300..465);Get-Content -Encoding UTF8 shop3d/simulation.gd | Select-Object -Index (764..822);Get-Content -Encoding UTF8 main.gd | Select-Object -Index (566..586)' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 320ms:
+	refresh()
+	modal.show()
+
+## 가구 칸 오른쪽 위 매력도 표시 (대표님 2026-12-17). right_top은 오른쪽 위 모서리 위치
+func charm_badge(parent: Control, id: String, right_top: Vector2) -> void:
+	var points: int = sim.staff.charm_of(id)
+	if points <= 0: return
+	var pill: Panel = sim._plate(parent,Rect2(right_top.x-46,right_top.y,46,20),"ffe3ec","f08aa8")
+	pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var text: Label = sim._caption(pill,"♥ %d" % points,Rect2(0,0,46,20),12)
+	text.add_theme_constant_override("outline_size",0)
+	text.add_theme_color_override("font_color",Color("d0436c"))
+	pill.accessibility_description = "매력도 %d" % points
+
+func open_build_tab(index: int) -> void:
+	clear_card()
+	researching = false
+	var extra := 54 if index==0 and (sim.merchant.permit or sim.merchant.remaining>0) else 0
+	card = sim._plate(modal,Rect2(16,(sim.SH-386-extra)/2,328,386+extra),"fff1d6","b87042")
+	sim._caption(card,"건설",Rect2(0,10,328,28),20)
+	for i in 3:
+		var tab := action_button(card,Rect2(12+i*102,40,100,38),["매장 설비","야외 시설","장식"][i])
+		tab.add_theme_stylebox_override("normal",sim.Storefront.box(Color.WHITE,10,0,Color("8dbab4")))
+		if index==i:
+			for state in ["normal","hover","pressed"]:
+				tab.add_theme_stylebox_override(state,sim._soft("64e1c1","368377"))
+		tab.pressed.connect(open_build_tab.bind(i))
+	var fixtures := FIXTURES.duplicate()
+	if unlocked("counter_deluxe"): fixtures.insert(1,["counter_deluxe","고급 나무 계산대",""])
+	for id in sim.STORE_FIXTURES:
+		if unlocked(id): fixtures.append([id,sim.label_of(id),""])
+	for kind in sim.merchant.FURNITURE:
+		if unlocked(kind):
+			var at := 1 if owned.has(kind) or kind=="shelf_metal" else fixtures.size()
+			fixtures.insert(at,[kind,sim.label_of(kind),""])
+	var groups := [fixtures,[ITEMS[0],ITEMS[2],ITEMS[4]],[ITEMS[1],ITEMS[3],ITEMS[5]]]
+	for item in ITEMS:
+		if item[0] in WALL_SCALE: groups[2].append(item)
+	var items: Array = []
+	for item in groups[index]:
+		var key: String = item[0]
+		if key != "move" and not unlocked(key):
+			continue
+		items.append(item)
+	if items.is_empty():
+		sim._caption(card,"아직 해금한 가구가 없어요",Rect2(0,155,328,28),16)
+		sim._caption(card,"연구에서 해금해 보세요",Rect2(0,185,328,24),13)
+	if extra:
+		var permit := action_button(card,Rect2(12,84,304,46),"")
+		buttons.permit = permit
+		permit.pressed.connect(sim.merchant.start)
+		var fees: HBoxContainer = sim._price_row(permit,Rect2(0,0,304,46),sim.merchant.BUILD_COST,"coin","",14)
+		sim._caption(fees,"  ·  착공",Rect2(),14)
+	var sc := ScrollContainer.new()
+	sc.position = Vector2(10,85+extra)
+	sc.size = Vector2(310,218)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	card.add_child(sc)
+	var body := Control.new()
+	body.custom_minimum_size = Vector2(296,110*ceili(items.size()/2.0))
+	sc.add_child(body)
+	for i in items.size():
+		var item: Array = items[i]
+		var id: String = item[0]
+		var b := action_button(body,Rect2(1+148*(i%2),110*floori(i/2.0),145,106),"")
+		for state in ["normal","hover","pressed","disabled"]:
+			var bg: String = {"normal":"fffdf6","hover":"fff5ca","pressed":"ffdf88","disabled":"e8dfd1"}[state]
+			b.add_theme_stylebox_override(state,sim._soft(bg,"deb584",10))
+		var icon := TextureRect.new()
+		icon.texture = preview_texture(id)
+		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.position=Vector2(19,4)
+		icon.size=Vector2(112,58)
+		icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
+		b.add_child(icon)
+		sim._caption(b,item[1],Rect2(0,60,145,20),14)
+		charm_badge(b,id,Vector2(145-6,5))
+		if id in WALL_SCALE: b.accessibility_name = item[1] + " 벽에 배치"
+		if sim.equipment(id):
+			sim._price_row(b,Rect2(0,80,145,20),sim.cost_of(id),"coin","",12)
+		else:
+			sim._caption(b,"",Rect2(0,82,145,20),12).name = "State"
+		buttons[id]=b
+		b.pressed.connect(build.bind(id))
+	note=sim._caption(card,"",Rect2(0,302+extra,328,26),13)
+	sim._price_row(note,Rect2(0,0,328,26),sim.money,"coin","보유 금액",13)
+	action_button(card,Rect2(12,334+extra,150,40),"연구").pressed.connect(open_research.bind([1,2,2][index]))
+	var close_build := action_button(card,Rect2(166,334+extra,150,40),"닫기")
+	close_build.add_theme_stylebox_override("normal",sim.Storefront.box(Color.WHITE))
+	close_build.pressed.connect(modal.hide)
+	refresh()
+	modal.show()
+
+func build(id: String) -> void:
+	if researching or (id!="move" and not unlocked(id)): return
+	if id in WALL_SCALE:
+		open_wall(id)
+	elif id=="move" or sim.equipment(id):
+		if sim.get_parent().delivery.busy:
+			note.get_node("Price").hide()
+			note.text = "배송이 끝나면 배치할 수 있어요"
+			return
+		modal.hide()
+		sim._set_mode("edit")
+		if id!="move": sim.get_parent().layout.add_fixture(id)
+	elif not built.has(id):
+		built[id] = true
+		if not save():
+			built.erase(id)
+			note.get_node("Price").hide()
+			note.text = "설치를 저장하지 못했어요"
+			return
+		if id=="counter_deluxe":
+			var counter: Dictionary = sim._counter()
+			counter.model.queue_free()
+			sim.get_parent().build_fixture(counter)
+		refresh()
+
+func price_of(id: String) -> int:
+	for item in ITEMS:
+		if item[0]==id: return item[3]
+	if CVS_RESEARCH.has(id): return CVS_RESEARCH[id]
+	return RESEARCH_COST.get(id,PRICES.get(id,-1))
+
+func _refresh_gem_label() -> void:
+	sim._update_balance(sim.gem_label,maxi(0, gems - flying_gems),"다이아")
+
+func refresh() -> void:
+	_refresh_gem_label()
+	sim.build_alert.visible = (unlocked("counter_deluxe") and not built.has("counter_deluxe")) or sim.EQUIPMENT.any(func(id):
+		return unlocked(id) and not sim.installed(id)) or ITEMS.any(func(item):
+		return unlocked(item[0]) and not built.has(item[0]))
+	for item in ITEMS:
+			view.meter(body,Rect2(47,y+5,181,10),rate/100.0,GRADE_COLORS[j])
+			sim._caption(body,"%d%%"%rate,Rect2(229,y,48,20),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+			y += 24
+		y += 5
+	body.custom_minimum_size = Vector2(288,y-5)
+	button(board,Rect2(110,h-51,120,34),"닫기",open.bind(message))
+
+func show_results() -> void:
+	results_ready = true
+	var h := 134 + 76*applicants.size()
+	panel("menu_panel",h)
+	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+	sim._caption(board,"면접 결과",Rect2(120,16,116,36),20)
+	for i in applicants.size():
+		var p: Dictionary = applicants[i]
+		var y := 57+i*76
+		sim._art(board,"menu_row",Rect2(17,y,306,72))
+		var row := Button.new()
+		row.flat = true
+		row.position = Vector2(23,y+5)
+		row.size = Vector2(185,62)
+		row.accessibility_name = p.title+" 직원 카드"
+		row.pressed.connect(card.bind(p))
+		board.add_child(row)
+		var photo := Panel.new()
+		photo.mouse_filter = MOUSE_FILTER_IGNORE
+		photo.position = Vector2(7,4)
+		photo.size = Vector2(54,54)
+		photo.add_theme_stylebox_override("panel",sim._sbox("fff9e9","18354a",2,27))
+		photo.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+		row.add_child(photo)
+		face(photo,p,Rect2(-2,2,58,58))
+		sim._caption(row,p.title,Rect2(72,5,108,26),17).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var full: bool = p.progress>=1.0
+		var percent := 100 if full else mini(99,roundi(p.progress*100))
+		sim._caption(row,"만족도 %d%%"%percent,Rect2(72,31,110,23),13).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var action := button(board,Rect2(209,y+16,95,40),"고용" if full else "",decide.bind(p,true))
+		if not full:
+			action.accessibility_name = "설득 다이아 %d개"%PERSUADE
+			sim._price_row(action,Rect2(0,0,95,40),PERSUADE,"diamond","설득")
+	status = sim._caption(board,"닫으면 남은 지원자는 고용할 수 없어요",Rect2(16,h-76,308,22),12)
+	button(board,Rect2(110,h-51,120,34),"닫기",close_results)
+
+func open(message := "") -> void:
+	if results_ready:
+		show_results()
+		return
+	var h := minf(330 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+	panel("menu_panel",h)
+	sim._art(board,"menu_staff",Rect2(89,17,33,33))
+	sim._caption(board,"직원 고용",Rect2(120,16,116,36),20)
+	sim._caption(board,"매력도 %d   ·   공고권 %d장   ·   직원 %d명" % [attraction(),sim.merchant.tickets,workers.size()],Rect2(12,52,316,22),12)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(22,82)
+	scroll.size = Vector2(298,h-153)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	board.add_child(scroll)
+	var body := Control.new()
+	scroll.add_child(body)
+	var y := 0
+	if applicants.is_empty():
+		var help := preload("res://shop3d/art_button.gd").new("staff_help",Rect2(275,15,44,44),sim.HUD_ART)
+		help.face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		help.accessibility_name = "지원자 등급별 확률"
+		help.pressed.connect(show_rates.bind(message))
+		board.add_child(help)
+		for i in RATES.size():
+			var ticket: bool = i>0 and sim.merchant.tickets>0
+			var title: String = POST_TITLES[i]
+			var post_btn := button(body,Rect2(11 if workers.is_empty() else 3,y,276,41),title+"   ·   공고권 1장" if ticket else "",post.bind(i))
+			if not ticket:
+				sim._price_row(post_btn,Rect2(0,0,276,41),PRICE[i],"coin" if i==0 else "diamond",title+"  ",15)
+				post_btn.accessibility_name = title
+			y += 53
+	else:
+		sim._caption(body,"면접 중인 지원자",Rect2(0,0,282,25),15)
+		y += 29
+	for group in [applicants,workers]:
+		if group.is_empty(): continue
+		if is_same(group,workers):
+			sim._price_row(body,Rect2(0,y,282,27),payroll(),"coin","직원   ·   월급 합계")
+			y += 30
+		for p in group:
+			var label := "면접"
+			if is_same(group,workers):
+				var index := workers.find(p)+1
+				label = "%d번 계산대"%(index+1) if index<desks().size() else "대기 중"
+			var row := button(body,Rect2(3,y,276,42),"%s    %s등급    %s"%[p.title,GRADES[grade(p.stats)],label],card.bind(p))
+			face(row,p,Rect2(8,2,37,37))
+			y += 47
+	body.custom_minimum_size = Vector2(282,y)
+	sim._caption(board,message,Rect2(16,h-74,308,22),12)
+	button(board,Rect2(110,h-51,120,34),"닫기",hide)
+
+func card(p: Dictionary, confirm := false) -> void:
+	panel("staff_card",230)
+	face(board,p,Rect2(20,20,94,100))
+	sim._caption(board,p.title,Rect2(15,122,104,27),17)
+	for i in 5:
+		var y := 18+26*i
+		sim._caption(board,["대화","민첩","체력","꼼꼼","행운"][i],Rect2(125,y,40,22),13)
+		view.meter(board,Rect2(170,y+5,113,12),p.stats[i]/100.0,["e77f69","4aadd0","87b752","9986ce","f0aa35"][i])
+		sim._caption(board,str(p.stats[i]),Rect2(284,y,40,22),13)
+	var rank := grade(p.stats)
+	sim._price_row(board,Rect2(31,145,278,23),SALARY[rank],"coin","%s등급    월급"%GRADES[rank],16)
+	status = sim._caption(board,"",Rect2(12,167,316,19),12)
+	button(board,Rect2(19 if workers.has(p) else 117,187,68 if workers.has(p) else 106,30),"닫기",show_results if results_ready else hide)
+	if workers.has(p):
+		status.text = "정말 해고할까요?" if confirm else ("근무 중" if workers.find(p)+1<desks().size() else "대기 중 · 건설에서 계산대를 하나 더 놓아 주세요")
+		button(board,Rect2(191,187,130,30),"해고 확정" if confirm else "해고",decide.bind(p,false) if confirm else card.bind(p,true))
+	else:
+		selected = p
+		status.text = "여기서 일할래요!" if p.progress>=1 else "매력도 %d / %d"%[attraction(),need(p)]
+	card.add_child(icon)
+	_caption(card, NAMES[kind] + "가 필요해요", Rect2(0, 69, 214, 25), 16)
+	var ok := Button.new()
+	ok.text = "확인"
+	_gold_btn(ok)
+	ok.position = Vector2(57, 105)
+	ok.size = Vector2(100, 38)
+	card.add_child(ok)
+	ok.pressed.connect(fixture_notice.queue_free)
+
+func _order(id: String) -> void:
+	if not decor.unlocked(id) or pending.has(id): return
+	if needs_fixture(id):
+		show_fixture_notice(id)
+		return
+	if _max_count(id)==0: return
+	super(id)
+
+func _clear_order_hint() -> void:
+	var message := hint_label.text
+	await get_tree().create_timer(2.2).timeout
+	if hint_label.text == message: _hint("")
+
+func _tick_orders(_dt: float) -> void:
+	# Stocker commits each slot as the product reaches the shelf.
+	pass
+
+func _refresh_ui() -> void:
+	super()
+	if order_panel and order_panel.visible:
+		for it in ITEMS:
+			var row: Dictionary = order_rows[it.id]
+			var btn: Button = row.btn
+			row.card.visible = decor.unlocked(it.id)
+			if not row.card.visible or pending.has(it.id): continue
+			if btn.disabled:
+				btn.text = "발주"
+				btn.disabled = false
+				row.hit.disabled = false
+		for id in pending:
+			order_rows[id].btn.text = "%d개\n%s" % [pending[id].amount, get_parent().delivery.status(id)]
+
+var layout_path := "user://shop_layout_v2.cfg"
+const DIRS := [Vector2i.DOWN,Vector2i.RIGHT,Vector2i.UP,Vector2i.LEFT]
+
+func _fcells(f, _at=null, _flip=null) -> Array:
+	return [f.cell]
+
+func _ffront(f) -> Vector2i:
+	return DIRS[f.get("turn",0 if is_counter(f) else 1)]
+
+func _owner_cell() -> Vector2i:
+	var desk = _counter()
+	return desk.cell - _ffront(desk) if desk else counter_cell-Vector2i.DOWN
+
+## 양쪽에서 살 수 있는 진열대
+func two_sided(f: Dictionary) -> bool:
+	return f.kind in ["cvs_shelf","shelf_double"]
+
+	for f in furniture:
+		if f.has("want"):
+			for x in f.want: if x == id: n += 1
+	return n
+
+func _order(id: String) -> void:
+	if pending.has(id) or _max_count(id) == 0: return
+	selected_product = "" if selected_product == id else id
+	_refresh_ui()
+	if selected_product != "":
+		await get_tree().process_frame
+		if selected_product == id: order_scroll.ensure_control_visible(order_rows[id].card)
+
+func _affordable(id: String) -> int:
+	return maxi(0,floori(float(money) / _item(id).cost))
+
+func _order_amount(id: String, option: int) -> int:
+	var space := maxi(0, _max_count(id) - _stock_count(id))
+	return mini(space, _affordable(id) if option == 0 else option)
+
+func _place_order(id: String, option: int) -> void:
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'help|진열대가 필요|Storefront.box|_art\\(.*shelf|_art\\(.*frame' shop3d main.gd -g '*.gd'; Get-Content tools/cap_storefront.gd -Encoding utf8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 245ms:
+main.gd:721:		return Storefront.box(Color.WHITE if bg in ["fffaf0","fffdf6"] else Color(bg),10,0,Color("a9c6c6"))
+main.gd:722:	return Storefront.box(Color(bg),radius)
+main.gd:728:		btn.add_theme_stylebox_override(state,Storefront.box(fill,11,1 if state=="pressed" else 2))
+main.gd:786:		var badge := _art(header,"frame",Rect2(2,30,40,17))
+main.gd:875:		panel.add_theme_stylebox_override("panel",Storefront.box(Storefront.PAPER,16,4))
+main.gd:1042:		b.add_theme_stylebox_override("normal",Storefront.box(Storefront.MINT if entry[0]=="menu_decor" else Color.WHITE,10,1))
+shop3d\decor.gd:240:		tab_btn.add_theme_stylebox_override("normal",sim.Storefront.box(Color.WHITE,10,0,Color("8dbab4")))
+shop3d\decor.gd:323:		tab.add_theme_stylebox_override("normal",sim.Storefront.box(Color.WHITE,10,0,Color("8dbab4")))
+shop3d\decor.gd:392:	close_build.add_theme_stylebox_override("normal",sim.Storefront.box(Color.WHITE))
+shop3d\staff.gd:362:		var help := preload("res://shop3d/art_button.gd").new("staff_help",Rect2(275,15,44,44),sim.HUD_ART)
+shop3d\staff.gd:363:		help.face.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+shop3d\staff.gd:364:		help.accessibility_name = "지원자 등급별 확률"
+shop3d\staff.gd:365:		help.pressed.connect(show_rates.bind(message))
+shop3d\staff.gd:366:		board.add_child(help)
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func shot(id: String):
+	await create_timer(0.45).timeout
+	if DisplayServer.get_name()=="headless":
+		print("CHECK ",id)
+		for node in root.find_children("*","Label",true,false):
+			if not node.is_visible_in_tree(): continue
+			if node.name=="Amount":
+				assert(node.get_parent().accessibility_name!="")
+			if node.get_parent() is Button and node.position.x+node.size.x>node.get_parent().size.x+2:
+				print("Overflow ",node.text," ",node.position," ",node.size)
+		return
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("res://outputs/storefront_"+id+".png")
+
+func run():
+	var opening = load("res://shop3d/opening.tscn").instantiate()
+	root.add_child(opening)
+	await shot("opening")
+	opening.free()
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var sim = shop.sim
+	var path := "res://.godot/storefront_%s" % Time.get_ticks_usec()
+	sim.layout_path = path + "_layout.cfg"
+	sim.decor_path = path + "_decor.cfg"
+	root.add_child(shop)
+	sim.money = 12500
+	sim.decor.gems = 28
+	sim.weather = "sun"
+	sim.decor.refresh()
+	sim._refresh_ui()
+	await shot("hud")
+	assert(sim.money_label.text=="12,500")
+	assert(sim.gem_label.text=="28")
+	shop.fly_reward(Vector2(3,3),sim.money_label,150,Color.WHITE)
+	sim._toggle_drop()
+	await shot("menu")
+	sim._toggle_drop()
+	for it in sim.ITEMS: sim.decor.owned[it.id] = true
+	sim._toggle_order()
+	await shot("order")
+	sim._toggle_order()
+	sim.decor.open_build_tab(0)
+	await shot("build")
+	sim.decor.open_research(1)
+	await shot("research")
+	sim.decor.modal.hide()
+	sim.staff.open()
+	await shot("staff")
+	sim.staff.hide()
+	sim._menu_pick("손님")
+	await shot("guest")
+	sim.regulars.hide()
+	sim._menu_pick("기록")
+	await shot("records")
+	sim.records.hide()
+	sim.merchant.open()
+	await shot("merchant")
+	sim.merchant.panel.hide()
+	sim.decor.open_audio()
+	await shot("audio")
+	sim.decor.modal.hide()
+	sim.money = 1234567890
+	sim._refresh_money_label()
+	await process_frame
+	await process_frame
+	assert(sim.money_label.text=="1,234,567,890")
+	assert(sim.money_label.get_parent().size.x<=126)
+	print("STOREFRONT OK")
+	quit()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 shop3d/simulation.gd | Select-Object -Index (734..766);Get-Content -Encoding UTF8 shop3d/decor.gd | Select-Object -Index (219..301,435..480);Get-Content -Encoding UTF8 shop3d/staff.gd | Select-Object -Index (0..35,233..295);Get-Content -Encoding UTF8 shop3d/tutorial.gd | Select-Object -Index (0..100);Get-Content -Encoding UTF8 main.gd | Select-Object -Index (1100..1150)' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 340ms:
+		_clear_order_hint()
+
+func _send_truck() -> void:
+	get_parent().delivery.enqueue()
+
+func needs_fixture(id: String) -> bool:
+	return _capacity(id) <= _stock_count(id)
+
+var fixture_notice: ColorRect
+
+func show_fixture_notice(id: String) -> void:
+	if is_instance_valid(fixture_notice): return
+	ShopAudio.play("pop")
+	var kind: String = STORAGE.get(id, "shelf")
+	fixture_notice = ColorRect.new()
+	fixture_notice.color = Color("21162799")
+	fixture_notice.theme = order_panel.theme
+	fixture_notice.size = Vector2(360, SH)
+	order_panel.get_parent().add_child(fixture_notice)
+	var card := Panel.new()
+	card.size = Vector2(214, 158)
+	card.position = (fixture_notice.size - card.size) / 2
+	card.add_theme_stylebox_override("panel", _inset("fffaf0", "c38555", Vector4.ZERO))
+	fixture_notice.add_child(card)
+	var icon := TextureRect.new()
+	icon.texture = load("res://art/" + ("out/freezer" if kind == "freezer" else kind) + ".png")
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.position = Vector2(80, 12)
+	icon.size = Vector2(54, 54)
+	card.add_child(icon)
+	_caption(card, NAMES[kind] + "가 필요해요", Rect2(0, 69, 214, 25), 16)
+	var ok := Button.new()
+"System.Object[]" 유형의 "System.Object[]" 값을 "System.Int32" 유형으로 변환할 수 없습니다.
+위치 줄:2 문자:83
++ ...  (734..766);Get-Content -Encoding UTF8 shop3d/decor.gd | Select-Objec ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (:) [], RuntimeException
+    + FullyQualifiedErrorId : ConvertToFinalInvalidCastException
+ 
+"System.Object[]" 유형의 "System.Object[]" 값을 "System.Int32" 유형으로 변환할 수 없습니다.
+위치 줄:2 문자:169
++ ... 1,435..480);Get-Content -Encoding UTF8 shop3d/staff.gd | Select-Objec ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (:) [], RuntimeException
+    + FullyQualifiedErrorId : ConvertToFinalInvalidCastException
+ 
+extends Control
+# 튜토리얼 (대표님 2026-12-15)
+# 1) 처음 시작: 건설에서 진열대 놓기 → 발주에서 사탕 주문까지 말풍선과 화살표로 안내
+# 2) 화면을 처음 열면 그 대표 그림 + 짧은 설명 창을 한 번 보여 준다 (art/tips/<id>.png)
+
+const SAVE := "user://tutorial.cfg"
+const TIPS := {
+	"build": ["건설", "진열대·냉장고 같은 설비와\n야외 시설, 장식을 사서 가게를 꾸며요."],
+	"edit": ["배치", "가구를 끌어서 옮기고\n✓를 누르면 그 자리에 놓여요."],
+	"order": ["발주", "물품을 골라 주문하면 트럭이 가져다줘요.\n진열대 빈자리만큼 주문할 수 있어요."],
+	"research": ["연구", "다이아로 새 물품과 가구를 열어요.\n열린 물품은 발주에서 주문할 수 있어요."],
+	"staff": ["직원 고용", "공고를 내서 알바를 뽑아요.\n등급이 높을수록 일을 잘하고, 매달 월급이 나가요."],
+	"regulars": ["단골", "가게에 온 손님들을 모아 봐요.\n자주 오는 손님은 단골이 돼요."],
+	"merchant": ["떠돌이 장사꾼", "가끔 들르는 장사꾼에게서\n특별한 물품과 가구를 살 수 있어요."],
+	"contest": ["동네 대회", "8월에 신청서가 와요. 한 종목을 골라\n그해 기록으로 이웃 가게와 겨뤄요."],
+}
+
+var sim
+var seen := {}
+var guide_done := false
+var enabled := true
+var dim: ColorRect
+var card: Panel
+var bubble: Panel
+var bubble_text: Label
+var arrow: Label
+var showing := ""
+var wait_left := -1.0
+var tick := 0.0
+var clock := 0.0
+
+func setup(game) -> void:
+	if not is_instance_valid(game) or not game.is_inside_tree(): return
+	sim = game
+	# 자동 검사·미리보기 도구는 따로 저장하므로 튜토리얼을 띄우지 않는다
+	enabled = str(sim.layout_path).begins_with("user://shop_layout")
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE) == OK:
+		seen = cfg.get_value("tips","seen",{})
+		guide_done = cfg.get_value("guide","done",false)
+	# 이미 진열대가 있는 가게는 처음 안내가 필요 없다
+	if not guide_done and sim.installed("shelf"): guide_done = true
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	position = Vector2.ZERO
+	size = Vector2(360, sim.SH)
+	sim.hud_root.get_parent().add_child(self)
+	_build_bubble()
+
+func _save() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("tips","seen",seen)
+	cfg.set_value("guide","done",guide_done)
+	cfg.save(SAVE)
+
+# ---------- 처음 여는 화면 설명 ----------
+func _open_now() -> String:
+	if sim.edit_mode: return "edit"
+	if sim.order_panel.visible: return "order"
+	if sim.decor.modal.visible: return "research" if sim.decor.researching else "build"
+	if sim.staff.visible: return "staff"
+	if sim.regulars.visible: return "regulars"
+	if sim.merchant.panel and sim.merchant.panel.visible: return "merchant"
+	if sim.contest.window and sim.contest.window.visible: return "contest"
+	return ""
+
+func show_tip(id: String) -> void:
+	showing = id
+	seen[id] = true
+	_save()
+	dim = ColorRect.new()
+	dim.color = Color("102939a6")
+	dim.size = Vector2(360, sim.SH)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(dim)
+	var icons := {"build":"shelf_candy","edit":"menu_decor","order":"cupramen","research":"note",
+		"staff":"menu_staff","regulars":"menu_guest","merchant":"gonggi","contest":"contest_seal"}
+	var h := 234.0
+	card = sim._plate(dim, Rect2(18,(sim.SH-h)*0.5,324,h), "fff6dc", "b87042")
+	card.theme = sim.mode_btn.theme
+	var badge: Panel = sim._plate(card,Rect2(128,21,68,66),"64e1c1")
+	sim._art(badge,icons[id],Rect2(6,4,56,56))
+	sim._caption(card, TIPS[id][0], Rect2(0,90,324,30), 19)
+	var body: Label = sim._caption(card, TIPS[id][1], Rect2(16,120,292,52), 13)
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.add_theme_constant_override("outline_size",0)
+	var ok := Button.new()
+	ok.text = "확인"
+	ok.position = Vector2(102,h-54)
+	ok.size = Vector2(120,40)
+	ok.focus_mode = Control.FOCUS_NONE
+	sim._gold_btn(ok)
+	ok.add_theme_font_size_override("font_size",16)
+	ok.pressed.connect(close_tip)
+	card.add_child(ok)
+	move_to_front()
+
+func close_tip() -> void:
+	showing = ""
+	if dim: dim.queue_free()
+	dim = null
+
+func _toggle_order() -> void:
+	selected_product = ""
+	order_panel.visible = not order_panel.visible
+	order_dim.visible = order_panel.visible
+	if order_panel.visible: _refresh_ui()
+
+func _refresh_ui() -> void:
+	_refresh_money_label()
+	if order_panel == null or not order_panel.visible: return
+	for it in ITEMS:
+		var row: Dictionary = order_rows[it.id]
+		var price := sale_price(it)
+		row.level.text = "Lv.%d" % product_level(it.id)
+		row.sale.get_node("Amount").text = _comma(price)
+		row.sale.accessibility_name = "판매 동전 " + _comma(price)
+		row.hit.accessibility_name = "%s 레벨 %d, 발주가 %s원, 판매가 %s원" % [it.name,product_level(it.id),_comma(it.cost),_comma(price)]
+		var have := _stock_count(it.id); var mx := _max_count(it.id)
+		row.cnt.text = "진열 %d/%d" % [have, mx]
+		var going := pending.has(it.id)
+		var btn: Button = row.btn
+		btn.disabled = going or have >= mx
+		row.hit.disabled = btn.disabled
+		row.choices.visible = selected_product == it.id and not btn.disabled
+		if going:
+			var shipment: Dictionary = pending[it.id]
+			btn.text = "%d개\n%d초" % [shipment.amount, ceili(shipment.time)]
+		elif have >= mx: btn.text = "자리 없음"
+		elif row.choices.visible:
+			btn.text = "접기"
+			for option in row.buttons:
+				var pick: Button = row.buttons[option]
+				var n := _order_amount(it.id, option)
+				pick.get_node("Quantity").text = ("최대 " if option == 0 else "") + "%s개" % _comma(n)
+				pick.get_node("Price/Amount").text = _comma(n * it.cost)
+				pick.get_node("Price").accessibility_name = "동전 " + _comma(n * it.cost)
+				pick.accessibility_name = "%s %d개 발주, %s원" % [it.name,n,_comma(n * it.cost)]
+				pick.disabled = n == 0 or n * it.cost > money
+				pick.modulate.a = 0.6 if pick.disabled else 1.0
+		else:
+			btn.text = "발주"
+
+## 매대 전체에 진열된 그 물건 개수
+func _stock_count(id: String) -> int:
+	var n := 0
+	for f in furniture:
+		if f.has("slots"):
+			for x in f.slots: if x == id: n += 1
+	return n
+
+func _price_hint(title: String, amount: int) -> void:
+	_hint("")
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'row\\.|r\\.cnt|\\.level.text|preview_texture|func button' main.gd shop3d/decor.gd shop3d/staff.gd; Get-ChildItem \""'$HOME/Downloads/Godot_v4.7.2-stable_win64.exe" -Force | Format-Table Name,Length; Get-ChildItem art/blender_ui -Filter *staff*.png' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 295ms:
+shop3d/staff.gd:258:func button(parent: Control, area: Rect2, title: String, action: Callable) -> Button:
+shop3d/staff.gd:319:		row.flat = true
+shop3d/staff.gd:320:		row.position = Vector2(23,y+5)
+shop3d/staff.gd:321:		row.size = Vector2(185,62)
+shop3d/staff.gd:322:		row.accessibility_name = p.title+" 직원 카드"
+shop3d/staff.gd:323:		row.pressed.connect(card.bind(p))
+shop3d/staff.gd:331:		row.add_child(photo)
+shop3d/decor.gd:138:func preview_texture(id: String) -> Texture2D:
+shop3d/decor.gd:277:		if not item_row.is_empty() or sim.equipment(id):
+shop3d/decor.gd:278:			title = item_row[0][1] if not item_row.is_empty() else sim.label_of(id)
+shop3d/decor.gd:280:			icon.texture = preview_texture(id)
+shop3d/decor.gd:287:			row.add_child(icon)
+shop3d/decor.gd:295:		row.add_child(b)
+shop3d/decor.gd:371:		icon.texture = preview_texture(id)
+shop3d/decor.gd:686:				b.icon = preview_texture(current)
+main.gd:934:	row.name = "Price"
+main.gd:935:	row.position = area.position
+main.gd:936:	row.size = area.size
+main.gd:937:	row.alignment = BoxContainer.ALIGNMENT_CENTER
+main.gd:938:	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+main.gd:939:	row.add_theme_constant_override("separation",2)
+main.gd:948:	row.accessibility_name = title + (" 다이아 " if currency=="diamond" else " 동전 ") + value.text
+main.gd:955:	return row.get_node("Amount")
+main.gd:962:	row.accessibility_name = currency + " " + formatted
+main.gd:965:	while px > 8 and font.get_string_size(formatted,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x > row.get_parent().size.x-32:
+main.gd:1113:		row.level.text = "Lv.%d" % product_level(it.id)
+main.gd:1114:		row.sale.get_node("Amount").text = _comma(price)
+main.gd:1115:		row.sale.accessibility_name = "판매 동전 " + _comma(price)
+main.gd:1116:		row.hit.accessibility_name = "%s 레벨 %d, 발주가 %s원, 판매가 %s원" % [it.name,product_level(it.id),_comma(it.cost),_comma(price)]
+main.gd:1118:		row.cnt.text = "진열 %d/%d" % [have, mx]
+main.gd:1120:		var btn: Button = row.btn
+main.gd:1122:		row.hit.disabled = btn.disabled
+main.gd:1123:		row.choices.visible = selected_product == it.id and not btn.disabled
+main.gd:1128:		elif row.choices.visible:
+main.gd:1130:			for option in row.buttons:
+main.gd:1131:				var pick: Button = row.buttons[option]
+main.gd:1153:	for child in row.get_children():
+
+Name                                  Length
+----                                  ------
+Godot_v4.7.2-stable_win64_console.exe 198152
+
+
+
+
+    디렉터리: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\art\blender_ui
+
+
+Mode          LastWriteTime Length Name          
+----          ------------- ------ ----          
+-a---- 2026-12-14  오전 10:55  97227 menu_staff.png
+-a---- 2026-12-15  오전 12:04 709515 staff_card.png
+-a---- 2026-12-15  오전 12:20  78486 staff_help.png
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 shop3d/decor.gd | Select-Object -Index (138..151);Get-Content -Encoding UTF8 shop3d/decor.gd | Select-Object -Index (225..253);Get-Content -Encoding UTF8 shop3d/decor.gd | Select-Object -Index (436..470);Get-Content -Encoding UTF8 shop3d/staff.gd | Select-Object -Index (0..28);Get-Content -Encoding UTF8 shop3d/staff.gd | Select-Object -Index (254..299);Get-Content -Encoding UTF8 shop3d/tutorial.gd | Select-Object -Index (137..176)' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 292ms:
+	if previews.has(id): return previews[id]
+	var view := SubViewport.new()
+	view.size = Vector2i(336,174)
+	view.transparent_bg = true
+	view.own_world_3d = true
+	view.msaa_3d = Viewport.MSAA_4X
+	view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(view)
+	var shop = sim.get_parent()
+	if id in ["move","counter_deluxe"]:
+		shop.model("counter" if id=="move" else "furniture/counter_deluxe",view)
+	elif id in WALL_SCALE:
+		shop.model("furniture/"+id,view)
+	elif sim.equipment(id):
+	clear_card()
+	researching = true
+	var height := minf(534, sim.SH - sim.SAFE - 16)
+	card = sim._art(modal,"menu_panel",Rect2(13,maxf(sim.SAFE,(sim.SH-height)/2),334,height))
+	sim._caption(card,"연구",Rect2(0,15,334,36),20)
+	var close := Button.new()
+	close.flat = true
+	close.position = Vector2(278,15)
+	close.size = Vector2(38,38)
+	sim._icon(close,"close",4,4,30)
+	close.pressed.connect(modal.hide)
+	card.add_child(close)
+	for i in 3:
+		var tab_btn := action_button(card,Rect2(20+i*99,54,96,36),["물품","가구","장식"][i])
+		tab_btn.add_theme_stylebox_override("normal",sim.Storefront.box(Color.WHITE,10,0,Color("8dbab4")))
+		if tab == i:
+			for state in ["normal","hover","pressed"]:
+				tab_btn.add_theme_stylebox_override(state,sim._soft("64e1c1","368377"))
+		tab_btn.pressed.connect(open_research.bind(i))
+	var ids: Array = []
+	if tab == 0:
+		for id in RESEARCH: if not id in sim.EQUIPMENT: ids.append(id)
+		for id in THRESHOLDS:
+			if sim.members.size() >= THRESHOLDS[id] or unlocked(id): ids.append(id)
+	elif tab == 1:
+		for id in RESEARCH: if id in sim.EQUIPMENT: ids.append(id)
+		for id in sim.STORE_FIXTURES:
+			if research_tickets.has(id) or owned.has(id): ids.append(id)
+	else:
+		var id: String = item[0]
+		for node in yard.get_children():
+			if str(node.name).begins_with(id) or (id=="Flowerpot" and node.name==&"RightPot"):
+				node.visible = built.has(id)
+	if not card: return
+	if researching:
+		for id in buttons:
+			var b: Button = buttons[id]
+			var done := unlocked(id)
+			b.disabled = done or gems < price_of(id)
+			b.get_node("Price").visible = not done
+			b.get_node("Done").visible = done
+			b.accessibility_name = str(b.get_meta("title")) + (" 완료" if done else " 다이아 " + sim._comma(price_of(id)))
+		return
+	if not note: return
+	note.text = ""
+	note.get_node("Price").show()
+	note.get_node("Price/Amount").text = sim._comma(sim.money)
+	note.get_node("Price").accessibility_name = "보유 동전 " + sim._comma(sim.money)
+	for id in buttons:
+		var b: Button = buttons[id]
+		if id=="permit":
+			var busy: bool = sim.merchant.remaining>0
+			b.get_node("Price").visible = not busy
+			b.disabled = busy or not sim.merchant.permit or sim.money<sim.merchant.BUILD_COST
+			b.text = "확장 공사 중" if busy else ""
+			continue
+		if sim.equipment(id):
+			b.accessibility_name = "%s %s원" % [sim.label_of(id),sim._comma(sim.cost_of(id))]
+			b.disabled=sim.money<sim.cost_of(id)
+			b.get_node("Price/Amount").text=sim._comma(sim.cost_of(id))
+		elif id=="move":
+			b.get_node("State").text="이동 · 회전"
+		elif id in WALL_SCALE:
+			b.get_node("State").text="이동 · 보관" if built.has(id) else "벽에 배치"
+extends ColorRect
+
+const Variants = preload("res://shop3d/guest_variants.gd")
+const GuestNames = preload("res://shop3d/regulars.gd").NAMES
+const StaffView = preload("res://shop3d/staff_view.gd")
+const NAMES = [
+	"지우","서준","유진","지민","수아","은우","도윤","민재","예린","윤서",
+	"다은","지호","하준","예원","시윤","나연","지안","준영","서연","채원",
+	"현우","은지","시우","혜원","재윤","우진","건우","다현","승민","가은",
+	"수빈","민준","지수","하윤","소윤","태희","정우","유나","해준","동현",
+	"성민","아영","지환","소영","세진","유리","민서","다인","연우","수현",
+	"지훈","예슬","채영","영준","경민","주원","승우","도현","준서","진아",
+	"유찬","세아","지율","선우","시현","정민","은재","재희","가영","주희",
+	"태윤","예진","다정","성준","연수","시은","주하","현진","민지","서영",
+	"지유","민규","준호","윤재","보민","하진","수연","은호","지혜","예나",
+	"수진","현서","다솜","지영","윤아","도영","소율","이준","진우","한솔"
+]
+const GRADES = ["F","E","D","C","B","A","S"]
+const SALARY = [1800,3000,4200,6000,18000,24000,36000]
+const NEED = [0,0,0,20,40,70,100]
+const RATES = [[10,30,35,17,8,0,0],[0,0,0,0,35,50,15],[0,0,0,0,20,50,30]]
+const PRICE = [500,15,25]
+const POST_TITLES = ["일반 알바 공고","고급 알바 공고","고급 알바 공고 +"]
+const GRADE_COLORS = ["ac9583","99bf73","51c3b4","65b7ef","ab94ef","ff8c83","ffc444"]
+const PERSUADE = 3 # 임시
+const STAY := 40.0 # 입장 후 둘러보는 시간(초)
+const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+	"SandwichBoard":5,"Streetlamp":5,"ParasolSet":8,"counter_deluxe":10,
+	"cvs_counter":20,"cvs_shelf":15,"cvs_fridge":20,
+	board = sim._art(self,art,Rect2(10,(sim.SH-h)/2,340,h))
+	show()
+
+func button(parent: Control, area: Rect2, title: String, action: Callable) -> Button:
+	var b: Button = sim.decor.action_button(parent,area,title)
+	b.pressed.connect(action)
+	return b
+
+func face(parent: Control, person: Dictionary, area: Rect2) -> void:
+	var pic := TextureRect.new()
+	pic.texture = load("res://art/regulars/"+person.look+".png")
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pic.position = area.position
+	pic.size = area.size
+	parent.add_child(pic)
+
+func show_rates(message: String) -> void:
+	var h := minf(492,sim.SH-28)
+	panel("menu_panel",h)
+	sim._caption(board,"지원자 등급별 확률",Rect2(16,19,308,32),19)
+	var scroll := ScrollContainer.new()
+	scroll.position = Vector2(24,52)
+	scroll.size = Vector2(294,h-112)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	board.add_child(scroll)
+	var body := Control.new()
+	scroll.add_child(body)
+	var y := 0
+	for level in RATES.size():
+		var header := Panel.new()
+		header.position = Vector2(0,y)
+		header.size = Vector2(288,28)
+		header.add_theme_stylebox_override("panel",sim._sbox("a6efdc","398579",1,10))
+		body.add_child(header)
+		sim._caption(header,POST_TITLES[level],Rect2(12,0,152,28),14).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		sim._price_row(header,Rect2(164,0,112,28),PRICE[level],"coin" if level==0 else "diamond","",13).alignment = BoxContainer.ALIGNMENT_END
+		y += 32
+		for j in range(GRADES.size()-1,-1,-1):
+			var rate: int = RATES[level][j]
+			if rate == 0: continue
+			var badge: Label = sim._caption(body,GRADES[j],Rect2(9,y,28,20),13)
+			var style: StyleBoxFlat = sim._sbox(GRADE_COLORS[j],"835733",0,8)
+			style.set_content_margin_all(0)
+			badge.add_theme_stylebox_override("normal",style)
+		else: _say("먼저 진열대를 놓아 볼까요?\n건설을 눌러요", build_x)
+		return
+	if wait_left < 0.0 and sim.pending.is_empty() and sim._stocked_shelves().is_empty():
+		if sim.edit_mode: return
+		if sim.order_panel.visible: _say("사탕을 누르고 수량을 골라요", -1, true)
+		elif sim.decor.modal.visible: _say("닫기를 누르고 발주로 가요", -1, true)
+		else: _say("이제 물건을 들여와요!\n발주를 눌러요", order_x)
+		return
+	if wait_left < 0.0: wait_left = 7.0
+	if sim.order_panel.visible: return
+	_say("트럭이 오면 진열대가 채워져요.\n손님이 오면 저절로 팔려요!")
+
+func _process(dt: float) -> void:
+	if not enabled or sim == null: return
+	clock += dt
+	if wait_left > 0.0:
+		wait_left -= dt
+		if wait_left <= 0.0:
+			guide_done = true
+			_save()
+	tick -= dt
+	if tick <= 0.0:
+		tick = 0.15
+		if showing == "":
+			var id := _open_now()
+			if id != "" and not seen.has(id) and TIPS.has(id): show_tip(id)
+		_guide()
+	elif arrow.visible:
+		arrow.position.y = sim.SH - sim.BOT_H - 52.0 + sin(clock*6.0)*5.0
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem ..,C:\\tools,"'$HOME'"\\Documents\\Codex -Recurse -Filter 'Godot*.exe' -ErrorAction SilentlyContinue | Select-Object -First 10 FullName; rg 'tutorial|Storefront' shop3d/simulation.gd main.gd; Get-Content tools/test_order_scroll.gd -Encoding UTF8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 389ms:
+
+main.gd:const Storefront = preload("res://shop3d/storefront.gd")
+main.gd:		return Storefront.box(Color.WHITE if bg in ["fffaf0","fffdf6"] else Color(bg),10,0,Color("a9c6c6"))
+main.gd:	return Storefront.box(Color(bg),radius)
+main.gd:	var colors := {"normal":Storefront.SUN,"hover":Color("ffe484"),"pressed":Color("ffae53"),"disabled":Color("dde6e5")}
+main.gd:		btn.add_theme_stylebox_override(state,Storefront.box(fill,11,1 if state=="pressed" else 2))
+main.gd:		btn.add_theme_color_override(k,Storefront.INK)
+main.gd:		level.add_theme_color_override("font_color",Storefront.INK)
+main.gd:		Storefront.skin(icon,Storefront.RED,10,1)
+main.gd:			icon.draw_line(Vector2(9,8),Vector2(21,20),Storefront.INK,3,true)
+main.gd:			icon.draw_line(Vector2(21,8),Vector2(9,20),Storefront.INK,3,true))
+main.gd:		panel.add_theme_stylebox_override("panel",Storefront.box(Storefront.PAPER,16,4))
+main.gd:		Storefront.awning(panel)
+main.gd:		"menu_panel","contest_paper","staff_card": Storefront.sheet(art)
+main.gd:		"menu_row": Storefront.skin(art,Color.WHITE,10,0)
+main.gd:		"frame": Storefront.skin(art,Storefront.MINT,7,0)
+main.gd:	Storefront.action(button.face,id)
+main.gd:	label.add_theme_color_override("font_color",Storefront.INK if wide else Color.WHITE)
+main.gd:		l.add_theme_color_override("font_color",Storefront.SUN if l==clock_label else Color.WHITE)
+main.gd:		b.add_theme_stylebox_override("normal",Storefront.box(Storefront.MINT if entry[0]=="menu_decor" else Color.WHITE,10,1))
+FullName                                                                                                               
+--------                                                                                                               
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2-stable_win64.exe             
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\bin\Godot_v4.7.2-stable_win64_console.exe     
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\colorcheck\Godot_v4.7.2-stable_win64.exe      
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\colorcheck\Godot_v4.7.2-stable_win64_consol...
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\engine\Godot_v4.7.2-stable_win64.exe          
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\engine\Godot_v4.7.2-stable_win64_console.exe  
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\localengine\Godot_v4.7.2-stable_win64.exe     
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\localengine\Godot_v4.7.2-stable_win64_conso...
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\menu_engine\Godot_v4.7.2-stable_win64.exe     
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\.godot\menu_engine\Godot_v4.7.2-stable_win64_conso...
+extends SceneTree
+# 발주 창: 버튼 위·제목 위 어디서 끌어도 스크롤, 끌면 버튼 안 눌림, 그냥 누르면 눌림
+func _initialize():
+	run.call_deferred()
+func touch(pos: Vector2, down: bool):
+	var t := InputEventScreenTouch.new(); t.index = 0; t.position = pos; t.pressed = down
+	Input.parse_input_event(t)
+	await process_frame
+	await process_frame
+func drag(from: Vector2, dy: float, steps := 8):
+	await touch(from, true)
+	var p := from
+	for i in steps:
+		var d := InputEventScreenDrag.new(); d.index = 0
+		d.relative = Vector2(0, dy/steps); p += d.relative; d.position = p; d.velocity = Vector2(0, dy/steps*60)
+		Input.parse_input_event(d)
+		await process_frame
+	await touch(p, false)
+func run():
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	shop.sim.layout_path = "res://.godot/os_layout.cfg"
+	shop.sim.decor_path = "res://.godot/os_decor.cfg"
+	root.add_child(shop)
+	await create_timer(0.5).timeout
+	var sim = shop.sim
+	sim.money = 5000
+	for it in sim.ITEMS: sim.decor.owned[it.id] = true
+	sim._toggle_order()
+	await create_timer(0.3).timeout
+	var sc: ScrollContainer = sim.order_scroll
+	var xf: Transform2D = sim.order_panel.get_global_transform_with_canvas()
+	var pick_id := ""
+	for it in sim.ITEMS:
+		if sim._max_count(it.id) > 0: pick_id = it.id; break
+	var btn: Button = sim.order_rows[sim.ITEMS[0].id].btn
+	var win: Transform2D = root.get_final_transform()
+	var on_btn: Vector2 = win * (btn.get_global_transform_with_canvas() * (btn.size*0.5))
+	var on_title: Vector2 = win * (xf * Vector2(170, 30))
+	var ok := true
+	print("보임=", sim.order_panel.visible, " 버튼위치=", on_btn, " 제목=", on_title, " 최대=", sc.get_v_scroll_bar().max_value, " 창높이=", sc.size.y, " max=", sim._max_count(sim.ITEMS[0].id))
+	var fired := []
+	for id in sim.order_rows:
+		var b: Button = sim.order_rows[id].hit
+		b.pressed.connect(func(): fired.append(not (sim.order_dragged or Time.get_ticks_msec() < sim.order_block_until)))
+	var before := sc.scroll_vertical
+	await drag(on_btn, -120)
+	await create_timer(0.8).timeout
+	print("버튼에서 위로 끌기: ", before, " -> ", sc.scroll_vertical, "  선택됨=", sim.selected_product)
+	if sc.scroll_vertical <= before + 40 or sim.selected_product != "": ok = false
+	before = sc.scroll_vertical
+	await drag(on_title, 120)
+	await create_timer(0.8).timeout
+	print("제목에서 아래로 끌기: ", before, " -> ", sc.scroll_vertical)
+	if sc.scroll_vertical >= before - 40: ok = false
+	sc.scroll_vertical = 0
+	await process_frame
+	if pick_id == "": pick_id = "candy"
+	print("누를 물품 ", pick_id, " 자리 ", sim._max_count(pick_id))
+	btn = sim.order_rows[pick_id].hit
+	sc.ensure_control_visible(btn)
+	await process_frame
+	on_btn = win * (btn.get_global_transform_with_canvas() * (btn.size*0.5))
+	await touch(on_btn, true)
+	await touch(on_btn, false)
+	print("눌림 기록(참=실제로 주문 동작) ", fired)
+	if fired.is_empty() or fired.back() != true or fired.slice(0,fired.size()-1).has(true): ok = false
+	print("ORDER SCROLL OK" if ok else "ORDER SCROLL FAIL")
+	quit()
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Command node; Get-ChildItem .godot/bin; rg 'tutorial' shop3d/shop.gd; rg 'func action_button' -A12 shop3d/decor.gd; rg 'func post' -A23 shop3d/staff.gd; Get-Content project.godot | Select-String 'window'; Get-ChildItem art/regulars -Name | Select-Object -First 16" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 348ms:
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     node.exe                                           24.19.0.0  C:\Program Files\nodejs\node.exe         
+
+LastWriteTime : 2026-08-17 오후 4:50:10
+Length        : 180858888
+Name          : Godot_v4.7.2-stable_win64.exe
+
+
+LastWriteTime : 2026-08-17 오후 4:50:14
+Length        : 198152
+Name          : Godot_v4.7.2-stable_win64_console.exe
+
+var tutorial := preload("res://shop3d/tutorial.gd").new()
+	tutorial.setup.call_deferred(sim)
+func action_button(parent: Control, area: Rect2, title: String) -> Button:
+	var b := Button.new()
+	sim._gold_btn(b)
+	b.add_theme_font_size_override("font_size",14)
+	b.position = area.position
+	b.size = area.size
+	b.text = title
+	parent.add_child(b)
+	return b
+
+var previews := {}
+
+# Render each catalog model once, isolated from the shop's weather and lighting.
+func post(level: int) -> void:
+	if not applicants.is_empty(): return
+	var ticket: bool = level>0 and sim.merchant.tickets>0
+	var price: int = PRICE[level]
+	if not ticket and (sim.money if level==0 else sim.decor.gems)<price:
+		open("돈이 부족해요" if level==0 else "다이아가 부족해요")
+		return
+	var names := NAMES.filter(func(n): return not GuestNames.values().has(n))
+	var looks: Array = sim.STAFF_CANDIDATES.duplicate()
+	for w in workers:
+		names.erase(w.title)
+		looks.erase(w.look)
+	if names.size()<3 or looks.size()<3:
+		open("지원할 수 있는 동물이 부족해요")
+		return
+	names.shuffle()
+	looks.shuffle()
+	if ticket: sim.merchant.tickets -= 1
+	elif level==0: sim.money -= price
+	else: sim.decor.gems -= price
+	for i in 3:
+		applicants.append({"look":looks[i],"title":names[i],"stats":generate(roll(level,randi_range(0,99))),"progress":0.0})
+	if not sim.decor.save():
+		applicants.clear()
+
+IgnoreCase : True
+LineNumber : 16
+Line       : window/size/viewport_width=360
+Filename   : InputStream
+Path       : InputStream
+Pattern    : window
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 17
+Line       : window/size/viewport_height=640
+Filename   : InputStream
+Path       : InputStream
+Pattern    : window
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 18
+Line       : window/size/window_width_override=360
+Filename   : InputStream
+Path       : InputStream
+Pattern    : window
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 19
+Line       : window/size/window_height_override=640
+Filename   : InputStream
+Path       : InputStream
+Pattern    : window
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 20
+Line       : window/stretch/mode="canvas_items"
+Filename   : InputStream
+Path       : InputStream
+Pattern    : window
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 21
+Line       : window/stretch/aspect="keep_width"
+Filename   : InputStream
+Path       : InputStream
+Pattern    : window
+Context    : 
+Matches    : {0}
+
+
+IgnoreCase : True
+LineNumber : 22
+Line       : window/handheld/orientation=1
+Filename   : InputStream
+Path       : InputStream
+Pattern    : window
+Context    : 
+Matches    : {0}
+
+arcticfox.png
+arcticfox.png.import
+arcticfox_berry.png
+arcticfox_berry.png.import
+arcticfox_gold.png
+arcticfox_gold.png.import
+arcticfox_lilac.png
+arcticfox_lilac.png.import
+bear.png
+bear.png.import
+bear_coal.png
+bear_coal.png.import
+bear_snow.png
+bear_snow.png.import
+bear_trip.png
+bear_trip.png.import
+
+
+
+codex
+발주 목록은 상품마다 레벨 배지와 가격 두 개, 노란 버튼이 반복돼 복잡해 보입니다. 기본 목록에는 상품명·진열 수량·매입가를 두고, 판매가와 레벨은 상품을 펼치면 보이게 하겠습니다. 경고창은 건설 창과 같은 3D 모델을 쓰도록 바꾸겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const fs=require(\"fs\");let f,s;function open(n){f=(n=='main'?n:'shop3d/'+n)+'.gd';s=fs.readFileSync(f,'utf8').replaceAll('\\r','')}function rep(a,b){if("'!s.includes(a))throw Error(a);s=s.replace(a,b)}function cut(a,b,v){let i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);s=s.slice(0,i)+v+s.slice(j)}function save(){fs.writeFileSync(f,s)}
+open('"'storefront')
+rep('64e1c1','92d9c4')
+cut('b.set_corner_radius_all','return b',"'`b.set_corner_radius_all(mini(radius,10 if depth >= 4 else 6))
+	b.border_color = edge.lerp(fill,0.66) if edge == INK else edge
+	b.set_border_width_all(1)
+	b.shadow_color = Color("11274119")
+	b.shadow_size = 3 if depth >= 4 else 0
+	b.shadow_offset.y = b.shadow_size
+	`)
+rep('"'c.draw_circle(Vector2(35,28),22,Color(\"ffffff66\"))','')
+rep('c.draw_circle(Vector2(20+10*(i%2),12+10*floori(i/2.0)),4,[SUN,PAPER,PAPER,MINT][i])','c.draw_style_box(box([SUN,PAPER,PAPER,MINT][i],2,0),Rect2(16+11*(i%2),8+11*floori(i/2.0),8,8))')
+save()
+open('main')
+rep('b.set_border_width_all(bw); b.set_corner_radius_all(r)','b.set_border_width_all(mini(bw,1)); b.set_corner_radius_all(mini(r,6))')
+rep('func _order_button',"'`func _tab_style(btn: Button, selected: bool) -> void:
+	for state in ["normal","hover","pressed"]:
+		var fill := Storefront.MINT if selected else (Color.WHITE if state=="normal" else Color("e7f5ef"))
+		btn.add_theme_stylebox_override(state,Storefront.box(fill,6,0,Color("65ac98" if selected else "d5ddd8")))
+
+func _window_header(panel: Control, title: String, close: Callable, help: Callable) -> void:
+	var w := panel.size.x
+	_caption(panel,title,Rect2(52,14,w-104,36),19)
+	for is_help in [true,false]:
+		var b := Button.new()
+		b.flat = true
+		b.position = Vector2(10 if is_help else w-50,12)
+		b.size = Vector2(40,40)
+		panel.add_child(b)
+		b.pressed.connect(help if is_help else close)
+		if is_help:
+			b.accessibility_name = title+" 도움말"
+			b.draw.connect(func():
+				b.draw_arc(Vector2(20,20),11,0,TAU,48,Color("46756e"),1.5,true))
+			_caption(b,"?",Rect2(0,0,40,40),16).add_theme_color_override("font_color",Color("46756e"))
+		else:
+			_icon(b,"close",5,5,30)
+
+func _order_button`)
+cut('"'_caption(order_panel,\"발주\"', '# 상품 카드',"'`_window_header(order_panel,"발주",_toggle_order,func(): get_parent().tutorial.show_tip("order"))
+	`)
+rep('"'Storefront.skin(icon,Storefront.RED,10,1)','Storefront.skin(icon,Color(\"f5e9d8\"),6,0)')
+s=s.replaceAll('Storefront.INK,3,true','Storefront.INK,2,true')
+rep('Vector2(20,52)','Vector2(14,55)')
+rep('Vector2(300,height-78)','Vector2(312,height-70)')
+rep('_inset(\"fffaf0\",\"edc991\", Vector4(8, 6, 8, 8))','_inset(\"fffaf0\",\"edc991\", Vector4(8, 8, 8, 8))')
+rep('Color(\"a9c6c6\")','Color(\"dce3dd\")')
+cut('_art(header,it.id','header.add_child(btn)',"'`_art(header,it.id,Rect2(0,2,42,42))
+		_caption(header,it.name,Rect2(51,0,168,22),15).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var cnt := _caption(header,"",Rect2(51,24,85,21),12)
+		cnt.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		cnt.add_theme_color_override("font_color",Color("57716f"))
+		_price_row(header,Rect2(133,24,90,21),it.cost,"coin","매입",12).alignment = BoxContainer.ALIGNMENT_END
+		var btn := _order_button(14)
+		_tab_style(btn,true)
+		btn.position = Vector2(234,3)
+		btn.size = Vector2(62,40)
+		`)
+rep('"'Vector2(218,46)','Vector2(230,46)')
+rep('var choices := HBoxContainer.new()',"'`var detail := Control.new()
+		detail.custom_minimum_size.y = 24
+		body.add_child(detail)
+		var level := _caption(detail,"",Rect2(0,0,100,24),13)
+		var sale := _price_row(detail,Rect2(100,0,196,24),sale_price(it),"coin","판매",13)
+		sale.alignment = BoxContainer.ALIGNMENT_END
+		var choices := HBoxContainer.new()`)
+rep('"'row.level.text = \"Lv.%d\"', 'row.level.text = \"상품 레벨 %d\"')
+rep('if going:\\n\\t\\t\\tvar shipment','row.level.get_parent().visible = row.choices.visible\\n\\t\\tif going:\\n\\t\\t\\tvar shipment')
+save()
+'@ | Set-Content .godot/ui_edit.cjs -Encoding utf8; node .godot/ui_edit.cjs" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 271ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg 'order_rows|\\.sale\\.|\\.level\\.|func _guide|showing' shop3d; Get-Content shop3d/decor.gd -Encoding utf8 | Select-Object -Index (267..301); Get-Content tools/test_staff.gd -Encoding utf8 | Select-Object -First 45; Get-ChildItem .godot/*/._sc_" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 653ms:
+shop3d\simulation.gd:			var row: Dictionary = order_rows[it.id]
+shop3d\simulation.gd:			order_rows[id].btn.text = "%d개\n%s" % [pending[id].amount, get_parent().delivery.status(id)]
+shop3d\tutorial.gd:var showing := ""
+shop3d\tutorial.gd:	showing = id
+shop3d\tutorial.gd:	showing = ""
+shop3d\tutorial.gd:func _guide() -> void:
+shop3d\tutorial.gd:	if guide_done or showing != "": return
+shop3d\tutorial.gd:		if showing == "":
+	scroll.add_child(list)
+	if ids.is_empty():
+		sim._caption(list,"장사꾼에게 연구권을 사면 생겨요",Rect2(0,0,290,step),14)
+	for i in ids.size():
+		var id: String = ids[i]
+		var y := step*i
+		var row: Panel = sim._plate(list,Rect2(0,y,290,step-4),"fffaf0","edc991")
+		var title: String
+		var item_row: Array = ITEMS.filter(func(item): return item[0]==id)
+		if not item_row.is_empty() or sim.equipment(id):
+			title = item_row[0][1] if not item_row.is_empty() else sim.label_of(id)
+			var icon := TextureRect.new()
+			icon.texture = preview_texture(id)
+			icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			var icon_width := 56 if id == "Doormat" else 84
+			icon.position = Vector2(34-icon_width/2,3)
+			icon.size = Vector2(icon_width,step-10)
+			row.add_child(icon)
+		else:
+			title = sim._item(id).name
+			sim._art(row,id,Rect2(12,(step-48)/2,44,44))
+		sim._caption(row,title,Rect2(65,0,120,step-4),15).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var b: Button = sim._menu_row()
+		b.position = Vector2(191,(step-42)/2)
+		b.size = Vector2(95,38)
+		row.add_child(b)
+		sim._price_row(b,Rect2(0,0,95,38),price_of(id),"diamond","",15)
+		sim._caption(b,"완료",Rect2(0,0,95,38),15).name = "Done"
+		b.set_meta("title",title)
+		b.pressed.connect(purchase.bind(id))
+		buttons[id] = b
+	refresh()
+	modal.show()
+extends SceneTree
+
+var shop
+var sim
+var staff
+var path := "res://.godot/staff_test_%s"%Time.get_ticks_usec()
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func make_shop() -> void:
+	shop = load("res://shop3d/shop.tscn").instantiate()
+	sim = shop.sim
+	sim.layout_path = path+"_layout.cfg"
+	sim.decor_path = path+"_decor.cfg"
+	root.add_child(shop)
+	sim.set_process(false)
+	staff = sim.staff
+	staff.view.set_process(false)
+	sim.weather = "sun"
+	sim.day_t = 48
+	sim._tick_calendar(0)
+	shop.weather_fx._process(0.1)
+
+func shot(id: String) -> void:
+	if DisplayServer.get_name()=="headless": return
+	if "--result-only" in OS.get_cmdline_user_args() and id!="result": return
+	for i in 5: await process_frame
+	await RenderingServer.frame_post_draw
+	var filename := "interview_result" if id=="result" else "staff_"+id
+	assert(root.get_texture().get_image().save_png("res://outputs/"+filename+".png")==OK)
+
+func check_rates() -> void:
+	for label in staff.board.find_children("*","Label",true,false):
+		assert("%" not in label.text)
+	var menu: Image
+	if DisplayServer.get_name()!="headless" and "--result-only" not in OS.get_cmdline_user_args():
+		await RenderingServer.frame_post_draw
+		menu = root.get_texture().get_image()
+	staff.board.get_node("staff_help").pressed.emit()
+	var expected := []
+	for rates in staff.RATES:
+		for j in range(rates.size()-1,-1,-1):
+			if rates[j]: expected.append_array([staff.GRADES[j],"%d%%"%rates[j]])
+	var actual := []
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const fs=require(\"fs\");let f,s;function open(n){f=(n=='main'?n:'shop3d/'+n)+'.gd';s=fs.readFileSync(f,'utf8').replaceAll('\\r','')}function rep(a,b){if("'!s.includes(a))throw Error(a);s=s.replace(a,b)}function cut(a,b,v){let i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);s=s.slice(0,i)+v+s.slice(j)}function save(){fs.writeFileSync(f,s)}
+open('"'decor')
+cut('sim._caption(card,\"연구\"', 'for i in 3:',"'`sim._window_header(card,"연구",modal.hide,sim.get_parent().tutorial.show_tip.bind("research"))
+	`)
+cut('"'tab_btn.add_theme_stylebox_override','tab_btn.pressed','sim._tab_style(tab_btn,tab==i)\\n\\t\\t')
+cut('var pill: Panel', 'func open_build_tab',"'`var text: Label = sim._caption(parent,"♥ %d" % points,Rect2(right_top.x-46,right_top.y,46,18),12)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	text.add_theme_color_override("font_color",Color("bb4867"))
+	text.accessibility_description = "매력도 %d" % points
+
+`)
+rep('"'sim._caption(card,\"건설\",Rect2(0,10,328,28),20)','sim._window_header(card,\"건설\",modal.hide,sim.get_parent().tutorial.show_tip.bind(\"build\"))')
+rep('12+i*102,40,100,38','12+i*103,54,98,36')
+cut('tab.add_theme_stylebox_override','tab.pressed','sim._tab_style(tab,index==i)\\n\\t\\t')
+rep('12,84,304','12,96,304')
+rep('10,85+extra','14,98+extra')
+rep('310,218','304,242')
+rep('296,110*','296,114*')
+rep('1+148*(i%2),110*floori(i/2.0),145,106','148*(i%2),114*floori(i/2.0),144,108')
+rep('302+extra','348+extra')
+cut('action_button(card,Rect2(12,334','refresh()','')
+rep('b.disabled = done or gems < price_of(id)','b.disabled = done or gems < price_of(id)\\n\\t\\t\\tif done: b.add_theme_stylebox_override(\"disabled\",StyleBoxEmpty.new())')
+rep('b.get_node(\"Price/Amount\").text=sim._comma(sim.cost_of(id))','b.get_node(\"Price/Amount\").text=sim._comma(sim.cost_of(id))\\n\\t\\t\\tb.get_node(\"Price\").accessibility_name = \"동전 \" + sim._comma(sim.cost_of(id))')
+save()
+open('simulation')
+cut('icon.texture = load(\"res://art/\" + (\"out/freezer\"', 'icon.expand_mode','icon.texture = decor.preview_texture(kind)\\n\\ticon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR\\n\\t')
+rep('Vector2(80, 12)','Vector2(47, 7)')
+rep('Vector2(54, 54)','Vector2(120, 62)')
+save()
+open('tutorial')
+rep('공고를 내서 알바를 뽑아요.\\\\n등급이 높을수록 일을 잘하고, 매달 월급이 나가요.','공고를 내면 세 명이 면접을 보러 와요.\\\\n고용한 직원에게는 매달 월급을 줘요.')
+rep('물품을 골라 주문하면 트럭이 가져다줘요.\\\\n진열대 빈자리만큼 주문할 수 있어요.','상품을 누르면 레벨과 판매가가 보여요.\\\\n빈자리에 맞춰 수량을 고르면 배송이 시작돼요.')
+rep('닫기를 누르고','오른쪽 위 X를 누르고')
+rep('showing = id\\n\\tseen[id] = true\\n\\t_save()', 'if showing "'!= "": return'"\\n\\tshowing = id\\n\\tif enabled:\\n\\t\\tseen[id] = true\\n\\t\\t_save()')
+cut('var badge: Panel','sim._caption(card, TIPS',"'`if id=="build":
+		var preview := TextureRect.new()
+		preview.texture = sim.decor.preview_texture("shelf")
+		preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		preview.position = Vector2(98,20)
+		preview.size = Vector2(128,66)
+		card.add_child(preview)
+	else:
+		sim._art(card,icons[id],Rect2(132,23,60,60))
+	`)
+rep('"'var id := _open_now()', 'var id := _open_now()\\n\\t\\t\\tif id in [\"staff\",\"build\",\"research\",\"order\"]: id = \"\"')
+save()
+open('main')
+rep('help: Callable) -> void:', 'help: Callable) -> void:')
+rep('b.accessibility_name = title+\" 도움말\"', 'if title==\"직원 고용\": b.name = \"staff_help\"\\n\\t\\t\\tb.accessibility_name = title+\" 도움말\"')
+save()
+'@ | Set-Content .godot/ui_edit.cjs -Encoding utf8; node .godot/ui_edit.cjs" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 258ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 tools/test_staff.gd | Select-Object -Index (44..92)' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 265ms:
+	var actual := []
+	for label in staff.board.find_children("*","Label",true,false):
+		if label.text in staff.GRADES or "%" in label.text: actual.append(label.text)
+	assert(actual==expected)
+	if menu:
+		for i in 5: await process_frame
+		await RenderingServer.frame_post_draw
+		var rates := root.get_texture().get_image()
+		var size := menu.get_size()
+		var pair := Image.create_empty(size.x*2,size.y,false,menu.get_format())
+		pair.blit_rect(menu,Rect2i(Vector2i.ZERO,size),Vector2i.ZERO)
+		pair.blit_rect(rates,Rect2i(Vector2i.ZERO,size),Vector2i(size.x,0))
+		assert(pair.save_png("res://outputs/staff_rates.png")==OK)
+	staff.board.find_children("*","Button",true,false)[0].pressed.emit()
+	assert(staff.board.has_node("staff_help") and staff.applicants.is_empty())
+
+func fixture(kind: String, cell: Vector2i, turn := 0) -> void:
+	var f = sim.make_fixture(kind)
+	sim.furniture.append(f)
+	f.cell = cell
+	f.turn = turn
+	if kind=="shelf":
+		sim._set_section(f,0,"candy")
+		sim._set_section(f,20,"note")
+	if f.has("slots"): f.slots = f.want.duplicate()
+	shop.build_fixture(f)
+
+func run() -> void:
+	make_shop()
+	seed(471)
+	assert(sim.STAFF_CANDIDATES.size()==104)
+	for n in staff.NAMES: assert(n not in staff.GuestNames.values())
+	for i in 3:
+		var counts := [0,0,0,0,0,0,0]
+		for j in 100: counts[staff.roll(i,j)] += 1
+		assert(counts==staff.RATES[i])
+	for r in 7:
+		for i in 100:
+			var stats: Array = staff.generate(r)
+			assert(stats.min()>=0 and stats.max()<=100 and staff.grade(stats)==r)
+	sim.money = 35000
+	sim.decor.gems = 45
+	sim.decor.owned = {"fridge":true,"freezer":true,"note":true}
+	sim._menu_pick("직원 고용")
+	assert(staff.visible)
+	if "--rates" in OS.get_cmdline_user_args():
+		for i in 5: await process_frame
+		await check_rates()
+		print("RATES PASS")
+
+codex
+건설 하단 버튼을 없애고 건설·연구·발주의 제목과 닫기 위치를 맞췄습니다. 직원 고용은 공고별 지원 등급과 비용을 바로 비교할 수 있게 정리하고, 자세한 확률과 월급 안내는 물음표 안에 넣고 있습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const fs=require(\"fs\");let f,s;function open(n){f=(n=='main'?n:'shop3d/'+n)+'.gd';s=fs.readFileSync(f,'utf8').replaceAll('\\r','')}function rep(a,b){if("'!s.includes(a))throw Error(a);s=s.replace(a,b)}function cut(a,b,v){let i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);s=s.slice(0,i)+v+s.slice(j)}function save(){fs.writeFileSync(f,s)}
+open('"'staff')
+rep('지원자 등급별 확률','직원 고용 안내')
+rep('var y := 0\\n\\tfor level in RATES.size():',"'`var y := 74
+	var guide: Label = sim._caption(body,"공고마다 세 명이 면접을 보러 와요.'"\\\\n매력도가 높으면 지원자를 설득하기 쉬워요.\\\\n고용하면 등급에 따라 매달 월급을 줘요.\",Rect2(4,0,282,68),13)
+	guide.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	for level in RATES.size():"'`)
+cut('"'var h := minf(330','var scroll := ScrollContainer.new()',"'`var h := minf(326 if applicants.is_empty() and workers.is_empty() else 456,sim.SH-28)
+	panel("menu_panel",h)
+	sim._window_header(board,"직원 고용",hide,show_rates.bind(message))
+	for i in 3:
+		var x := 17+i*102
+		sim._caption(board,["매력도","공고권","직원"][i],Rect2(x,52,102,18),12).add_theme_color_override("font_color",Color("57716f"))
+		sim._caption(board,str([attraction(),sim.merchant.tickets,workers.size()][i]),Rect2(x,70,102,24),16)
+	`)
+rep('"'Vector2(22,82)','Vector2(18,103)')
+rep('Vector2(298,h-153)','Vector2(304,h-116-(24 if message else 0))')
+cut('var help := preload','\\n\\telse:\\n\\t\\tsim._caption(body,\"면접',"'`for i in RATES.size():
+			var ticket: bool = i>0 and sim.merchant.tickets>0
+			var title: String = POST_TITLES[i]
+			var post_btn := button(body,Rect2(0,y,294,59),"",post.bind(i))
+			sim._tab_style(post_btn,false)
+			sim._caption(post_btn,title,Rect2(14,7,165,24),15).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			var summary: String = ["F ~ B등급","B ~ S등급","B ~ S등급 · S 확률 2배"][i]
+			var sub: Label = sim._caption(post_btn,summary,Rect2(14,31,166,20),12)
+			sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			sub.add_theme_color_override("font_color",Color("46756e"))
+			var cost: Panel = sim._plate(post_btn,Rect2(188,10,96,39),"ffda79" if i==0 else "d9f2ea")
+			cost.mouse_filter = MOUSE_FILTER_IGNORE
+			if ticket:
+				sim._caption(cost,"공고권 1장",Rect2(0,0,96,39),13)
+				post_btn.accessibility_name = title+" 공고권 1장"
+			else:
+				var price: HBoxContainer = sim._price_row(cost,Rect2(0,0,96,39),PRICE[i],"coin" if i==0 else "diamond","",15)
+				post_btn.accessibility_name = title+price.accessibility_name
+			y += 67`)
+cut('"'var row := button(body,Rect2(3,y,276','func card(p:',"'`var row := button(body,Rect2(0,y,294,48),"",card.bind(p))
+			sim._tab_style(row,false)
+			face(row,p,Rect2(8,4,40,40))
+			row.accessibility_name = "%s %s등급 %s"%[p.title,GRADES[grade(p.stats)],label]
+			sim._caption(row,p.title,Rect2(58,0,68,48),15).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			sim._caption(row,GRADES[grade(p.stats)]+"등급",Rect2(126,0,58,48),13)
+			sim._caption(row,label,Rect2(184,0,105,48),13)
+			y += 54
+	body.custom_minimum_size = Vector2(294,y-6)
+	if message: sim._caption(board,message,Rect2(16,h-34,308,22),12)
+
+`)
+save()
+'"'@ | Set-Content .godot/ui_edit.cjs -Encoding utf8; node .godot/ui_edit.cjs" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 275ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command ".\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/check_ui.log --path . --headless --quit-after 400 --script tools/test_staff.gd -- --rates" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1507ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+RATES PASS
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$s=Get-Content -Raw -Encoding UTF8 tools/cap_storefront.gd; $s=$s.Replace('"'storefront_', 'revised_').Replace('await shot(\"order\")', 'await shot(\"order\")
+	sim.show_fixture_notice(\"candy\")
+	await shot(\"notice\")
+	sim.fixture_notice.queue_free()').Replace('await shot(\"staff\")','await shot(\"staff\")
+	sim.staff.show_rates(\"\")
+	await shot(\"rates\")
+	quit()
+	return'); Set-Content -Encoding utf8 .godot/cap_review.gd "'$s; rg '"'func _capacity|func _max_count|STORAGE' shop3d/simulation.gd; git diff --check -- shop3d/storefront.gd main.gd shop3d/staff.gd | Select-Object -First 12" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 317ms:
+const STORAGE := {"drink":"fridge","icecream":"freezer"}
+				if stock.get(id, 0) <= 0 or STORAGE.get(id, "shelf") != f.storage: continue
+func _capacity(id: String) -> int:
+	if STORAGE.has(id): return capacity
+		if other == id or STORAGE.has(other): continue
+func _max_count(id: String) -> int:
+		if wanted == "" and STORAGE.has(id): break
+			if f.get("storage","") != STORAGE.get(id, "shelf"): continue
+	var kind: String = STORAGE.get(id, "shelf")
+warning: in the working copy of 'gumeong-iso/main.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/staff.gd', LF will be replaced by CRLF the next time Git touches it
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command ".\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/check_ui.log --path . --rendering-method gl_compatibility --resolution 540x960 --script .godot/cap_review.gd --quit-after 1000" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-17T03:40:07.079413Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-17T03:40:07.118907Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content .godot/cap_review.gd -Encoding utf8 | Select-Object -Last 45; rg -n 'func _capacity|func _max_count' -A18 shop3d/simulation.gd; .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/check_ui.log --path . --headless --script .godot/cap_review.gd --quit-after 700" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 5370ms:
+	assert(sim.gem_label.text=="28")
+	shop.fly_reward(Vector2(3,3),sim.money_label,150,Color.WHITE)
+	sim._toggle_drop()
+	await shot("menu")
+	sim._toggle_drop()
+	for it in sim.ITEMS: sim.decor.owned[it.id] = true
+	sim._toggle_order()
+	await shot("order")
+	sim.show_fixture_notice("candy")
+	await shot("notice")
+	sim.fixture_notice.queue_free()
+	sim._toggle_order()
+	sim.decor.open_build_tab(0)
+	await shot("build")
+	sim.decor.open_research(1)
+	await shot("research")
+	sim.decor.modal.hide()
+	sim.staff.open()
+	await shot("staff")
+	sim.staff.show_rates("")
+	await shot("rates")
+	quit()
+	return
+	sim.staff.hide()
+	sim._menu_pick("손님")
+	await shot("guest")
+	sim.regulars.hide()
+	sim._menu_pick("기록")
+	await shot("records")
+	sim.records.hide()
+	sim.merchant.open()
+	await shot("merchant")
+	sim.merchant.panel.hide()
+	sim.decor.open_audio()
+	await shot("audio")
+	sim.decor.modal.hide()
+	sim.money = 1234567890
+	sim._refresh_money_label()
+	await process_frame
+	await process_frame
+	assert(sim.money_label.text=="1,234,567,890")
+	assert(sim.money_label.get_parent().size.x<=126)
+	print("STOREFRONT OK")
+	quit()
+
+156:func _capacity(id: String) -> int:
+157-	var capacity := super._max_count(id)
+158-	if STORAGE.has(id): return capacity
+159-	var available := []
+160-	for f in furniture:
+161-		if f.get("storage","") != "shelf": continue
+162-		for start in range(0,f.want.size(),PER_PRODUCT):
+163-			if f.want[start]=="": available.append(mini(PER_PRODUCT,f.want.size()-start))
+164-	for other in pending:
+165-		if other == id or STORAGE.has(other): continue
+166-		var space := super._max_count(other) - _stock_count(other)
+167-		var extra: int = pending[other].remaining - space
+168-		while extra>0 and not available.is_empty(): extra -= available.pop_front()
+169-	for size in available: capacity += size
+170-	return capacity
+171-
+172:func _max_count(id: String) -> int:
+173-	return _capacity(id) if decor and decor.unlocked(id) else 0
+174-
+175-# 배송과 저장 복원에서 같은 순서로 빈 낱개 자리를 찾는다.
+176-func next_section(id: String, count: int) -> Dictionary:
+177-	for wanted in [id, ""]:
+178-		if wanted == "" and STORAGE.has(id): break
+179-		for f in furniture:
+180-			if f.get("storage","") != STORAGE.get(id, "shelf"): continue
+181-			for start in range(0, f.slots.size(), PER_PRODUCT):
+182-				if f.want[start] != wanted: continue
+183-				var entries := []
+184-				for j in range(start, mini(f.slots.size(), start + PER_PRODUCT)):
+185-					if f.slots[j] == "": entries.append([id, j])
+186-					if entries.size() == count: break
+187-				if entries.is_empty(): continue
+188-				if wanted == "": _set_section(f, start, id)
+189-				return {"fixture":f, "start":start, "entries":entries}
+190-	return {}
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+CHECK opening
+CHECK hud
+CHECK menu
+CHECK order
+CHECK notice
+CHECK build
+CHECK research
+CHECK staff
+CHECK rates
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& '.\\.godot\\bin\\Godot_v4.7.2-stable_win64.exe' --path . --log-file .godot/render_review.log --script res://.godot/cap_review.gd --quit-after 800" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+2026-12-17T03:40:26.858653Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-17T03:40:26.863961Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'show_tip|seen|staff_help|닫기|연구' tools/test*.gd -g '*.gd' 2>"'$null; Get-Content tools/test_tutorial.gd -Encoding utf8 | Select-Object -First 80; rg '"'Storefront|_action\\(|menu_' main.gd | Select-Object -Last 26; rg 'attraction\\(|progress' shop3d/staff.gd; git status --short -- . | Select-Object -First 35" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 409ms:
+Get-Content : 'C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso\tools\test_tutorial.gd' 경로는 존재하지 않으므로 
+찾을 수 없습니다.
+위치 줄:2 문자:74
++ ... d' 2>$null; Get-Content tools/test_tutorial.gd -Encoding utf8 | Selec ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\jjh45\...est_tutorial.gd:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
+	_art(order_panel,"menu_panel",Rect2(Vector2.ZERO,order_panel.size))
+		Storefront.skin(icon,Color("f5e9d8"),6,0)
+			icon.draw_line(Vector2(9,8),Vector2(21,20),Storefront.INK,2,true)
+			icon.draw_line(Vector2(21,8),Vector2(9,20),Storefront.INK,2,true))
+		panel.add_theme_stylebox_override("panel",Storefront.box(Storefront.PAPER,16,4))
+		Storefront.awning(panel)
+var menu_alert: TextureRect
+		"menu_panel","contest_paper","staff_card": Storefront.sheet(art)
+		"menu_row": Storefront.skin(art,Color.WHITE,10,0)
+		"frame": Storefront.skin(art,Storefront.MINT,7,0)
+func _action(parent: Control, id: String, area: Rect2, title: String, callback: Callable) -> ArtButton:
+	Storefront.action(button.face,id)
+	label.add_theme_color_override("font_color",Storefront.INK if wide else Color.WHITE)
+func _menu_row() -> Button:
+		l.add_theme_color_override("font_color",Storefront.SUN if l==clock_label else Color.WHITE)
+	var menu_button := _action(root,"04_menu",Rect2(300,st,50,50),"메뉴",_toggle_drop)
+	menu_alert = _art(menu_button.face,"09_alert",Rect2(37,-2,16,16))
+	menu_alert.hide()
+	var order := _action(dock,"07_order",Rect2(15,11,163,59),"발주",_bottom_pick.bind("발주"))
+	var build := _action(dock,"08_build",Rect2(188,11,163,59),"건설",_bottom_pick.bind("건설"))
+	var menu := _art(drop,"menu_panel",Rect2(0,0,DROP_W,DROP_H))
+		var b := _menu_row()
+		b.add_theme_stylebox_override("normal",Storefront.box(Storefront.MINT if entry[0]=="menu_decor" else Color.WHITE,10,1))
+		if entry[0] == "menu_guest":
+		b.pressed.connect(_menu_pick.bind(entry[1]))
+func _menu_pick(what: String) -> void:
+func attraction() -> int:
+		applicants.append({"look":looks[i],"title":names[i],"stats":generate(roll(level,randi_range(0,99))),"progress":0.0})
+		if person.progress<1.0:
+		var full: bool = p.progress>=1.0
+		var percent := 100 if full else mini(99,roundi(p.progress*100))
+		sim._caption(board,str([attraction(),sim.merchant.tickets,workers.size()][i]),Rect2(x,70,102,24),16)
+		status.text = "여기서 일할래요!" if p.progress>=1 else "매력도 %d / %d"%[attraction(),need(p)]
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M main.gd
+ M outputs/contest_apply.png
+ M outputs/contest_result.png
+ M outputs/expand.png
+ M outputs/merchant.png
+ M shop3d/contest_window.gd
+ M shop3d/decor.gd
+ M shop3d/layout.gd
+ M shop3d/merchant.gd
+ M shop3d/opening.gd
+ M shop3d/records.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/staff.gd
+ M shop3d/tutorial.gd
+ M tools/test_contest.gd
+ M tools/test_merchant.gd
+?? outputs/charm_build.png
+?? outputs/charm_build.png.import
+?? outputs/charm_research.png
+?? outputs/charm_research.png.import
+?? outputs/cvs_place.png
+?? outputs/cvs_place.png.import
+?? outputs/cvsticket_build.png
+?? outputs/cvsticket_build.png.import
+?? outputs/cvsticket_merchant.png
+?? outputs/cvsticket_merchant.png.import
+?? outputs/cvsticket_research.png
+?? outputs/cvsticket_research.png.import
+?? outputs/cvsticket_research_done.png
+?? outputs/cvsticket_research_done.png.import
+?? outputs/ui_feedback/
+?? shop3d/storefront.gd
+?? shop3d/storefront.gd.uid
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'func _input|order_panel.visible|order_dragged' main.gd shop3d/simulation.gd; Get-Content shop3d/storefront.gd -Encoding utf8 | Select-Object -Last 35; rg -n 'func _guide|bubble|decor.modal' shop3d/tutorial.gd; rg 'STAFF_CANDIDATES|func need' shop3d/staff.gd -A6; rg 'func _screen_metrics' main.gd -A14" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 331ms:
+main.gd:82:var order_dragged := false
+main.gd:470:	if order_panel and order_panel.visible and not pending.is_empty(): _refresh_ui()
+main.gd:474:func _input(e: InputEvent) -> void:
+main.gd:475:	if order_panel == null or not order_panel.visible: return
+main.gd:480:			order_dragged = false
+main.gd:486:			if order_dragged:
+main.gd:495:		if not order_dragged and absf(local.position.y - order_from.y) > 9.0:
+main.gd:496:			order_dragged = true
+main.gd:497:		if order_dragged:
+main.gd:503:	if order_dragged or Time.get_ticks_msec() < order_block_until: return
+main.gd:771:	order_panel = Control.new(); order_panel.theme = theme; order_panel.visible = false
+main.gd:1121:	order_panel.visible = not order_panel.visible
+main.gd:1122:	order_dim.visible = order_panel.visible
+main.gd:1123:	if order_panel.visible: _refresh_ui()
+main.gd:1127:	if order_panel == null or not order_panel.visible: return
+shop3d/simulation.gd:795:	if order_panel and order_panel.visible:
+shop3d/simulation.gd:995:		if order_panel.visible: _toggle_order()
+shop3d/simulation.gd:1011:		if order_panel.visible: _toggle_order()
+shop3d/simulation.gd:1018:		if order_panel.visible: _toggle_order()
+
+static func sheet(c: Control) -> void:
+	skin(c,PAPER,16,4)
+	awning(c)
+
+static func action(c: Control, id: String) -> void:
+	if id == "04_menu":
+		skin(c,INK,13)
+		c.draw.connect(func():
+			for i in 4:
+				c.draw_style_box(box([SUN,PAPER,PAPER,MINT][i],2,0),Rect2(16+11*(i%2),8+11*floori(i/2.0),8,8))
+		)
+		return
+	var truck := id == "07_order"
+	skin(c,SUN if truck else MINT,17,4)
+	var body := box(PAPER,5,1)
+	var cab := box(RED,4,1)
+	c.draw.connect(func():
+		
+		if truck:
+			c.draw_style_box(cab,Rect2(37,22,16,15))
+			c.draw_rect(Rect2(41,25,8,5),PAPER)
+			c.draw_style_box(body,Rect2(14,15,26,22))
+			c.draw_rect(Rect2(24,17,6,8),SUN)
+			for x in [22,45]:
+				c.draw_circle(Vector2(x,37),5,INK)
+				c.draw_circle(Vector2(x,37),2,PAPER)
+		else:
+			c.draw_set_transform(Vector2(35,28),PI/4)
+			c.draw_style_box(cab,Rect2(-5,-10,10,31))
+			c.draw_style_box(body,Rect2(-16,-15,32,13))
+			c.draw_line(Vector2(8,-13),Vector2(8,-4),INK,2)
+			c.draw_set_transform(Vector2.ZERO)
+		c.draw_polyline(PackedVector2Array([Vector2(138,23),Vector2(144,29),Vector2(138,35)]),INK,3,true)
+	)
+24:var bubble: Panel
+25:var bubble_text: Label
+47:	_build_bubble()
+59:	if sim.decor.modal.visible: return "research" if sim.decor.researching else "build"
+113:func _build_bubble() -> void:
+114:	bubble = sim._plate(self, Rect2(30,0,300,58), "fffdf3", "b87042")
+115:	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
+116:	bubble_text = sim._caption(bubble, "", Rect2(10,4,280,50), 14)
+117:	bubble_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+118:	bubble_text.add_theme_constant_override("outline_size",0)
+123:	bubble.hide()
+127:	bubble_text.text = text
+128:	bubble.size.y = 58.0 if "\n" in text else 42.0
+129:	bubble_text.size.y = bubble.size.y-8.0
+130:	bubble.position.y = sim.SAFE + 76.0 if top else sim.SH - sim.BOT_H - 60.0 - bubble.size.y
+131:	bubble.show()
+136:func _guide() -> void:
+137:	bubble.hide()
+147:		elif sim.decor.modal.visible: _say("진열대를 눌러요", -1, true)
+153:		elif sim.decor.modal.visible: _say("오른쪽 위 X를 누르고 발주로 가요", -1, true)
+func need(person: Dictionary) -> int:
+	return NEED[grade(person.stats)] * (2 if sim.merchant.expanded else 1)
+
+func desks() -> Array:
+	return sim.furniture.filter(func(f): return sim.is_counter(f))
+
+func idle_desk() -> Dictionary:
+--
+	var looks: Array = sim.STAFF_CANDIDATES.duplicate()
+	for w in workers:
+		names.erase(w.title)
+		looks.erase(w.look)
+	if names.size()<3 or looks.size()<3:
+		open("지원할 수 있는 동물이 부족해요")
+		return
+func _screen_metrics() -> void:
+	SH = get_viewport().get_visible_rect().size.y
+	SAFE = 0.0
+	if OS.has_feature("mobile"):
+		var safe := DisplayServer.get_display_safe_area()
+		var win := DisplayServer.window_get_size()
+		if win.x > 0: SAFE = safe.position.y * 360.0 / win.x
+	SAFE = maxf(SAFE, SAFE_MIN)   # 카메라 높이를 못 읽거나 컴퓨터에서도 늘 이만큼은 비워 둔다
+	for a in OS.get_cmdline_user_args():   # 시험용으로 바꿀 때: -- safe=40
+		if a.begins_with("safe="): SAFE = float(a.substr(5))
+
+func _build_ui() -> void:
+	_screen_metrics()
+	var ui := CanvasLayer.new(); add_child(ui)
+	var font: FontFile = load("res://fonts/NanumGothicBold.ttf")
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg 'SAFE_MIN|func _input' main.gd -A10; rg 'func _guide' shop3d/tutorial.gd -A14; rg 'func .*|assert' tools/test_staff.gd | Select-Object -Last 32; rg 'func _ready|tutorial' shop3d/shop.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 286ms:
+func _input(e: InputEvent) -> void:
+	if order_panel == null or not order_panel.visible: return
+	if e is InputEventScreenTouch and e.index == 0:
+		if e.pressed:
+			var local: Vector2 = order_panel.make_input_local(e).position
+			order_touch = Rect2(Vector2.ZERO, order_panel.size).has_point(local)
+			order_dragged = false
+			order_from = local
+			order_speed = 0.0
+			if order_touch and order_fling: order_fling.kill()
+		elif order_touch:
+--
+const SAFE_MIN := 28.0  # 폰 카메라·상태줄 자리로 상단에 늘 비워 두는 최소 높이   # 하단 나무 바 높이
+var SAFE := 0.0
+
+func _screen_metrics() -> void:
+	SH = get_viewport().get_visible_rect().size.y
+	SAFE = 0.0
+	if OS.has_feature("mobile"):
+		var safe := DisplayServer.get_display_safe_area()
+		var win := DisplayServer.window_get_size()
+		if win.x > 0: SAFE = safe.position.y * 360.0 / win.x
+	SAFE = maxf(SAFE, SAFE_MIN)   # 카메라 높이를 못 읽거나 컴퓨터에서도 늘 이만큼은 비워 둔다
+	for a in OS.get_cmdline_user_args():   # 시험용으로 바꿀 때: -- safe=40
+		if a.begins_with("safe="): SAFE = float(a.substr(5))
+
+func _build_ui() -> void:
+	_screen_metrics()
+	var ui := CanvasLayer.new(); add_child(ui)
+	var font: FontFile = load("res://fonts/NanumGothicBold.ttf")
+	var theme := Theme.new(); theme.default_font = font; theme.default_font_size = 16
+	for state in ["scroll","grabber","grabber_highlight","grabber_pressed"]:
+		var track := StyleBoxFlat.new()
+func _guide() -> void:
+	bubble.hide()
+	arrow.hide()
+	if guide_done or showing != "": return
+	var other := _open_now()
+	if other in ["staff","regulars","merchant","contest","research"]: return
+	var order_x := 93.0
+	var build_x := 266.0
+	# 배치 중에는 진열대가 이미 목록에 들어가 있으니 확정 전까지는 첫 단계로 본다
+	if not sim.installed("shelf") or sim.edit_mode:
+		if sim.edit_mode: _say("진열대를 끌어서 자리를 잡고\n✓를 눌러 놓아요", -1, true)
+		elif sim.decor.modal.visible: _say("진열대를 눌러요", -1, true)
+		else: _say("먼저 진열대를 놓아 볼까요?\n건설을 눌러요", build_x)
+		return
+	if wait_left < 0.0 and sim.pending.is_empty() and sim._stocked_shelves().is_empty():
+	assert(not staff.results_ready and staff.applicants.size()==3)
+	assert(staff.finished())
+	assert(not staff.results_ready and not staff.view.leaving.is_empty())
+		assert(staff.view.leaving.any(func(a): return a.cell!=sim.DOOR))
+	assert(staff.results_ready and staff.visible and staff.view.actors.is_empty())
+	assert(staff.selected==p0)
+	assert(staff.selected.is_empty() and staff.results_ready)
+	assert(staff.workers.size()==1 and sim.decor.gems==2 and staff.payroll()==24000)
+	assert(staff.applicants.size()==2 and staff.visible)
+	assert(not p0.has("returning"))
+	assert(staff.view.actors[p0.title].actor.has_node("Torso/Body/StaffApron"))
+	assert(is_equal_approx(staff.seconds(cu,false),0.55))
+	assert(is_equal_approx(staff.seconds(cu,true),0.76))
+	assert(is_equal_approx(staff.fill_factor(),0.57))
+	assert(is_equal_approx(staff.bonus(cu,0),0.0445) and is_equal_approx(staff.bonus(cu,4),0.0415))
+		assert(c.state=="pay")
+	assert(is_same(buyer.register,desk))
+	assert(buyer.state=="exit" and sim.money==previous+buyer.item.price)
+	assert(sim.money==previous-24000)
+	assert(staff.workers.size()==1 and staff.applicants==saved and sim.money==balance and staff.desks().size()==2)
+	assert(staff.payroll()==0 and staff.idle_desk().is_empty())
+	assert(willing.progress==1.0)
+	assert(not staff.results_ready and staff.applicants.size()==3)
+	assert(absf(staff.applicants[0].stay-elapsed)<1.1 and staff.applicants[0].progress==1.0)
+	assert(staff.finished())
+	assert(not staff.results_ready)
+	assert(staff.results_ready and staff.visible and staff.applicants.size()==3)
+	assert(staff.workers==[willing] and sim.decor.gems==gems)
+	assert(staff.results_ready and staff.applicants.size()==2 and staff.workers.size()==1)
+	assert(staff.applicants.has(refused) and sim.decor.gems==0)
+	assert(staff.status.text=="다이아가 부족해요")
+	assert(not staff.visible and staff.applicants.is_empty() and staff.workers.size()==1)
+var tutorial := preload("res://shop3d/tutorial.gd").new()
+func _ready() -> void:
+	tutorial.setup.call_deferred(sim)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const fs=require(\"fs\");let f,s;function open(n){f=(n=='main'?n:'shop3d/'+n)+'.gd';s=fs.readFileSync(f,'utf8').replaceAll('\\r','')}function rep(a,b){if("'!s.includes(a))throw Error(a);s=s.replace(a,b)}function cut(a,b,v){let i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);s=s.slice(0,i)+v+s.slice(j)}function save(){fs.writeFileSync(f,s)}
+open("storefront")
+rep('"'\\n\\t\\t\\n\\t\\tif truck:', '\\n\\t\\tif truck:')
+rep('Vector2(138,23),Vector2(144,29),Vector2(138,35)]),INK,3','Vector2(138,24),Vector2(143,29),Vector2(138,34)]),INK,2')
+save()
+open('main')
+rep('if wide: label.add_theme_constant_override(\"outline_size\",1)','')
+rep('\\n\\t\\n\\tbutton.accessibility_name = title','\\n\\tbutton.accessibility_name = title')
+rep('Rect2(56,0,74,56) if wide else Rect2(0,26,50,18),22','Rect2(56,0,74,58) if wide else Rect2(0,26,50,18),19')
+rep('help: Callable) -> void:', 'help: Callable, help_name := \"Help\") -> void:')
+rep('if title==\"직원 고용\": b.name = \"staff_help\"', 'b.name = help_name')
+rep('var level := _caption(detail','detail.name = \"Detail\"\\n\\t\\tvar level := _caption(detail')
+rep('\"level\":level, \"sale\":sale','\"detail\":detail, \"level\":level, \"sale\":sale')
+rep('row.level.get_parent().visible','row.detail.visible')
+save()
+open('staff')
+rep('hide,show_rates.bind(message))','hide,show_rates.bind(message),\"staff_help\")')
+rep('매력도가 높으면 지원자를 설득하기 쉬워요.', '매력도가 높으면 지원자 만족도가 올라가요.')
+rep('var summary: String = [\"F ~ B등급\",\"B ~ S등급\",\"B ~ S등급 · S 확률 2배\"][i]', 'var summary: String = [\"F~B등급\",\"B~S등급\",\"B~S등급 · S 확률 2배\"][i]')
+save()
+open('tutorial')
+rep('if sim.order_panel.visible: _say(\"사탕을 누르고 수량을 골라요\", -1, true)',"'`if sim.order_panel.visible:
+			_say("사탕을 누르고 수량을 골라요", -1, true)
+			bubble.position.y = sim.order_panel.position.y - bubble.size.y - 4`)
+rep('"'if guide_done or showing "'!= "": return'"', 'if guide_done or showing "'!= "" or is_instance_valid(sim.fixture_notice): return'"')
+rep('elif sim.decor.modal.visible: _say(\"진열대를 눌러요\", -1, true)', 'elif sim.decor.modal.visible: _say(\"진열대를 눌러요\", -1, true)\\n\\t\\telif sim.order_panel.visible: return')
+rep('if id in [\"staff\",\"build\",\"research\",\"order\"]: id = \"\"\\n\\t\\t\\tif id "'!= "" and not seen.has(id) and TIPS.has(id): show_tip(id)'"','if id in [\"edit\",\"regulars\",\"merchant\",\"contest\"] and not seen.has(id): show_tip(id)')
+save()
+'@ | Set-Content .godot/ui_edit.cjs -Encoding utf8; node .godot/ui_edit.cjs" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 259ms:
+codex
+Godot에서 직원 고용 도움말과 등급별 확률 검사가 통과했습니다. 게임 창을 띄우는 권한 요청이 실패해 새 캡처는 확보하지 못했습니다. 창 없이 실행하는 테스트로 버튼 입력, 스크롤, 글자와 가격의 영역 초과 여부를 더 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'foreach ($test in '"'test_order_scroll','test_staff','test_decor'){.\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/check_ui.log --path . --headless --quit-after 1800 --script \"tools/"'$test.gd"}' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 tools/test_staff.gd | Select-Object -Index (93..133)' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 253ms:
+		quit()
+		return
+	await shot("menu")
+	await check_rates()
+	staff.post(0)
+	assert(sim.money==34500 and staff.applicants.size()==3)
+	staff.post(0)
+	assert(sim.money==34500)
+	for p in staff.applicants: p.stay = staff.STAY
+	staff.view._process(0.05)
+	staff.close_results()
+	sim.merchant.tickets = 1
+	staff.post(2)
+	assert(sim.merchant.tickets==0 and sim.decor.gems==45)
+	for p in staff.applicants: p.stay = staff.STAY
+	staff.view._process(0.05)
+	staff.close_results()
+	staff.post(1)
+	assert(sim.decor.gems==30)
+	for p in staff.applicants: p.stay = staff.STAY
+	staff.view._process(0.05)
+	staff.close_results()
+	fixture("shelf",Vector2i(1,1))
+	fixture("shelf",Vector2i(3,1))
+	fixture("fridge",Vector2i(5,1))
+	fixture("fridge",Vector2i(6,1))
+	fixture("freezer",Vector2i(0,2),1)
+	assert(staff.attraction()==12)
+	for item in sim.decor.ITEMS:
+		sim.decor.owned[item[0]]=true
+		sim.decor.built[item[0]]=true
+	sim.decor.refresh()
+	assert(staff.attraction()==39)
+	sim._set_mode("edit")
+	shop.layout.add_fixture("counter")
+	shop.layout.check(Vector2i(5,4))
+	shop.layout.commit()
+	shop.layout.confirm()
+	sim.set_process(false)
+	assert(not sim.edit_mode and staff.desks().size()==2 and sim.validate()=="")
+	assert(staff.idle_desk().is_empty())
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Encoding UTF8 tools/test_decor.gd | Select-Object -Index (16..48);Get-Content -Encoding UTF8 shop3d/staff.gd | Select-Object -Index (26..80);Get-Content -Encoding UTF8 shop3d/decor.gd | Select-Object -Index (0..36)' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 275ms:
+	opening.start.pressed.emit()
+	await scene_changed
+	assert(current_scene.scene_file_path=="res://shop3d/shop.tscn")
+	unload_current_scene()
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var sim = shop.sim
+	sim.layout_path = "res://.godot/test_layout_%d.cfg" % int(Time.get_unix_time_from_system()*1000)
+	sim.decor_path = "res://.godot/test_decor_%d.cfg" % int(Time.get_unix_time_from_system()*1000)
+	root.add_child(shop)
+	var decor = sim.decor
+	sim.set_process(false)
+	sim.weather="sun"
+	sim._refresh_hud()
+	await create_timer(0.7).timeout
+	assert(shop.get_node("Yard/Platform").visible and not shop.get_node("Yard/ParasolSet").visible)
+	assert(sim.furniture.size()==1 and sim.furniture[0].kind=="counter" and decor.gems==10)
+	await capture("01_start")
+	if "start-only" in OS.get_cmdline_user_args():
+		quit()
+		return
+	sim._set_mode("edit")
+	var layout = shop.layout
+	layout.add_fixture("fridge")
+	assert(sim.furniture.size()==1)
+	layout.add_fixture("shelf")
+	layout.add_fixture("shelf")
+	assert(sim.furniture.size()==2)
+	layout.cancel()
+	assert(sim.furniture.size()==1)
+	sim._set_mode("edit")
+	layout.add_fixture("shelf")
+	layout.confirm()
+	sim.set_process(false)
+const POINTS = {"fridge":5,"freezer":5,"Flowerpot":3,"Mailbox":3,"Doormat":3,
+	"SandwichBoard":5,"Streetlamp":5,"ParasolSet":8,"counter_deluxe":10,
+	"cvs_counter":20,"cvs_shelf":15,"cvs_fridge":20,
+	"wall_calendar":3,"wall_clock":4,"pendulum_clock":8,"wood_window":5}
+
+## 가구 하나가 처음 놓일 때 오르는 매력도 (목록 칸 오른쪽 위에 표시)
+func charm_of(id: String) -> int:
+	if id in sim.merchant.FURNITURE: return clampi(sim.cost_of(id)/50,10,20)
+	return POINTS.get(id,0)
+var sim
+var shop
+var workers := []
+var applicants := []
+var view := StaffView.new()
+var dot: TextureRect
+var board: Control
+var selected := {}
+var results_ready := false
+var status: Label
+var turn := 0
+
+func setup(game) -> void:
+	sim = game
+	shop = sim.get_parent()
+	theme = sim.mode_btn.theme
+	color = Color("10293999")
+	size = Vector2(360,sim.SH)
+	hide()
+	dot = sim._art(sim.drop.get_child(0).get_node("menu_staff"),"09_alert",Rect2(100,2,12,12))
+	sync()
+	shop.add_child(view)
+	view.setup(self)
+	if finished(): show_results()
+
+func write(cfg: ConfigFile) -> void:
+	cfg.set_value("staff","workers",workers)
+	cfg.set_value("staff","applicants",applicants)
+
+func restore(cfg: ConfigFile) -> void:
+	workers = cfg.get_value("staff","workers",[])
+	applicants = cfg.get_value("staff","applicants",[])
+
+func sync() -> void:
+	dot.visible = not applicants.is_empty()
+	sim.set_regular_alert(sim.regular_unread)
+	sim.decor._refresh_gem_label()
+	sim._refresh_money_label()
+
+static func grade(stats: Array) -> int:
+	var total := 0
+	for v in stats: total += v
+	return clampi(floori((total-150)/50.0),0,6)
+
+static func roll(level: int, draw: int) -> int:
+	for i in GRADES.size():
+extends Node
+
+const ITEMS := [
+	["ParasolSet","파라솔 세트","의자 두 자리",30],
+	["SandwichBoard","입간판","가게 앞 안내판",10],
+	["Streetlamp","가로등","두 곳에 설치",15],
+	["Flowerpot","꽃화분","세 곳에 설치",8],
+	["Mailbox","우편함","빨간 우편함",7],
+	["Doormat","발매트","출입구 장식",5],
+	["wall_calendar","벽걸이 달력","벽 장식",5],
+	["wall_clock","벽시계","벽 장식",8],
+	["pendulum_clock","괘종시계","벽 장식",15],
+	["wood_window","나무 창문","벽 장식",10],
+]
+const WALL_SCALE := {"wall_calendar":0.85,"wall_clock":0.87,"pendulum_clock":0.90,"wood_window":1.0}
+# x는 벽(0 왼쪽, 1 뒤쪽), y는 입구 쪽 또는 왼쪽에서부터 센 칸.
+var wall_slots := {}
+var wall_models := {}
+var save_path: String
+var new_favorites := false
+const START_GEMS := 0  # 시작 다이아 0개 (대표님)
+const PRICES := {"fridge":10,"freezer":12,"pen":1,"eraser":1,"note":2,"drink":3,"icecream":3}  # 연구 다이아 (대표님 2026-12-14)
+const THRESHOLDS := {"mechpencil":3,"snack":5,"top":8,"cardpack":12,"recorder":16,
+	"soccerball":20,"boardgame":25,"xylophone":30,"melodica":35,"rccar":40}
+const RESEARCH_COST := {"mechpencil":1,"snack":2,"top":2,"cardpack":3,"recorder":4,
+	"soccerball":5,"boardgame":7,"xylophone":8,"melodica":10,"rccar":15}
+var gems := START_GEMS
+const PLATFORM_LIMIT := 4   # 예전 한 달 상한 (2026-12-16 대표님: 상한 없이 확률로 바꿈, 저장 호환용으로만 남김)
+const PLATFORM_CHANCE := 0.15   # 평상 손님이 다이아를 줄 확률 (임시)
+var platform_gems := 0
+const CVS_RESEARCH := {"cvs_counter":10,"cvs_shelf":8,"cvs_fridge":10}  # 편의점 가구 연구 다이아 (임시)
+var research_tickets := {}  # 장사꾼에게 산 연구권
+var flying_gems := 0
+var owned := {}
+var built := {}
+const RESEARCH := ["pen","eraser","note","drink","icecream","fridge","freezer"]
+var researching := false
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg 'func _toggle_order|func _order|func _refresh_ui|func _input' shop3d/simulation.gd; rg -n 'func _guide|func _say' shop3d/tutorial.gd -A13; rg 'func _ready|tutorial' shop3d/shop.gd -A7 | Select-Object -First 25" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 271ms:
+func _order(id: String) -> void:
+func _refresh_ui() -> void:
+126:func _say(text: String, point_at := -1.0, top := false) -> void:
+127-	bubble_text.text = text
+128-	bubble.size.y = 58.0 if "\n" in text else 42.0
+129-	bubble_text.size.y = bubble.size.y-8.0
+130-	bubble.position.y = sim.SAFE + 76.0 if top else sim.SH - sim.BOT_H - 60.0 - bubble.size.y
+131-	bubble.show()
+132-	arrow.visible = point_at >= 0.0
+133-	if point_at >= 0.0:
+134-		arrow.position = Vector2(point_at-20, sim.SH - sim.BOT_H - 52.0 + sin(clock*6.0)*5.0)
+135-
+136:func _guide() -> void:
+137-	bubble.hide()
+138-	arrow.hide()
+139-	if guide_done or showing != "" or is_instance_valid(sim.fixture_notice): return
+140-	var other := _open_now()
+141-	if other in ["staff","regulars","merchant","contest","research"]: return
+142-	var order_x := 93.0
+143-	var build_x := 266.0
+144-	# 배치 중에는 진열대가 이미 목록에 들어가 있으니 확정 전까지는 첫 단계로 본다
+145-	if not sim.installed("shelf") or sim.edit_mode:
+146-		if sim.edit_mode: _say("진열대를 끌어서 자리를 잡고\n✓를 눌러 놓아요", -1, true)
+147-		elif sim.decor.modal.visible: _say("진열대를 눌러요", -1, true)
+148-		elif sim.order_panel.visible: return
+149-		else: _say("먼저 진열대를 놓아 볼까요?\n건설을 눌러요", build_x)
+var tutorial := preload("res://shop3d/tutorial.gd").new()
+var delivery := preload("res://shop3d/delivery.gd").new()
+var layout := preload("res://shop3d/layout.gd").new()
+var clerk: Node3D
+var actors := {}
+var cache := {}
+var pan := Vector3.ZERO
+var free_pan := Vector3.ZERO   # 한 손가락으로 끌어 옆·앞뒤로 옮긴 만큼 (대표님)
+--
+func _ready() -> void:
+	preload("res://shop3d/tail_motion.gd").new().attach(courier, "raccoon")
+	get_viewport().msaa_3d = Viewport.MSAA_4X
+	for part in $Store.find_children("*", "MeshInstance3D"):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for part in courier.find_children("*", "MeshInstance3D"):
+		if part.name == "Head":
+			var fur := ShaderMaterial.new()
+--
+	tutorial.setup.call_deferred(sim)
+	courier.get_node("Walk").landed.connect(weather_fx.footfall)
+	get_viewport().size_changed.connect(frame_shop)
+	frame_shop()
+
+# 착공 때 마당을 먼저 비우고 완공 뒤에도 그 위치를 유지한다.
+func move_right_yard(width: float) -> void:
+
+ succeeded in 31502ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+보임=true 버튼위치=(43.7, 16.8) 제목=(32.0, 11.2) 최대=1778.0 창높이=398.0 max=0
+버튼에서 위로 끌기: 0 -> 1200  선택됨=
+제목에서 아래로 끌기: 1200 -> 0
+누를 물품 candy 자리 0
+눌림 기록(참=실제로 주문 동작) [true]
+ORDER SCROLL OK
+WARNING: 9 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 2 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+SCRIPT ERROR: Assertion failed.
+   at: run (res://tools/test_staff.gd:126)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/test_staff.gd:126)
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+SCRIPT ERROR: Assertion failed.
+   at: run (res://tools/test_decor.gd:32)
+   GDScript backtrace (most recent call first):
+       [0] run (res://tools/test_decor.gd:32)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 9 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg 'func attraction' -A16 shop3d/staff.gd; Get-Content tools/test_decor.gd -Encoding utf8 | Select-Object -First 15; rg -n 'func _plate|func _window_header|func _action' main.gd -A12; Get-Content shop3d/decor.gd -Encoding utf8 | Select-Object -Index (145..164)" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 312ms:
+func attraction() -> int:
+	var seen := {}
+	var score := 0
+	var ids: Array = sim.decor.built.keys()
+	for f in sim.furniture: ids.append(f.kind)
+	for id in ids:
+		var points: int = POINTS.get(id,0)
+		if id in sim.merchant.FURNITURE:
+			points = clampi(sim.cost_of(id)/50,10,20)
+		score += maxi(1,roundi(points*0.4)) if points>0 and seen.has(id) else points
+		seen[id] = true
+	return score
+
+func need(person: Dictionary) -> int:
+	return NEED[grade(person.stats)] * (2 if sim.merchant.expanded else 1)
+
+func desks() -> Array:
+extends SceneTree
+
+func _initialize():
+	run.call_deferred()
+
+func capture(label: String):
+	if DisplayServer.get_name()=="headless": return
+	for i in 5: await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("res://outputs/"+label+".png")
+
+func run():
+	var opening = load("res://shop3d/opening.tscn").instantiate()
+	root.add_child(opening)
+	await capture("opening")
+738:func _window_header(panel: Control, title: String, close: Callable, help: Callable, help_name := "Help") -> void:
+739-	var w := panel.size.x
+740-	_caption(panel,title,Rect2(52,14,w-104,36),19)
+741-	for is_help in [true,false]:
+742-		var b := Button.new()
+743-		b.flat = true
+744-		b.position = Vector2(10 if is_help else w-50,12)
+745-		b.size = Vector2(40,40)
+746-		panel.add_child(b)
+747-		b.pressed.connect(help if is_help else close)
+748-		if is_help:
+749-			b.name = help_name
+750-			b.accessibility_name = title+" 도움말"
+--
+888:func _plate(parent: Control, area: Rect2, bg := "fff6dc", edge := "e4b880") -> Panel:
+889-	var panel := Panel.new()
+890-	panel.position = area.position
+891-	panel.size = area.size
+892-	panel.add_theme_stylebox_override("panel",_soft(bg,edge,16))
+893-	if edge=="b87042" and area.size.y>100:
+894-		panel.add_theme_stylebox_override("panel",Storefront.box(Storefront.PAPER,16,4))
+895-		Storefront.awning(panel)
+896-	parent.add_child(panel)
+897-	return panel
+898-
+899-func _caption(parent: Control, title: String, area: Rect2, px := 14) -> Label:
+900-	var label := _hud_label(title,px)
+--
+988:func _action(parent: Control, id: String, area: Rect2, title: String, callback: Callable) -> ArtButton:
+989-	var button := ArtButton.new(id,area,HUD_ART)
+990-	parent.add_child(button)
+991-	button.face.texture = null
+992-	Storefront.action(button.face,id)
+993-	var wide := area.size.x > area.size.y
+994-	var label := _caption(button.face,title,Rect2(56,0,74,58) if wide else Rect2(0,26,50,18),19 if wide else 11)
+995-	label.add_theme_color_override("font_color",Storefront.INK if wide else Color.WHITE)
+996-	button.accessibility_name = title
+997-	button.pressed.connect(callback)
+998-	return button
+999-
+1000-func _menu_row() -> Button:
+	add_child(view)
+	var shop = sim.get_parent()
+	if id in ["move","counter_deluxe"]:
+		shop.model("counter" if id=="move" else "furniture/counter_deluxe",view)
+	elif id in WALL_SCALE:
+		shop.model("furniture/"+id,view)
+	elif sim.equipment(id):
+		var fixture: Dictionary = sim.make_fixture(id)
+		shop.build_fixture(fixture,view)
+		for product in fixture.get("goods",[]):
+			if product: product.hide()
+	else:
+		var original: MeshInstance3D = yard.get_node(id)
+		var prop := MeshInstance3D.new()
+		prop.mesh = original.mesh
+		prop.basis = original.basis
+		view.add_child(prop)
+	var cam := Camera3D.new()
+	view.add_child(cam)
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends SceneTree
+func _initialize():
+	run.call_deferred()
+func check(panel):
+	for i in 4: await process_frame
+	for n in panel.find_children(\"*\",\"Control\",true,false):
+		if not n.is_visible_in_tree(): continue
+		if n is Label or n.name==\"Price\":
+			if n.position.x+n.size.x>n.get_parent().size.x+1 or n.position.y+n.size.y>n.get_parent().size.y+1:
+				print(\"OVER \",n.text if n is Label else n.name,n.position,n.size,n.get_parent().size)
+			if n.name==\"Amount\": assert(n.get_parent().accessibility_name)
+func run():
+	var shop=load(\"res://shop3d/shop.tscn\").instantiate()
+	var sim=shop.sim
+	var path=\"res://.godot/review%d\"%Time.get_ticks_usec()
+	sim.layout_path=path+\"layout.cfg\"
+	sim.decor_path=path+\"decor.cfg\"
+	root.add_child(shop)
+	await process_frame
+	print(\"initial \",sim.decor.gems, \" \",sim.furniture.size())
+	sim.money=1000000
+	for item in sim.ITEMS: sim.decor.owned[item.id]=true
+	sim._toggle_order()
+	await check(sim.order_panel)
+	sim._order(\"candy\")
+	assert(sim.fixture_notice.get_child(0).get_child(0).texture==sim.decor.preview_texture(\"shelf\"))
+	sim.fixture_notice.free()
+	var shelf=sim.make_fixture(\"shelf\")
+	sim.furniture.append(shelf)
+	sim._order(\"candy\")
+	await check(sim.order_panel)
+	assert(sim.order_rows.candy.detail.is_visible_in_tree())
+	sim._toggle_order()
+	for item in sim.decor.ITEMS:
+		sim.decor.owned[item[0]]=true
+		sim.decor.built[item[0]]=true
+	print(\"charm with decor \",sim.staff.attraction())
+	for i in 3:
+		for research in [true,false]:
+			if research: sim.decor.open_research(i)
+			else: sim.decor.open_build_tab(i)
+			var panel=sim.decor.card
+			await check(panel)
+			panel.get_node(\"Help\").pressed.emit()
+			await check(shop.tutorial.card)
+			shop.tutorial.close_tip()
+			for b in panel.get_children():
+				if b is Button and b.accessibility_name==\"닫기\": b.pressed.emit()
+			assert(not sim.decor.modal.visible)
+	for t in [0,1]:
+		sim.merchant.tickets=t
+		sim.staff.open()
+		await check(sim.staff.board)
+		sim.staff.board.get_node(\"staff_help\").pressed.emit()
+		await check(sim.staff.board)
+	print(\"REVIEW PASS\")
+	quit()
+'@ | Set-Content .godot/review_test.gd -Encoding utf8
+.\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/check_ui.log --path . --headless --fixed-fps 60 --script .godot/review_test.gd --quit-after 180" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1595ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+initial 0 1
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+charm with decor 47
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+OVER 공고마다 세 명이 면접을 보러 와요.
+매력도가 높으면 지원자 만족도가 올라가요.
+고용하면 등급에 따라 매달 월급을 줘요.(4.0, 0.0)(310.0, 75.0)(288.0, 444.0)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+OVER 공고마다 세 명이 면접을 보러 와요.
+매력도가 높으면 지원자 만족도가 올라가요.
+고용하면 등급에 따라 매달 월급을 줘요.(4.0, 0.0)(310.0, 75.0)(288.0, 444.0)
+REVIEW PASS
+SCRIPT ERROR: Invalid access to property or key 'model' on a base object of type 'Dictionary'.
+   at: _process (res://shop3d/shop.gd:540)
+   GDScript backtrace (most recent call first):
+       [0] _process (res://shop3d/shop.gd:540)
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content .godot/review_test.gd -Raw -Encoding utf8).Replace('sim.furniture.append(shelf)','sim.furniture.append(shelf)
+	shop.build_fixture(shelf)') | Set-Content .godot/review_test.gd -Encoding utf8
+.\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/check_ui.log --path . --headless --fixed-fps 60 --script .godot/review_test.gd --quit-after 180" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1601ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+initial 0 1
+charm with decor 47
+OVER 공고마다 세 명이 면접을 보러 와요.
+매력도가 높으면 지원자 만족도가 올라가요.
+고용하면 등급에 따라 매달 월급을 줘요.(4.0, 0.0)(310.0, 75.0)(288.0, 444.0)
+OVER 공고마다 세 명이 면접을 보러 와요.
+매력도가 높으면 지원자 만족도가 올라가요.
+고용하면 등급에 따라 매달 월급을 줘요.(4.0, 0.0)(310.0, 75.0)(288.0, 444.0)
+REVIEW PASS
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content .godot/review_test.gd -Raw -Encoding utf8).Replace('if n.name==\"Amount\":', 'if n is Label and n.text in [\"장난감 카드팩\",\"진열 0/0\",\"직원 고용\",\"발주\",\"고급 알바 공고 +\",\"B~S등급 · S 확률 2배\",\"매장 설비\",\"나무 진열대\",\"매입\"]: print(n.text,n.position,n.size)
+			if n.name==\"Amount\":') | Set-Content .godot/review_test.gd -Encoding utf8; .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/check_ui.log --path . --headless --fixed-fps 60 --script .godot/review_test.gd --quit-after 180 | Sort-Object -Unique" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 1651ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+B~S등급 · S 확률 2배(14.0, 31.0)(166.0, 23.0)
+charm with decor 47
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+initial 0 1
+OVER 공고마다 세 명이 면접을 보러 와요.
+REVIEW PASS
+고급 알바 공고 +(12.0, 0.0)(152.0, 28.0)
+고급 알바 공고 +(14.0, 7.0)(165.0, 24.0)
+고용하면 등급에 따라 매달 월급을 줘요.(4.0, 0.0)(310.0, 75.0)(288.0, 444.0)
+나무 진열대(0.0, 60.0)(145.0, 23.0)
+매력도가 높으면 지원자 만족도가 올라가요.
+매입(11.0, 3.0)(23.0, 15.0)
+매입(22.0, 3.0)(23.0, 15.0)
+매입(29.0, 3.0)(23.0, 15.0)
+발주(52.0, 14.0)(236.0, 36.0)
+장난감 카드팩(51.0, 0.0)(168.0, 23.0)
+장난감 카드팩(65.0, 0.0)(120.0, 55.0)
+직원 고용(52.0, 14.0)(236.0, 36.0)
+진열 0/0(51.0, 24.0)(85.0, 23.0)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+const fs=require(\"fs\");let f,s;function open(n){f=(n=='main'?n:'shop3d/'+n)+'.gd';s=fs.readFileSync(f,'utf8').replaceAll('\\r','')}function rep(a,b){if("'!s.includes(a))throw Error(a);s=s.replace(a,b)}function cut(a,b,v){let i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error(a);s=s.slice(0,i)+v+s.slice(j)}function save(){fs.writeFileSync(f,s)}
+open("staff")
+rep('"'공고마다 세 명이 면접을 보러 와요.\\\\n매력도가 높으면 지원자 만족도가 올라가요.\\\\n고용하면 등급에 따라 매달 월급을 줘요.', '공고 한 번에 세 명이 지원해요.\\\\n매력도가 높으면 만족도가 올라요.\\\\n월급은 직원 등급에 따라 달라져요.')
+rep('var y := 74','var y := 82')
+save()
+open('tutorial')
+rep('body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART','body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART\\n\\tbody.size = Vector2(292,52)')
+rep('거래'"'!='"''?'상품을 누르면 레벨과 판매가가 보여요.\\\\n빈자리에 맞춰 수량을 고르면 배송이 시작돼요.':'','상품을 누르면 레벨과 판매가가 보여요.\\\\n수량을 고르면 배송이 시작돼요.')
+save()
+open('decor')
+rep('148*(i%2),114*floori(i/2.0),144,108','148*(i%2),114*floori(i/2.0),145,108')
+save()
+'@ | Set-Content .godot/ui_edit.cjs -Encoding utf8; node .godot/ui_edit.cjs" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 258ms:
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command ".\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/check_ui.log --path . --headless --fixed-fps 60 --script .godot/review_test.gd --quit-after 180 | Select-String 'OVER|PASS|ERROR'; .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/check_ui.log --path . --headless --fixed-fps 60 --script tools/cap_storefront.gd --quit-after 800 | Select-String 'Overflow|OK|ERROR'; git diff --check -- main.gd shop3d/decor.gd shop3d/simulation.gd shop3d/staff.gd shop3d/tutorial.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 3034ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+
+REVIEW PASS
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+STOREFRONT OK
+WARNING: 5 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+warning: in the working copy of 'gumeong-iso/main.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/decor.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/simulation.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/staff.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/tutorial.gd', LF will be replaced by CRLF the next time Git touches it
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content tools/test_staff.gd -Raw -Encoding utf8).Replace('staff.attraction()==39','staff.attraction()==59') | Set-Content .godot/updated_staff_check.gd -Encoding utf8; .\\.godot\\bin\\Godot_v4.7.2-stable_win64_console.exe --log-file .godot/check_ui.log --path . --headless --fixed-fps 60 --script .godot/updated_staff_check.gd --quit-after 1200" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\gumeong-iso
+ succeeded in 4281ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+INTERVIEW [{ "look": "seaotter_rose", "title": "예린", "stats": [89, 95, 79, 86, 83], "progress": 0.84285714285714, &"stay": 7.74999999999998 }, { "look": "dog_honey", "title": "연수", "stats": [60, 60, 60, 60, 60], "progress": 1.0, &"stay": 7.09999999999998 }, { "look": "rabbit_ash", "title": "시은", "stats": [100, 99, 97, 90, 89], "progress": 0.59, &"stay": 6.39999999999999 }]
+RESTORE 1 true 9100 9100 2
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] run (res://.godot/updated_staff_check.gd:262)
+STAFF PASS
+WARNING: 5 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+WARNING: 17 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 1 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+
+codex
+대표님이 짚은 캡처 12~20번을 기준으로 UI를 수정했습니다.
+
+- **건설·연구** — 건설 하단 버튼을 제거하고 오른쪽 위에 X를 배치했습니다. 선택 탭과 버튼 테두리를 얇게 하고 둥근 사각형으로 통일했습니다.
+- **직원 고용** — 공고별 지원 등급과 비용을 비교하기 쉽게 재배치하고, 상세 확률과 설명은 물음표에 넣었습니다.
+- **발주** — 반복되는 배지와 강조색을 줄이고, 상품을 펼쳤을 때 판매가와 레벨이 표시되도록 정리했습니다.
+- **경고창** — 실제 게임에서 사용하는 3D 진열대 모델로 교체했습니다.
+
+금액은 AGENTS.md 규칙에 맞춰 통화 아이콘과 숫자로 표시했습니다.
+
+Godot의 화면 구성, 발주 스크롤, 도움말 및 영역 초과 검사를 통과했습니다. 다만 게임 창 실행 권한 요청이 실패해 **최종 화면의 시각적 완성도는 아직 직접 확인하지 못했습니다.** 기존 직원·장식 테스트에서도 현재 게임 설정과 기대값이 다른 항목이 확인됐습니다.
+tokens used
+60,008
+대표님이 짚은 캡처 12~20번을 기준으로 UI를 수정했습니다.
+
+- **건설·연구** — 건설 하단 버튼을 제거하고 오른쪽 위에 X를 배치했습니다. 선택 탭과 버튼 테두리를 얇게 하고 둥근 사각형으로 통일했습니다.
+- **직원 고용** — 공고별 지원 등급과 비용을 비교하기 쉽게 재배치하고, 상세 확률과 설명은 물음표에 넣었습니다.
+- **발주** — 반복되는 배지와 강조색을 줄이고, 상품을 펼쳤을 때 판매가와 레벨이 표시되도록 정리했습니다.
+- **경고창** — 실제 게임에서 사용하는 3D 진열대 모델로 교체했습니다.
+
+금액은 AGENTS.md 규칙에 맞춰 통화 아이콘과 숫자로 표시했습니다.
+
+Godot의 화면 구성, 발주 스크롤, 도움말 및 영역 초과 검사를 통과했습니다. 다만 게임 창 실행 권한 요청이 실패해 **최종 화면의 시각적 완성도는 아직 직접 확인하지 못했습니다.** 기존 직원·장식 테스트에서도 현재 게임 설정과 기대값이 다른 항목이 확인됐습니다.

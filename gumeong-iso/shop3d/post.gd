@@ -1,16 +1,20 @@
 extends Node3D
+
+const Lot := preload("res://shop3d/mart_parking.gd")
 # 우편함과 갈매기 집배원 (대표님).
-# 가게 앞에 막대 우편함이 늘 서 있고, 8월이 되면 갈매기 집배원이 인도로 걸어와
+# 가게 앞에 막대 우편함이 늘 서 있고, 8월이 되면 갈매기 집배원이 우편차로 와서
 # 우편함에 대회 참가 신청서를 넣고 간다. 그러면 우편함 위에 느낌표가 뜨고,
 # 우편함을 누르면 신청서가 열린다. 8월이 지나도록 안 열면 그해 대회는 넘어간다.
 
 const DIR := "res://shop3d/models/works/"
 # 평상 앞 잔디에 세우고 오른쪽 좌석 진입로를 비워 둔다.
 const MAILBOX_AT := Vector3(12.8, 0, 10.85)
-const LANE_Z := 14.8          # 갈매기가 걷는 인도 줄
-const START_X := 34.0         # 오른쪽 끝에서 걸어와서
-const END_X := -34.0          # 왼쪽 끝으로 나감
-const SPEED := 3.2
+const PARK := Vector3(10.35, 0, 19.1)
+const SEAT := Vector3(1.12, 1.39, -0.47)
+const CURB := PARK + Vector3(0.48, 0, -3.08)
+const STAND := MAILBOX_AT + Vector3(0.76, 0, 2.08)
+const DRIVE_TIME := 3.3
+const WALK_TIME := 2.35 # 문 열기부터 우편함 앞에 서기까지
 const DROP_TIME := 1.6        # 우편함 앞에서 편지 넣는 시간
 
 var shop
@@ -20,7 +24,10 @@ var mark := Label3D.new()     # 느낌표
 var gull: Node3D
 var gull_walk
 var letter: Node3D
-var stage := ""               # "" | "coming" | "drop" | "going"
+var truck: Node3D
+var door: Node3D
+var wheels: Array[Node3D] = []
+var stage := ""
 var stage_t := 0.0
 var bob := 0.0
 
@@ -45,11 +52,23 @@ func setup(game) -> void:
 	mark.position = MAILBOX_AT + Vector3(0, 4.1, 0)
 	mark.visible = false
 	add_child(mark)
+	truck = load(DIR + "MailTruck.glb").instantiate()
+	truck.hide()
+	add_child(truck)
+	shop.weather_fx.track_car(truck, shop.weather_fx.lighting._aabb_of(truck).size.z*0.36)
+	door = truck.get_node("Door")
+	for part in truck.get_children():
+		if part.name.begins_with("Wheel"):
+			wheels.append(part)
 	gull = load(DIR + "Seagull.glb").instantiate()
 	gull.visible = false
 	add_child(gull)
 	gull_walk = preload("res://shop3d/walk.gd").new()
 	gull_walk.bind(gull, "seagull")
+	# 운전대를 잡거나 편지를 넣을 때 날개 윗부분을 축으로 쓴다.
+	for wing in gull_walk.arms:
+		wing.position.y += 0.34
+		wing.get_child(0).position.y -= 0.34
 	letter = load(DIR + "Letter.glb").instantiate()
 	letter.visible = false
 	add_child(letter)
@@ -58,15 +77,16 @@ func setup(game) -> void:
 func deliver() -> void:
 	if stage != "": return
 	stage = "coming"
+	stage_t = 0.0
+	truck.show()
 	gull.visible = true
-	gull.position = Vector3(START_X, 0, LANE_Z)
-	gull.rotation.y = -PI * 0.5
+	_deliver_step(0.0)
 
 func has_mail() -> bool:
 	return sim.contest.data.get("phase", "") == "apply" and stage in ["", "step_out", "going"]
 
 func _process(dt: float) -> void:
-	_move_gull(dt)
+	_deliver_step(dt)
 	var mail := has_mail()
 	mark.visible = mail and not sim.edit_mode
 	if mail:
@@ -77,56 +97,98 @@ func _process(dt: float) -> void:
 	if sim.contest.data.get("phase", "") == "apply" and sim.month != 8:
 		sim.contest.enter(sim, [])
 
-func _move_gull(dt: float) -> void:
+func _deliver_step(dt: float) -> void:
 	if stage == "": return
-	var before := gull.position
+	stage_t += dt
 	match stage:
-		"coming":
-			var stop_x := MAILBOX_AT.x + 0.76
-			gull.position.x = move_toward(gull.position.x, stop_x, SPEED * dt)
-			gull.position.z = move_toward(gull.position.z, LANE_Z, dt)
-			if is_equal_approx(gull.position.x, stop_x):
-				stage = "step_in"
-		"step_in":
-			# 인도에서 마당으로 들어가 우편함 앞에 섬
-			gull.rotation.y = lerp_angle(gull.rotation.y, PI, 1.0 - exp(-10.0 * dt))
-			gull.position.z = move_toward(gull.position.z, MAILBOX_AT.z + 2.08, SPEED * dt)
-			if is_equal_approx(gull.position.z, MAILBOX_AT.z + 2.08):
-				stage = "drop"
+		"coming", "going":
+			var arriving := stage == "coming"
+			var t := minf(stage_t / DRIVE_TIME, 1.0)
+			_drive(1.0 - t if arriving else t, arriving, dt)
+			if t >= 1.0:
 				stage_t = 0.0
+				stage = "walk" if arriving else ""
+				if not arriving:
+					truck.hide()
+					gull.hide()
+		"walk", "step_out":
+			var returning := stage == "step_out"
+			var t := minf(stage_t, WALK_TIME)
+			_walk_to_box(WALK_TIME - t if returning else t, returning, dt)
+			if t >= WALK_TIME:
+				stage_t = 0.0
+				stage = "going" if returning else "drop"
 		"drop":
-			stage_t += dt
-			# 우편함 쪽으로 돌아서 편지를 넣음
-			gull.rotation.y = lerp_angle(gull.rotation.y, PI, 1.0 - exp(-10.0 * dt))
+			gull_walk.advance(0, dt)
 			var k := clampf(stage_t / DROP_TIME, 0.0, 1.0)
 			# 가방에서 꺼내 투입구 폭에 맞춰 눕힌 뒤 밀어 넣는다.
 			var lift := smoothstep(0.0, 0.51, k)
 			var push := smoothstep(0.51, 0.84, k)
 			var reach := lift - smoothstep(0.81, 1.0, k)
-			gull_walk.advance(0.0, dt)
-			gull_walk.arms[1].rotation.x = -1.86 * reach
-			gull_walk.torso.rotation.x = 0.12 * reach
 			letter.visible = k < 0.84
-			letter.position = MAILBOX_AT + Vector3(0.04, 1.02, 1.7).lerp(Vector3(0, 2.005, 1.04), lift)
+			letter.position = MAILBOX_AT + Vector3(0.04, 1.08, 1.7).lerp(Vector3(0, 2.005, 1.04), lift)
 			letter.position.z -= push * 0.56
 			letter.rotation.x = -PI * 0.5 * smoothstep(0.22, 0.51, k)
 			letter.scale = Vector3.ONE.lerp(Vector3(0.57, 1, 0.46), lift)
+			gull_walk.torso.rotation.x += 0.06 * reach
+			for wing in gull_walk.arms:
+				if wing.position.x > 0:
+					wing.rotation.x = -2.22 * reach
 			if stage_t >= DROP_TIME:
 				letter.visible = false
 				ShopAudio.play("bell")
 				stage = "step_out"
-		"step_out":
-			gull.rotation.y = lerp_angle(gull.rotation.y, 0.0, 1.0 - exp(-10.0 * dt))
-			gull.position.z = move_toward(gull.position.z, LANE_Z, SPEED * dt)
-			if is_equal_approx(gull.position.z, LANE_Z): stage = "going"
-		"going":
-			gull.rotation.y = lerp_angle(gull.rotation.y, -PI * 0.5, 1.0 - exp(-8.0 * dt))
-			gull.position.x = move_toward(gull.position.x, END_X, SPEED * dt)
-			if is_equal_approx(gull.position.x, END_X):
-				gull.visible = false
-				stage = ""
-	if before != gull.position and stage != "drop":
-		gull_walk.advance(before.distance_to(gull.position), dt)
+				stage_t = 0.0
+
+func _drive(t: float, arriving: bool, dt: float) -> void:
+	# 왼쪽에서 바깥 차선으로 들어와 배송차를 지난 뒤 인도에 붙인다.
+	var travel: float
+	if sim.merchant.mart:
+		travel = Lot.drive(truck, Lot.MAIL, t, arriving) / Lot.SIZE
+		truck.position.x -= position.x
+		truck.rotation.y += PI
+	else:
+		var start_x := -38.0 - position.x
+		var x := lerpf(PARK.x, start_x if arriving else 46.0, t * t)
+		var turn := smoothstep(2.6, PARK.x, x) if arriving else 1.0
+		truck.position = Vector3(x, PARK.y, PARK.z + 4.1 * (1.0 - turn))
+		truck.rotation.y = PI + 0.44 * sin(PI * turn)
+		travel = x - PARK.x
+	for wheel in wheels:
+		wheel.rotation.z = travel / 0.705
+	gull.position = truck.position + truck.basis * Vector3(-SEAT.x, SEAT.y, -SEAT.z)
+	gull.rotation.y = truck.rotation.y - PI / 2
+	_pose_driver(dt, 1.0)
+
+func _pose_driver(dt: float, seated: float) -> void:
+	gull.scale = Vector3.ONE * lerpf(1.0, 0.86, seated)
+	gull_walk.advance(0, dt, seated)
+	for wing in gull_walk.arms:
+		wing.rotation.x = -1.45 * seated
+
+func _walk_to_box(t: float, returning: bool, dt: float) -> void:
+	# 같은 경로를 반대로 따라가 승차한다.
+	door.rotation.y = -1.48 * (smoothstep(0, 0.45, t) - smoothstep(1.0, 1.43, t))
+	var hop := smoothstep(0.39, 1.08, t)
+	var walk := smoothstep(1.08, WALK_TIME, t)
+	var before := gull.position
+	if sim.merchant.mart:
+		var seat := truck.position - truck.basis * SEAT
+		var out := truck.position + truck.basis * Vector3(-.48,0,3.08)
+		gull.position = Lot.walk(seat.lerp(out, hop), STAND, walk)
+	else:
+		gull.position = (PARK + SEAT).lerp(CURB, hop).lerp(STAND, walk)
+	gull.position.y += 0.16 * sin(PI * hop)
+	var heading := atan2(STAND.x - CURB.x, STAND.z - CURB.z)
+	if sim.merchant.mart:
+		heading = PI if gull.position.z > Lot.AISLE + .05 else PI/2
+	var facing := heading - PI if returning else heading
+	gull.rotation.y = lerp_angle(truck.rotation.y - PI/2, facing, smoothstep(0.14, 1.1, t))
+	gull.rotation.y = lerp_angle(gull.rotation.y, PI, smoothstep(1.94, WALK_TIME, t))
+	if t < 1.08:
+		_pose_driver(dt, 1.0 - hop)
+	else:
+		gull_walk.advance(minf(before.distance_to(gull.position), dt * 5.5), dt)
 
 # shop.focus_tap에서 부름: 우편함을 누르면 신청서
 func hit(point: Vector2) -> bool:
