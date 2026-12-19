@@ -4,13 +4,16 @@ const DIR := "res://shop3d/models/works/"
 const PARK := Vector3(-6.5, 0, -17.6)
 const DRIVE := 5.5
 const WALK := 2.5
-const STOPS := [Vector3(-1.5, 0, -17.3), Vector3(13.35, 0, 1.8)]
+# 망치는 뒤 가림벽 안쪽, 삽은 오른쪽 가림벽 바깥의 나무 전까지.
+const STOPS := [Vector3(-1.5, 0, -15.3), Vector3(15.5, 0, -15.4)]
 
 var park := PARK
 var stops := STOPS.duplicate()
 var truck: Node3D
 var crew: Array[Node3D] = []
 var guides := Node3D.new()
+var rear_guides := Node3D.new()
+var side_guides := Node3D.new()
 var chips: Array[MeshInstance3D] = []
 
 func _model(id: String, at: Vector3, parent: Node3D) -> Node3D:
@@ -23,15 +26,17 @@ func setup() -> void:
 	truck = _model("WorkTruck", PARK, self)
 	truck.rotation.y = -PI * 0.5
 	add_child(guides)
-	_model("Barrier", Vector3(1, 0, -13.2), guides)
-	for x in [-1.1, 3.1, 7.2]:
-		_model("Cone", Vector3(x, 0, -13.2), guides)
-	_model("Bricks", STOPS[0] + Vector3(0.93, 0, 1.02), guides)
-	_model("Bricks", Vector3(5, 0, -18.3), guides)
-	_model("Barrier", Vector3(13.85, 0, 9.6), guides)
+	guides.add_child(rear_guides)
+	guides.add_child(side_guides)
+	_model("Barrier", Vector3(4, 0, -13.2), rear_guides)
+	for x in [1.9, 6.1, 10.2]:
+		_model("Cone", Vector3(x, 0, -13.2), rear_guides)
+	_model("Bricks", STOPS[0] + Vector3(1.22, 0, 1.32), rear_guides)
+	_model("Bricks", Vector3(5, 0, -15.5), rear_guides)
+	_model("Barrier", Vector3(13.85, 0, 9.6), side_guides)
 	for x in [11.7, 16.0]:
-		_model("Cone", Vector3(x, 0, 9.6), guides)
-	_model("Bricks", Vector3(12.3, 0, 5.7), guides)
+		_model("Cone", Vector3(x, 0, 9.6), side_guides)
+	_model("Bricks", Vector3(12.3, 0, 5.7), side_guides)
 	for i in STOPS.size():
 		var mole := _model("Mole", STOPS[i], self)
 		crew.append(mole)
@@ -54,9 +59,8 @@ func fit_site(width: float, depth: float) -> void:
 	park = PARK + Vector3.FORWARD * depth
 	stops[0] = STOPS[0] + Vector3.FORWARD * depth
 	stops[1] = STOPS[1] + Vector3.RIGHT * width
-	for part in guides.get_children():
-		if part.position.z < 0: part.position.z -= depth
-		else: part.position.x += width
+	rear_guides.position.z = -depth
+	side_guides.position.x = width
 
 # 남은 시간에서 장면을 복원하므로 중간 저장이나 배속 변경 때도 따로 시계를 돌리지 않는다.
 func pose(remaining: float, duration: float, dt: float) -> void:
@@ -69,15 +73,17 @@ func pose(remaining: float, duration: float, dt: float) -> void:
 	truck.rotation.z = 0.012 * sin(leg * 15.0) * sin(PI * drive)
 	var size := smoothstep(DRIVE, DRIVE + WALK, leg)
 	guides.visible = size > 0
-	for part in guides.get_children():
-		part.scale = Vector3.ONE * maxf(0.001, size)
+	for group in guides.get_children():
+		for part in group.get_children():
+			part.scale = Vector3.ONE * maxf(0.001, size)
 	for i in crew.size():
 		var mole := crew[i]
 		var gait = mole.get_node("Walk")
 		var t := leg - DRIVE - i * 0.35
 		mole.visible = t > 0
 		if not mole.visible: continue
-		var start := park + Vector3(1.55, 0, 1.55 - i * 2.65)
+		# 트럭 오른쪽과 가림벽 시작점 사이에서 안팎 두 길로 나눈다.
+		var start := park + Vector3(3.4, 0, 2.3 if i == 0 else -1.1)
 		var dest: Vector3 = stops[i]
 		# 오른쪽 작업자는 뒷벽을 돌아서 이동하고 철수할 때도 같은 길을 따른다.
 		var corner := Vector3(dest.x, 0, start.z)

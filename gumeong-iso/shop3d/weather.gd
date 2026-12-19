@@ -1,4 +1,4 @@
-﻿extends Node3D
+extends Node3D
 
 const FALL := preload("res://shop3d/precipitation.gdshader")
 const COVER := preload("res://shop3d/blanket.gdshader")
@@ -6,7 +6,9 @@ const WATER := preload("res://shop3d/puddle.gdshader")
 const PAW := preload("res://shop3d/paw.gdshader")
 const TIRE := preload("res://shop3d/tire.gdshader")
 const TRACK_STEP := 1.0      # 바퀴 자국 한 토막 길이
-const TRACK_LIFE := 18.0     # 12초쯤 그대로 있다가 6초 동안 다시 덮임
+const TRACK_LIFE := 4.0      # 3초 그대로 있다가 1초 동안 사라짐 (대표님 2026-12-19: 휴대폰 렉)
+const PAW_LIFE := 3.0        # 발자국: 2초 그대로, 1초 동안 사라짐
+const MAX_PRINTS := 50       # 동시에 남는 자국 상한, 넘으면 오래된 것부터 지움
 var cars := []               # [차, 바퀴 사이 반폭, 마지막으로 찍은 자리]
 var track_mesh := PlaneMesh.new()
 
@@ -45,6 +47,7 @@ func _car_tracks() -> void:
 			mark.set_meta("life",TRACK_LIFE)
 			add_child(mark)
 			prints.append(mark)
+		_trim_prints()
 		entry[2] = at
 
 var sim
@@ -67,6 +70,7 @@ var wet := 0.0
 var rain := 0.0
 var flurry := 0.0
 var pools: Array[Pool] = []
+var indoor := Rect2(-11.04,-11.04,22.08,22.08)  # 매장 바닥(벽 포함): 이 안에는 웅덩이·자국이 안 생김
 var prints: Array[MeshInstance3D] = []
 var rng := RandomNumberGenerator.new()
 var stamp := PlaneMesh.new()
@@ -168,6 +172,9 @@ func add_pool(center: Vector2) -> void:
 func update_pool(pool: Pool, dt: float) -> void:
 	var surface := pool.surface
 	var amount := smoothstep(pool.seed*0.033,1.0,wet)
+	if indoor.grow(pool.full_size.x).has_point(Vector2(surface.position.x,surface.position.z)):
+		surface.visible = false
+		return
 	if surface.visible and amount<=0.004:
 		pool.rings.fill(Vector3(0,0,2))
 		pool.interval = 0.0
@@ -188,7 +195,7 @@ func update_pool(pool: Pool, dt: float) -> void:
 
 func footfall(point: Vector3, yaw: float, size: float) -> void:
 	var p := Vector2(point.x,point.z)
-	if maxf(absf(p.x),absf(p.y)) < 11.04: return
+	if indoor.has_point(p): return
 	if absf(p.x)<1.55 and absf(p.y-11.72)<0.85: return
 	if wet>0:
 		for pool in pools:
@@ -206,9 +213,15 @@ func footfall(point: Vector3, yaw: float, size: float) -> void:
 	mark.scale = Vector3.ONE*size
 	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mark.material_override = material(PAW,3)
-	mark.set_meta("life",8.0)
+	mark.set_meta("life",PAW_LIFE)
 	add_child(mark)
 	prints.append(mark)
+	_trim_prints()
+
+## 자국이 상한을 넘으면 가장 오래된 것부터 지운다
+func _trim_prints() -> void:
+	while prints.size() > MAX_PRINTS:
+		prints.pop_front().queue_free()
 
 func update_light() -> void:
 	var h: float = sim.hour()
@@ -248,6 +261,7 @@ func _process(dt: float) -> void:
 	caps.set_shader_parameter("snow",snow)
 	clouds = move_toward(clouds,float(sim.weather=="cloud"),dt)
 	update_light()
+	indoor = _indoor_rect()
 	for pool in pools: update_pool(pool,dt)
 	_car_tracks()
 	for i in range(prints.size()-1,-1,-1):
@@ -259,5 +273,13 @@ func _process(dt: float) -> void:
 		else:
 			mark.set_meta("life",life)
 			mark.material_override.set_shader_parameter("snow",snow)
-			mark.material_override.set_shader_parameter("fade",smoothstep(0.0,6.0,life)*smoothstep(0.3,0.78,snow))
+			mark.material_override.set_shader_parameter("fade",smoothstep(0.0,1.0,life)*smoothstep(0.3,0.78,snow))
 
+
+# 가게가 넓어지면 매장 칸 범위도 넓어지므로 그때그때 다시 잰다 (대표님 2026-12-19: 확장하면 가게 안에 웅덩이)
+func _indoor_rect() -> Rect2:
+	var shop = sim.get_parent()
+	var half: float = shop.CELL*0.5 + 0.24
+	var a: Vector3 = shop.cell_position(Vector2i(0,sim.first_row))
+	var b: Vector3 = shop.cell_position(Vector2i(sim.COLS-1,sim.ROWS-1))
+	return Rect2(a.x-half,a.z-half,b.x-a.x+half*2,b.z-a.z+half*2)

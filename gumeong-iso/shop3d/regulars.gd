@@ -68,7 +68,10 @@ func refresh(sim) -> void:
 			grid.add_child(_card(sim, id, known))
 		elif known and not grid.get_child(i).get_meta("known"):
 			var locked := grid.get_child(i)
-			locked.replace_by(_card(sim, id, true))
+			grid.remove_child(locked)
+			var card := _card(sim, id, true)
+			grid.add_child(card)
+			grid.move_child(card, i)
 			locked.queue_free()
 	total.text = "단골 %d / %d" % [count, sim.GUESTS.size()]
 

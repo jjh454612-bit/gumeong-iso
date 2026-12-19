@@ -72,6 +72,53 @@ func release(p: Dictionary) -> void:
 	a.path.append(sim.DOOR+Vector2i(12,1))
 	leaving.append(a)
 
+func clear_corner(p: Dictionary) -> void:
+	if actors.has(p.title):
+		actors[p.title].actor.queue_free()
+		actors.erase(p.title)
+	for a in leaving.duplicate():
+		if a.title == p.title:
+			a.actor.queue_free()
+			leaving.erase(a)
+
+func vacancy(f: Dictionary) -> Button:
+	var b := Button.new()
+	b.size = Vector2(36,36)
+	b.flat = true
+	b.accessibility_name = sim.label_of(f.kind)+" 직원 없음, 고용"
+	sim._art(b,"menu_staff",Rect2(1,1,34,34))
+	var slash := Line2D.new()
+	slash.points = PackedVector2Array([Vector2(6,30),Vector2(30,6)])
+	slash.width = 4
+	slash.antialiased = true
+	slash.default_color = Color("71777b")
+	slash.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	slash.end_cap_mode = Line2D.LINE_CAP_ROUND
+	b.add_child(slash)
+	b.pressed.connect(staff.recruit.bind(f))
+	overlay.add_child(b)
+	return b
+
+func update_corners(dt: float) -> void:
+	for f in sim.furniture:
+		if not f.has("employee"): continue
+		if f.employee.is_empty():
+			if not f.has("vacancy"): f.vacancy = vacancy(f)
+			var above: Vector3 = f.model.transform * Vector3(0,5.9,-5.5)
+			f.vacancy.visible = not shop.camera.is_position_behind(above)
+			f.vacancy.position = (shop.camera.unproject_position(above)-Vector2(18,36)).round()
+			continue
+		if f.has("vacancy"): f.vacancy.hide()
+		var p: Dictionary = f.employee
+		var a: Dictionary = actors.get(p.title,{})
+		if a.is_empty(): a = spawn(p,false,0)
+		var actor: Node3D = a.actor
+		# 코너 모델 로컬 좌표에서 정면(+Z)을 보고 쇼케이스 뒤에 선다.
+		actor.scale = Vector3.ONE * maxf(1.24,Variants.size_for(p.look))
+		actor.position = f.model.transform * Vector3(1.25,0,-2.05)
+		actor.rotation.y = f.model.rotation.y
+		actor.get_node("Walk").advance(0,dt)
+
 func reset_routes() -> void:
 	for a in actors.values()+leaving: a.actor.queue_free()
 	for a in actors.values():
@@ -163,6 +210,7 @@ func _process(dt: float) -> void:
 			if cu.state=="pay" and is_same(cu.get("register"),desk):
 				for arm in actor.get_node("Walk").arms: arm.rotation.x = -0.85+sin(cu.wait*13)*0.23
 				break
+	update_corners(dt)
 	if staff.applicants.is_empty() or staff.results_ready: return
 	if staff.finished():
 		if not leaving.any(func(a): return a.interview and a.cell!=sim.DOOR): staff.show_results()
@@ -180,7 +228,8 @@ func _process(dt: float) -> void:
 			var goal := minf(1.0,float(score)/need) if need>0 else 1.0
 			p.progress = move_toward(p.progress,goal,dt/4.0)
 			p.stay = minf(staff.STAY,float(p.get("stay",0.0))+dt)
-			if p.stay>=staff.STAY:
+			if p.progress >= 1.0 or p.stay >= staff.STAY:
+				p.stay = staff.STAY
 				release(p)
 				checkpoint = 1.0
 				continue

@@ -20,6 +20,7 @@ func enter():
 	sim.set_process(false)
 	m = sim.merchant
 	d = sim.decor
+	for i in 6: await process_frame
 
 func check_mart():
 	assert(m.expanded and m.mart and not m.permit and m.remaining == 0)
@@ -49,7 +50,7 @@ func run():
 	cfg.set_value("shop","cells",cells)
 	cfg.set_value("shop","kinds",["counter","shelf","cvs_shelf"])
 	assert(cfg.save(prefix+"layout.cfg") == OK)
-	enter()
+	await enter()
 	sim._tick_calendar(6)
 	assert(m.trading and not m.fixtures_ready() and sim.COLS == 8)
 	d.gems = 149
@@ -60,7 +61,7 @@ func run():
 	assert(m.prices.permit.get_meta("title") == "중형마트 확장권")
 	m.prices.permit.pressed.emit()
 	assert(d.gems == 0 and m.permit and not m.prices.has("permit"))
-	enter()
+	await enter()
 	assert(m.permit and not m.mart and d.gems == 0)
 	sim.money = 1299999
 	d.open_research()
@@ -73,7 +74,7 @@ func run():
 	assert(sim.money == 0 and not m.permit and m.remaining == 4*sim.DAY_LEN)
 	sim._tick_calendar(sim.DAY_LEN)
 	assert(d.save())
-	enter()
+	await enter()
 	assert(m.remaining == 3*sim.DAY_LEN and m.works.visible and not m.mart)
 	assert(sim.COLS == 8 and sim.first_row == -2)
 	assert(sim.snapshot() == cells)
@@ -107,9 +108,99 @@ func run():
 	for i in models.size():
 		assert(models[i].is_visible_in_tree() and models[i].global_position.is_equal_approx(positions[i]))
 	check_mart()
-	enter()
+	await enter()
 	check_mart()
 	sim.month = 3
+	assert(m.eligible() and m.permit_price()==300 and m.duration()==6*sim.DAY_LEN)
+	sim.month = 2
 	assert(not m.eligible())
-	print("MART TEST PASS")
+	sim.month = 3
+	sim.day_t = 10
+	m.pose(0)
+	d.gems = 299
+	m.open()
+	assert(m.prices.permit.disabled)
+	d.gems = 300
+	m.refresh()
+	assert(m.prices.permit.get_meta("title") == "대형마트 확장권")
+	m.prices.permit.pressed.emit()
+	assert(m.permit and d.gems == 0 and not m.prices.has("permit"))
+	await enter()
+	assert(m.permit and m.mart and not m.large_mart)
+	sim.money = 3999999
+	d.open_research()
+	assert(d.buttons.permit.disabled)
+	assert(d.buttons.permit.get_node("Price/Amount").text == "4,000,000")
+	sim.money += 1
+	d.refresh()
+	d.buttons.permit.pressed.emit()
+	assert(sim.money == 0 and not m.permit and m.remaining == 6*sim.DAY_LEN)
+	sim._tick_calendar(sim.DAY_LEN)
+	assert(d.save())
+	await enter()
+	assert(m.remaining == 5*sim.DAY_LEN and m.works.visible)
+	assert(m.stage()==2 and sim.snapshot()==cells)
+	for i in 4: sim._tick_calendar(sim.DAY_LEN)
+	sim._tick_calendar(sim.DAY_LEN-1)
+	d.open_research()
+	assert(d.buttons.permit.text == "공사 중" and not m.large_mart)
+	sim._tick_calendar(1)
+	assert(not m.works.visible and not d.buttons.has("permit"))
+	await create_timer(2).timeout
+	check_large_mart()
+	sim.furniture[2].cell = Vector2i(9,-6)
+	assert(sim.validate()=="" and sim.save_layout())
+	await enter()
+	check_large_mart()
+	assert(sim.furniture[2].cell==Vector2i(9,-6))
+	var lot = shop.front.underground
+	lot.set_process(false)
+	sim._spawn_customer()
+	assert(lot.car.visible and lot.arriving)
+	for i in 240: lot._process(0.02)
+	assert(lot.car.position.y < -1 and lot.car.position.x > lot.CENTER)
+	for i in 240: lot._process(0.02)
+	assert(not lot.car.visible)
+	sim.customers.pop_back().node.queue_free()
+	await process_frame
+	lot._process(0.1)
+	assert(lot.car.visible and not lot.arriving and lot.car.position.x < lot.CENTER)
+	for i in 500: lot._process(0.02)
+	assert(not lot.car.visible and lot.drivers.is_empty())
+	sim.month = 3
+	var owl = sim.investor
+	owl.visit = owl.month_id()-1
+	owl.depart_at = owl.READY_AT+sim.DAY_LEN
+	for i in 400:
+		sim.day_t = i*0.1
+		owl.tick(0.1)
+		m.pose(0.1)
+		assert(not (m.car.visible and owl.car.visible))
+	assert(m.trading and not m.eligible())
+	assert(is_zero_approx(m.car.rotation.y) and m.car.position.z < 20.0)
+	print("MART TEST PASS 9x11 -> 10x13")
 	quit()
+
+func check_large_mart():
+	assert(m.mart and m.expanded and m.large_mart and m.stage()==3)
+	assert(sim.COLS==10 and sim.first_row==-6 and sim.ROWS==7)
+	assert(sim.in_room(Vector2i(9,-6)) and not sim.in_room(Vector2i(10,-6)))
+	assert(not sim.in_room(Vector2i(9,-7)))
+	assert(shop.front.installed_stage == 3)
+	assert(shop.front.rise.get_node("정면과오른벽").position.is_equal_approx(Vector3(0,0,10.8)))
+	assert(not shop.front.rise.has_node("구멍마트"))
+	var store = shop.front.building
+	for upper in ["2층","3층","지붕 장식"]: assert(not store.get_node(upper).visible)
+	var floor_node = store.get_node("1층/실내바닥")
+	var box: AABB = floor_node.global_transform * floor_node.get_aabb()
+	assert(is_equal_approx(box.size.x,10*shop.CELL) and is_equal_approx(box.size.z,13*shop.CELL))
+	assert(is_equal_approx(box.position.x,-10.8) and is_equal_approx(box.end.z,10.8))
+	assert(floor_node.is_visible_in_tree() and floor_node.get_active_material(0).disable_receive_shadows)
+	assert(not store.get_node("1층/보도와주차장").visible)
+	assert(shop.front.sliding_left.is_visible_in_tree())
+	shop.layout.reset_selection()
+	var grid := {}
+	for tile in shop.layout.grid:
+		if tile.visible: grid[tile.get_meta("cell")] = true
+	assert(grid.size()==130 and grid.has(Vector2i(9,-6)))
+	print("GRID ",grid.size()," FLOOR ",box)

@@ -5,6 +5,7 @@ var halos: Array[Sprite3D] = []
 var glass := StandardMaterial3D.new()
 var lantern := StandardMaterial3D.new()
 var interior := Node3D.new()
+var ceiling: OmniLight3D
 var glow := GradientTexture2D.new()
 
 func setup(store: Node3D, yard: Node3D) -> void:
@@ -34,14 +35,16 @@ func setup(store: Node3D, yard: Node3D) -> void:
 		wall.rotation.y = side*PI/2
 		for x in [-5.4,5.4]:
 			halo(wall,Vector3(x,4.67,-10.35),6.0)
-			add_light(wall,Vector3(x,4.82,-8.79),7.5,Color("ffc073"))
-	for x in [-5.0,5.0]:
-		for z in [-5.0,5.0]:
-			add_light(interior,Vector3(x,7,z),12.0,Color("ffdfad"))
+	ceiling = add_light(interior,Vector3(0,13,0),28.0,Color("ffdfad"))
+	ceiling.omni_attenuation = 0.43
 
 func fit_interior(width: float, depth: float) -> void:
 	interior.position = Vector3(width * 0.5, 0, -depth * 0.5)
 	interior.scale = Vector3(1.0 + width / 21.6, 1, 1.0 + depth / 21.6)
+	# 바닥 대각선에 맞춰 중앙등의 높이와 범위를 함께 늘린다.
+	var ratio := Vector2(interior.scale.x, interior.scale.z).length() / Vector2.ONE.length()
+	ceiling.position.y = 13.0 * ratio
+	ceiling.omni_range = 28.0 * ratio
 
 func halo(parent: Node3D, pos: Vector3, diameter: float) -> void:
 	var sprite := Sprite3D.new()
@@ -53,7 +56,7 @@ func halo(parent: Node3D, pos: Vector3, diameter: float) -> void:
 	sprite.position = pos
 	halos.append(sprite)
 
-func add_light(parent: Node3D, pos: Vector3, radius: float, tint: Color) -> void:
+func add_light(parent: Node3D, pos: Vector3, radius: float, tint: Color) -> OmniLight3D:
 	var light := OmniLight3D.new()
 	parent.add_child(light)
 	light.position = pos
@@ -61,6 +64,7 @@ func add_light(parent: Node3D, pos: Vector3, radius: float, tint: Color) -> void
 	light.omni_attenuation = 0.65
 	light.light_color = tint
 	bulbs.append(light)
+	return light
 
 # 자동차 헤드라이트 (대표님: 밤에 오면 헤드라이트, 디테일 보는 맛)
 var car_lights: Array = []

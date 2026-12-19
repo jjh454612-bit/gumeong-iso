@@ -1,0 +1,1894 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.179.0-alpha.5.1
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a288fa-e859-7783-95d6-a813cfe1fbe5
+--------
+user
+gumeong-iso 폴더의 구멍가게 키우기 3D (Godot 4.7) 작업입니다. 한국어로 답하세요. AGENTS.md 규칙을 지키세요.
+오프닝(shop3d/opening.gd)을 "끝없이 도는 거리"로 바꿉니다. 대표님이 정한 내용이니 아래대로만 하고, 시키지 않은 것은 넣지 마세요.
+
+지금: 카메라가 구멍가게→백화점으로 약 9초 이동하고 백화점에서 멈춘 뒤 로고·"화면을 터치해 주세요"가 나옴.
+바꿀 것: 백화점에서 멈추지 않고, 백화점 다음에 다시 구멍가게가 자연스럽게 이어져 거리가 끝없이 옆으로 흘러감(무한 둘레).
+
+1. 이음매: art/opening/street.png(1493×640, 하늘 투명, 대표님이 준 정식 가게 층)를 가로로 이어 붙여 반복. 오른쪽 끝(백화점 옆 나무·울타리)과 왼쪽 끝(구멍가게 왼쪽 나무·울타리)이 맞닿는 곳이 티 나지 않게 하세요.
+   인도·차도·연석 높이가 양 끝에서 맞는지 확인하고, 필요하면 이음매용 가공본(예: art/opening/street_loop.png)을 미리 만들어(양 끝 수십 px 겹쳐 부드럽게 섞기 등) 쓰세요. 원본 street.png는 그대로.
+   매 프레임 이미지 가공 금지, 미리 PNG로. (이 컴퓨터엔 일반 python 없음 → Godot Image API 스크립트 사용)
+2. 흐름: 거리는 처음부터 일정한 속도로 계속 흐름(지금 9초에 한 바퀴 지나가던 평균 속도 정도, 시작만 부드럽게 출발). 멈춤 없음.
+   구름은 지금처럼 더 느리게 패럴랙스로 계속 흐름. 벚꽃 가지·꽃잎은 지금 그대로.
+3. 동물 4마리: 거리와 함께 끝없이 걸어감. 화면 안에서 대략 일정한 위치(화면 가로 30~60% 근처)를 유지하며 제자리 걷기처럼 거리 위를 걷는 느낌(통통 튀는 걸음·그림자는 지금 그대로). 무한히 돌아도 위치가 어긋나거나 화면 밖으로 사라지지 않게.
+4. 로고·안내 글자: 첫 한 바퀴(구멍가게→백화점, 약 9초)가 지나면 지금처럼 로고가 톡 튀어나오고 "화면을 터치해 주세요"가 나옴. 그 뒤에도 거리·동물·구름은 계속 흐름.
+   첫 바퀴 중에 화면을 누르면 로고·안내가 바로 나옴(거리는 멈추거나 점프하지 않고 계속 흐름). 이 누름으로 가게에 들어가지는 않음.
+   로고가 나온 뒤 0.4초 지나서부터 화면을 누르면 begin() → 가게로(지금 동작 유지).
+5. 시간이 오래 지나도 좌표가 커져 떨리지 않게 이동량은 한 바퀴 길이로 fposmod 하세요. Engine.max_fps(30/60) 설정은 그대로 따름.
+   로고는 나중에 글자별 그림으로 바꿀 예정이니, 로고 표시 부분은 한 함수로 모아 두세요(지금은 기존 logo.png 그대로).
+
+다 만든 뒤 Godot headless로 오류 없는지 확인. Godot 실행 파일: C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe
+답에는 바꾼 파일, 이음매 처리 방법, 속도, 확인 못 한 점을 짧게 적어 주세요.
+
+codex
+먼저 기존 오프닝의 이동 거리와 입력 처리를 읽고, `street.png` 양 끝을 맞대서 높이와 색이 이어지는지 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g="C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe"; git status --short; Get-Content -Encoding UTF8 shop3d/opening.gd; Get-ChildItem art/opening -Name; Test-Path .godot; Test-Path $g' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 381ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M .app_icon.png.import
+ M .cvs_exterior.png.import
+ M art/blender_ui/03_calendar.png.import
+ M art/blender_ui/04_menu.png.import
+ M art/blender_ui/05_shop.png.import
+ M art/blender_ui/06_rating.png.import
+ M art/blender_ui/07_order.png.import
+ M art/blender_ui/08_build.png.import
+ M art/blender_ui/09_alert.png.import
+ M art/blender_ui/apollo.png.import
+ M art/blender_ui/bakery_case.png.import
+ M art/blender_ui/bananamilk.png.import
+ M art/blender_ui/basket_stack.png.import
+ M art/blender_ui/battery.png.import
+ M art/blender_ui/boardgame.png.import
+ M art/blender_ui/bottle.png.import
+ M art/blender_ui/bubbles.png.import
+ M art/blender_ui/can.png.import
+ M art/blender_ui/candy.png.import
+ M art/blender_ui/cardpack.png.import
+ M art/blender_ui/coffee_counter.png.import
+ M art/blender_ui/coin.png.import
+ M art/blender_ui/contest_gold.png.import
+ M art/blender_ui/contest_mint.png.import
+ M art/blender_ui/contest_no.png.import
+ M art/blender_ui/contest_paper.png.import
+ M art/blender_ui/contest_plain.png.import
+ M art/blender_ui/contest_seal.png.import
+ M art/blender_ui/contest_yes.png.import
+ M art/blender_ui/counter_deluxe.png.import
+ M art/blender_ui/cupcoffee.png.import
+ M art/blender_ui/cupramen.png.import
+ M art/blender_ui/cvsnack.png.import
+ M art/blender_ui/dalgona.png.import
+ M art/blender_ui/diamond.png.import
+ M art/blender_ui/drink.png.import
+ M art/blender_ui/energybar.png.import
+ M art/blender_ui/eraser.png.import
+ M art/blender_ui/frame.png.import
+ M art/blender_ui/freezer_icecream.png.import
+ M art/blender_ui/freezer_upright.png.import
+ M art/blender_ui/fridge_double.png.import
+ M art/blender_ui/fridge_triple.png.import
+ M art/blender_ui/frozen.png.import
+ M art/blender_ui/gonggi.png.import
+ M art/blender_ui/gum.png.import
+ M art/blender_ui/hotbar.png.import
+ M art/blender_ui/hud_build.png.import
+ M art/blender_ui/hud_cloud.png.import
+ M art/blender_ui/hud_order.png.import
+ M art/blender_ui/hud_rain.png.import
+ M art/blender_ui/hud_snow.png.import
+ M art/blender_ui/hud_sun.png.import
+ M art/blender_ui/icecream.png.import
+ M art/blender_ui/jelly.png.import
+ M art/blender_ui/jjondeugi.png.import
+ M art/blender_ui/lunchbox.png.import
+ M art/blender_ui/magazine_rack.png.import
+ M art/blender_ui/marbles.png.import
+ M art/blender_ui/mechpencil.png.import
+ M art/blender_ui/melodica.png.import
+ M art/blender_ui/menu_decor.png.import
+ M art/blender_ui/menu_guest.png.import
+ M art/blender_ui/menu_panel.png.import
+ M art/blender_ui/menu_rating.png.import
+ M art/blender_ui/menu_record.png.import
+ M art/blender_ui/menu_research.png.import
+ M art/blender_ui/menu_row.png.import
+ M art/blender_ui/menu_setting.png.import
+ M art/blender_ui/menu_shop.png.import
+ M art/blender_ui/menu_staff.png.import
+ M art/blender_ui/microwave_counter.png.import
+ M art/blender_ui/note.png.import
+ M art/blender_ui/paperdoll.png.import
+ M art/blender_ui/pen.png.import
+ M art/blender_ui/ppopai.png.import
+ M art/blender_ui/produce_stand.png.import
+ M art/blender_ui/pudding.png.import
+ M art/blender_ui/ramen.png.import
+ M art/blender_ui/rccar.png.import
+ M art/blender_ui/recorder.png.import
+ M art/blender_ui/recruit_flyer.png.import
+ M art/blender_ui/recruit_social.png.import
+ M art/blender_ui/recruit_web.png.import
+ M art/blender_ui/recycling_station.png.import
+ M art/blender_ui/riceball.png.import
+ M art/blender_ui/sandwich.png.import
+ M art/blender_ui/shampoo.png.import
+ M art/blender_ui/shelf_candy.png.import
+ M art/blender_ui/shelf_double.png.import
+ M art/blender_ui/shelf_endcap.png.import
+ M art/blender_ui/shelf_metal.png.import
+ M art/blender_ui/shelf_wall.png.import
+ M art/blender_ui/slush_counter.png.import
+ M art/blender_ui/snack.png.import
+ M art/blender_ui/snack_table.png.import
+ M art/blender_ui/soccerball.png.import
+ M art/blender_ui/staff_card.png.import
+ M art/blender_ui/staff_help.png.import
+ M art/blender_ui/tissue.png.import
+ M art/blender_ui/top.png.import
+ M art/blender_ui/ttakji.png.import
+ M art/blender_ui/umbrella.png.import
+ M art/blender_ui/umbrella_stand.png.import
+ M art/blender_ui/warm_coffee.png.import
+ M art/blender_ui/warmer.png.import
+ M art/blender_ui/water.png.import
+ M art/blender_ui/xylophone.png.import
+ M art/blender_ui/yoyo.png.import
+ M art/chars/bear_back_w0.png.import
+ M art/chars/bear_back_w1.png.import
+ M art/chars/bear_front_w0.png.import
+ M art/chars/bear_front_w1.png.import
+ M art/chars/bear_side_w0.png.import
+ M art/chars/bear_side_w1.png.import
+ M art/chars/cat_back_w0.png.import
+ M art/chars/cat_back_w1.png.import
+ M art/chars/cat_front_t0.png.import
+ M art/chars/cat_front_t1.png.import
+ M art/chars/cat_front_w0.png.import
+ M art/chars/cat_front_w1.png.import
+ M art/chars/cat_side_w0.png.import
+ M art/chars/cat_side_w1.png.import
+ M art/chars/chick_back_w0.png.import
+ M art/chars/chick_back_w1.png.import
+ M art/chars/chick_front_w0.png.import
+ M art/chars/chick_front_w1.png.import
+ M art/chars/chick_side_w0.png.import
+ M art/chars/chick_side_w1.png.import
+ M art/chars/dog_back_w0.png.import
+ M art/chars/dog_back_w1.png.import
+ M art/chars/dog_front_w0.png.import
+ M art/chars/dog_front_w1.png.import
+ M art/chars/dog_side_w0.png.import
+ M art/chars/dog_side_w1.png.import
+ M art/chars/gcat_back_w0.png.import
+ M art/chars/gcat_back_w1.png.import
+ M art/chars/gcat_front_w0.png.import
+ M art/chars/gcat_front_w1.png.import
+ M art/chars/gcat_side_w0.png.import
+ M art/chars/gcat_side_w1.png.import
+ M art/chars/hamster_back_w0.png.import
+ M art/chars/hamster_back_w1.png.import
+ M art/chars/hamster_front_w0.png.import
+ M art/chars/hamster_front_w1.png.import
+ M art/chars/hamster_side_w0.png.import
+ M art/chars/hamster_side_w1.png.import
+ M art/chars/penguin_back_w0.png.import
+ M art/chars/penguin_back_w1.png.import
+ M art/chars/penguin_front_w0.png.import
+ M art/chars/penguin_front_w1.png.import
+ M art/chars/penguin_side_w0.png.import
+ M art/chars/penguin_side_w1.png.import
+ M art/chars/rabbit_back_w0.png.import
+ M art/chars/rabbit_back_w1.png.import
+ M art/chars/rabbit_front_w0.png.import
+ M art/chars/rabbit_front_w1.png.import
+ M art/chars/rabbit_side_w0.png.import
+ M art/chars/rabbit_side_w1.png.import
+ M art/chars/raccoon_back_w0.png.import
+ M art/chars/raccoon_back_w1.png.import
+ M art/chars/raccoon_front_w0.png.import
+ M art/chars/raccoon_front_w1.png.import
+ M art/chars/raccoon_side_w0.png.import
+ M art/chars/raccoon_side_w1.png.import
+ M art/chars/turtle_back_w0.png.import
+ M art/chars/turtle_back_w1.png.import
+ M art/chars/turtle_front_w0.png.import
+ M art/chars/turtle_front_w1.png.import
+ M art/chars/turtle_side_w0.png.import
+ M art/chars/turtle_side_w1.png.import
+ M art/chars/wcat_back_w0.png.import
+ M art/chars/wcat_back_w1.png.import
+ M art/chars/wcat_front_w0.png.import
+ M art/chars/wcat_front_w1.png.import
+ M art/chars/wcat_side_w0.png.import
+ M art/chars/wcat_side_w1.png.import
+ M art/chars/wdog_back_w0.png.import
+ M art/chars/wdog_back_w1.png.import
+ M art/chars/wdog_front_w0.png.import
+ M art/chars/wdog_front_w1.png.import
+ M art/chars/wdog_side_w0.png.import
+ M art/chars/wdog_side_w1.png.import
+ M art/counter.png.import
+ M art/counter_small.png.import
+ M art/floor.png.import
+ M art/fridge.png.import
+ M art/gemini_raw/01_money.webp.import
+ M art/gemini_raw/02_diamond.webp.import
+ M art/gemini_raw/03_date.webp.import
+ M art/gemini_raw/04_menu.webp.import
+ M art/gemini_raw/05_shop.webp.import
+ M art/gemini_raw/06_rating.webp.import
+ M art/gemini_raw/07_order.webp.import
+ M art/gemini_raw/08_build.webp.import
+ M art/gemini_raw/09_alert.webp.import
+ M art/gemini_raw/app_icon.webp.import
+ M art/gemini_raw/bag_ramen.webp.import
+ M art/gemini_raw/corners4.png.import
+ M art/gemini_raw/cvs_exterior.webp.import
+ M art/gemini_raw/investor_owls.webp.import
+ M art/gemini_raw/logo_button.webp.import
+ M art/gemini_raw/mid_mart.webp.import
+ M art/gemini_raw/opening_bg.webp.import
+ M art/gemini_ui/01_money.png.import
+ M art/gemini_ui/02_diamond.png.import
+ M art/gemini_ui/03_date.png.import
+ M art/gemini_ui/04_menu.png.import
+ M art/gemini_ui/05_shop.png.import
+ M art/gemini_ui/06_rating.png.import
+ M art/gemini_ui/07_order.png.import
+ M art/gemini_ui/08_build.png.import
+ M art/gemini_ui/09_alert.png.import
+ M art/gemini_ui/logo.png.import
+ M art/gemini_ui/start.png.import
+ M art/hud/b_order.png.import
+ M art/hud/b_rating.png.import
+ M art/hud/b_upgrade.png.import
+ M art/hud/big_btn.png.import
+ M art/hud/bottom_bar.png.import
+ M art/hud/date.png.import
+ M art/hud/drop.png.import
+ M art/hud/info.png.import
+ M art/hud/m_guest.png.import
+ M art/hud/m_record.png.import
+ M art/hud/m_setting.png.import
+ M art/hud/m_staff.png.import
+ M art/hud/menu_btn.png.import
+ M art/hud/top_bar.png.import
+ M art/hud/w_cloud.png.import
+ M art/hud/w_rain.png.import
+ M art/hud/w_snow.png.import
+ M art/hud/w_sun.png.import
+ M art/items/candy.png.import
+ M art/items/drink.png.import
+ M art/items/eraser.png.import
+ M art/items/icecream.png.import
+ M art/items/note.png.import
+ M art/items/pen.png.import
+ M art/items/ramen.png.import
+ M art/items/snack.png.import
+ M art/items_iso/candy.png.import
+ M art/items_iso/drink.png.import
+ M art/items_iso/eraser.png.import
+ M art/items_iso/icecream.png.import
+ M art/items_iso/note.png.import
+ M art/items_iso/pen.png.import
+ M art/items_iso/ramen.png.import
+ M art/items_iso/snack.png.import
+ M art/jh_games_logo.png.import
+ M art/opening/bg.png.import
+ M art/opening/concept.png.import
+ M art/opening/logo_button.png.import
+ M art/out/aboard.png.import
+ M art/out/bench.png.import
+ M art/out/bush.png.import
+ M art/out/curb.png.import
+ M art/out/flower.png.import
+ M art/out/freezer.png.import
+ M art/out/grass.png.import
+ M art/out/lamp.png.import
+ M art/out/mailbox.png.import
+ M art/out/mat.png.import
+ M art/out/parasol.png.import
+ M art/out/road.png.import
+ M art/out/road_line.png.import
+ M art/out/tree.png.import
+ M art/out/truck_back.png.import
+ M art/out/truck_front.png.import
+ M art/out/walk.png.import
+ M art/raw/fridge.png.import
+ M art/raw/hud_left.png.import
+ M art/raw/hud_right.png.import
+ M art/raw/items_left.png.import
+ M art/raw/items_right.png.import
+ M art/raw/out_left.png.import
+ M art/raw/out_right.png.import
+ M art/raw/road_left.png.import
+ M art/raw/road_right.png.import
+ M art/raw/sheet1.png.import
+ M art/raw/sheet2.png.import
+ M art/raw/sheet3_left.png.import
+ M art/raw/sheet3_right.png.import
+ M art/raw/shelf_empty.png.import
+ M art/raw/ui_left.png.import
+ M art/raw/ui_right.png.import
+ M art/ref3d/fennec_arcticfox_pig_1.png.import
+ M art/ref3d/fennec_arcticfox_pig_2.png.import
+ M art/ref3d/giraffe_ref.png.import
+ M art/ref3d/home_concept.png.import
+ M art/ref3d/horse_otter_seaotter_1.png.import
+ M art/ref3d/horse_otter_seaotter_2.png.import
+ M art/ref3d/lion_elephant_cheetah_1.png.import
+ M art/ref3d/lion_elephant_cheetah_2.png.import
+ M art/ref3d/mail_truck.png.import
+ M art/ref3d/mail_truck.webp.import
+ M art/ref3d/mailbox_barrier.webp.import
+ M art/ref3d/merchant_eagle_ref.webp.import
+ M art/ref3d/mole.webp.import
+ M art/ref3d/seagull.webp.import
+ M art/ref3d/sheep_deer_tiger_1.png.import
+ M art/ref3d/sheep_deer_tiger_2.png.import
+ M art/ref3d/sportscar_ref.webp.import
+ M art/ref3d/squirrel_rhino_gibbon_ref.png.import
+ M art/ref3d/store_furniture.webp.import
+ M art/ref3d/store_shell.webp.import
+ M art/ref3d/wall_decor.png.import
+ M art/ref3d/worktruck.webp.import
+ M art/regulars/arcticfox.png.import
+ M art/regulars/arcticfox_berry.png.import
+ M art/regulars/arcticfox_gold.png.import
+ M art/regulars/arcticfox_lilac.png.import
+ M art/regulars/bear.png.import
+ M art/regulars/bear_coal.png.import
+ M art/regulars/bear_snow.png.import
+ M art/regulars/bear_trip.png.import
+ M art/regulars/blackcat.png.import
+ M art/regulars/blackdog.png.import
+ M art/regulars/cat_brown.png.import
+ M art/regulars/cheetah.png.import
+ M art/regulars/cheetah_blue.png.import
+ M art/regulars/cheetah_lime.png.import
+ M art/regulars/cheetah_run.png.import
+ M art/regulars/chick.png.import
+ M art/regulars/chick_grape.png.import
+ M art/regulars/chick_leaf.png.import
+ M art/regulars/chick_trip.png.import
+ M art/regulars/creamcat.png.import
+ M art/regulars/deer.png.import
+ M art/regulars/deer_blue.png.import
+ M art/regulars/deer_leaf.png.import
+ M art/regulars/deer_plum.png.import
+ M art/regulars/dog.png.import
+ M art/regulars/dog_chestnut.png.import
+ M art/regulars/dog_honey.png.import
+ M art/regulars/duck.png.import
+ M art/regulars/duck_lavender.png.import
+ M art/regulars/duck_leaf.png.import
+ M art/regulars/duck_rose.png.import
+ M art/regulars/elephant.png.import
+ M art/regulars/elephant_leaf.png.import
+ M art/regulars/elephant_lilac.png.import
+ M art/regulars/elephant_sun.png.import
+ M art/regulars/fennec.png.import
+ M art/regulars/fennec_berry.png.import
+ M art/regulars/fennec_leaf.png.import
+ M art/regulars/fennec_trip.png.import
+ M art/regulars/gcat.png.import
+ M art/regulars/gibbon.png.import
+ M art/regulars/gibbon_brown.png.import
+ M art/regulars/gibbon_dark.png.import
+ M art/regulars/gibbon_gold.png.import
+ M art/regulars/ginger.png.import
+ M art/regulars/giraffe.png.import
+ M art/regulars/giraffe_dark.png.import
+ M art/regulars/giraffe_pale.png.import
+ M art/regulars/giraffe_russet.png.import
+ M art/regulars/hamster.png.import
+ M art/regulars/hamster_ash.png.import
+ M art/regulars/hamster_milk.png.import
+ M art/regulars/hamster_snow.png.import
+ M art/regulars/hen.png.import
+ M art/regulars/hen_black.png.import
+ M art/regulars/hen_brown.png.import
+ M art/regulars/hen_buff.png.import
+ M art/regulars/horse.png.import
+ M art/regulars/horse_ash.png.import
+ M art/regulars/horse_coal.png.import
+ M art/regulars/horse_milk.png.import
+ M art/regulars/lion.png.import
+ M art/regulars/lion_berry.png.import
+ M art/regulars/lion_mint.png.import
+ M art/regulars/lion_sky.png.import
+ M art/regulars/mallard.png.import
+ M art/regulars/mallard_grape.png.import
+ M art/regulars/mallard_rose.png.import
+ M art/regulars/mallard_sky.png.import
+ M art/regulars/otter.png.import
+ M art/regulars/otter_berry.png.import
+ M art/regulars/otter_sea.png.import
+ M art/regulars/otter_sun.png.import
+ M art/regulars/penguin.png.import
+ M art/regulars/penguin_lemon.png.import
+ M art/regulars/penguin_peach.png.import
+ M art/regulars/penguin_snow.png.import
+ M art/regulars/pig.png.import
+ M art/regulars/pig_cocoa.png.import
+ M art/regulars/pig_ink.png.import
+ M art/regulars/pig_milk.png.import
+ M art/regulars/rabbit.png.import
+ M art/regulars/rabbit_ash.png.import
+ M art/regulars/rabbit_cocoa.png.import
+ M art/regulars/rabbit_ink.png.import
+ M art/regulars/rhino.png.import
+ M art/regulars/rhino_mud.png.import
+ M art/regulars/rhino_sand.png.import
+ M art/regulars/rhino_slate.png.import
+ M art/regulars/seaotter.png.import
+ M art/regulars/seaotter_leaf.png.import
+ M art/regulars/seaotter_night.png.import
+ M art/regulars/seaotter_rose.png.import
+ M art/regulars/sheep.png.import
+ M art/regulars/sheep_ash.png.import
+ M art/regulars/sheep_ink.png.import
+ M art/regulars/sheep_mocha.png.import
+ M art/regulars/spotdog.png.import
+ M art/regulars/squirrel.png.import
+ M art/regulars/squirrel_ash.png.import
+ M art/regulars/squirrel_black.png.import
+ M art/regulars/squirrel_red.png.import
+ M art/regulars/tiger.png.import
+ M art/regulars/tiger_star.png.import
+ M art/regulars/tiger_sun.png.import
+ M art/regulars/tiger_trip.png.import
+ M art/regulars/turtle.png.import
+ M art/regulars/turtle_rose.png.import
+ M art/regulars/turtle_sky.png.import
+ M art/regulars/turtle_tea.png.import
+ M art/regulars/wcat.png.import
+ M art/regulars/wdog.png.import
+ M art/shelf.png.import
+ M art/shelf_empty.png.import
+ M art/shelf_full.png.import
+ M art/soft/b_order.svg.import
+ M art/soft/b_rating.svg.import
+ M art/soft/b_upgrade.svg.import
+ M art/soft/candy.png.import
+ M art/soft/close.svg.import
+ M art/soft/coin.svg.import
+ M art/soft/delivery_van.png.import
+ M art/soft/drink.png.import
+ M art/soft/eraser.png.import
+ M art/soft/gem.svg.import
+ M art/soft/icecream.png.import
+ M art/soft/m_guest.svg.import
+ M art/soft/m_record.svg.import
+ M art/soft/m_setting.svg.import
+ M art/soft/m_staff.svg.import
+ M art/soft/menu_btn.svg.import
+ M art/soft/note.png.import
+ M art/soft/pen.png.import
+ M art/soft/ramen.png.import
+ M art/soft/snack.png.import
+ M art/soft/w_cloud.svg.import
+ M art/soft/w_rain.svg.import
+ M art/soft/w_snow.svg.import
+ M art/soft/w_sun.svg.import
+ M art/tips/build.png.import
+ M art/tips/contest.png.import
+ M art/tips/edit.png.import
+ M art/tips/merchant.png.import
+ M art/tips/order.png.import
+ M art/tips/regulars.png.import
+ M art/tips/research.png.import
+ M art/tips/staff.png.import
+ M art/ui/btn.png.import
+ M art/ui/btn_off.png.import
+ M art/ui/card.png.import
+ M art/ui/cat_decor.png.import
+ M art/ui/cat_fixture.png.import
+ M art/ui/cat_yard.png.import
+ M art/ui/cell_low.png.import
+ M art/ui/cell_off.png.import
+ M art/ui/cell_on.png.import
+ M art/ui/close.png.import
+ M art/ui/coin.png.import
+ M art/ui/panel.png.import
+ M art/ui/place_candy.png.import
+ M art/ui/place_coffee.png.import
+ M art/ui/place_freezer.png.import
+ M art/ui/place_fridge.png.import
+ M art/ui/place_shelf.png.import
+ M art/ui/place_slush.png.import
+ M art/ui/place_warmer.png.import
+ M art/ui/ribbon.png.import
+ M art/ui/ring.png.import
+ M art/ui/truck.png.import
+ M art/ui_c/01_money.png.import
+ M art/ui_c/02_diamond.png.import
+ M art/ui_c/03_date.png.import
+ M art/ui_c/04_menu.png.import
+ M art/ui_c/05_shop.png.import
+ M art/ui_c/06_rating.png.import
+ M art/ui_c/07_order.png.import
+ M art/ui_c/08_build.png.import
+ M art/ui_c/09_alert.png.import
+ M art/ui_concept/layout_A_B.png.import
+ M art/ui_concept/layout_B.png.import
+ M art/ui_concept/layout_B_C.png.import
+ M art/wall_door.png.import
+ M art/wall_left.png.import
+ M art/wall_right.png.import
+ M audio/bell.wav.import
+ M audio/bgm_title.wav.import
+ M audio/box.wav.import
+ M audio/click.wav.import
+ M audio/coin.wav.import
+ M audio/gem.wav.import
+ M audio/jingle.wav.import
+ M audio/music.svg.import
+ M audio/night.wav.import
+ M audio/off.svg.import
+ M audio/platform.wav.import
+ M audio/pop.wav.import
+ M audio/register.wav.import
+ M audio/speaker.svg.import
+ M audio/sport_in.wav.import
+ M audio/sport_out.wav.import
+ M audio/truck_in.wav.import
+ M audio/truck_out.wav.import
+ M audio/unlock.wav.import
+ M docs/order_mockup.jpg.import
+ M docs/screen_mockup.jpg.import
+ M fonts/NanumGothicBold.ttf.import
+ M fonts/NeoDunggeunmoPro-Regular.ttf.import
+ M outputs/01_start.png.import
+ M outputs/02_decor.png.import
+ M outputs/03_shop.png.import
+ M outputs/04_parasol.png.import
+ M outputs/05_platform.png.import
+ M outputs/06_orders.png.import
+ M outputs/07_menu.png.import
+ M outputs/animals4.png.import
+ M outputs/apron.png.import
+ M outputs/arrange.png.import
+ M outputs/arrange_staff.png.import
+ M outputs/bags_check.png.import
+ M outputs/blender_menu.png.import
+ M outputs/blender_ui_compare.png.import
+ M outputs/blender_ui_game.png.import
+ M outputs/box.png.import
+ M outputs/cat_ear.png.import
+ M outputs/charm_build.png.import
+ M outputs/charm_research.png.import
+ M outputs/construction.png.import
+ M outputs/construction_before.png.import
+ M outputs/contest_apply.png.import
+ M outputs/contest_result.png.import
+ M outputs/core.png.import
+ M outputs/cvs_done.png.import
+ M outputs/cvs_inside.png.import
+ M outputs/cvs_place.png.import
+ M outputs/cvs_walls.png.import
+ M outputs/cvs_work.png.import
+ M outputs/cvsticket_build.png.import
+ M outputs/cvsticket_merchant.png.import
+ M outputs/cvsticket_research.png.import
+ M outputs/cvsticket_research_done.png.import
+ M outputs/diamond_shop.png.import
+ M outputs/edit_view.png.import
+ M outputs/evening.png.import
+ M outputs/expand.png.import
+ M outputs/far_snow.png.import
+ M outputs/far_sun.png.import
+ M outputs/fly_coin.png.import
+ M outputs/free_slots.png.import
+ M outputs/freezer.png.import
+ M outputs/furniture.png.import
+ M outputs/game_C.png.import
+ M outputs/gibbon_face.png.import
+ M outputs/guests.png.import
+ M outputs/guests2.png.import
+ M outputs/guests_fix.png.import
+ M outputs/headlight.png.import
+ M outputs/headlight_car.png.import
+ M outputs/hud_crop.png.import
+ M outputs/hud_top.png.import
+ M outputs/interview_result.png.import
+ M outputs/investors.png.import
+ M outputs/items2.png.import
+ M outputs/lab_menu.png.import
+ M outputs/lab_window.png.import
+ M outputs/land_build.png.import
+ M outputs/land_main.png.import
+ M outputs/land_menu.png.import
+ M outputs/land_order.png.import
+ M outputs/land_research.png.import
+ M outputs/land_settings.png.import
+ M outputs/land_staff.png.import
+ M outputs/landscape.png.import
+ M outputs/levels.png.import
+ M outputs/low_30.png.import
+ M outputs/low_59.png.import
+ M outputs/machines.png.import
+ M outputs/mail_truck_preview.png.import
+ M outputs/menu_crop.png.import
+ M outputs/menu_icons_preview.png.import
+ M outputs/menu_moved.png.import
+ M outputs/merchant.png.import
+ M outputs/merchant2.png.import
+ M outputs/merchant2_game.png.import
+ M outputs/mid_mart_front.png.import
+ M outputs/mid_mart_top.png.import
+ M outputs/moles_models.png.import
+ M outputs/morning.png.import
+ M outputs/need_shelf.png.import
+ M outputs/new_items.png.import
+ M outputs/night.png.import
+ M outputs/opening.png.import
+ M outputs/opening_C.png.import
+ M outputs/order.png.import
+ M outputs/order_icons.png.import
+ M outputs/order_panel.png.import
+ M outputs/otter.png.import
+ M outputs/penguin_beak.png.import
+ M outputs/penguin_before_after.png.import
+ M outputs/place_icons.png.import
+ M outputs/post_form.png.import
+ M outputs/post_mark.png.import
+ M outputs/post_walk.png.import
+ M outputs/products.png.import
+ M outputs/queue.png.import
+ M outputs/raccoon_arm.png.import
+ M outputs/rec_rating.png.import
+ M outputs/rec_records.png.import
+ M outputs/regulars.png.import
+ M outputs/research.png.import
+ M outputs/research_decor.png.import
+ M outputs/settings.png.import
+ M outputs/sidewalk.png.import
+ M outputs/sidewalk2.png.import
+ M outputs/sidewalk2_after.png.import
+ M outputs/sidewalk2_before.png.import
+ M outputs/staff_card.png.import
+ M outputs/staff_interview.png.import
+ M outputs/staff_menu.png.import
+ M outputs/staff_rates.png.import
+ M outputs/staff_recruit_0.png.import
+ M outputs/staff_recruit_1.png.import
+ M outputs/staff_recruit_2.png.import
+ M outputs/staff_work.png.import
+ M outputs/tips_grid.png.import
+ M outputs/tut_1_start.png.import
+ M outputs/tut_2_tip.png.import
+ M outputs/tut_3_build.png.import
+ M outputs/tut_4_edit.png.import
+ M outputs/tut_5_order.png.import
+ M outputs/tut_grid.png.import
+ M outputs/ui_build.png.import
+ M outputs/ui_feedback/12.png.import
+ M outputs/ui_feedback/13.png.import
+ M outputs/ui_feedback/14.png.import
+ M outputs/ui_feedback/15.png.import
+ M outputs/ui_feedback/16.png.import
+ M outputs/ui_feedback/17.png.import
+ M outputs/ui_feedback/18.png.import
+ M outputs/ui_feedback/19.png.import
+ M outputs/ui_feedback/20.png.import
+ M outputs/ui_feedback/ref_hud.webp.import
+ M outputs/ui_feedback/ref_recruit.webp.import
+ M outputs/ui_hud_cloud.png.import
+ M outputs/ui_hud_rain.png.import
+ M outputs/ui_hud_snow.png.import
+ M outputs/ui_hud_sun.png.import
+ M outputs/ui_main.png.import
+ M outputs/ui_mockup.png.import
+ M outputs/ui_notice.png.import
+ M outputs/ui_order.png.import
+ M outputs/ui_research.png.import
+ M outputs/ui_staff.png.import
+ M outputs/upgrade_after.png.import
+ M outputs/upgrade_before.png.import
+ M outputs/variants.png.import
+ M outputs/variants2.png.import
+ M outputs/wall_decor.png.import
+ M outputs/wall_decor_room.png.import
+ M outputs/walldecor_game.png.import
+ M outputs/walls_down.png.import
+ M outputs/walls_models.png.import
+ M outputs/walls_night.png.import
+ M outputs/walls_up.png.import
+ M outputs/weather_pool.png.import
+ M outputs/weather_rain.png.import
+ M outputs/weather_snow.png.import
+ M outputs/weather_tracks.png.import
+ M outputs/web_game_C.jpg.import
+ M outputs/web_game_C2.jpg.import
+ M outputs/wide_done.png.import
+ M outputs/wide_walls.png.import
+ M outputs/wide_work.png.import
+ M outputs/wood_window.png.import
+ M outputs/works_12.png.import
+ M outputs/works_25.png.import
+ M outputs/works_4.png.import
+ M outputs/yard.png.import
+ M outputs/yard_street.png.import
+ M "outputs/\353\271\210\353\247\244\354\236\245.png.import"
+ M "outputs/\355\216\270\354\235\230\354\240\220.png.import"
+ M "outputs/\355\216\270\354\235\230\354\240\220\352\260\200\352\265\254.png.import"
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/courier.glb.import
+ M shop3d/decor.gd
+ M shop3d/lighting.gd
+ M shop3d/merchant.gd
+ M shop3d/models/apollo.glb.import
+ M shop3d/models/aprons/arcticfox.glb.import
+ M shop3d/models/aprons/bear.glb.import
+ M shop3d/models/aprons/cheetah.glb.import
+ M shop3d/models/aprons/deer.glb.import
+ M shop3d/models/aprons/dog.glb.import
+ M shop3d/models/aprons/duck.glb.import
+ M shop3d/models/aprons/elephant.glb.import
+ M shop3d/models/aprons/fennec.glb.import
+ M shop3d/models/aprons/gcat.glb.import
+ M shop3d/models/aprons/gibbon.glb.import
+ M shop3d/models/aprons/giraffe.glb.import
+ M shop3d/models/aprons/hamster.glb.import
+ M shop3d/models/aprons/hen.glb.import
+ M shop3d/models/aprons/horse.glb.import
+ M shop3d/models/aprons/lion.glb.import
+ M shop3d/models/aprons/otter.glb.import
+ M shop3d/models/aprons/penguin.glb.import
+ M shop3d/models/aprons/pig.glb.import
+ M shop3d/models/aprons/rabbit.glb.import
+ M shop3d/models/aprons/rhino.glb.import
+ M shop3d/models/aprons/seaotter.glb.import
+ M shop3d/models/aprons/sheep.glb.import
+ M shop3d/models/aprons/squirrel.glb.import
+ M shop3d/models/aprons/tiger.glb.import
+ M shop3d/models/aprons/wcat.glb.import
+ M shop3d/models/aprons/wdog.glb.import
+ M shop3d/models/arcticfox.glb.import
+ M shop3d/models/bananamilk.glb.import
+ M shop3d/models/battery.glb.import
+ M shop3d/models/bear.glb.import
+ M shop3d/models/boardgame.glb.import
+ M shop3d/models/bottle.glb.import
+ M shop3d/models/bubbles.glb.import
+ M shop3d/models/can.glb.import
+ M shop3d/models/candy.glb.import
+ M shop3d/models/cardpack.glb.import
+ M shop3d/models/cat.glb.import
+ M shop3d/models/cheetah.glb.import
+ M shop3d/models/chick.glb.import
+ M shop3d/models/counter.glb.import
+ M shop3d/models/cupcoffee.glb.import
+ M shop3d/models/cupramen.glb.import
+ M shop3d/models/cvsnack.glb.import
+ M shop3d/models/dalgona.glb.import
+ M shop3d/models/deer.glb.import
+ M shop3d/models/delivery_van.glb.import
+ M shop3d/models/dog.glb.import
+ M shop3d/models/drink.glb.import
+ M shop3d/models/duck.glb.import
+ M shop3d/models/elephant.glb.import
+ M shop3d/models/energybar.glb.import
+ M shop3d/models/eraser.glb.import
+ M shop3d/models/fennec.glb.import
+ M shop3d/models/freezer.glb.import
+ M shop3d/models/fridge.glb.import
+ M shop3d/models/front/DoorFrame.glb.import
+ M shop3d/models/front/DoorLeaf.glb.import
+ M shop3d/models/front/FrontWall.glb.import
+ M shop3d/models/front/RightWall7x11.glb.import
+ M shop3d/models/front/RightWall7x7.glb.import
+ M shop3d/models/front/ShopSign.glb.import
+ M shop3d/models/frozen.glb.import
+ M shop3d/models/furniture/bakery_case.glb.import
+ M shop3d/models/furniture/basket_stack.glb.import
+ M shop3d/models/furniture/coffee_counter.glb.import
+ M shop3d/models/furniture/counter_deluxe.glb.import
+ M shop3d/models/furniture/freezer_icecream.glb.import
+ M shop3d/models/furniture/freezer_upright.glb.import
+ M shop3d/models/furniture/fridge_double.glb.import
+ M shop3d/models/furniture/fridge_triple.glb.import
+ M shop3d/models/furniture/magazine_rack.glb.import
+ M shop3d/models/furniture/microwave_counter.glb.import
+ M shop3d/models/furniture/pendulum_clock.glb.import
+ M shop3d/models/furniture/produce_stand.glb.import
+ M shop3d/models/furniture/recycling_station.glb.import
+ M shop3d/models/furniture/shelf_candy.glb.import
+ M shop3d/models/furniture/shelf_double.glb.import
+ M shop3d/models/furniture/shelf_endcap.glb.import
+ M shop3d/models/furniture/shelf_metal.glb.import
+ M shop3d/models/furniture/shelf_wall.glb.import
+ M shop3d/models/furniture/slush_counter.glb.import
+ M shop3d/models/furniture/snack_table.glb.import
+ M shop3d/models/furniture/umbrella_stand.glb.import
+ M shop3d/models/furniture/wall_calendar.glb.import
+ M shop3d/models/furniture/wall_clock.glb.import
+ M shop3d/models/furniture/warmer.glb.import
+ M shop3d/models/furniture/wood_window.glb.import
+ M shop3d/models/gcat.glb.import
+ M shop3d/models/gibbon.glb.import
+ M shop3d/models/giraffe.glb.import
+ M shop3d/models/gonggi.glb.import
+ M shop3d/models/gum.glb.import
+ M shop3d/models/hamster.glb.import
+ M shop3d/models/hen.glb.import
+ M shop3d/models/horse.glb.import
+ M shop3d/models/hotbar.glb.import
+ M shop3d/models/icecream.glb.import
+ M shop3d/models/investor_owl.glb.import
+ M shop3d/models/jelly.glb.import
+ M shop3d/models/jjondeugi.glb.import
+ M shop3d/models/lion.glb.import
+ M shop3d/models/lunchbox.glb.import
+ M shop3d/models/luxury_sedan.glb.import
+ M shop3d/models/marbles.glb.import
+ M shop3d/models/mechpencil.glb.import
+ M shop3d/models/melodica.glb.import
+ M shop3d/models/merchant_eagle.glb.import
+ M shop3d/models/note.glb.import
+ M shop3d/models/otter.glb.import
+ M shop3d/models/paperdoll.glb.import
+ M shop3d/models/pen.glb.import
+ M shop3d/models/penguin.glb.import
+ M shop3d/models/pig.glb.import
+ M shop3d/models/ppopai.glb.import
+ M shop3d/models/pudding.glb.import
+ M shop3d/models/rabbit.glb.import
+ M shop3d/models/ramen.glb.import
+ M shop3d/models/rccar.glb.import
+ M shop3d/models/recorder.glb.import
+ M shop3d/models/rhino.glb.import
+ M shop3d/models/riceball.glb.import
+ M shop3d/models/sandwich.glb.import
+ M shop3d/models/scarlet_gt.glb.import
+ M shop3d/models/seaotter.glb.import
+ M shop3d/models/secretary_owl.glb.import
+ M shop3d/models/shampoo.glb.import
+ M shop3d/models/sheep.glb.import
+ M shop3d/models/shelf.glb.import
+ M shop3d/models/slush_cup.glb.import
+ M shop3d/models/snack.glb.import
+ M shop3d/models/soccerball.glb.import
+ M shop3d/models/squirrel.glb.import
+ M "shop3d/models/store/\352\263\204\354\202\260\353\214\200.glb.import"
+ M "shop3d/models/store/\353\247\244\354\236\245.glb.import"
+ M "shop3d/models/store/\354\226\221\353\251\264\354\204\240\353\260\230.glb.import"
+ M "shop3d/models/store/\354\235\214\353\243\214\353\203\211\354\236\245\352\263\240.glb.import"
+ M "shop3d/models/store/\354\244\221\355\230\225\353\247\210\355\212\270.glb.import"
+ M "shop3d/models/store/\355\231\225\354\236\245\353\247\244\354\236\245.glb.import"
+ M shop3d/models/tiger.glb.import
+ M shop3d/models/tissue.glb.import
+ M shop3d/models/top.glb.import
+ M shop3d/models/ttakji.glb.import
+ M shop3d/models/turtle.glb.import
+ M shop3d/models/umbrella.glb.import
+ M shop3d/models/van_tire.glb.import
+ M shop3d/models/warm_coffee.glb.import
+ M shop3d/models/water.glb.import
+ M shop3d/models/wcat.glb.import
+ M shop3d/models/wdog.glb.import
+ M shop3d/models/works/Barrier.glb.import
+ M shop3d/models/works/Bricks.glb.import
+ M shop3d/models/works/Cone.glb.import
+ M shop3d/models/works/Letter.glb.import
+ M shop3d/models/works/MailTruck.glb.import
+ M shop3d/models/works/Mailbox.glb.import
+ M shop3d/models/works/Mole.glb.import
+ M shop3d/models/works/MoleHammer.glb.import
+ M shop3d/models/works/MoleShovel.glb.import
+ M shop3d/models/works/Seagull.glb.import
+ M shop3d/models/works/WorkTruck.glb.import
+ M shop3d/models/xylophone.glb.import
+ M shop3d/models/yard.glb.import
+ M shop3d/models/yoyo.glb.import
+ M shop3d/opening.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/staff.gd
+ M shop3d/staff_view.gd
+ M shop3d/stocker.gd
+ M shop3d/store.glb.import
+ M shop3d/tutorial.gd
+ M shop3d/works.gd
+ M tools/bottom_bar_fix.png.import
+ M tools/order_title_fix.png.import
+ M tools/preview.png.import
+ M tools/preview_hud.png.import
+ M tools/preview_out.png.import
+ M tools/preview_road.png.import
+ M tools/preview_small.png.import
+ M tools/preview_stock.png.import
+ M tools/preview_stock2.png.import
+ M tools/preview_ui.png.import
+ M tools/street_view.png.import
+ M tools/top_menu_fix.png.import
+?? ../ai-office/q/feedback_1218.log
+?? ../ai-office/q/feedback_1218.txt
+?? ../ai-office/q/feedback_1218_a.txt
+?? ../ai-office/q/fps_1218.log
+?? ../ai-office/q/fps_1218.txt
+?? ../ai-office/q/fps_1218_a.txt
+?? ../ai-office/q/lights_1218.log
+?? ../ai-office/q/lights_1218.txt
+?? ../ai-office/q/lights_1218_a.txt
+?? ../ai-office/q/loop_1218.log
+?? ../ai-office/q/loop_1218.txt
+?? ../ai-office/q/loop_1218_a.txt
+?? ../ai-office/q/mole_1218.log
+?? ../ai-office/q/mole_1218.txt
+?? ../ai-office/q/mole_1218_a.txt
+?? ../ai-office/q/opening2_1218.log
+?? ../ai-office/q/opening2_1218.txt
+?? ../ai-office/q/opening2_1218_a.txt
+?? ../ai-office/q/opening_1218.log
+?? ../ai-office/q/opening_1218.txt
+?? ../ai-office/q/opening_1218_a.txt
+?? art/gemini_raw/opening_animals.webp
+?? art/gemini_raw/opening_animals.webp.import
+?? art/gemini_raw/opening_branches.webp
+?? art/gemini_raw/opening_branches.webp.import
+?? art/gemini_raw/opening_clouds.webp
+?? art/gemini_raw/opening_clouds.webp.import
+?? art/gemini_raw/opening_sign.webp
+?? art/gemini_raw/opening_sign.webp.import
+?? art/gemini_raw/opening_street.webp
+?? art/gemini_raw/opening_street.webp.import
+?? art/gemini_raw/opening_street_book.webp
+?? art/gemini_raw/opening_street_book.webp.import
+?? art/gemini_raw/opening_street_clean.png
+?? art/gemini_raw/opening_street_clean.png.import
+?? art/gemini_raw/opening_street_layer.webp
+?? art/gemini_raw/opening_street_layer.webp.import
+?? art/opening/branch_left.png
+?? art/opening/branch_left.png.import
+?? art/opening/branch_right.png
+?? art/opening/branch_right.png.import
+?? art/opening/cat.png
+?? art/opening/cat.png.import
+?? art/opening/chick.png
+?? art/opening/chick.png.import
+?? art/opening/cloud_1.png
+?? art/opening/cloud_1.png.import
+?? art/opening/cloud_2.png
+?? art/opening/cloud_2.png.import
+?? art/opening/cloud_3.png
+?? art/opening/cloud_3.png.import
+?? art/opening/cloud_4.png
+?? art/opening/cloud_4.png.import
+?? art/opening/cloud_5.png
+?? art/opening/cloud_5.png.import
+?? art/opening/cloud_6.png
+?? art/opening/cloud_6.png.import
+?? art/opening/penguin.png
+?? art/opening/penguin.png.import
+?? art/opening/rabbit.png
+?? art/opening/rabbit.png.import
+?? art/opening/street.png
+?? art/opening/street.png.import
+?? tools/run_game.ps1
+extends Control
+
+const STREET = preload("res://art/opening/street.png")
+const CLOUDS = [
+	preload("res://art/opening/cloud_1.png"),
+	preload("res://art/opening/cloud_2.png"),
+	preload("res://art/opening/cloud_3.png"),
+	preload("res://art/opening/cloud_4.png"),
+	preload("res://art/opening/cloud_5.png"),
+	preload("res://art/opening/cloud_6.png"),
+]
+# Starting x fraction, centre y, width and drift speed.
+const CLOUD_PATHS = [
+	Vector4(0.37, 57, 137, 4), Vector4(0.76, 34, 98, 3),
+	Vector4(1.08, 85, 79, 5), Vector4(0.10, 111, 91, 3.6),
+	Vector4(0.57, 97, 67, 4.5), Vector4(1.34, 43, 128, 3.2),
+]
+const LEFT = preload("res://art/opening/branch_left.png")
+const RIGHT = preload("res://art/opening/branch_right.png")
+const WALKERS = [
+	preload("res://art/opening/cat.png"),
+	preload("res://art/opening/rabbit.png"),
+	preload("res://art/opening/chick.png"),
+	preload("res://art/opening/penguin.png"),
+]
+const HEIGHTS = [72.0, 78.0, 51.0, 61.0]
+const STEPS = [22, 21, 25, 23]
+const DURATION := 9.0
+var prompt := Label.new()
+var logo := TextureRect.new()
+var elapsed := 0.0
+var breeze := 0.0
+var end_time := 0.0
+var entering := false
+
+func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	logo.hide()
+	logo.texture = preload("res://art/gemini_ui/logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.size = Vector2(258,161)
+	logo.pivot_offset = logo.size / 2
+	add_child(logo)
+	prompt.hide()
+	prompt.text = "화면을 터치해 주세요"
+	prompt.accessibility_name = prompt.text
+	prompt.add_theme_font_override("font", preload("res://fonts/NanumGothicBold.ttf"))
+	prompt.add_theme_font_size_override("font_size", 20)
+	prompt.add_theme_color_override("font_color", Color("482918"))
+	prompt.add_theme_color_override("font_outline_color", Color.WHITE)
+	prompt.add_theme_constant_override("outline_size", 6)
+	add_child(prompt)
+	prompt.reset_size()
+
+func _process(delta: float) -> void:
+	breeze += delta
+	if elapsed < DURATION:
+		elapsed = minf(elapsed + delta, DURATION)
+		if elapsed >= DURATION:
+			_finish()
+	else:
+		end_time += delta
+		_arrange_end()
+	queue_redraw()
+
+func _input(event: InputEvent) -> void:
+	if (event is InputEventScreenTouch and event.pressed and not event.canceled) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		get_viewport().set_input_as_handled()
+		if elapsed < DURATION:
+			_finish()
+		elif end_time >= 0.4:
+			begin()
+
+func _finish() -> void:
+	elapsed = DURATION
+	queue_redraw()
+	_arrange_end()
+	logo.show()
+	prompt.show()
+	logo.scale = Vector2.ONE * 0.75
+	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(logo,"scale",Vector2.ONE,0.48)
+
+func _arrange_end() -> void:
+	var phase := end_time * TAU / 1.6
+	logo.position = Vector2(size.x / 2, size.y * 0.36) - logo.pivot_offset
+	prompt.position = Vector2(size.x / 2, size.y * 0.80 - sin(phase) * 2.5) - prompt.size / 2
+	prompt.modulate.a = 0.675 + 0.325 * cos(phase)
+
+func _draw() -> void:
+	var t := elapsed / DURATION
+	var travel := t - sin(TAU * t) * 0.40 / TAU
+	var zoom := maxf(size.y / 430.0, size.x / STREET.get_width())
+	var extent := STREET.get_size() * zoom
+	var offset := Vector2((size.x - extent.x) * travel, size.y * 0.88 - 530 * zoom)
+	_draw_sky(-offset.x)
+	draw_texture_rect(STREET, Rect2(offset, extent), false)
+	var lead := lerpf(maxf(240, size.x / zoom * 0.41), STREET.get_width() - 50.0, travel)
+	for i in WALKERS.size():
+		_draw_walker(i, lead - i * 66.0, t, offset, zoom)
+	var branch_scale := minf(0.44, size.x / 1200)
+	draw_set_transform(Vector2(-8,-10), sin(breeze * 1.23) * 0.043, Vector2.ONE * branch_scale)
+	draw_texture(LEFT, Vector2.ZERO)
+	draw_set_transform(Vector2(size.x + 8,-10), sin(breeze * 1.04 + 2) * 0.04, Vector2.ONE * branch_scale)
+	draw_texture(RIGHT, Vector2(-RIGHT.get_width(),0))
+	_draw_petals()
+	draw_set_transform(Vector2.ZERO, 0)
+
+func _draw_sky(pan: float) -> void:
+	var top := Color("b9e2ef")
+	var bottom := Color("fff8e7")
+	draw_polygon([Vector2.ZERO, Vector2(size.x,0), size, Vector2(0,size.y)], [top, top, bottom, bottom])
+	for i in CLOUDS.size():
+		var path: Vector4 = CLOUD_PATHS[i]
+		var tex: Texture2D = CLOUDS[i]
+		var dims := tex.get_size() * (path.z / tex.get_width())
+		var x := path.x * size.x - breeze * path.w - pan * (0.09 + i * 0.008)
+		x = fposmod(x + dims.x / 2, size.x * 1.5 + dims.x) - dims.x / 2
+		draw_texture_rect(tex, Rect2(Vector2(x,path.y) - dims / 2, dims), false)
+
+func _draw_walker(i: int, x: float, t: float, offset: Vector2, zoom: float) -> void:
+	# Sidewalk coordinates in the original painting.
+	var foot := Vector2(x, 530)
+	var phase: float = t * STEPS[i] * PI
+	var hop := absf(sin(phase))
+	var squash := maxf(0.0, 1.0 - hop * 4.0)
+	var stretch := (0.065 * hop - 0.11 * squash) * minf(1.0, (1.0 - t) * 90.0)
+	var h: float = HEIGHTS[i]
+	var tex: Texture2D = WALKERS[i]
+	var w := h * tex.get_width() / tex.get_height()
+	draw_set_transform(offset + foot * zoom, 0, Vector2(1, 0.22) * zoom)
+	draw_circle(Vector2.ZERO, w * 0.42, Color(0.24, 0.13, 0.09, 0.23 - hop * 0.07))
+	foot.y -= hop * h * 0.095
+	draw_set_transform(offset + foot * zoom, sin(phase) * 0.07, Vector2(1 - stretch, 1 + stretch) * zoom)
+	draw_texture_rect(tex, Rect2(-w / 2, -h, w, h), false)
+
+func _draw_petals() -> void:
+	for i in 24:
+		var a := breeze * (1.5 + 0.17 * (i % 6)) + i * 7.1
+		var fall := fposmod(i * 91.7 + breeze * (18 + i % 13), size.y + 16)
+		var x := fposmod(i * 173.4 + breeze * (13 + i % 9), size.x + 16) - 8
+		if i < 10:
+			var origin := minf(135, size.x * 0.22) * (0.3 + 0.07 * i)
+			x = origin + fall * 0.55 if i % 2 == 0 else size.x - origin - fall * 0.28
+		var pos := Vector2(x + sin(a) * 9, fall + cos(a) * 4 - 8)
+		draw_set_transform(pos, a * 0.8, Vector2(1, 0.16 + 0.42 * absf(cos(a))))
+		draw_circle(Vector2.ZERO, 2.5 + i % 3, Color(1, 0.68, 0.75, 0.77), true, -1, true)
+
+func begin() -> void:
+	if entering:
+		return
+	entering = true
+	await get_tree().create_timer(0.22).timeout
+	get_tree().change_scene_to_file("res://shop3d/shop.tscn")
+bg.png
+bg.png.import
+branch_left.png
+branch_left.png.import
+branch_right.png
+branch_right.png.import
+cat.png
+cat.png.import
+chick.png
+chick.png.import
+cloud_1.png
+cloud_1.png.import
+cloud_2.png
+cloud_2.png.import
+cloud_3.png
+cloud_3.png.import
+cloud_4.png
+cloud_4.png.import
+cloud_5.png
+cloud_5.png.import
+cloud_6.png
+cloud_6.png.import
+concept.png
+concept.png.import
+logo_button.png
+logo_button.png.import
+penguin.png
+penguin.png.import
+rabbit.png
+rabbit.png.import
+street.png
+street.png.import
+True
+True
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g="C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe"; Get-Content shop3d/opening.tscn,art/opening/street.png.import; Select-String "viewport|stretch" project.godot; (Get-Location).Path' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 406ms:
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shop3d/opening.gd" id="1"]
+
+[node name="Opening" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://dgjyw8pbygedd"
+path="res://.godot/imported/street.png-7ae527c0eea9fb14ccd038853dfeba69.ctex"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+source_file="res://art/opening/street.png"
+dest_files=["res://.godot/imported/street.png-7ae527c0eea9fb14ccd038853dfeba69.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=false
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1
+
+project.godot:21:window/size/viewport_width=640
+project.godot:22:window/size/viewport_height=360
+project.godot:25:window/stretch/mode="canvas_items"
+project.godot:26:window/stretch/aspect="keep_height"
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Get-Location).Path' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 312ms:
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g="C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe"; @'"'
+extends SceneTree
+func _initialize():
+	var a=Image.load_from_file(\"res://art/opening/street.png\")
+	for y in range(535,560):
+		print(y,\" \",a.get_pixel(10,y).to_html(),\" \",a.get_pixel(1481,y).to_html())
+	quit()
+'@ | Set-Content -Encoding UTF8 .loop.gd
+& "'$g --headless --log-file .loop.log --script .loop.gd | Out-String; Get-Content .loop.log -Tail 12' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 979ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+WARNING: Loaded resource as image file, this will not work on export: 'res://art/opening/street.png'. Instead, import the image file as an Image resource and load it normally as a resource.
+   at: load_from_file (core/io/image.cpp:2780)
+   GDScript backtrace (most recent call first):
+       [0] _initialize (res://.loop.gd:3)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+535 f1e2c5ff fbebd0ff
+536 f4e4c7ff b6a58dff
+537 baaa8dff e5d4bcff
+538 aa9b7eff fcebd3ff
+539 f1e2c5ff fae9d1ff
+540 edddc0ff f8e8d0ff
+541 ecdcbfff ffefd7ff
+542 f4e4c7ff ad9c84ff
+543 948468ff 8c7c64ff
+544 9b886eff e9d9c1ff
+545 d9c7adff decdb5ff
+546 cdbaa0ff d8c5aeff
+547 cfbca3ff d9c6b1ff
+548 cdbaa0ff d1bdabff
+549 cdbaa0ff d6c2b0ff
+550 cdbaa0ff e2cebbff
+551 cdbaa2ff 7b6755ff
+552 cebaa6ff 574534ff
+553 796553ff b8aa9cff
+554 685645ff bcb0a4ff
+555 d7c5b4ff a99f97ff
+556 cbbbacff ada39dff
+557 bbab9fff b7aca7ff
+558 c1b3a8ff b1a79fff
+559 b9ab9fff b5aca1ff
+
+548 cdbaa0ff d1bdabff
+549 cdbaa0ff d6c2b0ff
+550 cdbaa0ff e2cebbff
+551 cdbaa2ff 7b6755ff
+552 cebaa6ff 574534ff
+553 796553ff b8aa9cff
+554 685645ff bcb0a4ff
+555 d7c5b4ff a99f97ff
+556 cbbbacff ada39dff
+557 bbab9fff b7aca7ff
+558 c1b3a8ff b1a79fff
+559 b9ab9fff b5aca1ff
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g="C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe"; @'"'
+extends SceneTree
+func _initialize():
+	var a=Image.new()
+	a.load_png_from_buffer(FileAccess.get_file_as_bytes(\"res://art/opening/street.png\"))
+	var w=1471
+	var b=a.get_region(Rect2i(0,0,w,640))
+	for x in range(-28,22):
+		for y in range(270,640):
+			var shift=smoothstep(-28,5,x)*(1.0+smoothstep(545,551,y))*smoothstep(500,535,y)
+			var sy=y-shift
+			var c=a.get_pixel(w+x,int(sy)).lerp(a.get_pixel(w+x,ceili(sy)),sy-int(sy))
+			if x>=0:
+				var d=a.get_pixel(x,y)
+				if y<448:
+					var t=smoothstep(0,8,x+(y-359)*0.36)
+					c=c.lerp(d,t)
+				else:
+					c=c.lerp(d,smoothstep(0,21,x))
+			b.set_pixel(posmod(x,w),y,c)
+	b.save_png(\"res://art/opening/street_loop.png\")
+	var p=Image.create(240,360,false,Image.FORMAT_RGBA8)
+	p.blit_rect(b,Rect2i(w-120,280,120,360),Vector2i.ZERO)
+	p.blit_rect(b,Rect2i(0,280,120,360),Vector2i(120,0))
+	p.resize(480,720)
+	p.save_png(\"res://.preview.png\")
+	quit()
+'@ | Set-Content -Encoding UTF8 .loop.gd
+& "'$g --headless --log-file .loop.log --script .loop.gd | Out-String; Get-Content .loop.log -Tail 12' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 1236ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g="C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe"; @'"'
+extends SceneTree
+func _initialize():
+	var a=Image.new()
+	a.load_png_from_buffer(FileAccess.get_file_as_bytes(\"res://art/opening/street.png\"))
+	var w=1471
+	var b=a.get_region(Rect2i(0,0,w,640))
+	for x in range(-28,22):
+		for y in range(270,640):
+			var shift=smoothstep(-28,5,x)*(1.0+smoothstep(545,551,y))*smoothstep(500,535,y)
+			var sy=y-shift
+			var c=a.get_pixel(w+x,int(sy)).lerp(a.get_pixel(w+x,ceili(sy)),sy-int(sy))
+			if x>=0:
+				var d=a.get_pixel(x,y)
+				if y<448:
+					var t=smoothstep(0,6,x)
+					var dy=y-34*(1-smoothstep(0,17,x))*(1-smoothstep(350,380,y))
+					d=a.get_pixel(x,roundi(dy))
+					c=c.lerp(d,t)
+				else:
+					c=c.lerp(d,smoothstep(0,21,x))
+			b.set_pixel(posmod(x,w),y,c)
+	b.save_png(\"res://art/opening/street_loop.png\")
+	var p=Image.create(240,360,false,Image.FORMAT_RGBA8)
+	p.blit_rect(b,Rect2i(w-120,280,120,360),Vector2i.ZERO)
+	p.blit_rect(b,Rect2i(0,280,120,360),Vector2i(120,0))
+	p.resize(480,720)
+	p.save_png(\"res://.preview.png\")
+	quit()
+'@ | Set-Content -Encoding UTF8 .loop.gd
+& "'$g --headless --log-file .loop.log --script .loop.gd | Out-String; Get-Content .loop.log -Tail 12' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 1250ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+
+codex
+원본 양 끝에서 인도와 연석 선이 1~2px 어긋나 있어 높이를 보정하고 22px를 겹쳤습니다. 확대해서 나무와 울타리까지 이어지는 걸 확인했습니다. 이제 거리 이동과 로고 타이머를 분리해 첫 터치 때 배경이 뛰지 않게 하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& \"C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe\" --headless --import --log-file .importloop.log | Out-Null; Select-String 'ERROR|street_loop' .importloop.log | Select-Object -First 8" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 5148ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Unable to open Android 'build-tools' directory.
+ERROR: Could not create child process: C:\Users\jjh45\AppData\Local\Android\Sdk\platform-tools\adb.exe devices
+   at: execute (platform/windows/os_windows.cpp:1495)
+ERROR: Could not create child process: C:\Users\jjh45\AppData\Local\Android\Sdk\platform-tools\adb.exe kill-server
+   at: execute (platform/windows/os_windows.cpp:1495)
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+   at: save (scene/resources/resource_format_text.cpp:1768)
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+   at: save (editor/settings/editor_settings.cpp:1525)
+
+.importloop.log:3:ERROR: Failed to read the root certificate store.
+.importloop.log:16:[   0% ] _update_scan_actions | street_loop.png
+.importloop.log:24:[   0% ] reimport | street_loop.png
+.importloop.log:38:ERROR: Could not create child process: C:\Users\jjh45\AppData\Local\Android\Sdk\platform-tools\adb.e
+xe devices
+.importloop.log:40:ERROR: Could not create child process: C:\Users\jjh45\AppData\Local\Android\Sdk\platform-tools\adb.e
+xe kill-server
+.importloop.log:42:ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+.importloop.log:44:ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content -Raw -Encoding UTF8 shop3d/opening.gd' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 294ms:
+extends Control
+
+const STREET = preload("res://art/opening/street.png")
+const CLOUDS = [
+	preload("res://art/opening/cloud_1.png"),
+	preload("res://art/opening/cloud_2.png"),
+	preload("res://art/opening/cloud_3.png"),
+	preload("res://art/opening/cloud_4.png"),
+	preload("res://art/opening/cloud_5.png"),
+	preload("res://art/opening/cloud_6.png"),
+]
+# Starting x fraction, centre y, width and drift speed.
+const CLOUD_PATHS = [
+	Vector4(0.37, 57, 137, 4), Vector4(0.76, 34, 98, 3),
+	Vector4(1.08, 85, 79, 5), Vector4(0.10, 111, 91, 3.6),
+	Vector4(0.57, 97, 67, 4.5), Vector4(1.34, 43, 128, 3.2),
+]
+const LEFT = preload("res://art/opening/branch_left.png")
+const RIGHT = preload("res://art/opening/branch_right.png")
+const WALKERS = [
+	preload("res://art/opening/cat.png"),
+	preload("res://art/opening/rabbit.png"),
+	preload("res://art/opening/chick.png"),
+	preload("res://art/opening/penguin.png"),
+]
+const HEIGHTS = [72.0, 78.0, 51.0, 61.0]
+const STEPS = [22, 21, 25, 23]
+const DURATION := 9.0
+var prompt := Label.new()
+var logo := TextureRect.new()
+var elapsed := 0.0
+var breeze := 0.0
+var end_time := 0.0
+var entering := false
+
+func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	logo.hide()
+	logo.texture = preload("res://art/gemini_ui/logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.size = Vector2(258,161)
+	logo.pivot_offset = logo.size / 2
+	add_child(logo)
+	prompt.hide()
+	prompt.text = "화면을 터치해 주세요"
+	prompt.accessibility_name = prompt.text
+	prompt.add_theme_font_override("font", preload("res://fonts/NanumGothicBold.ttf"))
+	prompt.add_theme_font_size_override("font_size", 20)
+	prompt.add_theme_color_override("font_color", Color("482918"))
+	prompt.add_theme_color_override("font_outline_color", Color.WHITE)
+	prompt.add_theme_constant_override("outline_size", 6)
+	add_child(prompt)
+	prompt.reset_size()
+
+func _process(delta: float) -> void:
+	breeze += delta
+	if elapsed < DURATION:
+		elapsed = minf(elapsed + delta, DURATION)
+		if elapsed >= DURATION:
+			_finish()
+	else:
+		end_time += delta
+		_arrange_end()
+	queue_redraw()
+
+func _input(event: InputEvent) -> void:
+	if (event is InputEventScreenTouch and event.pressed and not event.canceled) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		get_viewport().set_input_as_handled()
+		if elapsed < DURATION:
+			_finish()
+		elif end_time >= 0.4:
+			begin()
+
+func _finish() -> void:
+	elapsed = DURATION
+	queue_redraw()
+	_arrange_end()
+	logo.show()
+	prompt.show()
+	logo.scale = Vector2.ONE * 0.75
+	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(logo,"scale",Vector2.ONE,0.48)
+
+func _arrange_end() -> void:
+	var phase := end_time * TAU / 1.6
+	logo.position = Vector2(size.x / 2, size.y * 0.36) - logo.pivot_offset
+	prompt.position = Vector2(size.x / 2, size.y * 0.80 - sin(phase) * 2.5) - prompt.size / 2
+	prompt.modulate.a = 0.675 + 0.325 * cos(phase)
+
+func _draw() -> void:
+	var t := elapsed / DURATION
+	var travel := t - sin(TAU * t) * 0.40 / TAU
+	var zoom := maxf(size.y / 430.0, size.x / STREET.get_width())
+	var extent := STREET.get_size() * zoom
+	var offset := Vector2((size.x - extent.x) * travel, size.y * 0.88 - 530 * zoom)
+	_draw_sky(-offset.x)
+	draw_texture_rect(STREET, Rect2(offset, extent), false)
+	var lead := lerpf(maxf(240, size.x / zoom * 0.41), STREET.get_width() - 50.0, travel)
+	for i in WALKERS.size():
+		_draw_walker(i, lead - i * 66.0, t, offset, zoom)
+	var branch_scale := minf(0.44, size.x / 1200)
+	draw_set_transform(Vector2(-8,-10), sin(breeze * 1.23) * 0.043, Vector2.ONE * branch_scale)
+	draw_texture(LEFT, Vector2.ZERO)
+	draw_set_transform(Vector2(size.x + 8,-10), sin(breeze * 1.04 + 2) * 0.04, Vector2.ONE * branch_scale)
+	draw_texture(RIGHT, Vector2(-RIGHT.get_width(),0))
+	_draw_petals()
+	draw_set_transform(Vector2.ZERO, 0)
+
+func _draw_sky(pan: float) -> void:
+	var top := Color("b9e2ef")
+	var bottom := Color("fff8e7")
+	draw_polygon([Vector2.ZERO, Vector2(size.x,0), size, Vector2(0,size.y)], [top, top, bottom, bottom])
+	for i in CLOUDS.size():
+		var path: Vector4 = CLOUD_PATHS[i]
+		var tex: Texture2D = CLOUDS[i]
+		var dims := tex.get_size() * (path.z / tex.get_width())
+		var x := path.x * size.x - breeze * path.w - pan * (0.09 + i * 0.008)
+		x = fposmod(x + dims.x / 2, size.x * 1.5 + dims.x) - dims.x / 2
+		draw_texture_rect(tex, Rect2(Vector2(x,path.y) - dims / 2, dims), false)
+
+func _draw_walker(i: int, x: float, t: float, offset: Vector2, zoom: float) -> void:
+	# Sidewalk coordinates in the original painting.
+	var foot := Vector2(x, 530)
+	var phase: float = t * STEPS[i] * PI
+	var hop := absf(sin(phase))
+	var squash := maxf(0.0, 1.0 - hop * 4.0)
+	var stretch := (0.065 * hop - 0.11 * squash) * minf(1.0, (1.0 - t) * 90.0)
+	var h: float = HEIGHTS[i]
+	var tex: Texture2D = WALKERS[i]
+	var w := h * tex.get_width() / tex.get_height()
+	draw_set_transform(offset + foot * zoom, 0, Vector2(1, 0.22) * zoom)
+	draw_circle(Vector2.ZERO, w * 0.42, Color(0.24, 0.13, 0.09, 0.23 - hop * 0.07))
+	foot.y -= hop * h * 0.095
+	draw_set_transform(offset + foot * zoom, sin(phase) * 0.07, Vector2(1 - stretch, 1 + stretch) * zoom)
+	draw_texture_rect(tex, Rect2(-w / 2, -h, w, h), false)
+
+func _draw_petals() -> void:
+	for i in 24:
+		var a := breeze * (1.5 + 0.17 * (i % 6)) + i * 7.1
+		var fall := fposmod(i * 91.7 + breeze * (18 + i % 13), size.y + 16)
+		var x := fposmod(i * 173.4 + breeze * (13 + i % 9), size.x + 16) - 8
+		if i < 10:
+			var origin := minf(135, size.x * 0.22) * (0.3 + 0.07 * i)
+			x = origin + fall * 0.55 if i % 2 == 0 else size.x - origin - fall * 0.28
+		var pos := Vector2(x + sin(a) * 9, fall + cos(a) * 4 - 8)
+		draw_set_transform(pos, a * 0.8, Vector2(1, 0.16 + 0.42 * absf(cos(a))))
+		draw_circle(Vector2.ZERO, 2.5 + i % 3, Color(1, 0.68, 0.75, 0.77), true, -1, true)
+
+func begin() -> void:
+	if entering:
+		return
+	entering = true
+	await get_tree().create_timer(0.22).timeout
+	get_tree().change_scene_to_file("res://shop3d/shop.tscn")
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso\shop3d\opening.gd
+diff --git a/gumeong-iso/shop3d/opening.gd b/gumeong-iso/shop3d/opening.gd
+index d4751d83e517e9bb7d999f5db7ecfd843f5f7bde..066c25bb2be65f1b749e51f9a1335213915e9629
+--- a/gumeong-iso/shop3d/opening.gd
++++ b/gumeong-iso/shop3d/opening.gd
+@@ -1,6 +1,6 @@
+ extends Control
+ 
+-const STREET = preload("res://art/opening/street.png")
++const STREET = preload("res://art/opening/street_loop.png")
+ const CLOUDS = [
+ 	preload("res://art/opening/cloud_1.png"),
+ 	preload("res://art/opening/cloud_2.png"),
+@@ -26,8 +26,13 @@
+ const HEIGHTS = [72.0, 78.0, 51.0, 61.0]
+ const STEPS = [22, 21, 25, 23]
+ const DURATION := 9.0
++const START_TIME := 0.6
++# Original pan at 640×360, allowing for the half-ramp lost at startup.
++const SPEED := (1493.0 - 640.0 * 430.0 / 360.0) / (DURATION - START_TIME / 2)
++var pan := 0.0
++var cloud_pan := PackedFloat64Array()
+ var prompt := Label.new()
+-var logo := TextureRect.new()
++var logo: TextureRect
+ var elapsed := 0.0
+ var breeze := 0.0
+ var end_time := 0.0
+@@ -35,12 +40,7 @@
+ 
+ func _ready() -> void:
+ 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+-	logo.hide()
+-	logo.texture = preload("res://art/gemini_ui/logo.png")
+-	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+-	logo.size = Vector2(258,161)
+-	logo.pivot_offset = logo.size / 2
+-	add_child(logo)
++	cloud_pan.resize(CLOUDS.size())
+ 	prompt.hide()
+ 	prompt.text = "화면을 터치해 주세요"
+ 	prompt.accessibility_name = prompt.text
+@@ -54,10 +54,18 @@
+ 
+ func _process(delta: float) -> void:
+ 	breeze += delta
++	var start := clampf((breeze - delta) / START_TIME, 0, 1)
++	var end := minf(breeze / START_TIME, 1)
++	var distance := SPEED * (delta - START_TIME * (end - start) * (1 - (start + end) / 2))
++	pan = fposmod(pan + distance, STREET.get_width())
++	for i in CLOUDS.size():
++		var path: Vector4 = CLOUD_PATHS[i]
++		var drift := delta * path.w + distance * _zoom() * (0.09 + i * 0.008)
++		cloud_pan[i] = fposmod(cloud_pan[i] + drift, size.x * 1.5 + path.z)
+ 	if elapsed < DURATION:
+ 		elapsed = minf(elapsed + delta, DURATION)
+ 		if elapsed >= DURATION:
+-			_finish()
++			_show_logo()
+ 	else:
+ 		end_time += delta
+ 		_arrange_end()
+@@ -67,15 +75,19 @@
+ 	if (event is InputEventScreenTouch and event.pressed and not event.canceled) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+ 		get_viewport().set_input_as_handled()
+ 		if elapsed < DURATION:
+-			_finish()
++			_show_logo()
+ 		elif end_time >= 0.4:
+ 			begin()
+ 
+-func _finish() -> void:
++func _show_logo() -> void:
+ 	elapsed = DURATION
+-	queue_redraw()
++	logo = TextureRect.new()
++	logo.texture = preload("res://art/gemini_ui/logo.png")
++	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
++	logo.size = Vector2(258,161)
++	logo.pivot_offset = logo.size / 2
++	add_child(logo)
+ 	_arrange_end()
+-	logo.show()
+ 	prompt.show()
+ 	logo.scale = Vector2.ONE * 0.75
+ 	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(logo,"scale",Vector2.ONE,0.48)
+@@ -86,17 +98,20 @@
+ 	prompt.position = Vector2(size.x / 2, size.y * 0.80 - sin(phase) * 2.5) - prompt.size / 2
+ 	prompt.modulate.a = 0.675 + 0.325 * cos(phase)
+ 
++func _zoom() -> float:
++	return maxf(size.y / 430.0, size.x / STREET.get_width())
++
+ func _draw() -> void:
+-	var t := elapsed / DURATION
+-	var travel := t - sin(TAU * t) * 0.40 / TAU
+-	var zoom := maxf(size.y / 430.0, size.x / STREET.get_width())
++	var zoom := _zoom()
+ 	var extent := STREET.get_size() * zoom
+-	var offset := Vector2((size.x - extent.x) * travel, size.y * 0.88 - 530 * zoom)
+-	_draw_sky(-offset.x)
++	var offset := Vector2(-pan * zoom, size.y * 0.88 - 530 * zoom)
++	_draw_sky()
+ 	draw_texture_rect(STREET, Rect2(offset, extent), false)
+-	var lead := lerpf(maxf(240, size.x / zoom * 0.41), STREET.get_width() - 50.0, travel)
++	draw_texture_rect(STREET, Rect2(offset + Vector2(extent.x, 0), extent), false)
++	var stride := minf(66 * zoom, size.x * 0.1)
++	var t := fposmod(breeze, DURATION * 2) / DURATION
+ 	for i in WALKERS.size():
+-		_draw_walker(i, lead - i * 66.0, t, offset, zoom)
++		_draw_walker(i, size.x * 0.45 + (1.5 - i) * stride, t, zoom)
+ 	var branch_scale := minf(0.44, size.x / 1200)
+ 	draw_set_transform(Vector2(-8,-10), sin(breeze * 1.23) * 0.043, Vector2.ONE * branch_scale)
+ 	draw_texture(LEFT, Vector2.ZERO)
+@@ -105,7 +120,7 @@
+ 	_draw_petals()
+ 	draw_set_transform(Vector2.ZERO, 0)
+ 
+-func _draw_sky(pan: float) -> void:
++func _draw_sky() -> void:
+ 	var top := Color("b9e2ef")
+ 	var bottom := Color("fff8e7")
+ 	draw_polygon([Vector2.ZERO, Vector2(size.x,0), size, Vector2(0,size.y)], [top, top, bottom, bottom])
+@@ -113,24 +128,23 @@
+ 		var path: Vector4 = CLOUD_PATHS[i]
+ 		var tex: Texture2D = CLOUDS[i]
+ 		var dims := tex.get_size() * (path.z / tex.get_width())
+-		var x := path.x * size.x - breeze * path.w - pan * (0.09 + i * 0.008)
++		var x := path.x * size.x - cloud_pan[i]
+ 		x = fposmod(x + dims.x / 2, size.x * 1.5 + dims.x) - dims.x / 2
+ 		draw_texture_rect(tex, Rect2(Vector2(x,path.y) - dims / 2, dims), false)
+ 
+-func _draw_walker(i: int, x: float, t: float, offset: Vector2, zoom: float) -> void:
+-	# Sidewalk coordinates in the original painting.
+-	var foot := Vector2(x, 530)
++func _draw_walker(i: int, x: float, t: float, zoom: float) -> void:
++	var foot := Vector2(x, size.y * 0.88)
+ 	var phase: float = t * STEPS[i] * PI
+ 	var hop := absf(sin(phase))
+ 	var squash := maxf(0.0, 1.0 - hop * 4.0)
+-	var stretch := (0.065 * hop - 0.11 * squash) * minf(1.0, (1.0 - t) * 90.0)
++	var stretch := 0.065 * hop - 0.11 * squash
+ 	var h: float = HEIGHTS[i]
+ 	var tex: Texture2D = WALKERS[i]
+ 	var w := h * tex.get_width() / tex.get_height()
+-	draw_set_transform(offset + foot * zoom, 0, Vector2(1, 0.22) * zoom)
++	draw_set_transform(foot, 0, Vector2(1, 0.22) * zoom)
+ 	draw_circle(Vector2.ZERO, w * 0.42, Color(0.24, 0.13, 0.09, 0.23 - hop * 0.07))
+-	foot.y -= hop * h * 0.095
+-	draw_set_transform(offset + foot * zoom, sin(phase) * 0.07, Vector2(1 - stretch, 1 + stretch) * zoom)
++	foot.y -= hop * h * 0.095 * zoom
++	draw_set_transform(foot, sin(phase) * 0.07, Vector2(1 - stretch, 1 + stretch) * zoom)
+ 	draw_texture_rect(tex, Rect2(-w / 2, -h, w, h), false)
+ 
+ func _draw_petals() -> void:
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g="C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe"; @'"'
+extends SceneTree
+func _initialize():
+	call_deferred(\"test\")
+func test():
+	for fps in [30,60]:
+		var node=load(\"res://shop3d/opening.tscn\").instantiate()
+		root.add_child(node)
+		node.set_process(false)
+		var click=InputEventScreenTouch.new()
+		click.pressed=true
+		for i in range(90*fps):
+			node._process(1.0/fps)
+			if i==fps and fps==30:
+				var before=node.pan
+				node._input(click)
+				assert(node.pan==before and node.prompt.visible and not node.entering)
+				node._input(click)
+				assert(not node.entering)
+			if i==9*fps-2 and fps==60:
+				assert(not node.prompt.visible)
+			if i==9*fps:
+				assert(node.prompt.visible)
+				print(fps,\" at 9s \",node.pan)
+			assert(node.pan>=0 and node.pan<1471)
+		node.queue_redraw()
+		await process_frame
+		node._input(click)
+		assert(node.entering)
+		print(\"PASS \",fps,\" \",node.pan)
+		node.free()
+	quit()
+'@ | Set-Content -Encoding UTF8 .loop.gd
+& "'$g --headless --log-file .loop.log --script .loop.gd | Out-String; Get-Content .loop.log -Tail 12' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 1025ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+30 at 9s 731.346956151557
+PASS 30 156.659003831452
+60 at 9s 729.951255853558
+PASS 60 156.659003831454
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+30 at 9s 731.346956151557
+PASS 30 156.659003831452
+60 at 9s 729.951255853558
+PASS 60 156.659003831454
+
+codex
+30fps와 60fps 간격으로 각각 90초를 모의 실행했습니다. 두 경우 모두 거리의 최종 위치가 같았고, 첫 터치로 로고만 표시되는 것도 확인했습니다. 샌드박스에서 Windows 인증서 저장소 오류가 떠서 실행 환경을 바꿔 다시 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --log-file .loop.log --quit-after 12 res://shop3d/opening.tscn | Out-String; Get-Content .loop.log" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+2026-12-18T11:49:43.960762Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-18T11:49:44.053182Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g="C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe"; & $g --headless --log-file .loop.log --quit-after 12 res://shop3d/opening.tscn | Out-String; Get-Content .loop.log; Get-ChildItem -Force .loop*,.preview*,.importloop*,art/opening/street_loop* -Name; git status --short -- shop3d/opening.gd art/opening/street_loop*; Get-Content -Encoding UTF8 shop3d/opening.gd | Select-Object -Skip 48 -First 54' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 1365ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+.loop.gd
+.loop.gd.uid
+.loop.log
+.preview.png
+.preview.png.import
+.importloop.log
+street_loop.png
+street_loop.png.import
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M shop3d/opening.gd
+?? art/opening/street_loop.png
+?? art/opening/street_loop.png.import
+	prompt.add_theme_color_override("font_color", Color("482918"))
+	prompt.add_theme_color_override("font_outline_color", Color.WHITE)
+	prompt.add_theme_constant_override("outline_size", 6)
+	add_child(prompt)
+	prompt.reset_size()
+
+func _process(delta: float) -> void:
+	breeze += delta
+	var start := clampf((breeze - delta) / START_TIME, 0, 1)
+	var end := minf(breeze / START_TIME, 1)
+	var distance := SPEED * (delta - START_TIME * (end - start) * (1 - (start + end) / 2))
+	pan = fposmod(pan + distance, STREET.get_width())
+	for i in CLOUDS.size():
+		var path: Vector4 = CLOUD_PATHS[i]
+		var drift := delta * path.w + distance * _zoom() * (0.09 + i * 0.008)
+		cloud_pan[i] = fposmod(cloud_pan[i] + drift, size.x * 1.5 + path.z)
+	if elapsed < DURATION:
+		elapsed = minf(elapsed + delta, DURATION)
+		if elapsed >= DURATION:
+			_show_logo()
+	else:
+		end_time += delta
+		_arrange_end()
+	queue_redraw()
+
+func _input(event: InputEvent) -> void:
+	if (event is InputEventScreenTouch and event.pressed and not event.canceled) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		get_viewport().set_input_as_handled()
+		if elapsed < DURATION:
+			_show_logo()
+		elif end_time >= 0.4:
+			begin()
+
+func _show_logo() -> void:
+	elapsed = DURATION
+	logo = TextureRect.new()
+	logo.texture = preload("res://art/gemini_ui/logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.size = Vector2(258,161)
+	logo.pivot_offset = logo.size / 2
+	add_child(logo)
+	_arrange_end()
+	prompt.show()
+	logo.scale = Vector2.ONE * 0.75
+	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(logo,"scale",Vector2.ONE,0.48)
+
+func _arrange_end() -> void:
+	var phase := end_time * TAU / 1.6
+	logo.position = Vector2(size.x / 2, size.y * 0.36) - logo.pivot_offset
+	prompt.position = Vector2(size.x / 2, size.y * 0.80 - sin(phase) * 2.5) - prompt.size / 2
+	prompt.modulate.a = 0.675 + 0.325 * cos(phase)
+
+func _zoom() -> float:
+	return maxf(size.y / 430.0, size.x / STREET.get_width())
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g="C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe"; Remove-Item -LiteralPath .loop.gd,.loop.gd.uid,.loop.log,.preview.png,.preview.png.import,.importloop.log; git diff --check -- shop3d/opening.gd; Get-ChildItem -Force -Name .loop*,.preview*' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 369ms:
+codex
+오프닝을 끝없이 흐르는 거리로 변경했습니다. 로고가 나타난 뒤에도 거리·동물·구름이 계속 움직이며, 첫 터치는 로고만 표시하고 0.4초 후부터 가게에 입장합니다.
+
+- **변경 파일:** `shop3d/opening.gd`, `art/opening/street_loop.png` 및 `.import`
+- **이음매:** 양 끝 22px를 겹쳐 나무와 울타리를 연결하고, 인도·연석의 1~2px 높이 차이를 보정했습니다. 원본은 유지했습니다.
+- **속도:** 처음 0.6초간 부드럽게 가속한 뒤 원본 기준 초당 약 84px로 이동합니다. 약 9초에 백화점에 도달합니다.
+- **검증:** Godot 4.7.2 headless에서 30·60fps 각각 90초 모의 실행을 통과했습니다. 오프닝 스크립트 오류는 없었습니다.
+
+실제 화면에서의 움직임과 터치감은 확인하지 못했습니다. 샌드박스의 Windows 인증서 저장소 오류도 남아 있으며, 외부 실행 승인 요청은 실패했습니다.
+tokens used
+30,418
+오프닝을 끝없이 흐르는 거리로 변경했습니다. 로고가 나타난 뒤에도 거리·동물·구름이 계속 움직이며, 첫 터치는 로고만 표시하고 0.4초 후부터 가게에 입장합니다.
+
+- **변경 파일:** `shop3d/opening.gd`, `art/opening/street_loop.png` 및 `.import`
+- **이음매:** 양 끝 22px를 겹쳐 나무와 울타리를 연결하고, 인도·연석의 1~2px 높이 차이를 보정했습니다. 원본은 유지했습니다.
+- **속도:** 처음 0.6초간 부드럽게 가속한 뒤 원본 기준 초당 약 84px로 이동합니다. 약 9초에 백화점에 도달합니다.
+- **검증:** Godot 4.7.2 headless에서 30·60fps 각각 90초 모의 실행을 통과했습니다. 오프닝 스크립트 오류는 없었습니다.
+
+실제 화면에서의 움직임과 터치감은 확인하지 못했습니다. 샌드박스의 Windows 인증서 저장소 오류도 남아 있으며, 외부 실행 승인 요청은 실패했습니다.

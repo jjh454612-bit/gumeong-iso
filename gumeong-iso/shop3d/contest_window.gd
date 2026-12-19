@@ -1,5 +1,7 @@
 extends ColorRect
 
+const FEE_X := 202
+const FEE_WIDTH := 96
 const INK := "4a3426"
 const MUTED := "8c7058"
 const GREEN := "2f8a74"
@@ -84,7 +86,8 @@ func application() -> void:
 	selected.clear()
 	checks.clear()
 	buttons.clear()
-	label(page,"참가할 종목 하나를 골라 주세요",Rect2(13,57,310,26),14,GREEN)
+	label(page,"참가할 종목 하나를 골라 주세요",Rect2(13,57,FEE_X,26),14,GREEN)
+	label(page,"참가비",Rect2(13+FEE_X,57,FEE_WIDTH,26),14)
 	for i in 3:
 		var id: String = contest.data.events[i]
 		var diamond: bool = id == contest.data.major
@@ -99,7 +102,7 @@ func application() -> void:
 		checks[id] = label(b,"○",Rect2(8,0,28,54),17,MUTED)
 		label(b,id,Rect2(42,3,154,24),16).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		label(b,DETAILS[id],Rect2(42,27,256,23),12,MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		price(b,Rect2(202,3,96,24),contest.fee(id),diamond)
+		price(b,Rect2(FEE_X,3,FEE_WIDTH,24),contest.fee(id),diamond)
 		b.accessibility_name = id+" 참가비 "+currency(contest.fee(id),diamond)
 		b.toggled.connect(toggle_event.bind(id))
 		buttons[id] = b
@@ -108,7 +111,6 @@ func application() -> void:
 	page.add_child(totals)
 	totals.position = Vector2(13,261)
 	totals.size = Vector2(310,26)
-	label(page,"참가비",Rect2(25,261,60,26),14)
 	button(Rect2(13,343,153,40),"취소","plain",close)
 	submit = button(Rect2(170,343,153,40),"참가","gold",enter)
 	update_total()
@@ -128,7 +130,7 @@ func update_total() -> void:
 	clear(totals)
 	# 고른 종목의 참가비 하나만 (동전 또는 다이아)
 	if not selected.is_empty():
-		price(totals,Rect2(202,0,96,26),contest.fee(selected[0]),diamond==1)
+		price(totals,Rect2(FEE_X,0,FEE_WIDTH,26),contest.fee(selected[0]),diamond==1)
 	var enough: bool = contest.affordable(sim,selected)
 	note.text = "" if enough else "참가비가 부족해요"
 	submit.disabled = selected.is_empty() or not enough

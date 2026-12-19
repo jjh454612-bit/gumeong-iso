@@ -3,6 +3,7 @@ render_mode depth_draw_never;
 uniform float snow;
 uniform float wet;
 uniform bool lawn;
+uniform vec4 ramp;
 uniform vec4 horizon : source_color;
 varying vec3 world;
 varying float slope;
@@ -13,6 +14,7 @@ void vertex(){
 	slope = (MODEL_NORMAL_MATRIX*NORMAL).y;
 }
 void fragment(){
+	if (lawn && all(greaterThan(world.xz,ramp.xy)) && all(lessThan(world.xz,ramp.zw))) discard;
 	vec2 p = world.xz + world.y*0.37;
 	float drift = snow_drift(p);
 	float cover = smoothstep(0.0,0.2,snow*1.23-drift-(1.0-slope)*0.94);

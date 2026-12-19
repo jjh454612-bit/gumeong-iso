@@ -10,6 +10,16 @@ const AISLE := 13.7
 
 # away는 주차 완료 시 0, 화면 밖에서 1. 출차 때 같은 곡선을 후진한 뒤 직진한다.
 static func drive(car: Node3D, bay: float, away: float, arriving: bool, from_right := false) -> float:
+	if car.has_meta("curb_stop"):
+		# 대형마트에는 주차면이 없으므로 승하차 때만 인도에 나란히 붙인다.
+		var stop: float = car.get_meta("curb_stop")
+		var edge := 65.0 if arriving == from_right else -40.0
+		var offset := (edge-stop) * away * away
+		var turn := smoothstep(0.0,10.0,absf(offset))
+		car.position = Vector3(stop+offset,0.01,19.0+5.6*turn)
+		car.rotation.y = (-1 if arriving == from_right else 1)*0.65*sin(PI*turn)
+		car.scale = Vector3.ONE * SIZE
+		return -offset if from_right else offset
 	var side := -1.0 if from_right else 1.0
 	var bend := 0.48 if arriving else 0.58
 	var u := clampf(away / bend, 0, 1)

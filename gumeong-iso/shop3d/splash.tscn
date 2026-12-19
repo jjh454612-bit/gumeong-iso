@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shop3d/splash.gd" id="1"]
+
+[sub_resource type="Shader" id="Shine"]
+code = "shader_type canvas_item;
+uniform float sweep = -1.0;
+
+void fragment() {
+	vec2 p = (SCREEN_UV - 0.5) / 0.55;
+	p.y *= SCREEN_PIXEL_SIZE.x / SCREEN_PIXEL_SIZE.y;
+	float d = abs(p.x + 0.38 * p.y - sweep);
+	float light = 1.0 - smoothstep(0.0, 0.065, d);
+	// A faint falloff keeps the highlight visible on pure white letters.
+	float edge = light * (1.0 - light);
+	COLOR.rgb = mix(COLOR.rgb * (1.0 - 0.48 * edge), vec3(1.0), 0.6 * light);
+}"
+
+[sub_resource type="ShaderMaterial" id="LogoMaterial"]
+shader = SubResource("Shine")
+
+[node name="Splash" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.0431373, 0.0588235, 0.0784314, 1)
+
+[node name="Logo" type="Control" parent="."]
+material = SubResource("LogoMaterial")
+texture_filter = 2

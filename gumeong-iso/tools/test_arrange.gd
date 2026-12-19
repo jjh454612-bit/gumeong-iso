@@ -19,11 +19,13 @@ func run():
 	sim.decor.owned = {"fridge":true,"freezer":true}
 	sim.money = 150000
 	sim.decor.gems = 30
+	# 확장권을 산 뒤 공사비는 연구 창에서 표시한다.
+	sim.decor.open_research()
+	assert(sim.decor.buttons.permit.get_node("Price/Amount").text == sim._comma(sim.merchant.build_cost()))
+	sim.decor.modal.hide()
 	for kind in ["counter","fridge","freezer","shelf"]:
 		sim._bottom_pick("건설")
 		var buttons = sim.decor.buttons
-		assert(buttons.permit.get_node("Price/Amount").text == "10")
-		assert(buttons.permit.get_node("Price/Price/Amount").text == "100,000")
 		assert(buttons[kind].get_node("Price/Amount").text == sim._comma(sim.cost_of(kind)))
 		var before = sim.money
 		buttons[kind].pressed.emit()

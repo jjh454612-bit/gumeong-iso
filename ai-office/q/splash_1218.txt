@@ -1,0 +1,21 @@
+gumeong-iso 폴더의 구멍가게 키우기 3D (Godot 4.7) 작업입니다. 한국어로 답하세요. AGENTS.md 규칙을 지키세요.
+회사 로고(JH GAMES) 시작 화면을 2초짜리 움직이는 연출로 만듭니다. 대표님이 확인한 계획이니 아래대로만 하고, 시키지 않은 것은 넣지 마세요.
+
+[지금] project.godot 의 boot_splash/image = res://art/jh_games_logo.png (1200×400, 투명 배경. 왼쪽에 흰 둥근 네모 안에 남색 "JH", 오른쪽에 흰 글자 "GAMES"). 배경색 Color(0.0431,0.0588,0.0784). 불러오기 끝나면 바로 사라짐. 메인 장면은 res://shop3d/opening.tscn.
+
+[만들 것]
+- 새 장면 shop3d/splash.tscn + shop3d/splash.gd (2D Control, 3D 쓰지 말 것). project.godot 의 run/main_scene 을 이 장면으로 바꾸고, 연출이 끝나면 res://shop3d/opening.tscn 으로 change_scene.
+- 엔진 시작 화면(boot_splash)은 로고 그림 없이 같은 남색 배경만 보이게(boot_splash/show_image=false 등). 그래야 멈춘 로고가 먼저 떴다가 다시 움직이는 어색함이 없음. 배경색은 그대로.
+- 로고 그림을 미리 조각내서 art/jh_logo/ 아래 PNG로 저장: jh.png(흰 네모+JH), g.png a.png m.png e.png s.png(GAMES 다섯 글자). 원래 그림에서의 위치를 상수로 기록해서 조립하면 원래 로고와 똑같이 보이게. 원본 png는 그대로. (일반 python 없음 → Godot Image API 스크립트)
+- 화면 크기는 가로 640×360 기준 keep_height. 로고 전체 폭은 화면 폭의 약 55%, 정가운데.
+
+[연출, 총 2.0초]
+1. 0.0~0.4초: 남색 배경 가운데에 "JH" 네모가 작게(0.6배) 나타나 살짝 커졌다가(1.06배) 제자리(1배)로 "툭" 자리 잡음(TRANS_BACK 느낌). 투명도도 0→1.
+2. 0.3~0.9초: "GAMES"가 G부터 S까지 한 글자씩 오른쪽(약 24px)에서 미끄러져 들어오며 투명도 0→1. 글자 간격 약 0.08초.
+3. 1.0~1.3초: 로고 위로 비스듬한 흰 빛줄기 하나가 왼쪽에서 오른쪽으로 스윽 지나감. 빛은 로고 모양 안에만 보이게(로고 바깥 배경엔 안 보이게 — 셰이더로 로고 알파에 곱하거나, 조각마다 같은 셰이더 사용). 은은하게(최대 밝기 약 0.6).
+4. 1.6~2.0초: 로고 전체가 부드럽게 투명해지며 사라지고, 2.0초에 오프닝으로 전환.
+- 효과음 없음. 화면을 눌러도 건너뛰지 않음.
+- Engine.max_fps(30/60, ShopAudio.fps) 설정 따름. 매 프레임 이미지 가공 금지.
+
+다 만든 뒤 Godot headless로 오류 확인(시작 장면부터 오프닝 전환까지). Godot 실행 파일: C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe
+답에는 바꾼 파일, 만든 파일, 확인 못 한 점을 짧게.

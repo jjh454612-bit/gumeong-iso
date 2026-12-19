@@ -1,0 +1,2501 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.179.0-alpha.5.1
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a28926-d243-7e60-bc26-c444d96cd115
+--------
+user
+gumeong-iso 폴더의 구멍가게 키우기 3D (Godot 4.7) 작업입니다. 한국어로 답하세요. AGENTS.md 규칙을 지키세요.
+편의점 단계 앞벽·기둥 3D 문제를 고칩니다. 시키지 않은 것은 넣지 마세요.
+
+[배경]
+- 편의점(shop3d/front.gd _install_store, 모델 shop3d/models/store/확장매장.glb)에서 가게 안을 누르면 앞벽(rise)이 내려가는데, 앞 모서리 기둥이 "바닥과벽" 메시(한 덩어리, 표면 6개: 0~2 바닥, 3 벽 크림색 EAE4D8, 4 민트 띠 A3D6C3, 5 아래 민트 띠 75AC9F)에 붙어 있어 기둥이 남았음. 대표님이 기둥도 같이 사라지게 해 달라고 하심.
+- Claude가 front.gd 에 _split_front_pillars() 를 직접 넣어, 표면 3~5의 삼각형 중 중심이 z > 9.6 또는 x > 13.6 인 것을 떼어 "앞기둥"으로 rise에 붙였음.
+- 그 결과 왼쪽 벽 앞끝(x ≈ -12.4 ~ -11.5, z ≈ 9.6 근처)과 뒷벽 오른끝(x ≈ 13.6 근처, z ≈ -18.9 ~ -17.8)이 잘린 채로 끝면이 없어서 벽 속이 비어 보임(대표님 스크린샷: 벽 껍데기 안쪽이 보이고 위·끝 면이 없음). 대표님: "이런 거 막아줘야지".
+
+[할 일]
+1. _split_front_pillars 를 검토해서 제대로 고치세요. 목표:
+   - 앞벽을 내리면: 앞 모서리 기둥(앞벽 줄에 튀어나온 부분)과, 오른벽과 함께 내려가야 할 오른쪽 줄 부분이 같이 내려감.
+   - 남는 왼쪽 벽·뒷벽은 끝이 깔끔하게 막혀 있어야 함(속 빈 단면이 보이면 안 됨). 끝면은 벽과 같은 재질·색(위쪽 크림, 아래 민트 띠 높이에 맞게 띠 색도 이어지면 더 좋음), 벽 두께·높이에 딱 맞게.
+   - 앞벽을 올리면 원래 모습과 똑같이(틈·겹침·깜빡임 없이) 이어져야 함.
+   더 깔끔한 방법(예: 기둥을 정확한 x·z 범위로만 떼기, 잘린 곳에 끝면 메시 추가, 또는 블렌더로 모델을 나눠 glb 다시 내보내기)이 있으면 그걸로 하세요. 원본 glb를 바꾸면 백업을 남기고 답에 적기.
+2. 구멍가게·중형마트 단계는 건드리지 말 것. 편의점→중형마트로 넘어갈 때 재설치(_install_store 앞부분 free 목록)도 문제없게.
+3. 스스로 확인: 가능하면 벽 끝 단면 좌표(남은 벽 끝의 꼭짓점들이 막혀 있는지)를 계산으로 검사해서 답에 보고. 창 렌더 캡처는 Claude가 따로 하니 못 해도 됨.
+
+다 만든 뒤 Godot headless로 오류 확인. Godot 실행 파일: C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe (일반 python 없음, 블렌더는 있으면 사용 가능)
+답에는 바꾼 파일, 방법, 확인 못 한 점을 짧게.
+
+codex
+먼저 `front.gd`와 원본 메시의 꼭짓점을 대조해 실제로 열린 경계를 찾겠습니다. 수정 후에는 단면 좌표와 Godot 헤드리스 실행 결과를 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; git status --short; rg -n 'split_front|rise|install_store|앞기둥|바닥과벽' shop3d/front.gd; Get-Command node; Test-Path .godot; Get-ChildItem *gd | Select-Object Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 591ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M .app_icon.png.import
+ M .cvs_exterior.png.import
+ M art/blender_ui/03_calendar.png.import
+ M art/blender_ui/04_menu.png.import
+ M art/blender_ui/05_shop.png.import
+ M art/blender_ui/06_rating.png.import
+ M art/blender_ui/07_order.png.import
+ M art/blender_ui/08_build.png.import
+ M art/blender_ui/09_alert.png.import
+ M art/blender_ui/apollo.png.import
+ M art/blender_ui/bakery_case.png.import
+ M art/blender_ui/bananamilk.png.import
+ M art/blender_ui/basket_stack.png.import
+ M art/blender_ui/battery.png.import
+ M art/blender_ui/boardgame.png.import
+ M art/blender_ui/bottle.png.import
+ M art/blender_ui/bubbles.png.import
+ M art/blender_ui/can.png.import
+ M art/blender_ui/candy.png.import
+ M art/blender_ui/cardpack.png.import
+ M art/blender_ui/coffee_counter.png.import
+ M art/blender_ui/coin.png.import
+ M art/blender_ui/contest_gold.png.import
+ M art/blender_ui/contest_mint.png.import
+ M art/blender_ui/contest_no.png.import
+ M art/blender_ui/contest_paper.png.import
+ M art/blender_ui/contest_plain.png.import
+ M art/blender_ui/contest_seal.png.import
+ M art/blender_ui/contest_yes.png.import
+ M art/blender_ui/counter_deluxe.png.import
+ M art/blender_ui/cupcoffee.png.import
+ M art/blender_ui/cupramen.png.import
+ M art/blender_ui/cvsnack.png.import
+ M art/blender_ui/dalgona.png.import
+ M art/blender_ui/diamond.png.import
+ M art/blender_ui/drink.png.import
+ M art/blender_ui/energybar.png.import
+ M art/blender_ui/eraser.png.import
+ M art/blender_ui/frame.png.import
+ M art/blender_ui/freezer_icecream.png.import
+ M art/blender_ui/freezer_upright.png.import
+ M art/blender_ui/fridge_double.png.import
+ M art/blender_ui/fridge_triple.png.import
+ M art/blender_ui/frozen.png.import
+ M art/blender_ui/gonggi.png.import
+ M art/blender_ui/gum.png.import
+ M art/blender_ui/hotbar.png.import
+ M art/blender_ui/hud_build.png.import
+ M art/blender_ui/hud_cloud.png.import
+ M art/blender_ui/hud_order.png.import
+ M art/blender_ui/hud_rain.png.import
+ M art/blender_ui/hud_snow.png.import
+ M art/blender_ui/hud_sun.png.import
+ M art/blender_ui/icecream.png.import
+ M art/blender_ui/jelly.png.import
+ M art/blender_ui/jjondeugi.png.import
+ M art/blender_ui/lunchbox.png.import
+ M art/blender_ui/magazine_rack.png.import
+ M art/blender_ui/marbles.png.import
+ M art/blender_ui/mechpencil.png.import
+ M art/blender_ui/melodica.png.import
+ M art/blender_ui/menu_decor.png.import
+ M art/blender_ui/menu_guest.png.import
+ M art/blender_ui/menu_panel.png.import
+ M art/blender_ui/menu_rating.png.import
+ M art/blender_ui/menu_record.png.import
+ M art/blender_ui/menu_research.png.import
+ M art/blender_ui/menu_row.png.import
+ M art/blender_ui/menu_setting.png.import
+ M art/blender_ui/menu_shop.png.import
+ M art/blender_ui/menu_staff.png.import
+ M art/blender_ui/microwave_counter.png.import
+ M art/blender_ui/note.png.import
+ M art/blender_ui/paperdoll.png.import
+ M art/blender_ui/pen.png.import
+ M art/blender_ui/ppopai.png.import
+ M art/blender_ui/produce_stand.png.import
+ M art/blender_ui/pudding.png.import
+ M art/blender_ui/ramen.png.import
+ M art/blender_ui/rccar.png.import
+ M art/blender_ui/recorder.png.import
+ M art/blender_ui/recruit_flyer.png.import
+ M art/blender_ui/recruit_social.png.import
+ M art/blender_ui/recruit_web.png.import
+ M art/blender_ui/recycling_station.png.import
+ M art/blender_ui/riceball.png.import
+ M art/blender_ui/sandwich.png.import
+ M art/blender_ui/shampoo.png.import
+ M art/blender_ui/shelf_candy.png.import
+ M art/blender_ui/shelf_double.png.import
+ M art/blender_ui/shelf_endcap.png.import
+ M art/blender_ui/shelf_metal.png.import
+ M art/blender_ui/shelf_wall.png.import
+ M art/blender_ui/slush_counter.png.import
+ M art/blender_ui/snack.png.import
+ M art/blender_ui/snack_table.png.import
+ M art/blender_ui/soccerball.png.import
+ M art/blender_ui/staff_card.png.import
+ M art/blender_ui/staff_help.png.import
+ M art/blender_ui/tissue.png.import
+ M art/blender_ui/top.png.import
+ M art/blender_ui/ttakji.png.import
+ M art/blender_ui/umbrella.png.import
+ M art/blender_ui/umbrella_stand.png.import
+ M art/blender_ui/warm_coffee.png.import
+ M art/blender_ui/warmer.png.import
+ M art/blender_ui/water.png.import
+ M art/blender_ui/xylophone.png.import
+ M art/blender_ui/yoyo.png.import
+ M art/chars/bear_back_w0.png.import
+ M art/chars/bear_back_w1.png.import
+ M art/chars/bear_front_w0.png.import
+ M art/chars/bear_front_w1.png.import
+ M art/chars/bear_side_w0.png.import
+ M art/chars/bear_side_w1.png.import
+ M art/chars/cat_back_w0.png.import
+ M art/chars/cat_back_w1.png.import
+ M art/chars/cat_front_t0.png.import
+ M art/chars/cat_front_t1.png.import
+ M art/chars/cat_front_w0.png.import
+ M art/chars/cat_front_w1.png.import
+ M art/chars/cat_side_w0.png.import
+ M art/chars/cat_side_w1.png.import
+ M art/chars/chick_back_w0.png.import
+ M art/chars/chick_back_w1.png.import
+ M art/chars/chick_front_w0.png.import
+ M art/chars/chick_front_w1.png.import
+ M art/chars/chick_side_w0.png.import
+ M art/chars/chick_side_w1.png.import
+ M art/chars/dog_back_w0.png.import
+ M art/chars/dog_back_w1.png.import
+ M art/chars/dog_front_w0.png.import
+ M art/chars/dog_front_w1.png.import
+ M art/chars/dog_side_w0.png.import
+ M art/chars/dog_side_w1.png.import
+ M art/chars/gcat_back_w0.png.import
+ M art/chars/gcat_back_w1.png.import
+ M art/chars/gcat_front_w0.png.import
+ M art/chars/gcat_front_w1.png.import
+ M art/chars/gcat_side_w0.png.import
+ M art/chars/gcat_side_w1.png.import
+ M art/chars/hamster_back_w0.png.import
+ M art/chars/hamster_back_w1.png.import
+ M art/chars/hamster_front_w0.png.import
+ M art/chars/hamster_front_w1.png.import
+ M art/chars/hamster_side_w0.png.import
+ M art/chars/hamster_side_w1.png.import
+ M art/chars/penguin_back_w0.png.import
+ M art/chars/penguin_back_w1.png.import
+ M art/chars/penguin_front_w0.png.import
+ M art/chars/penguin_front_w1.png.import
+ M art/chars/penguin_side_w0.png.import
+ M art/chars/penguin_side_w1.png.import
+ M art/chars/rabbit_back_w0.png.import
+ M art/chars/rabbit_back_w1.png.import
+ M art/chars/rabbit_front_w0.png.import
+ M art/chars/rabbit_front_w1.png.import
+ M art/chars/rabbit_side_w0.png.import
+ M art/chars/rabbit_side_w1.png.import
+ M art/chars/raccoon_back_w0.png.import
+ M art/chars/raccoon_back_w1.png.import
+ M art/chars/raccoon_front_w0.png.import
+ M art/chars/raccoon_front_w1.png.import
+ M art/chars/raccoon_side_w0.png.import
+ M art/chars/raccoon_side_w1.png.import
+ M art/chars/turtle_back_w0.png.import
+ M art/chars/turtle_back_w1.png.import
+ M art/chars/turtle_front_w0.png.import
+ M art/chars/turtle_front_w1.png.import
+ M art/chars/turtle_side_w0.png.import
+ M art/chars/turtle_side_w1.png.import
+ M art/chars/wcat_back_w0.png.import
+ M art/chars/wcat_back_w1.png.import
+ M art/chars/wcat_front_w0.png.import
+ M art/chars/wcat_front_w1.png.import
+ M art/chars/wcat_side_w0.png.import
+ M art/chars/wcat_side_w1.png.import
+ M art/chars/wdog_back_w0.png.import
+ M art/chars/wdog_back_w1.png.import
+ M art/chars/wdog_front_w0.png.import
+ M art/chars/wdog_front_w1.png.import
+ M art/chars/wdog_side_w0.png.import
+ M art/chars/wdog_side_w1.png.import
+ M art/counter.png.import
+ M art/counter_small.png.import
+ M art/floor.png.import
+ M art/fridge.png.import
+ M art/gemini_raw/01_money.webp.import
+ M art/gemini_raw/02_diamond.webp.import
+ M art/gemini_raw/03_date.webp.import
+ M art/gemini_raw/04_menu.webp.import
+ M art/gemini_raw/05_shop.webp.import
+ M art/gemini_raw/06_rating.webp.import
+ M art/gemini_raw/07_order.webp.import
+ M art/gemini_raw/08_build.webp.import
+ M art/gemini_raw/09_alert.webp.import
+ M art/gemini_raw/app_icon.webp.import
+ M art/gemini_raw/bag_ramen.webp.import
+ M art/gemini_raw/corners4.png.import
+ M art/gemini_raw/cvs_exterior.webp.import
+ M art/gemini_raw/investor_owls.webp.import
+ M art/gemini_raw/logo_button.webp.import
+ M art/gemini_raw/mid_mart.webp.import
+ M art/gemini_raw/opening_bg.webp.import
+ M art/gemini_ui/01_money.png.import
+ M art/gemini_ui/02_diamond.png.import
+ M art/gemini_ui/03_date.png.import
+ M art/gemini_ui/04_menu.png.import
+ M art/gemini_ui/05_shop.png.import
+ M art/gemini_ui/06_rating.png.import
+ M art/gemini_ui/07_order.png.import
+ M art/gemini_ui/08_build.png.import
+ M art/gemini_ui/09_alert.png.import
+ M art/gemini_ui/logo.png.import
+ M art/gemini_ui/start.png.import
+ M art/hud/b_order.png.import
+ M art/hud/b_rating.png.import
+ M art/hud/b_upgrade.png.import
+ M art/hud/big_btn.png.import
+ M art/hud/bottom_bar.png.import
+ M art/hud/date.png.import
+ M art/hud/drop.png.import
+ M art/hud/info.png.import
+ M art/hud/m_guest.png.import
+ M art/hud/m_record.png.import
+ M art/hud/m_setting.png.import
+ M art/hud/m_staff.png.import
+ M art/hud/menu_btn.png.import
+ M art/hud/top_bar.png.import
+ M art/hud/w_cloud.png.import
+ M art/hud/w_rain.png.import
+ M art/hud/w_snow.png.import
+ M art/hud/w_sun.png.import
+ M art/items/candy.png.import
+ M art/items/drink.png.import
+ M art/items/eraser.png.import
+ M art/items/icecream.png.import
+ M art/items/note.png.import
+ M art/items/pen.png.import
+ M art/items/ramen.png.import
+ M art/items/snack.png.import
+ M art/items_iso/candy.png.import
+ M art/items_iso/drink.png.import
+ M art/items_iso/eraser.png.import
+ M art/items_iso/icecream.png.import
+ M art/items_iso/note.png.import
+ M art/items_iso/pen.png.import
+ M art/items_iso/ramen.png.import
+ M art/items_iso/snack.png.import
+ M art/jh_games_logo.png.import
+ M art/opening/bg.png.import
+ M art/opening/concept.png.import
+ M art/opening/logo_button.png.import
+ M art/out/aboard.png.import
+ M art/out/bench.png.import
+ M art/out/bush.png.import
+ M art/out/curb.png.import
+ M art/out/flower.png.import
+ M art/out/freezer.png.import
+ M art/out/grass.png.import
+ M art/out/lamp.png.import
+ M art/out/mailbox.png.import
+ M art/out/mat.png.import
+ M art/out/parasol.png.import
+ M art/out/road.png.import
+ M art/out/road_line.png.import
+ M art/out/tree.png.import
+ M art/out/truck_back.png.import
+ M art/out/truck_front.png.import
+ M art/out/walk.png.import
+ M art/raw/fridge.png.import
+ M art/raw/hud_left.png.import
+ M art/raw/hud_right.png.import
+ M art/raw/items_left.png.import
+ M art/raw/items_right.png.import
+ M art/raw/out_left.png.import
+ M art/raw/out_right.png.import
+ M art/raw/road_left.png.import
+ M art/raw/road_right.png.import
+ M art/raw/sheet1.png.import
+ M art/raw/sheet2.png.import
+ M art/raw/sheet3_left.png.import
+ M art/raw/sheet3_right.png.import
+ M art/raw/shelf_empty.png.import
+ M art/raw/ui_left.png.import
+ M art/raw/ui_right.png.import
+ M art/ref3d/fennec_arcticfox_pig_1.png.import
+ M art/ref3d/fennec_arcticfox_pig_2.png.import
+ M art/ref3d/giraffe_ref.png.import
+ M art/ref3d/home_concept.png.import
+ M art/ref3d/horse_otter_seaotter_1.png.import
+ M art/ref3d/horse_otter_seaotter_2.png.import
+ M art/ref3d/lion_elephant_cheetah_1.png.import
+ M art/ref3d/lion_elephant_cheetah_2.png.import
+ M art/ref3d/mail_truck.png.import
+ M art/ref3d/mail_truck.webp.import
+ M art/ref3d/mailbox_barrier.webp.import
+ M art/ref3d/merchant_eagle_ref.webp.import
+ M art/ref3d/mole.webp.import
+ M art/ref3d/seagull.webp.import
+ M art/ref3d/sheep_deer_tiger_1.png.import
+ M art/ref3d/sheep_deer_tiger_2.png.import
+ M art/ref3d/sportscar_ref.webp.import
+ M art/ref3d/squirrel_rhino_gibbon_ref.png.import
+ M art/ref3d/store_furniture.webp.import
+ M art/ref3d/store_shell.webp.import
+ M art/ref3d/wall_decor.png.import
+ M art/ref3d/worktruck.webp.import
+ M art/regulars/arcticfox.png.import
+ M art/regulars/arcticfox_berry.png.import
+ M art/regulars/arcticfox_gold.png.import
+ M art/regulars/arcticfox_lilac.png.import
+ M art/regulars/bear.png.import
+ M art/regulars/bear_coal.png.import
+ M art/regulars/bear_snow.png.import
+ M art/regulars/bear_trip.png.import
+ M art/regulars/blackcat.png.import
+ M art/regulars/blackdog.png.import
+ M art/regulars/cat_brown.png.import
+ M art/regulars/cheetah.png.import
+ M art/regulars/cheetah_blue.png.import
+ M art/regulars/cheetah_lime.png.import
+ M art/regulars/cheetah_run.png.import
+ M art/regulars/chick.png.import
+ M art/regulars/chick_grape.png.import
+ M art/regulars/chick_leaf.png.import
+ M art/regulars/chick_trip.png.import
+ M art/regulars/creamcat.png.import
+ M art/regulars/deer.png.import
+ M art/regulars/deer_blue.png.import
+ M art/regulars/deer_leaf.png.import
+ M art/regulars/deer_plum.png.import
+ M art/regulars/dog.png.import
+ M art/regulars/dog_chestnut.png.import
+ M art/regulars/dog_honey.png.import
+ M art/regulars/duck.png.import
+ M art/regulars/duck_lavender.png.import
+ M art/regulars/duck_leaf.png.import
+ M art/regulars/duck_rose.png.import
+ M art/regulars/elephant.png.import
+ M art/regulars/elephant_leaf.png.import
+ M art/regulars/elephant_lilac.png.import
+ M art/regulars/elephant_sun.png.import
+ M art/regulars/fennec.png.import
+ M art/regulars/fennec_berry.png.import
+ M art/regulars/fennec_leaf.png.import
+ M art/regulars/fennec_trip.png.import
+ M art/regulars/gcat.png.import
+ M art/regulars/gibbon.png.import
+ M art/regulars/gibbon_brown.png.import
+ M art/regulars/gibbon_dark.png.import
+ M art/regulars/gibbon_gold.png.import
+ M art/regulars/ginger.png.import
+ M art/regulars/giraffe.png.import
+ M art/regulars/giraffe_dark.png.import
+ M art/regulars/giraffe_pale.png.import
+ M art/regulars/giraffe_russet.png.import
+ M art/regulars/hamster.png.import
+ M art/regulars/hamster_ash.png.import
+ M art/regulars/hamster_milk.png.import
+ M art/regulars/hamster_snow.png.import
+ M art/regulars/hen.png.import
+ M art/regulars/hen_black.png.import
+ M art/regulars/hen_brown.png.import
+ M art/regulars/hen_buff.png.import
+ M art/regulars/horse.png.import
+ M art/regulars/horse_ash.png.import
+ M art/regulars/horse_coal.png.import
+ M art/regulars/horse_milk.png.import
+ M art/regulars/lion.png.import
+ M art/regulars/lion_berry.png.import
+ M art/regulars/lion_mint.png.import
+ M art/regulars/lion_sky.png.import
+ M art/regulars/mallard.png.import
+ M art/regulars/mallard_grape.png.import
+ M art/regulars/mallard_rose.png.import
+ M art/regulars/mallard_sky.png.import
+ M art/regulars/otter.png.import
+ M art/regulars/otter_berry.png.import
+ M art/regulars/otter_sea.png.import
+ M art/regulars/otter_sun.png.import
+ M art/regulars/penguin.png.import
+ M art/regulars/penguin_lemon.png.import
+ M art/regulars/penguin_peach.png.import
+ M art/regulars/penguin_snow.png.import
+ M art/regulars/pig.png.import
+ M art/regulars/pig_cocoa.png.import
+ M art/regulars/pig_ink.png.import
+ M art/regulars/pig_milk.png.import
+ M art/regulars/rabbit.png.import
+ M art/regulars/rabbit_ash.png.import
+ M art/regulars/rabbit_cocoa.png.import
+ M art/regulars/rabbit_ink.png.import
+ M art/regulars/rhino.png.import
+ M art/regulars/rhino_mud.png.import
+ M art/regulars/rhino_sand.png.import
+ M art/regulars/rhino_slate.png.import
+ M art/regulars/seaotter.png.import
+ M art/regulars/seaotter_leaf.png.import
+ M art/regulars/seaotter_night.png.import
+ M art/regulars/seaotter_rose.png.import
+ M art/regulars/sheep.png.import
+ M art/regulars/sheep_ash.png.import
+ M art/regulars/sheep_ink.png.import
+ M art/regulars/sheep_mocha.png.import
+ M art/regulars/spotdog.png.import
+ M art/regulars/squirrel.png.import
+ M art/regulars/squirrel_ash.png.import
+ M art/regulars/squirrel_black.png.import
+ M art/regulars/squirrel_red.png.import
+ M art/regulars/tiger.png.import
+ M art/regulars/tiger_star.png.import
+ M art/regulars/tiger_sun.png.import
+ M art/regulars/tiger_trip.png.import
+ M art/regulars/turtle.png.import
+ M art/regulars/turtle_rose.png.import
+ M art/regulars/turtle_sky.png.import
+ M art/regulars/turtle_tea.png.import
+ M art/regulars/wcat.png.import
+ M art/regulars/wdog.png.import
+ M art/shelf.png.import
+ M art/shelf_empty.png.import
+ M art/shelf_full.png.import
+ M art/soft/b_order.svg.import
+ M art/soft/b_rating.svg.import
+ M art/soft/b_upgrade.svg.import
+ M art/soft/candy.png.import
+ M art/soft/close.svg.import
+ M art/soft/coin.svg.import
+ M art/soft/delivery_van.png.import
+ M art/soft/drink.png.import
+ M art/soft/eraser.png.import
+ M art/soft/gem.svg.import
+ M art/soft/icecream.png.import
+ M art/soft/m_guest.svg.import
+ M art/soft/m_record.svg.import
+ M art/soft/m_setting.svg.import
+ M art/soft/m_staff.svg.import
+ M art/soft/menu_btn.svg.import
+ M art/soft/note.png.import
+ M art/soft/pen.png.import
+ M art/soft/ramen.png.import
+ M art/soft/snack.png.import
+ M art/soft/w_cloud.svg.import
+ M art/soft/w_rain.svg.import
+ M art/soft/w_snow.svg.import
+ M art/soft/w_sun.svg.import
+ M art/tips/build.png.import
+ M art/tips/contest.png.import
+ M art/tips/edit.png.import
+ M art/tips/merchant.png.import
+ M art/tips/order.png.import
+ M art/tips/regulars.png.import
+ M art/tips/research.png.import
+ M art/tips/staff.png.import
+ M art/ui/btn.png.import
+ M art/ui/btn_off.png.import
+ M art/ui/card.png.import
+ M art/ui/cat_decor.png.import
+ M art/ui/cat_fixture.png.import
+ M art/ui/cat_yard.png.import
+ M art/ui/cell_low.png.import
+ M art/ui/cell_off.png.import
+ M art/ui/cell_on.png.import
+ M art/ui/close.png.import
+ M art/ui/coin.png.import
+ M art/ui/panel.png.import
+ M art/ui/place_candy.png.import
+ M art/ui/place_coffee.png.import
+ M art/ui/place_freezer.png.import
+ M art/ui/place_fridge.png.import
+ M art/ui/place_shelf.png.import
+ M art/ui/place_slush.png.import
+ M art/ui/place_warmer.png.import
+ M art/ui/ribbon.png.import
+ M art/ui/ring.png.import
+ M art/ui/truck.png.import
+ M art/ui_c/01_money.png.import
+ M art/ui_c/02_diamond.png.import
+ M art/ui_c/03_date.png.import
+ M art/ui_c/04_menu.png.import
+ M art/ui_c/05_shop.png.import
+ M art/ui_c/06_rating.png.import
+ M art/ui_c/07_order.png.import
+ M art/ui_c/08_build.png.import
+ M art/ui_c/09_alert.png.import
+ M art/ui_concept/layout_A_B.png.import
+ M art/ui_concept/layout_B.png.import
+ M art/ui_concept/layout_B_C.png.import
+ M art/wall_door.png.import
+ M art/wall_left.png.import
+ M art/wall_right.png.import
+ M audio/bell.wav.import
+ M audio/bgm_title.wav.import
+ M audio/box.wav.import
+ M audio/click.wav.import
+ M audio/coin.wav.import
+ M audio/gem.wav.import
+ M audio/jingle.wav.import
+ M audio/music.svg.import
+ M audio/night.wav.import
+ M audio/off.svg.import
+ M audio/platform.wav.import
+ M audio/pop.wav.import
+ M audio/register.wav.import
+ M audio/speaker.svg.import
+ M audio/sport_in.wav.import
+ M audio/sport_out.wav.import
+ M audio/truck_in.wav.import
+ M audio/truck_out.wav.import
+ M audio/unlock.wav.import
+ M docs/order_mockup.jpg.import
+ M docs/screen_mockup.jpg.import
+ M fonts/NanumGothicBold.ttf.import
+ M fonts/NeoDunggeunmoPro-Regular.ttf.import
+ M outputs/01_start.png.import
+ M outputs/02_decor.png.import
+ M outputs/03_shop.png.import
+ M outputs/04_parasol.png.import
+ M outputs/05_platform.png.import
+ M outputs/06_orders.png.import
+ M outputs/07_menu.png.import
+ M outputs/animals4.png.import
+ M outputs/apron.png.import
+ M outputs/arrange.png.import
+ M outputs/arrange_staff.png.import
+ M outputs/bags_check.png.import
+ M outputs/blender_menu.png.import
+ M outputs/blender_ui_compare.png.import
+ M outputs/blender_ui_game.png.import
+ M outputs/box.png.import
+ M outputs/cat_ear.png.import
+ M outputs/charm_build.png.import
+ M outputs/charm_research.png.import
+ M outputs/construction.png.import
+ M outputs/construction_before.png.import
+ M outputs/contest_apply.png.import
+ M outputs/contest_result.png.import
+ M outputs/core.png.import
+ M outputs/cvs_done.png.import
+ M outputs/cvs_inside.png.import
+ M outputs/cvs_place.png.import
+ M outputs/cvs_walls.png.import
+ M outputs/cvs_work.png.import
+ M outputs/cvsticket_build.png.import
+ M outputs/cvsticket_merchant.png.import
+ M outputs/cvsticket_research.png.import
+ M outputs/cvsticket_research_done.png.import
+ M outputs/diamond_shop.png.import
+ M outputs/edit_view.png.import
+ M outputs/evening.png.import
+ M outputs/expand.png.import
+ M outputs/far_snow.png.import
+ M outputs/far_sun.png.import
+ M outputs/fly_coin.png.import
+ M outputs/free_slots.png.import
+ M outputs/freezer.png.import
+ M outputs/furniture.png.import
+ M outputs/game_C.png.import
+ M outputs/gibbon_face.png.import
+ M outputs/guests.png.import
+ M outputs/guests2.png.import
+ M outputs/guests_fix.png.import
+ M outputs/headlight.png.import
+ M outputs/headlight_car.png.import
+ M outputs/hud_crop.png.import
+ M outputs/hud_top.png.import
+ M outputs/interview_result.png.import
+ M outputs/investors.png.import
+ M outputs/items2.png.import
+ M outputs/lab_menu.png.import
+ M outputs/lab_window.png.import
+ M outputs/land_build.png.import
+ M outputs/land_main.png.import
+ M outputs/land_menu.png.import
+ M outputs/land_order.png.import
+ M outputs/land_research.png.import
+ M outputs/land_settings.png.import
+ M outputs/land_staff.png.import
+ M outputs/landscape.png.import
+ M outputs/levels.png.import
+ M outputs/low_30.png.import
+ M outputs/low_59.png.import
+ M outputs/machines.png.import
+ M outputs/mail_truck_preview.png.import
+ M outputs/menu_crop.png.import
+ M outputs/menu_icons_preview.png.import
+ M outputs/menu_moved.png.import
+ M outputs/merchant.png.import
+ M outputs/merchant2.png.import
+ M outputs/merchant2_game.png.import
+ M outputs/mid_mart_front.png.import
+ M outputs/mid_mart_top.png.import
+ M outputs/moles_models.png.import
+ M outputs/morning.png.import
+ M outputs/need_shelf.png.import
+ M outputs/new_items.png.import
+ M outputs/night.png.import
+ M outputs/opening.png.import
+ M outputs/opening_C.png.import
+ M outputs/order.png.import
+ M outputs/order_icons.png.import
+ M outputs/order_panel.png.import
+ M outputs/otter.png.import
+ M outputs/penguin_beak.png.import
+ M outputs/penguin_before_after.png.import
+ M outputs/place_icons.png.import
+ M outputs/post_form.png.import
+ M outputs/post_mark.png.import
+ M outputs/post_walk.png.import
+ M outputs/products.png.import
+ M outputs/queue.png.import
+ M outputs/raccoon_arm.png.import
+ M outputs/rec_rating.png.import
+ M outputs/rec_records.png.import
+ M outputs/regulars.png.import
+ M outputs/research.png.import
+ M outputs/research_decor.png.import
+ M outputs/settings.png.import
+ M outputs/sidewalk.png.import
+ M outputs/sidewalk2.png.import
+ M outputs/sidewalk2_after.png.import
+ M outputs/sidewalk2_before.png.import
+ M outputs/staff_card.png.import
+ M outputs/staff_interview.png.import
+ M outputs/staff_menu.png.import
+ M outputs/staff_rates.png.import
+ M outputs/staff_recruit_0.png.import
+ M outputs/staff_recruit_1.png.import
+ M outputs/staff_recruit_2.png.import
+ M outputs/staff_work.png.import
+ M outputs/tips_grid.png.import
+ M outputs/tut_1_start.png.import
+ M outputs/tut_2_tip.png.import
+ M outputs/tut_3_build.png.import
+ M outputs/tut_4_edit.png.import
+ M outputs/tut_5_order.png.import
+ M outputs/tut_grid.png.import
+ M outputs/ui_build.png.import
+ M outputs/ui_feedback/12.png.import
+ M outputs/ui_feedback/13.png.import
+ M outputs/ui_feedback/14.png.import
+ M outputs/ui_feedback/15.png.import
+ M outputs/ui_feedback/16.png.import
+ M outputs/ui_feedback/17.png.import
+ M outputs/ui_feedback/18.png.import
+ M outputs/ui_feedback/19.png.import
+ M outputs/ui_feedback/20.png.import
+ M outputs/ui_feedback/ref_hud.webp.import
+ M outputs/ui_feedback/ref_recruit.webp.import
+ M outputs/ui_hud_cloud.png.import
+ M outputs/ui_hud_rain.png.import
+ M outputs/ui_hud_snow.png.import
+ M outputs/ui_hud_sun.png.import
+ M outputs/ui_main.png.import
+ M outputs/ui_mockup.png.import
+ M outputs/ui_notice.png.import
+ M outputs/ui_order.png.import
+ M outputs/ui_research.png.import
+ M outputs/ui_staff.png.import
+ M outputs/upgrade_after.png.import
+ M outputs/upgrade_before.png.import
+ M outputs/variants.png.import
+ M outputs/variants2.png.import
+ M outputs/wall_decor.png.import
+ M outputs/wall_decor_room.png.import
+ M outputs/walldecor_game.png.import
+ M outputs/walls_down.png.import
+ M outputs/walls_models.png.import
+ M outputs/walls_night.png.import
+ M outputs/walls_up.png.import
+ M outputs/weather_pool.png.import
+ M outputs/weather_rain.png.import
+ M outputs/weather_snow.png.import
+ M outputs/weather_tracks.png.import
+ M outputs/web_game_C.jpg.import
+ M outputs/web_game_C2.jpg.import
+ M outputs/wide_done.png.import
+ M outputs/wide_walls.png.import
+ M outputs/wide_work.png.import
+ M outputs/wood_window.png.import
+ M outputs/works_12.png.import
+ M outputs/works_25.png.import
+ M outputs/works_4.png.import
+ M outputs/yard.png.import
+ M outputs/yard_street.png.import
+ M "outputs/\353\271\210\353\247\244\354\236\245.png.import"
+ M "outputs/\355\216\270\354\235\230\354\240\220.png.import"
+ M "outputs/\355\216\270\354\235\230\354\240\220\352\260\200\352\265\254.png.import"
+ M project.godot
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/courier.glb.import
+ M shop3d/decor.gd
+ M shop3d/front.gd
+ M shop3d/lighting.gd
+ M shop3d/merchant.gd
+ M shop3d/models/apollo.glb.import
+ M shop3d/models/aprons/arcticfox.glb.import
+ M shop3d/models/aprons/bear.glb.import
+ M shop3d/models/aprons/cheetah.glb.import
+ M shop3d/models/aprons/deer.glb.import
+ M shop3d/models/aprons/dog.glb.import
+ M shop3d/models/aprons/duck.glb.import
+ M shop3d/models/aprons/elephant.glb.import
+ M shop3d/models/aprons/fennec.glb.import
+ M shop3d/models/aprons/gcat.glb.import
+ M shop3d/models/aprons/gibbon.glb.import
+ M shop3d/models/aprons/giraffe.glb.import
+ M shop3d/models/aprons/hamster.glb.import
+ M shop3d/models/aprons/hen.glb.import
+ M shop3d/models/aprons/horse.glb.import
+ M shop3d/models/aprons/lion.glb.import
+ M shop3d/models/aprons/otter.glb.import
+ M shop3d/models/aprons/penguin.glb.import
+ M shop3d/models/aprons/pig.glb.import
+ M shop3d/models/aprons/rabbit.glb.import
+ M shop3d/models/aprons/rhino.glb.import
+ M shop3d/models/aprons/seaotter.glb.import
+ M shop3d/models/aprons/sheep.glb.import
+ M shop3d/models/aprons/squirrel.glb.import
+ M shop3d/models/aprons/tiger.glb.import
+ M shop3d/models/aprons/wcat.glb.import
+ M shop3d/models/aprons/wdog.glb.import
+ M shop3d/models/arcticfox.glb.import
+ M shop3d/models/bananamilk.glb.import
+ M shop3d/models/battery.glb.import
+ M shop3d/models/bear.glb.import
+ M shop3d/models/boardgame.glb.import
+ M shop3d/models/bottle.glb.import
+ M shop3d/models/bubbles.glb.import
+ M shop3d/models/can.glb.import
+ M shop3d/models/candy.glb.import
+ M shop3d/models/cardpack.glb.import
+ M shop3d/models/cat.glb.import
+ M shop3d/models/cheetah.glb.import
+ M shop3d/models/chick.glb.import
+ M shop3d/models/counter.glb.import
+ M shop3d/models/cupcoffee.glb.import
+ M shop3d/models/cupramen.glb.import
+ M shop3d/models/cvsnack.glb.import
+ M shop3d/models/dalgona.glb.import
+ M shop3d/models/deer.glb.import
+ M shop3d/models/delivery_van.glb.import
+ M shop3d/models/dog.glb.import
+ M shop3d/models/drink.glb.import
+ M shop3d/models/duck.glb.import
+ M shop3d/models/elephant.glb.import
+ M shop3d/models/energybar.glb.import
+ M shop3d/models/eraser.glb.import
+ M shop3d/models/fennec.glb.import
+ M shop3d/models/freezer.glb.import
+ M shop3d/models/fridge.glb.import
+ M shop3d/models/front/DoorFrame.glb.import
+ M shop3d/models/front/DoorLeaf.glb.import
+ M shop3d/models/front/FrontWall.glb.import
+ M shop3d/models/front/RightWall7x11.glb.import
+ M shop3d/models/front/RightWall7x7.glb.import
+ M shop3d/models/front/ShopSign.glb.import
+ M shop3d/models/frozen.glb.import
+ M shop3d/models/furniture/bakery_case.glb.import
+ M shop3d/models/furniture/basket_stack.glb.import
+ M shop3d/models/furniture/coffee_counter.glb.import
+ M shop3d/models/furniture/counter_deluxe.glb.import
+ M shop3d/models/furniture/freezer_icecream.glb.import
+ M shop3d/models/furniture/freezer_upright.glb.import
+ M shop3d/models/furniture/fridge_double.glb.import
+ M shop3d/models/furniture/fridge_triple.glb.import
+ M shop3d/models/furniture/magazine_rack.glb.import
+ M shop3d/models/furniture/microwave_counter.glb.import
+ M shop3d/models/furniture/pendulum_clock.glb.import
+ M shop3d/models/furniture/produce_stand.glb.import
+ M shop3d/models/furniture/recycling_station.glb.import
+ M shop3d/models/furniture/shelf_candy.glb.import
+ M shop3d/models/furniture/shelf_double.glb.import
+ M shop3d/models/furniture/shelf_endcap.glb.import
+ M shop3d/models/furniture/shelf_metal.glb.import
+ M shop3d/models/furniture/shelf_wall.glb.import
+ M shop3d/models/furniture/slush_counter.glb.import
+ M shop3d/models/furniture/snack_table.glb.import
+ M shop3d/models/furniture/umbrella_stand.glb.import
+ M shop3d/models/furniture/wall_calendar.glb.import
+ M shop3d/models/furniture/wall_clock.glb.import
+ M shop3d/models/furniture/warmer.glb.import
+ M shop3d/models/furniture/wood_window.glb.import
+ M shop3d/models/gcat.glb.import
+ M shop3d/models/gibbon.glb.import
+ M shop3d/models/giraffe.glb.import
+ M shop3d/models/gonggi.glb.import
+ M shop3d/models/gum.glb.import
+ M shop3d/models/hamster.glb.import
+ M shop3d/models/hen.glb.import
+ M shop3d/models/horse.glb.import
+ M shop3d/models/hotbar.glb.import
+ M shop3d/models/icecream.glb.import
+ M shop3d/models/investor_owl.glb.import
+ M shop3d/models/jelly.glb.import
+ M shop3d/models/jjondeugi.glb.import
+ M shop3d/models/lion.glb.import
+ M shop3d/models/lunchbox.glb.import
+ M shop3d/models/luxury_sedan.glb.import
+ M shop3d/models/marbles.glb.import
+ M shop3d/models/mechpencil.glb.import
+ M shop3d/models/melodica.glb.import
+ M shop3d/models/merchant_eagle.glb.import
+ M shop3d/models/note.glb.import
+ M shop3d/models/otter.glb.import
+ M shop3d/models/paperdoll.glb.import
+ M shop3d/models/pen.glb.import
+ M shop3d/models/penguin.glb.import
+ M shop3d/models/pig.glb.import
+ M shop3d/models/ppopai.glb.import
+ M shop3d/models/pudding.glb.import
+ M shop3d/models/rabbit.glb.import
+ M shop3d/models/ramen.glb.import
+ M shop3d/models/rccar.glb.import
+ M shop3d/models/recorder.glb.import
+ M shop3d/models/rhino.glb.import
+ M shop3d/models/riceball.glb.import
+ M shop3d/models/sandwich.glb.import
+ M shop3d/models/scarlet_gt.glb.import
+ M shop3d/models/seaotter.glb.import
+ M shop3d/models/secretary_owl.glb.import
+ M shop3d/models/shampoo.glb.import
+ M shop3d/models/sheep.glb.import
+ M shop3d/models/shelf.glb.import
+ M shop3d/models/slush_cup.glb.import
+ M shop3d/models/snack.glb.import
+ M shop3d/models/soccerball.glb.import
+ M shop3d/models/squirrel.glb.import
+ M "shop3d/models/store/\352\263\204\354\202\260\353\214\200.glb.import"
+ M "shop3d/models/store/\353\247\244\354\236\245.glb.import"
+ M "shop3d/models/store/\354\226\221\353\251\264\354\204\240\353\260\230.glb.import"
+ M "shop3d/models/store/\354\235\214\353\243\214\353\203\211\354\236\245\352\263\240.glb.import"
+ M "shop3d/models/store/\354\244\221\355\230\225\353\247\210\355\212\270.glb.import"
+ M "shop3d/models/store/\355\231\225\354\236\245\353\247\244\354\236\245.glb.import"
+ M shop3d/models/tiger.glb.import
+ M shop3d/models/tissue.glb.import
+ M shop3d/models/top.glb.import
+ M shop3d/models/ttakji.glb.import
+ M shop3d/models/turtle.glb.import
+ M shop3d/models/umbrella.glb.import
+ M shop3d/models/van_tire.glb.import
+ M shop3d/models/warm_coffee.glb.import
+ M shop3d/models/water.glb.import
+ M shop3d/models/wcat.glb.import
+ M shop3d/models/wdog.glb.import
+ M shop3d/models/works/Barrier.glb.import
+ M shop3d/models/works/Bricks.glb.import
+ M shop3d/models/works/Cone.glb.import
+ M shop3d/models/works/Letter.glb.import
+ M shop3d/models/works/MailTruck.glb.import
+ M shop3d/models/works/Mailbox.glb.import
+ M shop3d/models/works/Mole.glb.import
+ M shop3d/models/works/MoleHammer.glb.import
+ M shop3d/models/works/MoleShovel.glb.import
+ M shop3d/models/works/Seagull.glb.import
+ M shop3d/models/works/WorkTruck.glb.import
+ M shop3d/models/xylophone.glb.import
+ M shop3d/models/yard.glb.import
+ M shop3d/models/yoyo.glb.import
+ M shop3d/opening.gd
+ M shop3d/post.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/staff.gd
+ M shop3d/staff_view.gd
+ M shop3d/stocker.gd
+ M shop3d/store.glb.import
+ M shop3d/tutorial.gd
+ M shop3d/works.gd
+ M tools/bottom_bar_fix.png.import
+ M tools/cap_yard.gd
+ M tools/order_title_fix.png.import
+ M tools/preview.png.import
+ M tools/preview_hud.png.import
+ M tools/preview_out.png.import
+ M tools/preview_road.png.import
+ M tools/preview_small.png.import
+ M tools/preview_stock.png.import
+ M tools/preview_stock2.png.import
+ M tools/preview_ui.png.import
+ M tools/street_view.png.import
+ M tools/top_menu_fix.png.import
+?? ../ai-office/q/apron_1218.log
+?? ../ai-office/q/apron_1218.txt
+?? ../ai-office/q/apron_1218_a.txt
+?? ../ai-office/q/backup_walk/
+?? ../ai-office/q/feedback_1218.log
+?? ../ai-office/q/feedback_1218.txt
+?? ../ai-office/q/feedback_1218_a.txt
+?? ../ai-office/q/feet_1218.log
+?? ../ai-office/q/feet_1218.txt
+?? ../ai-office/q/feet_1218_a.txt
+?? ../ai-office/q/fix_logo_feet_1218.log
+?? ../ai-office/q/fix_logo_feet_1218.txt
+?? ../ai-office/q/fix_logo_feet_1218_a.txt
+?? ../ai-office/q/fps_1218.log
+?? ../ai-office/q/fps_1218.txt
+?? ../ai-office/q/fps_1218_a.txt
+?? ../ai-office/q/lights_1218.log
+?? ../ai-office/q/lights_1218.txt
+?? ../ai-office/q/lights_1218_a.txt
+?? ../ai-office/q/logo_1218.log
+?? ../ai-office/q/logo_1218.txt
+?? ../ai-office/q/logo_1218_a.txt
+?? ../ai-office/q/loop_1218.log
+?? ../ai-office/q/loop_1218.txt
+?? ../ai-office/q/loop_1218_a.txt
+?? ../ai-office/q/mole_1218.log
+?? ../ai-office/q/mole_1218.txt
+?? ../ai-office/q/mole_1218_a.txt
+?? ../ai-office/q/opening2_1218.log
+?? ../ai-office/q/opening2_1218.txt
+?? ../ai-office/q/opening2_1218_a.txt
+?? ../ai-office/q/opening_1218.log
+?? ../ai-office/q/opening_1218.txt
+?? ../ai-office/q/opening_1218_a.txt
+?? ../ai-office/q/pillar_1218.log
+?? ../ai-office/q/pillar_1218.txt
+?? ../ai-office/q/pillar_1218_a.txt
+?? ../ai-office/q/splash_1218.log
+?? ../ai-office/q/splash_1218.txt
+?? ../ai-office/q/splash_1218_a.txt
+?? ../ai-office/q/yard_1218.log
+?? ../ai-office/q/yard_1218.txt
+?? ../ai-office/q/yard_1218_a.txt
+?? .c.png.import
+?? .detail.png.import
+?? .logo_compare.png.import
+?? .measure.gd.uid
+?? .r.png.import
+?? .walk_check.png.import
+?? ai-office/
+?? art/gemini_raw/logo_letters.webp
+?? art/gemini_raw/logo_letters.webp.import
+?? art/gemini_raw/logo_plate.webp
+?? art/gemini_raw/logo_plate.webp.import
+?? art/gemini_raw/opening_animals.webp
+?? art/gemini_raw/opening_animals.webp.import
+?? art/gemini_raw/opening_animals_apron.webp
+?? art/gemini_raw/opening_animals_apron.webp.import
+?? art/gemini_raw/opening_animals_parts.webp
+?? art/gemini_raw/opening_animals_parts.webp.import
+?? art/gemini_raw/opening_branches.webp
+?? art/gemini_raw/opening_branches.webp.import
+?? art/gemini_raw/opening_clouds.webp
+?? art/gemini_raw/opening_clouds.webp.import
+?? art/gemini_raw/opening_sign.webp
+?? art/gemini_raw/opening_sign.webp.import
+?? art/gemini_raw/opening_street.webp
+?? art/gemini_raw/opening_street.webp.import
+?? art/gemini_raw/opening_street_book.webp
+?? art/gemini_raw/opening_street_book.webp.import
+?? art/gemini_raw/opening_street_clean.png
+?? art/gemini_raw/opening_street_clean.png.import
+?? art/gemini_raw/opening_street_layer.webp
+?? art/gemini_raw/opening_street_layer.webp.import
+?? art/jh_logo/
+?? art/opening/branch_left.png
+?? art/opening/branch_left.png.import
+?? art/opening/branch_right.png
+?? art/opening/branch_right.png.import
+?? art/opening/cat.png
+?? art/opening/cat.png.import
+?? art/opening/chick.png
+?? art/opening/chick.png.import
+?? art/opening/cloud_1.png
+?? art/opening/cloud_1.png.import
+?? art/opening/cloud_2.png
+?? art/opening/cloud_2.png.import
+?? art/opening/cloud_3.png
+?? art/opening/cloud_3.png.import
+?? art/opening/cloud_4.png
+?? art/opening/cloud_4.png.import
+?? art/opening/cloud_5.png
+?? art/opening/cloud_5.png.import
+?? art/opening/cloud_6.png
+?? art/opening/cloud_6.png.import
+?? art/opening/logo/
+?? art/opening/penguin.png
+?? art/opening/penguin.png.import
+?? art/opening/rabbit.png
+?? art/opening/rabbit.png.import
+?? art/opening/street.png
+?? art/opening/street.png.import
+?? art/opening/street_loop.png
+?? art/opening/street_loop.png.import
+?? art/opening/walk/
+?? shop3d/splash.gd
+?? shop3d/splash.tscn
+?? tools/cap_pillar.gd
+?? tools/cap_pillar.ps1
+?? tools/cap_splash.gd
+?? tools/cap_splash.ps1
+?? tools/cap_walk.gd
+?? tools/cap_walk.gd.uid
+?? tools/cap_walk.ps1
+?? tools/cap_yard.ps1
+?? tools/run_game.ps1
+15:var rise := Node3D.new()      # 솟고 내려가는 부분: 앞벽, 오른쪽 벽, 간판
+37:	add_child(rise)
+39:		rise.add_child(_load(id))
+40:	facade = rise.get_node("FrontWall").find_children("*", "MeshInstance3D", true, false)[0]
+43:	rise.add_child(right_short)
+44:	rise.add_child(right_long)
+107:		_install_store(target)
+118:func _install_store(target: int) -> void:
+120:		for id in ["통유리와간판", "오른벽", "ConvenienceExterior", "앞기둥"]:
+121:			if rise.has_node(id): rise.get_node(id).free()
+138:	for part in rise.get_children(): part.hide()
+143:		building.get_node(id).reparent(rise, false)
+145:		_split_front_pillars()
+146:		preload("res://shop3d/cvs_exterior.gd").new().install(rise)
+153:func _split_front_pillars() -> void:
+154:	var base: MeshInstance3D = building.get_node("바닥과벽")
+184:	pillars.name = "앞기둥"
+188:	rise.add_child(pillars)
+216:	rise.visible = up
+217:	rise.position.y = 0.0 if up else DOWN_Y
+224:		rise.visible = true
+225:		rise.position.y = DOWN_Y
+227:		tween.tween_property(rise, "position:y", 0.0, 0.62).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+229:		tween.tween_property(rise, "position:y", DOWN_Y, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+230:		tween.tween_callback(func(): rise.visible = false)
+
+CommandType     Name                                               Version    Source                                   
+-----------     ----                                               -------    ------                                   
+Application     node.exe                                           24.19.0.0  C:\Program Files\nodejs\node.exe         
+True
+
+Name : main.gd
+
+
+Name : slot_capture.gd
+
+
+Name : staff_probe.gd
+
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content shop3d/front.gd -Encoding UTF8 | Select-Object -Skip 117 -First 79; Get-Content tools/cap_pillar.gd -Encoding UTF8 | Select-Object -First 35' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 459ms:
+func _install_store(target: int) -> void:
+	if building:
+		for id in ["통유리와간판", "오른벽", "ConvenienceExterior", "앞기둥"]:
+			if rise.has_node(id): rise.get_node(id).free()
+		building.free()
+	installed_stage = target
+	var mart := target == 2
+	var scene := preload("res://shop3d/models/store/중형마트.glb") if mart else preload("res://shop3d/models/store/확장매장.glb")
+	building = scene.instantiate()
+	add_child(building)
+	if mart:
+		# 차양 안쪽 끝을 정면 유리에 맞추고 카트도 같은 거리만큼 옮긴다.
+		for id in ["카트차양", "카트한줄"]:
+			building.get_node(id).position.z -= 1.95
+		# 주차면 윗면(-0.0905)을 기존 인도 경계석(0) 바로 위에 맞춘다.
+		for id in ["보도와주차장", "전기차충전기"]:
+			building.get_node(id).position.y += 0.1
+	for part in building.find_children("*", "MeshInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shop.indoor_surface(building)   # 편의점 바닥도 해 그림자를 받지 않음 (천장 형광등)
+	for part in rise.get_children(): part.hide()
+	for part in [$DoorFrame, leaf, $"../Floor", $"../LeftWall", $"../BackWall"]:
+		part.hide()
+	var moving := ["정면", "구멍마트", "아치차양", "카트차양", "오른벽", "매장소품"] if mart else ["통유리와간판", "오른벽"]
+	for id in moving:
+		building.get_node(id).reparent(rise, false)
+	if not mart:
+		_split_front_pillars()
+		preload("res://shop3d/cvs_exterior.gd").new().install(rise)
+	sliding_left = building.get_node("왼문")
+	sliding_right = building.get_node("오른문")
+	_move_door()
+
+# 편의점 모델은 앞 기둥이 바닥·뒷벽과 한 덩어리라, 앞벽이 내려가도 기둥이 남았다 (대표님 2026-12-18).
+# 벽 재질 면 중 앞벽 줄(z > 10.9)에 있는 삼각형만 떼어 내 앞벽과 함께 오르내리게 한다. 설치 때 한 번만.
+func _split_front_pillars() -> void:
+	var base: MeshInstance3D = building.get_node("바닥과벽")
+	var src: Mesh = base.mesh
+	var keep := ArrayMesh.new()
+	var front := ArrayMesh.new()
+	for s in src.get_surface_count():
+		var arrays := src.surface_get_arrays(s)
+		var mat := src.surface_get_material(s)
+		if s < 3:
+			keep.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			keep.surface_set_material(keep.get_surface_count() - 1, mat)
+			continue
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var ids: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(verts.size()))
+		var stay := PackedInt32Array()
+		var move := PackedInt32Array()
+		for j in range(0, ids.size(), 3):
+			var tri := [ids[j], ids[j + 1], ids[j + 2]]
+			# 앞벽 줄과 오른쪽 벽 줄(오른벽과 함께 내려감)에 있는 면, 앞 모서리 기둥 전체
+			var mid: Vector3 = (verts[tri[0]] + verts[tri[1]] + verts[tri[2]]) / 3.0
+			var out := mid.z > 9.6 or mid.x > 13.6
+			(move if out else stay).append_array(tri)
+		for pair in [[keep, stay], [front, move]]:
+			if pair[1].is_empty(): continue
+			var part := arrays.duplicate()
+			part[Mesh.ARRAY_INDEX] = pair[1]
+			pair[0].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part)
+			pair[0].surface_set_material(pair[0].get_surface_count() - 1, mat)
+	base.mesh = keep
+	if front.get_surface_count() == 0: return
+	var pillars := MeshInstance3D.new()
+	pillars.name = "앞기둥"
+	pillars.mesh = front
+	pillars.transform = building.transform * base.transform
+	pillars.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rise.add_child(pillars)
+
+func _move_door() -> void:
+	var amount := smoothstep(0.0, 1.0, openness)
+	if sliding_left:
+		sliding_left.position.x = -1.62 * amount
+		sliding_right.position.x = 1.62 * amount
+	else:
+		leaf.rotation.y = OPEN_ANGLE * amount
+extends SceneTree
+# 편의점 단계에서 앞벽을 올린 모습과 내린 모습을 실제 창으로 찍는다.
+var shots: Array[Image] = []
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var s = load("res://shop3d/shop.tscn").instantiate()
+	s.sim.layout_path = "res://.godot/cappillar_l.cfg"
+	s.sim.decor_path = "res://.godot/cappillar_d.cfg"
+	var cfg := ConfigFile.new()
+	cfg.set_value("merchant", "expanded", true)
+	cfg.set_value("merchant", "mart", false)
+	cfg.save(s.sim.decor_path)
+	root.add_child(s)
+	for i in 8: await process_frame
+	for up in [true, false]:
+		s.front.wanted_up = up
+		s.front._place(up)
+		for i in 20: await process_frame
+		shots.append(root.get_texture().get_image())
+	var w := shots[0].get_width(); var h := shots[0].get_height()
+	var sheet := Image.create(w, h * 2, false, shots[0].get_format())
+	for i in shots.size(): sheet.blit_rect(shots[i], Rect2i(0, 0, w, h), Vector2i(0, i * h))
+	sheet.resize(w / 2, h)
+	sheet.save_png(ProjectSettings.globalize_path("res://tools/cap_pillar.png"))
+	quit()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; @'
+extends SceneTree
+func _initialize():
+ var b = load(\"res://shop3d/models/store/확장매장.glb\").instantiate()
+ var base = b.get_node(\"바닥과벽\")
+ print(base.transform)
+ for s in [3,4,5]:
+  var a = base.mesh.surface_get_arrays(s)
+  var v = a[0]
+  var ids = a[Mesh.ARRAY_INDEX]
+  print(s,\" \",v.size(),\" \",ids.size())
+  for j in range(0,ids.size(),3):
+   var p = v[ids[j]]
+   var q = v[ids[j+1]]
+   var r = v[ids[j+2]]
+   var m = (p+q+r)/3
+   if m.z <= 9.6 and m.x <= 13.6:
+    print(p,q,r)
+ b.free()
+ quit()
+'@ | Set-Content .godot/walltest.gd -Encoding UTF8
+& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --log-file .godot/walltest.log --script .godot/walltest.gd 2>&1 | Out-String" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 1110ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+위치 줄:23 문자:1
++ & 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --hea ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]
+3 584 1080
+(15.08716, 0.018733, -17.16431)(-12.00187, 0.018733, -17.1198)(15.08716, 0.018733, -17.1198)
+(15.08716, 0.018733, -17.16431)(-12.00187, 0.018733, -17.16431)(-12.00187, 0.018733, -17.1198)
+(-12.00187, 0.018733, -17.16431)(-12.03812, 0.018733, -18.44011)(-12.03812, 0.018733, -17.16431)
+(-12.00187, 0.018733, -17.16431)(-12.00187, 0.018733, -18.44011)(-12.03812, 0.018733, -18.44011)
+(-12.00187, 0.018733, -18.44011)(15.08716, 0.018733, -18.44011)(15.08716, 0.018733, -18.48462)
+(-12.00187, 0.018733, -18.44011)(15.08716, 0.018733, -18.48462)(-12.00187, 0.018733, -18.48462)
+(-12.00187, 6.124911, -17.16431)(15.08716, 6.124911, -17.16431)(15.08716, 6.106173, -17.16431)
+(-12.00187, 6.124911, -17.16431)(15.08716, 6.106173, -17.16431)(-12.00187, 6.106173, -17.16431)
+(-12.00187, 6.106173, -17.16431)(-12.03812, 0.018733, -17.16431)(-12.03812, 6.106173, -17.16431)
+(-12.00187, 6.106173, -17.16431)(-12.00187, 0.018733, -17.16431)(-12.03812, 0.018733, -17.16431)
+(15.08716, -0.000005, -17.16431)(-12.00187, 0.018733, -17.16431)(15.08716, 0.018733, -17.16431)
+(15.08716, -0.000005, -17.16431)(-12.00187, -0.000005, -17.16431)(-12.00187, 0.018733, -17.16431)
+(15.08716, 6.106173, -18.44011)(-12.00187, 6.106173, -18.48462)(15.08716, 6.106173, -18.48462)
+(15.08716, 6.106173, -18.44011)(-12.00187, 6.106173, -18.44011)(-12.00187, 6.106173, -18.48462)
+(-12.00187, 6.106173, -18.44011)(-12.03812, 6.106173, -17.16431)(-12.03812, 6.106173, -18.44011)
+(-12.00187, 6.106173, -18.44011)(-12.00187, 6.106173, -17.16431)(-12.03812, 6.106173, -17.16431)
+(-12.00187, 6.106173, -17.16431)(15.08716, 6.106173, -17.16431)(15.08716, 6.106173, -17.1198)
+(-12.00187, 6.106173, -17.16431)(15.08716, 6.106173, -17.1198)(-12.00187, 6.106173, -17.1198)
+(-12.00187, -0.000005, -18.44011)(15.08716, -0.000005, -18.44011)(15.08716, 0.018733, -18.44011)
+(-12.00187, -0.000005, -18.44011)(15.08716, 0.018733, -18.44011)(-12.00187, 0.018733, -18.44011)
+(-12.03812, 6.106173, -18.44011)(-12.03812, 0.018733, -18.44011)(-12.00187, 0.018733, -18.44011)
+(-12.03812, 6.106173, -18.44011)(-12.00187, 0.018733, -18.44011)(-12.00187, 6.106173, -18.44011)
+(15.08716, 6.124911, -18.44011)(-12.00187, 6.106173, -18.44011)(15.08716, 6.106173, -18.44011)
+(15.08716, 6.124911, -18.44011)(-12.00187, 6.124911, -18.44011)(-12.00187, 6.106173, -18.44011)
+(-12.00187, 6.106173, -18.44011)(-12.00187, 0.018733, -18.48462)(-12.00187, 6.106173, -18.48462)
+(-12.00187, 6.106173, -18.44011)(-12.00187, 0.018733, -18.44011)(-12.00187, 0.018733, -18.48462)
+(-12.00187, -0.000005, -17.16431)(-12.00187, -0.000005, -18.44011)(-12.00187, 0.018733, -18.44011)
+(-12.00187, -0.000005, -17.16431)(-12.00187, 0.018733, -18.44011)(-12.00187, 0.018733, -17.16431)
+(-12.00187, 6.106173, -17.1198)(-12.00187, 0.018733, -17.1198)(-12.00187, 0.018733, -17.16431)
+(-12.00187, 6.106173, -17.1198)(-12.00187, 0.018733, -17.16431)(-12.00187, 6.106173, -17.16431)
+(-12.00187, 6.124911, -18.44011)(-12.00187, 6.106173, -17.16431)(-12.00187, 6.106173, -18.44011)
+(-12.00187, 6.124911, -18.44011)(-12.00187, 6.124911, -17.16431)(-12.00187, 6.106173, -17.16431)
+(15.08716, -0.000005, -18.44011)(-12.00187, -0.000005, -17.16431)(15.08716, -0.000005, -17.16431)
+(15.08716, -0.000005, -18.44011)(-12.00187, -0.000005, -18.44011)(-12.00187, -0.000005, -17.16431)
+(-12.00187, 0.018733, -17.1198)(15.08716, 6.106173, -17.1198)(15.08716, 0.018733, -17.1198)
+(-12.00187, 0.018733, -17.1198)(-12.00187, 6.106173, -17.1198)(15.08716, 6.106173, -17.1198)
+(-12.00187, 6.124911, -18.44011)(15.08716, 6.124911, -17.16431)(-12.00187, 6.124911, -17.16431)
+(-12.00187, 6.124911, -18.44011)(15.08716, 6.124911, -18.44011)(15.08716, 6.124911, -17.16431)
+(15.08716, 0.018733, -18.48462)(-12.00187, 6.106173, -18.48462)(-12.00187, 0.018733, -18.48462)
+(15.08716, 0.018733, -18.48462)(15.08716, 6.106173, -18.48462)(-12.00187, 6.106173, -18.48462)
+(-12.03812, 0.018733, -18.44011)(-12.03812, 6.106173, -17.16431)(-12.03812, 0.018733, -17.16431)
+(-12.03812, 0.018733, -18.44011)(-12.03812, 6.106173, -18.44011)(-12.03812, 6.106173, -17.16431)
+(-10.95781, -0.000005, -17.75771)(-10.95781, 0.018733, 11.5858)(-10.95781, 0.018733, -17.75771)
+(-10.95781, -0.000005, -17.75771)(-10.95781, -0.000005, 11.5858)(-10.95781, 0.018733, 11.5858)
+(-10.95781, 6.106173, -17.80221)(-10.95781, 0.018733, -17.80221)(-10.95781, 0.018733, -17.75771)
+(-10.95781, 6.106173, -17.80221)(-10.95781, 0.018733, -17.75771)(-10.95781, 6.106173, -17.75771)
+(-10.95781, 6.124911, 11.5858)(-10.95781, 6.124911, -17.75771)(-10.95781, 6.106173, -17.75771)
+(-10.95781, 6.124911, 11.5858)(-10.95781, 6.106173, -17.75771)(-10.95781, 6.106173, 11.5858)
+(-10.95781, 0.018733, -17.75771)(-10.92157, 0.018733, 11.5858)(-10.92157, 0.018733, -17.75771)
+(-10.95781, 0.018733, -17.75771)(-10.95781, 0.018733, 11.5858)(-10.92157, 0.018733, 11.5858)
+(-12.00187, 0.018733, 11.5858)(-12.03812, 0.018733, -17.75771)(-12.03812, 0.018733, 11.5858)
+(-12.00187, 0.018733, 11.5858)(-12.00187, 0.018733, -17.75771)(-12.03812, 0.018733, -17.75771)
+(-12.00187, 0.018733, -17.75771)(-10.95781, 0.018733, -17.75771)(-10.95781, 0.018733, -17.80221)
+(-12.00187, 0.018733, -17.75771)(-10.95781, 0.018733, -17.80221)(-12.00187, 0.018733, -17.80221)
+(-10.95781, 6.106173, 11.5858)(-10.92157, 6.106173, -17.75771)(-10.92157, 6.106173, 11.5858)
+(-10.95781, 6.106173, 11.5858)(-10.95781, 6.106173, -17.75771)(-10.92157, 6.106173, -17.75771)
+(-10.95781, 6.106173, -17.75771)(-12.00187, 6.106173, -17.80221)(-10.95781, 6.106173, -17.80221)
+(-10.95781, 6.106173, -17.75771)(-12.00187, 6.106173, -17.75771)(-12.00187, 6.106173, -17.80221)
+(-12.00187, 6.106173, -17.75771)(-12.03812, 6.106173, 11.5858)(-12.03812, 6.106173, -17.75771)
+(-12.00187, 6.106173, -17.75771)(-12.00187, 6.106173, 11.5858)(-12.03812, 6.106173, 11.5858)
+(-10.95781, 6.106173, -17.75771)(-10.92157, 0.018733, -17.75771)(-10.92157, 6.106173, -17.75771)
+(-10.95781, 6.106173, -17.75771)(-10.95781, 0.018733, -17.75771)(-10.92157, 0.018733, -17.75771)
+(-12.00187, -0.000005, -17.75771)(-10.95781, 0.018733, -17.75771)(-12.00187, 0.018733, -17.75771)
+(-12.00187, -0.000005, -17.75771)(-10.95781, -0.000005, -17.75771)(-10.95781, 0.018733, -17.75771)
+(-10.95781, 6.124911, -17.75771)(-12.00187, 6.106173, -17.75771)(-10.95781, 6.106173, -17.75771)
+(-10.95781, 6.124911, -17.75771)(-12.00187, 6.124911, -17.75771)(-12.00187, 6.106173, -17.75771)
+(-12.03812, 6.106173, -17.75771)(-12.00187, 0.018733, -17.75771)(-12.00187, 6.106173, -17.75771)
+(-12.03812, 6.106173, -17.75771)(-12.03812, 0.018733, -17.75771)(-12.00187, 0.018733, -17.75771)
+(-12.00187, 6.106173, -17.75771)(-12.00187, 0.018733, -17.80221)(-12.00187, 6.106173, -17.80221)
+(-12.00187, 6.106173, -17.75771)(-12.00187, 0.018733, -17.75771)(-12.00187, 0.018733, -17.80221)
+(-12.00187, -0.000005, 11.5858)(-12.00187, -0.000005, -17.75771)(-12.00187, 0.018733, -17.75771)
+(-12.00187, -0.000005, 11.5858)(-12.00187, 0.018733, -17.75771)(-12.00187, 0.018733, 11.5858)
+(-12.00187, 6.124911, -17.75771)(-12.00187, 6.106173, 11.5858)(-12.00187, 6.106173, -17.75771)
+(-12.00187, 6.124911, -17.75771)(-12.00187, 6.124911, 11.5858)(-12.00187, 6.106173, 11.5858)
+(-10.95781, -0.000005, -17.75771)(-12.00187, -0.000005, 11.5858)(-10.95781, -0.000005, 11.5858)
+(-10.95781, -0.000005, -17.75771)(-12.00187, -0.000005, -17.75771)(-12.00187, -0.000005, 11.5858)
+(-10.92157, 0.018733, 11.5858)(-10.92157, 6.106173, -17.75771)(-10.92157, 0.018733, -17.75771)
+(-10.92157, 0.018733, 11.5858)(-10.92157, 6.106173, 11.5858)(-10.92157, 6.106173, -17.75771)
+(-12.00187, 6.124911, -17.75771)(-10.95781, 6.124911, 11.5858)(-12.00187, 6.124911, 11.5858)
+(-12.00187, 6.124911, -17.75771)(-10.95781, 6.124911, -17.75771)(-10.95781, 6.124911, 11.5858)
+(-10.95781, 0.018733, -17.80221)(-12.00187, 6.106173, -17.80221)(-12.00187, 0.018733, -17.80221)
+(-10.95781, 0.018733, -17.80221)(-10.95781, 6.106173, -17.80221)(-12.00187, 6.106173, -17.80221)
+(-12.03812, 0.018733, -17.75771)(-12.03812, 6.106173, 11.5858)(-12.03812, 0.018733, 11.5858)
+(-12.03812, 0.018733, -17.75771)(-12.03812, 6.106173, -17.75771)(-12.03812, 6.106173, 11.5858)
+(-10.73568, -0.0075, -18.72198)(-10.73568, 0.011238, -16.89872)(-10.73568, 0.011238, -18.72198)
+(-10.73568, -0.0075, -18.72198)(-10.73568, -0.0075, -16.89872)(-10.73568, 0.011238, -16.89872)
+(-10.73568, 6.113668, -18.76648)(-10.73568, 0.011238, -18.76648)(-10.73568, 0.011238, -18.72198)
+(-10.73568, 6.113668, -18.76648)(-10.73568, 0.011238, -18.72198)(-10.73568, 6.113668, -18.72198)
+(-10.73568, 6.1325, -16.89872)(-10.73568, 6.1325, -18.72198)(-10.73568, 6.113668, -18.72198)
+(-10.73568, 6.1325, -16.89872)(-10.73568, 6.113668, -18.72198)(-10.73568, 6.113668, -16.89872)
+(-10.73568, 0.011238, -16.86235)(-10.73568, 6.113668, -16.89872)(-10.73568, 0.011238, -16.89872)
+(-10.73568, 0.011238, -16.86235)(-10.73568, 6.113668, -16.86235)(-10.73568, 6.113668, -16.89872)
+(-10.73568, 0.011238, -18.72198)(-10.70323, 0.011238, -16.89872)(-10.70323, 0.011238, -18.72198)
+(-10.73568, 0.011238, -18.72198)(-10.73568, 0.011238, -16.89872)(-10.70323, 0.011238, -16.89872)
+(-10.73568, 0.011238, -16.89872)(-12.23243, 0.011238, -16.86235)(-10.73568, 0.011238, -16.86235)
+(-10.73568, 0.011238, -16.89872)(-12.23243, 0.011238, -16.89872)(-12.23243, 0.011238, -16.86235)
+(-12.23243, 0.011238, -16.89872)(-12.26868, 0.011238, -18.72198)(-12.26868, 0.011238, -16.89872)
+(-12.23243, 0.011238, -16.89872)(-12.23243, 0.011238, -18.72198)(-12.26868, 0.011238, -18.72198)
+(-12.23243, 0.011238, -18.72198)(-10.73568, 0.011238, -18.72198)(-10.73568, 0.011238, -18.76648)
+(-12.23243, 0.011238, -18.72198)(-10.73568, 0.011238, -18.76648)(-12.23243, 0.011238, -18.76648)
+(-10.73568, 0.011238, -16.89872)(-10.70323, 6.113668, -16.89872)(-10.70323, 0.011238, -16.89872)
+(-10.73568, 0.011238, -16.89872)(-10.73568, 6.113668, -16.89872)(-10.70323, 6.113668, -16.89872)
+(-12.23243, 6.1325, -16.89872)(-10.73568, 6.1325, -16.89872)(-10.73568, 6.113668, -16.89872)
+(-12.23243, 6.1325, -16.89872)(-10.73568, 6.113668, -16.89872)(-12.23243, 6.113668, -16.89872)
+(-12.23243, 6.113668, -16.89872)(-12.26868, 0.011238, -16.89872)(-12.26868, 6.113668, -16.89872)
+(-12.23243, 6.113668, -16.89872)(-12.23243, 0.011238, -16.89872)(-12.26868, 0.011238, -16.89872)
+(-10.73568, -0.0075, -16.89872)(-12.23243, 0.011238, -16.89872)(-10.73568, 0.011238, -16.89872)
+(-10.73568, -0.0075, -16.89872)(-12.23243, -0.0075, -16.89872)(-12.23243, 0.011238, -16.89872)
+(-10.73568, 6.113668, -16.89872)(-10.70323, 6.113668, -18.72198)(-10.70323, 6.113668, -16.89872)
+(-10.73568, 6.113668, -16.89872)(-10.73568, 6.113668, -18.72198)(-10.70323, 6.113668, -18.72198)
+(-10.73568, 6.113668, -18.72198)(-12.23243, 6.113668, -18.76648)(-10.73568, 6.113668, -18.76648)
+(-10.73568, 6.113668, -18.72198)(-12.23243, 6.113668, -18.72198)(-12.23243, 6.113668, -18.76648)
+(-12.23243, 6.113668, -18.72198)(-12.26868, 6.113668, -16.89872)(-12.26868, 6.113668, -18.72198)
+(-12.23243, 6.113668, -18.72198)(-12.23243, 6.113668, -16.89872)(-12.26868, 6.113668, -16.89872)
+(-12.23243, 6.113668, -16.89872)(-10.73568, 6.113668, -16.89872)(-10.73568, 6.113668, -16.86235)
+(-12.23243, 6.113668, -16.89872)(-10.73568, 6.113668, -16.86235)(-12.23243, 6.113668, -16.86235)
+(-10.73568, 6.113668, -18.72198)(-10.70323, 0.011238, -18.72198)(-10.70323, 6.113668, -18.72198)
+(-10.73568, 6.113668, -18.72198)(-10.73568, 0.011238, -18.72198)(-10.70323, 0.011238, -18.72198)
+(-12.23243, -0.0075, -18.72198)(-10.73568, -0.0075, -18.72198)(-10.73568, 0.011238, -18.72198)
+(-12.23243, -0.0075, -18.72198)(-10.73568, 0.011238, -18.72198)(-12.23243, 0.011238, -18.72198)
+(-12.26868, 6.113668, -18.72198)(-12.26868, 0.011238, -18.72198)(-12.23243, 0.011238, -18.72198)
+(-12.26868, 6.113668, -18.72198)(-12.23243, 0.011238, -18.72198)(-12.23243, 6.113668, -18.72198)
+(-10.73568, 6.1325, -18.72198)(-12.23243, 6.113668, -18.72198)(-10.73568, 6.113668, -18.72198)
+(-10.73568, 6.1325, -18.72198)(-12.23243, 6.1325, -18.72198)(-12.23243, 6.113668, -18.72198)
+(-12.23243, 6.113668, -18.72198)(-12.23243, 0.011238, -18.76648)(-12.23243, 6.113668, -18.76648)
+(-12.23243, 6.113668, -18.72198)(-12.23243, 0.011238, -18.72198)(-12.23243, 0.011238, -18.76648)
+(-12.23243, -0.0075, -16.89872)(-12.23243, -0.0075, -18.72198)(-12.23243, 0.011238, -18.72198)
+(-12.23243, -0.0075, -16.89872)(-12.23243, 0.011238, -18.72198)(-12.23243, 0.011238, -16.89872)
+(-12.23243, 6.113668, -16.86235)(-12.23243, 0.011238, -16.86235)(-12.23243, 0.011238, -16.89872)
+(-12.23243, 6.113668, -16.86235)(-12.23243, 0.011238, -16.89872)(-12.23243, 6.113668, -16.89872)
+(-12.23243, 6.1325, -18.72198)(-12.23243, 6.113668, -16.89872)(-12.23243, 6.113668, -18.72198)
+(-12.23243, 6.1325, -18.72198)(-12.23243, 6.1325, -16.89872)(-12.23243, 6.113668, -16.89872)
+(-10.73568, -0.0075, -18.72198)(-12.23243, -0.0075, -16.89872)(-10.73568, -0.0075, -16.89872)
+(-10.73568, -0.0075, -18.72198)(-12.23243, -0.0075, -18.72198)(-12.23243, -0.0075, -16.89872)
+(-10.70323, 0.011238, -16.89872)(-10.70323, 6.113668, -18.72198)(-10.70323, 0.011238, -18.72198)
+(-10.70323, 0.011238, -16.89872)(-10.70323, 6.113668, -16.89872)(-10.70323, 6.113668, -18.72198)
+(-12.23243, 0.011238, -16.86235)(-10.73568, 6.113668, -16.86235)(-10.73568, 0.011238, -16.86235)
+(-12.23243, 0.011238, -16.86235)(-12.23243, 6.113668, -16.86235)(-10.73568, 6.113668, -16.86235)
+(-12.23243, 6.1325, -18.72198)(-10.73568, 6.1325, -16.89872)(-12.23243, 6.1325, -16.89872)
+(-12.23243, 6.1325, -18.72198)(-10.73568, 6.1325, -18.72198)(-10.73568, 6.1325, -16.89872)
+(-10.73568, 0.011238, -18.76648)(-12.23243, 6.113668, -18.76648)(-12.23243, 0.011238, -18.76648)
+(-10.73568, 0.011238, -18.76648)(-10.73568, 6.113668, -18.76648)(-12.23243, 6.113668, -18.76648)
+(-12.26868, 0.011238, -18.72198)(-12.26868, 6.113668, -16.89872)(-12.26868, 0.011238, -16.89872)
+(-12.26868, 0.011238, -18.72198)(-12.26868, 6.113668, -18.72198)(-12.26868, 6.113668, -16.89872)
+4 1168 2160
+(15.08714, 0.018738, -17.09027)(-12.00185, 0.018738, -17.04582)(15.08714, 0.018738, -17.04582)
+(15.08714, 0.018738, -17.09027)(-12.00185, 0.018738, -17.09027)(-12.00185, 0.018738, -17.04582)
+(-12.00185, 0.018738, -17.09027)(-12.03841, 0.018738, -18.51437)(-12.03841, 0.018738, -17.09027)
+(-12.00185, 0.018738, -17.09027)(-12.00185, 0.018738, -18.51437)(-12.03841, 0.018738, -18.51437)
+(-12.00185, 0.018738, -18.51437)(15.08714, 0.018738, -18.51437)(15.08714, 0.018738, -18.55881)
+(-12.00185, 0.018738, -18.51437)(15.08714, 0.018738, -18.55881)(-12.00185, 0.018738, -18.55881)
+(-12.00185, 1.354492, -17.09027)(15.08714, 1.354492, -17.09027)(15.08714, 1.335669, -17.09027)
+(-12.00185, 1.354492, -17.09027)(15.08714, 1.335669, -17.09027)(-12.00185, 1.335669, -17.09027)
+(-12.00185, 1.335669, -17.09027)(-12.03841, 0.018738, -17.09027)(-12.03841, 1.335669, -17.09027)
+(-12.00185, 1.335669, -17.09027)(-12.00185, 0.018738, -17.09027)(-12.03841, 0.018738, -17.09027)
+(15.08714, -0.000004, -17.09027)(-12.00185, 0.018738, -17.09027)(15.08714, 0.018738, -17.09027)
+(15.08714, -0.000004, -17.09027)(-12.00185, -0.000004, -17.09027)(-12.00185, 0.018738, -17.09027)
+(15.08714, 1.335669, -18.51437)(-12.00185, 1.335669, -18.55881)(15.08714, 1.335669, -18.55881)
+(15.08714, 1.335669, -18.51437)(-12.00185, 1.335669, -18.51437)(-12.00185, 1.335669, -18.55881)
+(-12.00185, 1.335669, -18.51437)(-12.03841, 1.335669, -17.09027)(-12.03841, 1.335669, -18.51437)
+(-12.00185, 1.335669, -18.51437)(-12.00185, 1.335669, -17.09027)(-12.03841, 1.335669, -17.09027)
+(-12.00185, 1.335669, -17.09027)(15.08714, 1.335669, -17.09027)(15.08714, 1.335669, -17.04582)
+(-12.00185, 1.335669, -17.09027)(15.08714, 1.335669, -17.04582)(-12.00185, 1.335669, -17.04582)
+(-12.00185, -0.000004, -18.51437)(15.08714, -0.000004, -18.51437)(15.08714, 0.018738, -18.51437)
+(-12.00185, -0.000004, -18.51437)(15.08714, 0.018738, -18.51437)(-12.00185, 0.018738, -18.51437)
+(-12.03841, 1.335669, -18.51437)(-12.03841, 0.018738, -18.51437)(-12.00185, 0.018738, -18.51437)
+(-12.03841, 1.335669, -18.51437)(-12.00185, 0.018738, -18.51437)(-12.00185, 1.335669, -18.51437)
+(15.08714, 1.354492, -18.51437)(-12.00185, 1.335669, -18.51437)(15.08714, 1.335669, -18.51437)
+(15.08714, 1.354492, -18.51437)(-12.00185, 1.354492, -18.51437)(-12.00185, 1.335669, -18.51437)
+(-12.00185, 1.335669, -18.51437)(-12.00185, 0.018738, -18.55881)(-12.00185, 1.335669, -18.55881)
+(-12.00185, 1.335669, -18.51437)(-12.00185, 0.018738, -18.51437)(-12.00185, 0.018738, -18.55881)
+(-12.00185, -0.000004, -17.09027)(-12.00185, -0.000004, -18.51437)(-12.00185, 0.018738, -18.51437)
+(-12.00185, -0.000004, -17.09027)(-12.00185, 0.018738, -18.51437)(-12.00185, 0.018738, -17.09027)
+(-12.00185, 1.335669, -17.04582)(-12.00185, 0.018738, -17.04582)(-12.00185, 0.018738, -17.09027)
+(-12.00185, 1.335669, -17.04582)(-12.00185, 0.018738, -17.09027)(-12.00185, 1.335669, -17.09027)
+(-12.00185, 1.354492, -18.51437)(-12.00185, 1.335669, -17.09027)(-12.00185, 1.335669, -18.51437)
+(-12.00185, 1.354492, -18.51437)(-12.00185, 1.354492, -17.09027)(-12.00185, 1.335669, -17.09027)
+(15.08714, -0.000004, -18.51437)(-12.00185, -0.000004, -17.09027)(15.08714, -0.000004, -17.09027)
+(15.08714, -0.000004, -18.51437)(-12.00185, -0.000004, -18.51437)(-12.00185, -0.000004, -17.09027)
+(-12.00185, 0.018738, -17.04582)(15.08714, 1.335669, -17.04582)(15.08714, 0.018738, -17.04582)
+(-12.00185, 0.018738, -17.04582)(-12.00185, 1.335669, -17.04582)(15.08714, 1.335669, -17.04582)
+(-12.00185, 1.354492, -18.51437)(15.08714, 1.354492, -17.09027)(-12.00185, 1.354492, -17.09027)
+(-12.00185, 1.354492, -18.51437)(15.08714, 1.354492, -18.51437)(15.08714, 1.354492, -17.09027)
+(15.08714, 0.018738, -18.55881)(-12.00185, 1.335669, -18.55881)(-12.00185, 0.018738, -18.55881)
+(15.08714, 0.018738, -18.55881)(15.08714, 1.335669, -18.55881)(-12.00185, 1.335669, -18.55881)
+(-12.03841, 0.018738, -18.51437)(-12.03841, 1.335669, -17.09027)(-12.03841, 0.018738, -17.09027)
+(-12.03841, 0.018738, -18.51437)(-12.03841, 1.335669, -18.51437)(-12.03841, 1.335669, -17.09027)
+(-10.89716, -0.000004, -17.75787)(-10.89716, 0.018738, 11.58596)(-10.89716, 0.018738, -17.75787)
+(-10.89716, -0.000004, -17.75787)(-10.89716, -0.000004, 11.58596)(-10.89716, 0.018738, 11.58596)
+(-10.89716, 1.335669, -17.80232)(-10.89716, 0.018738, -17.80232)(-10.89716, 0.018738, -17.75787)
+(-10.89716, 1.335669, -17.80232)(-10.89716, 0.018738, -17.75787)(-10.89716, 1.335669, -17.75787)
+(-10.89716, 1.354492, 11.58596)(-10.89716, 1.354492, -17.75787)(-10.89716, 1.335669, -17.75787)
+(-10.89716, 1.354492, 11.58596)(-10.89716, 1.335669, -17.75787)(-10.89716, 1.335669, 11.58596)
+(-10.89716, 0.018738, -17.75787)(-10.86102, 0.018738, 11.58596)(-10.86102, 0.018738, -17.75787)
+(-10.89716, 0.018738, -17.75787)(-10.89716, 0.018738, 11.58596)(-10.86102, 0.018738, 11.58596)
+(-12.06265, 0.018738, 11.58596)(-12.09879, 0.018738, -17.75787)(-12.09879, 0.018738, 11.58596)
+(-12.06265, 0.018738, 11.58596)(-12.06265, 0.018738, -17.75787)(-12.09879, 0.018738, -17.75787)
+(-12.06265, 0.018738, -17.75787)(-10.89716, 0.018738, -17.75787)(-10.89716, 0.018738, -17.80232)
+(-12.06265, 0.018738, -17.75787)(-10.89716, 0.018738, -17.80232)(-12.06265, 0.018738, -17.80232)
+(-10.89716, 1.335669, 11.58596)(-10.86102, 1.335669, -17.75787)(-10.86102, 1.335669, 11.58596)
+(-10.89716, 1.335669, 11.58596)(-10.89716, 1.335669, -17.75787)(-10.86102, 1.335669, -17.75787)
+(-10.89716, 1.335669, -17.75787)(-12.06265, 1.335669, -17.80232)(-10.89716, 1.335669, -17.80232)
+(-10.89716, 1.335669, -17.75787)(-12.06265, 1.335669, -17.75787)(-12.06265, 1.335669, -17.80232)
+(-12.06265, 1.335669, -17.75787)(-12.09879, 1.335669, 11.58596)(-12.09879, 1.335669, -17.75787)
+(-12.06265, 1.335669, -17.75787)(-12.06265, 1.335669, 11.58596)(-12.09879, 1.335669, 11.58596)
+(-10.89716, 1.335669, -17.75787)(-10.86102, 0.018738, -17.75787)(-10.86102, 1.335669, -17.75787)
+(-10.89716, 1.335669, -17.75787)(-10.89716, 0.018738, -17.75787)(-10.86102, 0.018738, -17.75787)
+(-12.06265, -0.000004, -17.75787)(-10.89716, 0.018738, -17.75787)(-12.06265, 0.018738, -17.75787)
+(-12.06265, -0.000004, -17.75787)(-10.89716, -0.000004, -17.75787)(-10.89716, 0.018738, -17.75787)
+(-10.89716, 1.354492, -17.75787)(-12.06265, 1.335669, -17.75787)(-10.89716, 1.335669, -17.75787)
+(-10.89716, 1.354492, -17.75787)(-12.06265, 1.354492, -17.75787)(-12.06265, 1.335669, -17.75787)
+(-12.09879, 1.335669, -17.75787)(-12.06265, 0.018738, -17.75787)(-12.06265, 1.335669, -17.75787)
+(-12.09879, 1.335669, -17.75787)(-12.09879, 0.018738, -17.75787)(-12.06265, 0.018738, -17.75787)
+(-12.06265, 1.335669, -17.75787)(-12.06265, 0.018738, -17.80232)(-12.06265, 1.335669, -17.80232)
+(-12.06265, 1.335669, -17.75787)(-12.06265, 0.018738, -17.75787)(-12.06265, 0.018738, -17.80232)
+(-12.06265, -0.000004, 11.58596)(-12.06265, -0.000004, -17.75787)(-12.06265, 0.018738, -17.75787)
+(-12.06265, -0.000004, 11.58596)(-12.06265, 0.018738, -17.75787)(-12.06265, 0.018738, 11.58596)
+(-12.06265, 1.354492, -17.75787)(-12.06265, 1.335669, 11.58596)(-12.06265, 1.335669, -17.75787)
+(-12.06265, 1.354492, -17.75787)(-12.06265, 1.354492, 11.58596)(-12.06265, 1.335669, 11.58596)
+(-10.89716, -0.000004, -17.75787)(-12.06265, -0.000004, 11.58596)(-10.89716, -0.000004, 11.58596)
+(-10.89716, -0.000004, -17.75787)(-12.06265, -0.000004, -17.75787)(-12.06265, -0.000004, 11.58596)
+(-10.86102, 0.018738, 11.58596)(-10.86102, 1.335669, -17.75787)(-10.86102, 0.018738, -17.75787)
+(-10.86102, 0.018738, 11.58596)(-10.86102, 1.335669, 11.58596)(-10.86102, 1.335669, -17.75787)
+(-12.06265, 1.354492, -17.75787)(-10.89716, 1.354492, 11.58596)(-12.06265, 1.354492, 11.58596)
+(-12.06265, 1.354492, -17.75787)(-10.89716, 1.354492, -17.75787)(-10.89716, 1.354492, 11.58596)
+(-10.89716, 0.018738, -17.80232)(-12.06265, 1.335669, -17.80232)(-12.06265, 0.018738, -17.80232)
+(-10.89716, 0.018738, -17.80232)(-10.89716, 1.335669, -17.80232)(-12.06265, 1.335669, -17.80232)
+(-12.09879, 0.018738, -17.75787)(-12.09879, 1.335669, 11.58596)(-12.09879, 0.018738, 11.58596)
+(-12.09879, 0.018738, -17.75787)(-12.09879, 1.335669, -17.75787)(-12.09879, 1.335669, 11.58596)
+(-10.68158, -0.0075, -18.79648)(-10.68158, 0.011241, -16.8381)(-10.68158, 0.011241, -18.79648)
+(-10.68158, -0.0075, -18.79648)(-10.68158, -0.0075, -16.8381)(-10.68158, 0.011241, -16.8381)
+(-10.68158, 1.343247, -18.84093)(-10.68158, 0.011241, -18.84093)(-10.68158, 0.011241, -18.79648)
+(-10.68158, 1.343247, -18.84093)(-10.68158, 0.011241, -18.79648)(-10.68158, 1.343247, -18.79648)
+(-10.68158, 1.361988, -16.8381)(-10.68158, 1.361988, -18.79648)(-10.68158, 1.343247, -18.79648)
+(-10.68158, 1.361988, -16.8381)(-10.68158, 1.343247, -18.79648)(-10.68158, 1.343247, -16.8381)
+(-10.68158, 0.011241, -16.80187)(-10.68158, 1.343247, -16.8381)(-10.68158, 0.011241, -16.8381)
+(-10.68158, 0.011241, -16.80187)(-10.68158, 1.343247, -16.80187)(-10.68158, 1.343247, -16.8381)
+(-10.68158, 0.011241, -18.79648)(-10.64927, 0.011241, -16.8381)(-10.64927, 0.011241, -18.79648)
+(-10.68158, 0.011241, -18.79648)(-10.68158, 0.011241, -16.8381)(-10.64927, 0.011241, -16.8381)
+(-10.68158, 0.011241, -16.8381)(-12.29311, 0.011241, -16.80187)(-10.68158, 0.011241, -16.80187)
+(-10.68158, 0.011241, -16.8381)(-12.29311, 0.011241, -16.8381)(-12.29311, 0.011241, -16.80187)
+(-12.29311, 0.011241, -16.8381)(-12.32968, 0.011241, -18.79648)(-12.32968, 0.011241, -16.8381)
+(-12.29311, 0.011241, -16.8381)(-12.29311, 0.011241, -18.79648)(-12.32968, 0.011241, -18.79648)
+(-12.29311, 0.011241, -18.79648)(-10.68158, 0.011241, -18.79648)(-10.68158, 0.011241, -18.84093)
+(-12.29311, 0.011241, -18.79648)(-10.68158, 0.011241, -18.84093)(-12.29311, 0.011241, -18.84093)
+(-10.68158, 0.011241, -16.8381)(-10.64927, 1.343247, -16.8381)(-10.64927, 0.011241, -16.8381)
+(-10.68158, 0.011241, -16.8381)(-10.68158, 1.343247, -16.8381)(-10.64927, 1.343247, -16.8381)
+(-12.29311, 1.361988, -16.8381)(-10.68158, 1.361988, -16.8381)(-10.68158, 1.343247, -16.8381)
+(-12.29311, 1.361988, -16.8381)(-10.68158, 1.343247, -16.8381)(-12.29311, 1.343247, -16.8381)
+(-12.29311, 1.343247, -16.8381)(-12.32968, 0.011241, -16.8381)(-12.32968, 1.343247, -16.8381)
+(-12.29311, 1.343247, -16.8381)(-12.29311, 0.011241, -16.8381)(-12.32968, 0.011241, -16.8381)
+(-10.68158, -0.0075, -16.8381)(-12.29311, 0.011241, -16.8381)(-10.68158, 0.011241, -16.8381)
+(-10.68158, -0.0075, -16.8381)(-12.29311, -0.0075, -16.8381)(-12.29311, 0.011241, -16.8381)
+(-10.68158, 1.343247, -16.8381)(-10.64927, 1.343247, -18.79648)(-10.64927, 1.343247, -16.8381)
+(-10.68158, 1.343247, -16.8381)(-10.68158, 1.343247, -18.79648)(-10.64927, 1.343247, -18.79648)
+(-10.68158, 1.343247, -18.79648)(-12.29311, 1.343247, -18.84093)(-10.68158, 1.343247, -18.84093)
+(-10.68158, 1.343247, -18.79648)(-12.29311, 1.343247, -18.79648)(-12.29311, 1.343247, -18.84093)
+(-12.29311, 1.343247, -18.79648)(-12.32968, 1.343247, -16.8381)(-12.32968, 1.343247, -18.79648)
+(-12.29311, 1.343247, -18.79648)(-12.29311, 1.343247, -16.8381)(-12.32968, 1.343247, -16.8381)
+(-12.29311, 1.343247, -16.8381)(-10.68158, 1.343247, -16.8381)(-10.68158, 1.343247, -16.80187)
+(-12.29311, 1.343247, -16.8381)(-10.68158, 1.343247, -16.80187)(-12.29311, 1.343247, -16.80187)
+(-10.68158, 1.343247, -18.79648)(-10.64927, 0.011241, -18.79648)(-10.64927, 1.343247, -18.79648)
+(-10.68158, 1.343247, -18.79648)(-10.68158, 0.011241, -18.79648)(-10.64927, 0.011241, -18.79648)
+(-12.29311, -0.0075, -18.79648)(-10.68158, -0.0075, -18.79648)(-10.68158, 0.011241, -18.79648)
+(-12.29311, -0.0075, -18.79648)(-10.68158, 0.011241, -18.79648)(-12.29311, 0.011241, -18.79648)
+(-12.32968, 1.343247, -18.79648)(-12.32968, 0.011241, -18.79648)(-12.29311, 0.011241, -18.79648)
+(-12.32968, 1.343247, -18.79648)(-12.29311, 0.011241, -18.79648)(-12.29311, 1.343247, -18.79648)
+(-10.68158, 1.361988, -18.79648)(-12.29311, 1.343247, -18.79648)(-10.68158, 1.343247, -18.79648)
+(-10.68158, 1.361988, -18.79648)(-12.29311, 1.361988, -18.79648)(-12.29311, 1.343247, -18.79648)
+(-12.29311, 1.343247, -18.79648)(-12.29311, 0.011241, -18.84093)(-12.29311, 1.343247, -18.84093)
+(-12.29311, 1.343247, -18.79648)(-12.29311, 0.011241, -18.79648)(-12.29311, 0.011241, -18.84093)
+(-12.29311, -0.0075, -16.8381)(-12.29311, -0.0075, -18.79648)(-12.29311, 0.011241, -18.79648)
+(-12.29311, -0.0075, -16.8381)(-12.29311, 0.011241, -18.79648)(-12.29311, 0.011241, -16.8381)
+(-12.29311, 1.343247, -16.80187)(-12.29311, 0.011241, -16.80187)(-12.29311, 0.011241, -16.8381)
+(-12.29311, 1.343247, -16.80187)(-12.29311, 0.011241, -16.8381)(-12.29311, 1.343247, -16.8381)
+(-12.29311, 1.361988, -18.79648)(-12.29311, 1.343247, -16.8381)(-12.29311, 1.343247, -18.79648)
+(-12.29311, 1.361988, -18.79648)(-12.29311, 1.361988, -16.8381)(-12.29311, 1.343247, -16.8381)
+(-10.68158, -0.0075, -18.79648)(-12.29311, -0.0075, -16.8381)(-10.68158, -0.0075, -16.8381)
+(-10.68158, -0.0075, -18.79648)(-12.29311, -0.0075, -18.79648)(-12.29311, -0.0075, -16.8381)
+(-10.64927, 0.011241, -16.8381)(-10.64927, 1.343247, -18.79648)(-10.64927, 0.011241, -18.79648)
+(-10.64927, 0.011241, -16.8381)(-10.64927, 1.343247, -16.8381)(-10.64927, 1.343247, -18.79648)
+(-12.29311, 0.011241, -16.80187)(-10.68158, 1.343247, -16.80187)(-10.68158, 0.011241, -16.80187)
+(-12.29311, 0.011241, -16.80187)(-12.29311, 1.343247, -16.80187)(-10.68158, 1.343247, -16.80187)
+(-12.29311, 1.361988, -18.79648)(-10.68158, 1.361988, -16.8381)(-12.29311, 1.361988, -16.8381)
+(-12.29311, 1.361988, -18.79648)(-10.68158, 1.361988, -18.79648)(-10.68158, 1.361988, -16.8381)
+(-10.68158, 0.011241, -18.84093)(-12.29311, 1.343247, -18.84093)(-12.29311, 0.011241, -18.84093)
+(-10.68158, 0.011241, -18.84093)(-10.68158, 1.343247, -18.84093)(-12.29311, 1.343247, -18.84093)
+(-12.32968, 0.011241, -18.79648)(-12.32968, 1.343247, -16.8381)(-12.32968, 0.011241, -16.8381)
+(-12.32968, 0.011241, -18.79648)(-12.32968, 1.343247, -18.79648)(-12.32968, 1.343247, -16.8381)
+(15.08714, 5.168719, -17.01636)(-12.00185, 5.168719, -16.97143)(15.08714, 5.168719, -16.97143)
+(15.08714, 5.168719, -17.01636)(-12.00185, 5.168719, -17.01636)(-12.00185, 5.168719, -16.97143)
+(-12.00185, 5.168719, -17.01636)(-12.03841, 5.168719, -18.58876)(-12.03841, 5.168719, -17.01636)
+(-12.00185, 5.168719, -17.01636)(-12.00185, 5.168719, -18.58876)(-12.03841, 5.168719, -18.58876)
+(-12.00185, 5.168719, -18.58876)(15.08714, 5.168719, -18.58876)(15.08714, 5.168719, -18.6332)
+(-12.00185, 5.168719, -18.58876)(15.08714, 5.168719, -18.6332)(-12.00185, 5.168719, -18.6332)
+(-12.00185, 5.324923, -17.01636)(15.08714, 5.324923, -17.01636)(15.08714, 5.306181, -17.01636)
+(-12.00185, 5.324923, -17.01636)(15.08714, 5.306181, -17.01636)(-12.00185, 5.306181, -17.01636)
+(-12.00185, 5.306181, -17.01636)(-12.03841, 5.168719, -17.01636)(-12.03841, 5.306181, -17.01636)
+(-12.00185, 5.306181, -17.01636)(-12.00185, 5.168719, -17.01636)(-12.03841, 5.168719, -17.01636)
+(15.08714, 5.149978, -17.01636)(-12.00185, 5.168719, -17.01636)(15.08714, 5.168719, -17.01636)
+(15.08714, 5.149978, -17.01636)(-12.00185, 5.149978, -17.01636)(-12.00185, 5.168719, -17.01636)
+(15.08714, 5.306181, -18.58876)(-12.00185, 5.306181, -18.6332)(15.08714, 5.306181, -18.6332)
+(15.08714, 5.306181, -18.58876)(-12.00185, 5.306181, -18.58876)(-12.00185, 5.306181, -18.6332)
+(-12.00185, 5.306181, -18.58876)(-12.03841, 5.306181, -17.01636)(-12.03841, 5.306181, -18.58876)
+(-12.00185, 5.306181, -18.58876)(-12.00185, 5.306181, -17.01636)(-12.03841, 5.306181, -17.01636)
+(-12.00185, 5.306181, -17.01636)(15.08714, 5.306181, -17.01636)(15.08714, 5.306181, -16.97143)
+(-12.00185, 5.306181, -17.01636)(15.08714, 5.306181, -16.97143)(-12.00185, 5.306181, -16.97143)
+(-12.00185, 5.149978, -18.58876)(15.08714, 5.149978, -18.58876)(15.08714, 5.168719, -18.58876)
+(-12.00185, 5.149978, -18.58876)(15.08714, 5.168719, -18.58876)(-12.00185, 5.168719, -18.58876)
+(-12.03841, 5.306181, -18.58876)(-12.03841, 5.168719, -18.58876)(-12.00185, 5.168719, -18.58876)
+(-12.03841, 5.306181, -18.58876)(-12.00185, 5.168719, -18.58876)(-12.00185, 5.306181, -18.58876)
+(15.08714, 5.324923, -18.58876)(-12.00185, 5.306181, -18.58876)(15.08714, 5.306181, -18.58876)
+(15.08714, 5.324923, -18.58876)(-12.00185, 5.324923, -18.58876)(-12.00185, 5.306181, -18.58876)
+(-12.00185, 5.306181, -18.58876)(-12.00185, 5.168719, -18.6332)(-12.00185, 5.306181, -18.6332)
+(-12.00185, 5.306181, -18.58876)(-12.00185, 5.168719, -18.58876)(-12.00185, 5.168719, -18.6332)
+(-12.00185, 5.149978, -17.01636)(-12.00185, 5.149978, -18.58876)(-12.00185, 5.168719, -18.58876)
+(-12.00185, 5.149978, -17.01636)(-12.00185, 5.168719, -18.58876)(-12.00185, 5.168719, -17.01636)
+(-12.00185, 5.306181, -16.97143)(-12.00185, 5.168719, -16.97143)(-12.00185, 5.168719, -17.01636)
+(-12.00185, 5.306181, -16.97143)(-12.00185, 5.168719, -17.01636)(-12.00185, 5.306181, -17.01636)
+(-12.00185, 5.324923, -18.58876)(-12.00185, 5.306181, -17.01636)(-12.00185, 5.306181, -18.58876)
+(-12.00185, 5.324923, -18.58876)(-12.00185, 5.324923, -17.01636)(-12.00185, 5.306181, -17.01636)
+(15.08714, 5.149978, -18.58876)(-12.00185, 5.149978, -17.01636)(15.08714, 5.149978, -17.01636)
+(15.08714, 5.149978, -18.58876)(-12.00185, 5.149978, -18.58876)(-12.00185, 5.149978, -17.01636)
+(-12.00185, 5.168719, -16.97143)(15.08714, 5.306181, -16.97143)(15.08714, 5.168719, -16.97143)
+(-12.00185, 5.168719, -16.97143)(-12.00185, 5.306181, -16.97143)(15.08714, 5.306181, -16.97143)
+(-12.00185, 5.324923, -18.58876)(15.08714, 5.324923, -17.01636)(-12.00185, 5.324923, -17.01636)
+(-12.00185, 5.324923, -18.58876)(15.08714, 5.324923, -18.58876)(15.08714, 5.324923, -17.01636)
+(15.08714, 5.168719, -18.6332)(-12.00185, 5.306181, -18.6332)(-12.00185, 5.168719, -18.6332)
+(15.08714, 5.168719, -18.6332)(15.08714, 5.306181, -18.6332)(-12.00185, 5.306181, -18.6332)
+(-12.03841, 5.168719, -18.58876)(-12.03841, 5.306181, -17.01636)(-12.03841, 5.168719, -17.01636)
+(-12.03841, 5.168719, -18.58876)(-12.03841, 5.306181, -18.58876)(-12.03841, 5.306181, -17.01636)
+(-10.83678, 5.149978, -17.75787)(-10.83678, 5.168719, 11.58596)(-10.83678, 5.168719, -17.75787)
+(-10.83678, 5.149978, -17.75787)(-10.83678, 5.149978, 11.58596)(-10.83678, 5.168719, 11.58596)
+(-10.83678, 5.306181, -17.80232)(-10.83678, 5.168719, -17.80232)(-10.83678, 5.168719, -17.75787)
+(-10.83678, 5.306181, -17.80232)(-10.83678, 5.168719, -17.75787)(-10.83678, 5.306181, -17.75787)
+(-10.83678, 5.324923, 11.58596)(-10.83678, 5.324923, -17.75787)(-10.83678, 5.306181, -17.75787)
+(-10.83678, 5.324923, 11.58596)(-10.83678, 5.306181, -17.75787)(-10.83678, 5.306181, 11.58596)
+(-10.83678, 5.168719, -17.75787)(-10.80022, 5.168719, 11.58596)(-10.80022, 5.168719, -17.75787)
+(-10.83678, 5.168719, -17.75787)(-10.83678, 5.168719, 11.58596)(-10.80022, 5.168719, 11.58596)
+(-12.12303, 5.168719, 11.58596)(-12.1596, 5.168719, -17.75787)(-12.1596, 5.168719, 11.58596)
+(-12.12303, 5.168719, 11.58596)(-12.12303, 5.168719, -17.75787)(-12.1596, 5.168719, -17.75787)
+(-12.12303, 5.168719, -17.75787)(-10.83678, 5.168719, -17.75787)(-10.83678, 5.168719, -17.80232)
+(-12.12303, 5.168719, -17.75787)(-10.83678, 5.168719, -17.80232)(-12.12303, 5.168719, -17.80232)
+(-10.83678, 5.306181, 11.58596)(-10.80022, 5.306181, -17.75787)(-10.80022, 5.306181, 11.58596)
+(-10.83678, 5.306181, 11.58596)(-10.83678, 5.306181, -17.75787)(-10.80022, 5.306181, -17.75787)
+(-10.83678, 5.306181, -17.75787)(-12.12303, 5.306181, -17.80232)(-10.83678, 5.306181, -17.80232)
+(-10.83678, 5.306181, -17.75787)(-12.12303, 5.306181, -17.75787)(-12.12303, 5.306181, -17.80232)
+(-12.12303, 5.306181, -17.75787)(-12.1596, 5.306181, 11.58596)(-12.1596, 5.306181, -17.75787)
+(-12.12303, 5.306181, -17.75787)(-12.12303, 5.306181, 11.58596)(-12.1596, 5.306181, 11.58596)
+(-10.83678, 5.306181, -17.75787)(-10.80022, 5.168719, -17.75787)(-10.80022, 5.306181, -17.75787)
+(-10.83678, 5.306181, -17.75787)(-10.83678, 5.168719, -17.75787)(-10.80022, 5.168719, -17.75787)
+(-12.12303, 5.149978, -17.75787)(-10.83678, 5.168719, -17.75787)(-12.12303, 5.168719, -17.75787)
+(-12.12303, 5.149978, -17.75787)(-10.83678, 5.149978, -17.75787)(-10.83678, 5.168719, -17.75787)
+(-10.83678, 5.324923, -17.75787)(-12.12303, 5.306181, -17.75787)(-10.83678, 5.306181, -17.75787)
+(-10.83678, 5.324923, -17.75787)(-12.12303, 5.324923, -17.75787)(-12.12303, 5.306181, -17.75787)
+(-12.1596, 5.306181, -17.75787)(-12.12303, 5.168719, -17.75787)(-12.12303, 5.306181, -17.75787)
+(-12.1596, 5.306181, -17.75787)(-12.1596, 5.168719, -17.75787)(-12.12303, 5.168719, -17.75787)
+(-12.12303, 5.306181, -17.75787)(-12.12303, 5.168719, -17.80232)(-12.12303, 5.306181, -17.80232)
+(-12.12303, 5.306181, -17.75787)(-12.12303, 5.168719, -17.75787)(-12.12303, 5.168719, -17.80232)
+(-12.12303, 5.149978, 11.58596)(-12.12303, 5.149978, -17.75787)(-12.12303, 5.168719, -17.75787)
+(-12.12303, 5.149978, 11.58596)(-12.12303, 5.168719, -17.75787)(-12.12303, 5.168719, 11.58596)
+(-12.12303, 5.324923, -17.75787)(-12.12303, 5.306181, 11.58596)(-12.12303, 5.306181, -17.75787)
+(-12.12303, 5.324923, -17.75787)(-12.12303, 5.324923, 11.58596)(-12.12303, 5.306181, 11.58596)
+(-10.83678, 5.149978, -17.75787)(-12.12303, 5.149978, 11.58596)(-10.83678, 5.149978, 11.58596)
+(-10.83678, 5.149978, -17.75787)(-12.12303, 5.149978, -17.75787)(-12.12303, 5.149978, 11.58596)
+(-10.80022, 5.168719, 11.58596)(-10.80022, 5.306181, -17.75787)(-10.80022, 5.168719, -17.75787)
+(-10.80022, 5.168719, 11.58596)(-10.80022, 5.306181, 11.58596)(-10.80022, 5.306181, -17.75787)
+(-12.12303, 5.324923, -17.75787)(-10.83678, 5.324923, 11.58596)(-12.12303, 5.324923, 11.58596)
+(-12.12303, 5.324923, -17.75787)(-10.83678, 5.324923, -17.75787)(-10.83678, 5.324923, 11.58596)
+(-10.83678, 5.168719, -17.80232)(-12.12303, 5.306181, -17.80232)(-12.12303, 5.168719, -17.80232)
+(-10.83678, 5.168719, -17.80232)(-10.83678, 5.306181, -17.80232)(-12.12303, 5.306181, -17.80232)
+(-12.1596, 5.168719, -17.75787)(-12.1596, 5.306181, 11.58596)(-12.1596, 5.168719, 11.58596)
+(-12.1596, 5.168719, -17.75787)(-12.1596, 5.306181, -17.75787)(-12.1596, 5.306181, 11.58596)
+(-10.62758, 5.142482, -18.87039)(-10.62758, 5.161223, -16.77723)(-10.62758, 5.161223, -18.87039)
+(-10.62758, 5.142482, -18.87039)(-10.62758, 5.142482, -16.77723)(-10.62758, 5.161223, -16.77723)
+(-10.62758, 5.313678, -18.91483)(-10.62758, 5.161223, -18.91483)(-10.62758, 5.161223, -18.87039)
+(-10.62758, 5.313678, -18.91483)(-10.62758, 5.161223, -18.87039)(-10.62758, 5.313678, -18.87039)
+(-10.62758, 5.3325, -16.77723)(-10.62758, 5.3325, -18.87039)(-10.62758, 5.313678, -18.87039)
+(-10.62758, 5.3325, -16.77723)(-10.62758, 5.313678, -18.87039)(-10.62758, 5.313678, -16.77723)
+(-10.62758, 5.161223, -16.741)(-10.62758, 5.313678, -16.77723)(-10.62758, 5.161223, -16.77723)
+(-10.62758, 5.161223, -16.741)(-10.62758, 5.313678, -16.741)(-10.62758, 5.313678, -16.77723)
+(-10.62758, 5.161223, -18.87039)(-10.59527, 5.161223, -16.77723)(-10.59527, 5.161223, -18.87039)
+(-10.62758, 5.161223, -18.87039)(-10.62758, 5.161223, -16.77723)(-10.59527, 5.161223, -16.77723)
+(-10.62758, 5.161223, -16.77723)(-12.35392, 5.161223, -16.741)(-10.62758, 5.161223, -16.741)
+(-10.62758, 5.161223, -16.77723)(-12.35392, 5.161223, -16.77723)(-12.35392, 5.161223, -16.741)
+(-12.35392, 5.161223, -16.77723)(-12.39006, 5.161223, -18.87039)(-12.39006, 5.161223, -16.77723)
+(-12.35392, 5.161223, -16.77723)(-12.35392, 5.161223, -18.87039)(-12.39006, 5.161223, -18.87039)
+(-12.35392, 5.161223, -18.87039)(-10.62758, 5.161223, -18.87039)(-10.62758, 5.161223, -18.91483)
+(-12.35392, 5.161223, -18.87039)(-10.62758, 5.161223, -18.91483)(-12.35392, 5.161223, -18.91483)
+(-10.62758, 5.161223, -16.77723)(-10.59527, 5.313678, -16.77723)(-10.59527, 5.161223, -16.77723)
+(-10.62758, 5.161223, -16.77723)(-10.62758, 5.313678, -16.77723)(-10.59527, 5.313678, -16.77723)
+(-12.35392, 5.3325, -16.77723)(-10.62758, 5.3325, -16.77723)(-10.62758, 5.313678, -16.77723)
+(-12.35392, 5.3325, -16.77723)(-10.62758, 5.313678, -16.77723)(-12.35392, 5.313678, -16.77723)
+(-12.35392, 5.313678, -16.77723)(-12.39006, 5.161223, -16.77723)(-12.39006, 5.313678, -16.77723)
+(-12.35392, 5.313678, -16.77723)(-12.35392, 5.161223, -16.77723)(-12.39006, 5.161223, -16.77723)
+(-10.62758, 5.142482, -16.77723)(-12.35392, 5.161223, -16.77723)(-10.62758, 5.161223, -16.77723)
+(-10.62758, 5.142482, -16.77723)(-12.35392, 5.142482, -16.77723)(-12.35392, 5.161223, -16.77723)
+(-10.62758, 5.313678, -16.77723)(-10.59527, 5.313678, -18.87039)(-10.59527, 5.313678, -16.77723)
+(-10.62758, 5.313678, -16.77723)(-10.62758, 5.313678, -18.87039)(-10.59527, 5.313678, -18.87039)
+(-10.62758, 5.313678, -18.87039)(-12.35392, 5.313678, -18.91483)(-10.62758, 5.313678, -18.91483)
+(-10.62758, 5.313678, -18.87039)(-12.35392, 5.313678, -18.87039)(-12.35392, 5.313678, -18.91483)
+(-12.35392, 5.313678, -18.87039)(-12.39006, 5.313678, -16.77723)(-12.39006, 5.313678, -18.87039)
+(-12.35392, 5.313678, -18.87039)(-12.35392, 5.313678, -16.77723)(-12.39006, 5.313678, -16.77723)
+(-12.35392, 5.313678, -16.77723)(-10.62758, 5.313678, -16.77723)(-10.62758, 5.313678, -16.741)
+(-12.35392, 5.313678, -16.77723)(-10.62758, 5.313678, -16.741)(-12.35392, 5.313678, -16.741)
+(-10.62758, 5.313678, -18.87039)(-10.59527, 5.161223, -18.87039)(-10.59527, 5.313678, -18.87039)
+(-10.62758, 5.313678, -18.87039)(-10.62758, 5.161223, -18.87039)(-10.59527, 5.161223, -18.87039)
+(-12.35392, 5.142482, -18.87039)(-10.62758, 5.142482, -18.87039)(-10.62758, 5.161223, -18.87039)
+(-12.35392, 5.142482, -18.87039)(-10.62758, 5.161223, -18.87039)(-12.35392, 5.161223, -18.87039)
+(-12.39006, 5.313678, -18.87039)(-12.39006, 5.161223, -18.87039)(-12.35392, 5.161223, -18.87039)
+(-12.39006, 5.313678, -18.87039)(-12.35392, 5.161223, -18.87039)(-12.35392, 5.313678, -18.87039)
+(-10.62758, 5.3325, -18.87039)(-12.35392, 5.313678, -18.87039)(-10.62758, 5.313678, -18.87039)
+(-10.62758, 5.3325, -18.87039)(-12.35392, 5.3325, -18.87039)(-12.35392, 5.313678, -18.87039)
+(-12.35392, 5.313678, -18.87039)(-12.35392, 5.161223, -18.91483)(-12.35392, 5.313678, -18.91483)
+(-12.35392, 5.313678, -18.87039)(-12.35392, 5.161223, -18.87039)(-12.35392, 5.161223, -18.91483)
+(-12.35392, 5.142482, -16.77723)(-12.35392, 5.142482, -18.87039)(-12.35392, 5.161223, -18.87039)
+(-12.35392, 5.142482, -16.77723)(-12.35392, 5.161223, -18.87039)(-12.35392, 5.161223, -16.77723)
+(-12.35392, 5.313678, -16.741)(-12.35392, 5.161223, -16.741)(-12.35392, 5.161223, -16.77723)
+(-12.35392, 5.313678, -16.741)(-12.35392, 5.161223, -16.77723)(-12.35392, 5.313678, -16.77723)
+(-12.35392, 5.3325, -18.87039)(-12.35392, 5.313678, -16.77723)(-12.35392, 5.313678, -18.87039)
+(-12.35392, 5.3325, -18.87039)(-12.35392, 5.3325, -16.77723)(-12.35392, 5.313678, -16.77723)
+(-10.62758, 5.142482, -18.87039)(-12.35392, 5.142482, -16.77723)(-10.62758, 5.142482, -16.77723)
+(-10.62758, 5.142482, -18.87039)(-12.35392, 5.142482, -18.87039)(-12.35392, 5.142482, -16.77723)
+(-10.59527, 5.161223, -16.77723)(-10.59527, 5.313678, -18.87039)(-10.59527, 5.161223, -18.87039)
+(-10.59527, 5.161223, -16.77723)(-10.59527, 5.313678, -16.77723)(-10.59527, 5.313678, -18.87039)
+(-12.35392, 5.161223, -16.741)(-10.62758, 5.313678, -16.741)(-10.62758, 5.161223, -16.741)
+(-12.35392, 5.161223, -16.741)(-12.35392, 5.313678, -16.741)(-10.62758, 5.313678, -16.741)
+(-12.35392, 5.3325, -18.87039)(-10.62758, 5.3325, -16.77723)(-12.35392, 5.3325, -16.77723)
+(-12.35392, 5.3325, -18.87039)(-10.62758, 5.3325, -18.87039)(-10.62758, 5.3325, -16.77723)
+(-10.62758, 5.161223, -18.91483)(-12.35392, 5.313678, -18.91483)(-12.35392, 5.161223, -18.91483)
+(-10.62758, 5.161223, -18.91483)(-10.62758, 5.313678, -18.91483)(-12.35392, 5.313678, -18.91483)
+(-12.39006, 5.161223, -18.87039)(-12.39006, 5.313678, -16.77723)(-12.39006, 5.161223, -16.77723)
+(-12.39006, 5.161223, -18.87039)(-12.39006, 5.313678, -18.87039)(-12.39006, 5.313678, -16.77723)
+5 1168 2160
+(15.08714, 0.018743, -17.01636)(-12.00185, 0.018743, -16.97143)(15.08714, 0.018743, -16.97143)
+(15.08714, 0.018743, -17.01636)(-12.00185, 0.018743, -17.01636)(-12.00185, 0.018743, -16.97143)
+(-12.00185, 0.018743, -17.01636)(-12.03841, 0.018743, -18.58876)(-12.03841, 0.018743, -17.01636)
+(-12.00185, 0.018743, -17.01636)(-12.00185, 0.018743, -18.58876)(-12.03841, 0.018743, -18.58876)
+(-12.00185, 0.018743, -18.58876)(15.08714, 0.018743, -18.58876)(15.08714, 0.018743, -18.6332)
+(-12.00185, 0.018743, -18.58876)(15.08714, 0.018743, -18.6332)(-12.00185, 0.018743, -18.6332)
+(-12.00185, 0.236497, -17.01636)(15.08714, 0.236497, -17.01636)(15.08714, 0.217745, -17.01636)
+(-12.00185, 0.236497, -17.01636)(15.08714, 0.217745, -17.01636)(-12.00185, 0.217745, -17.01636)
+(-12.00185, 0.217745, -17.01636)(-12.03841, 0.018743, -17.01636)(-12.03841, 0.217745, -17.01636)
+(-12.00185, 0.217745, -17.01636)(-12.00185, 0.018743, -17.01636)(-12.03841, 0.018743, -17.01636)
+(15.08714, -0.000008, -17.01636)(-12.00185, 0.018743, -17.01636)(15.08714, 0.018743, -17.01636)
+(15.08714, -0.000008, -17.01636)(-12.00185, -0.000008, -17.01636)(-12.00185, 0.018743, -17.01636)
+(15.08714, 0.217745, -18.58876)(-12.00185, 0.217745, -18.6332)(15.08714, 0.217745, -18.6332)
+(15.08714, 0.217745, -18.58876)(-12.00185, 0.217745, -18.58876)(-12.00185, 0.217745, -18.6332)
+(-12.00185, 0.217745, -18.58876)(-12.03841, 0.217745, -17.01636)(-12.03841, 0.217745, -18.58876)
+(-12.00185, 0.217745, -18.58876)(-12.00185, 0.217745, -17.01636)(-12.03841, 0.217745, -17.01636)
+(-12.00185, 0.217745, -17.01636)(15.08714, 0.217745, -17.01636)(15.08714, 0.217745, -16.97143)
+(-12.00185, 0.217745, -17.01636)(15.08714, 0.217745, -16.97143)(-12.00185, 0.217745, -16.97143)
+(-12.00185, -0.000008, -18.58876)(15.08714, -0.000008, -18.58876)(15.08714, 0.018743, -18.58876)
+(-12.00185, -0.000008, -18.58876)(15.08714, 0.018743, -18.58876)(-12.00185, 0.018743, -18.58876)
+(-12.03841, 0.217745, -18.58876)(-12.03841, 0.018743, -18.58876)(-12.00185, 0.018743, -18.58876)
+(-12.03841, 0.217745, -18.58876)(-12.00185, 0.018743, -18.58876)(-12.00185, 0.217745, -18.58876)
+(15.08714, 0.236497, -18.58876)(-12.00185, 0.217745, -18.58876)(15.08714, 0.217745, -18.58876)
+(15.08714, 0.236497, -18.58876)(-12.00185, 0.236497, -18.58876)(-12.00185, 0.217745, -18.58876)
+(-12.00185, 0.217745, -18.58876)(-12.00185, 0.018743, -18.6332)(-12.00185, 0.217745, -18.6332)
+(-12.00185, 0.217745, -18.58876)(-12.00185, 0.018743, -18.58876)(-12.00185, 0.018743, -18.6332)
+(-12.00185, -0.000008, -17.01636)(-12.00185, -0.000008, -18.58876)(-12.00185, 0.018743, -18.58876)
+(-12.00185, -0.000008, -17.01636)(-12.00185, 0.018743, -18.58876)(-12.00185, 0.018743, -17.01636)
+(-12.00185, 0.217745, -16.97143)(-12.00185, 0.018743, -16.97143)(-12.00185, 0.018743, -17.01636)
+(-12.00185, 0.217745, -16.97143)(-12.00185, 0.018743, -17.01636)(-12.00185, 0.217745, -17.01636)
+(-12.00185, 0.236497, -18.58876)(-12.00185, 0.217745, -17.01636)(-12.00185, 0.217745, -18.58876)
+(-12.00185, 0.236497, -18.58876)(-12.00185, 0.236497, -17.01636)(-12.00185, 0.217745, -17.01636)
+(15.08714, -0.000008, -18.58876)(-12.00185, -0.000008, -17.01636)(15.08714, -0.000008, -17.01636)
+(15.08714, -0.000008, -18.58876)(-12.00185, -0.000008, -18.58876)(-12.00185, -0.000008, -17.01636)
+(-12.00185, 0.018743, -16.97143)(15.08714, 0.217745, -16.97143)(15.08714, 0.018743, -16.97143)
+(-12.00185, 0.018743, -16.97143)(-12.00185, 0.217745, -16.97143)(15.08714, 0.217745, -16.97143)
+(-12.00185, 0.236497, -18.58876)(15.08714, 0.236497, -17.01636)(-12.00185, 0.236497, -17.01636)
+(-12.00185, 0.236497, -18.58876)(15.08714, 0.236497, -18.58876)(15.08714, 0.236497, -17.01636)
+(15.08714, 0.018743, -18.6332)(-12.00185, 0.217745, -18.6332)(-12.00185, 0.018743, -18.6332)
+(15.08714, 0.018743, -18.6332)(15.08714, 0.217745, -18.6332)(-12.00185, 0.217745, -18.6332)
+(-12.03841, 0.018743, -18.58876)(-12.03841, 0.217745, -17.01636)(-12.03841, 0.018743, -17.01636)
+(-12.03841, 0.018743, -18.58876)(-12.03841, 0.217745, -18.58876)(-12.03841, 0.217745, -17.01636)
+(-10.83678, -0.000008, -17.75787)(-10.83678, 0.018743, 11.58596)(-10.83678, 0.018743, -17.75787)
+(-10.83678, -0.000008, -17.75787)(-10.83678, -0.000008, 11.58596)(-10.83678, 0.018743, 11.58596)
+(-10.83678, 0.217745, -17.80232)(-10.83678, 0.018743, -17.80232)(-10.83678, 0.018743, -17.75787)
+(-10.83678, 0.217745, -17.80232)(-10.83678, 0.018743, -17.75787)(-10.83678, 0.217745, -17.75787)
+(-10.83678, 0.236497, 11.58596)(-10.83678, 0.236497, -17.75787)(-10.83678, 0.217745, -17.75787)
+(-10.83678, 0.236497, 11.58596)(-10.83678, 0.217745, -17.75787)(-10.83678, 0.217745, 11.58596)
+(-10.83678, 0.018743, -17.75787)(-10.80022, 0.018743, 11.58596)(-10.80022, 0.018743, -17.75787)
+(-10.83678, 0.018743, -17.75787)(-10.83678, 0.018743, 11.58596)(-10.80022, 0.018743, 11.58596)
+(-12.12303, 0.018743, 11.58596)(-12.1596, 0.018743, -17.75787)(-12.1596, 0.018743, 11.58596)
+(-12.12303, 0.018743, 11.58596)(-12.12303, 0.018743, -17.75787)(-12.1596, 0.018743, -17.75787)
+(-12.12303, 0.018743, -17.75787)(-10.83678, 0.018743, -17.75787)(-10.83678, 0.018743, -17.80232)
+(-12.12303, 0.018743, -17.75787)(-10.83678, 0.018743, -17.80232)(-12.12303, 0.018743, -17.80232)
+(-10.83678, 0.217745, 11.58596)(-10.80022, 0.217745, -17.75787)(-10.80022, 0.217745, 11.58596)
+(-10.83678, 0.217745, 11.58596)(-10.83678, 0.217745, -17.75787)(-10.80022, 0.217745, -17.75787)
+(-10.83678, 0.217745, -17.75787)(-12.12303, 0.217745, -17.80232)(-10.83678, 0.217745, -17.80232)
+(-10.83678, 0.217745, -17.75787)(-12.12303, 0.217745, -17.75787)(-12.12303, 0.217745, -17.80232)
+(-12.12303, 0.217745, -17.75787)(-12.1596, 0.217745, 11.58596)(-12.1596, 0.217745, -17.75787)
+(-12.12303, 0.217745, -17.75787)(-12.12303, 0.217745, 11.58596)(-12.1596, 0.217745, 11.58596)
+(-10.83678, 0.217745, -17.75787)(-10.80022, 0.018743, -17.75787)(-10.80022, 0.217745, -17.75787)
+(-10.83678, 0.217745, -17.75787)(-10.83678, 0.018743, -17.75787)(-10.80022, 0.018743, -17.75787)
+(-12.12303, -0.000008, -17.75787)(-10.83678, 0.018743, -17.75787)(-12.12303, 0.018743, -17.75787)
+(-12.12303, -0.000008, -17.75787)(-10.83678, -0.000008, -17.75787)(-10.83678, 0.018743, -17.75787)
+(-10.83678, 0.236497, -17.75787)(-12.12303, 0.217745, -17.75787)(-10.83678, 0.217745, -17.75787)
+(-10.83678, 0.236497, -17.75787)(-12.12303, 0.236497, -17.75787)(-12.12303, 0.217745, -17.75787)
+(-12.1596, 0.217745, -17.75787)(-12.12303, 0.018743, -17.75787)(-12.12303, 0.217745, -17.75787)
+(-12.1596, 0.217745, -17.75787)(-12.1596, 0.018743, -17.75787)(-12.12303, 0.018743, -17.75787)
+(-12.12303, 0.217745, -17.75787)(-12.12303, 0.018743, -17.80232)(-12.12303, 0.217745, -17.80232)
+(-12.12303, 0.217745, -17.75787)(-12.12303, 0.018743, -17.75787)(-12.12303, 0.018743, -17.80232)
+(-12.12303, -0.000008, 11.58596)(-12.12303, -0.000008, -17.75787)(-12.12303, 0.018743, -17.75787)
+(-12.12303, -0.000008, 11.58596)(-12.12303, 0.018743, -17.75787)(-12.12303, 0.018743, 11.58596)
+(-12.12303, 0.236497, -17.75787)(-12.12303, 0.217745, 11.58596)(-12.12303, 0.217745, -17.75787)
+(-12.12303, 0.236497, -17.75787)(-12.12303, 0.236497, 11.58596)(-12.12303, 0.217745, 11.58596)
+(-10.83678, -0.000008, -17.75787)(-12.12303, -0.000008, 11.58596)(-10.83678, -0.000008, 11.58596)
+(-10.83678, -0.000008, -17.75787)(-12.12303, -0.000008, -17.75787)(-12.12303, -0.000008, 11.58596)
+(-10.80022, 0.018743, 11.58596)(-10.80022, 0.217745, -17.75787)(-10.80022, 0.018743, -17.75787)
+(-10.80022, 0.018743, 11.58596)(-10.80022, 0.217745, 11.58596)(-10.80022, 0.217745, -17.75787)
+(-12.12303, 0.236497, -17.75787)(-10.83678, 0.236497, 11.58596)(-12.12303, 0.236497, 11.58596)
+(-12.12303, 0.236497, -17.75787)(-10.83678, 0.236497, -17.75787)(-10.83678, 0.236497, 11.58596)
+(-10.83678, 0.018743, -17.80232)(-12.12303, 0.217745, -17.80232)(-12.12303, 0.018743, -17.80232)
+(-10.83678, 0.018743, -17.80232)(-10.83678, 0.217745, -17.80232)(-12.12303, 0.217745, -17.80232)
+(-12.1596, 0.018743, -17.75787)(-12.1596, 0.217745, 11.58596)(-12.1596, 0.018743, 11.58596)
+(-12.1596, 0.018743, -17.75787)(-12.1596, 0.217745, -17.75787)(-12.1596, 0.217745, 11.58596)
+(-10.62758, -0.0075, -18.87039)(-10.62758, 0.011229, -16.77723)(-10.62758, 0.011229, -18.87039)
+(-10.62758, -0.0075, -18.87039)(-10.62758, -0.0075, -16.77723)(-10.62758, 0.011229, -16.77723)
+(-10.62758, 0.225237, -18.91483)(-10.62758, 0.011229, -18.91483)(-10.62758, 0.011229, -18.87039)
+(-10.62758, 0.225237, -18.91483)(-10.62758, 0.011229, -18.87039)(-10.62758, 0.225237, -18.87039)
+(-10.62758, 0.243988, -16.77723)(-10.62758, 0.243988, -18.87039)(-10.62758, 0.225237, -18.87039)
+(-10.62758, 0.243988, -16.77723)(-10.62758, 0.225237, -18.87039)(-10.62758, 0.225237, -16.77723)
+(-10.62758, 0.011229, -16.741)(-10.62758, 0.225237, -16.77723)(-10.62758, 0.011229, -16.77723)
+(-10.62758, 0.011229, -16.741)(-10.62758, 0.225237, -16.741)(-10.62758, 0.225237, -16.77723)
+(-10.62758, 0.011229, -18.87039)(-10.59527, 0.011229, -16.77723)(-10.59527, 0.011229, -18.87039)
+(-10.62758, 0.011229, -18.87039)(-10.62758, 0.011229, -16.77723)(-10.59527, 0.011229, -16.77723)
+(-10.62758, 0.011229, -16.77723)(-12.35392, 0.011229, -16.741)(-10.62758, 0.011229, -16.741)
+(-10.62758, 0.011229, -16.77723)(-12.35392, 0.011229, -16.77723)(-12.35392, 0.011229, -16.741)
+(-12.35392, 0.011229, -16.77723)(-12.39006, 0.011229, -18.87039)(-12.39006, 0.011229, -16.77723)
+(-12.35392, 0.011229, -16.77723)(-12.35392, 0.011229, -18.87039)(-12.39006, 0.011229, -18.87039)
+(-12.35392, 0.011229, -18.87039)(-10.62758, 0.011229, -18.87039)(-10.62758, 0.011229, -18.91483)
+(-12.35392, 0.011229, -18.87039)(-10.62758, 0.011229, -18.91483)(-12.35392, 0.011229, -18.91483)
+(-10.62758, 0.011229, -16.77723)(-10.59527, 0.225237, -16.77723)(-10.59527, 0.011229, -16.77723)
+(-10.62758, 0.011229, -16.77723)(-10.62758, 0.225237, -16.77723)(-10.59527, 0.225237, -16.77723)
+(-12.35392, 0.243988, -16.77723)(-10.62758, 0.243988, -16.77723)(-10.62758, 0.225237, -16.77723)
+(-12.35392, 0.243988, -16.77723)(-10.62758, 0.225237, -16.77723)(-12.35392, 0.225237, -16.77723)
+(-12.35392, 0.225237, -16.77723)(-12.39006, 0.011229, -16.77723)(-12.39006, 0.225237, -16.77723)
+(-12.35392, 0.225237, -16.77723)(-12.35392, 0.011229, -16.77723)(-12.39006, 0.011229, -16.77723)
+(-10.62758, -0.0075, -16.77723)(-12.35392, 0.011229, -16.77723)(-10.62758, 0.011229, -16.77723)
+(-10.62758, -0.0075, -16.77723)(-12.35392, -0.0075, -16.77723)(-12.35392, 0.011229, -16.77723)
+(-10.62758, 0.225237, -16.77723)(-10.59527, 0.225237, -18.87039)(-10.59527, 0.225237, -16.77723)
+(-10.62758, 0.225237, -16.77723)(-10.62758, 0.225237, -18.87039)(-10.59527, 0.225237, -18.87039)
+(-10.62758, 0.225237, -18.87039)(-12.35392, 0.225237, -18.91483)(-10.62758, 0.225237, -18.91483)
+(-10.62758, 0.225237, -18.87039)(-12.35392, 0.225237, -18.87039)(-12.35392, 0.225237, -18.91483)
+(-12.35392, 0.225237, -18.87039)(-12.39006, 0.225237, -16.77723)(-12.39006, 0.225237, -18.87039)
+(-12.35392, 0.225237, -18.87039)(-12.35392, 0.225237, -16.77723)(-12.39006, 0.225237, -16.77723)
+(-12.35392, 0.225237, -16.77723)(-10.62758, 0.225237, -16.77723)(-10.62758, 0.225237, -16.741)
+(-12.35392, 0.225237, -16.77723)(-10.62758, 0.225237, -16.741)(-12.35392, 0.225237, -16.741)
+(-10.62758, 0.225237, -18.87039)(-10.59527, 0.011229, -18.87039)(-10.59527, 0.225237, -18.87039)
+(-10.62758, 0.225237, -18.87039)(-10.62758, 0.011229, -18.87039)(-10.59527, 0.011229, -18.87039)
+(-12.35392, -0.0075, -18.87039)(-10.62758, -0.0075, -18.87039)(-10.62758, 0.011229, -18.87039)
+(-12.35392, -0.0075, -18.87039)(-10.62758, 0.011229, -18.87039)(-12.35392, 0.011229, -18.87039)
+(-12.39006, 0.225237, -18.87039)(-12.39006, 0.011229, -18.87039)(-12.35392, 0.011229, -18.87039)
+(-12.39006, 0.225237, -18.87039)(-12.35392, 0.011229, -18.87039)(-12.35392, 0.225237, -18.87039)
+(-10.62758, 0.243988, -18.87039)(-12.35392, 0.225237, -18.87039)(-10.62758, 0.225237, -18.87039)
+(-10.62758, 0.243988, -18.87039)(-12.35392, 0.243988, -18.87039)(-12.35392, 0.225237, -18.87039)
+(-12.35392, 0.225237, -18.87039)(-12.35392, 0.011229, -18.91483)(-12.35392, 0.225237, -18.91483)
+(-12.35392, 0.225237, -18.87039)(-12.35392, 0.011229, -18.87039)(-12.35392, 0.011229, -18.91483)
+(-12.35392, -0.0075, -16.77723)(-12.35392, -0.0075, -18.87039)(-12.35392, 0.011229, -18.87039)
+(-12.35392, -0.0075, -16.77723)(-12.35392, 0.011229, -18.87039)(-12.35392, 0.011229, -16.77723)
+(-12.35392, 0.225237, -16.741)(-12.35392, 0.011229, -16.741)(-12.35392, 0.011229, -16.77723)
+(-12.35392, 0.225237, -16.741)(-12.35392, 0.011229, -16.77723)(-12.35392, 0.225237, -16.77723)
+(-12.35392, 0.243988, -18.87039)(-12.35392, 0.225237, -16.77723)(-12.35392, 0.225237, -18.87039)
+(-12.35392, 0.243988, -18.87039)(-12.35392, 0.243988, -16.77723)(-12.35392, 0.225237, -16.77723)
+(-10.62758, -0.0075, -18.87039)(-12.35392, -0.0075, -16.77723)(-10.62758, -0.0075, -16.77723)
+(-10.62758, -0.0075, -18.87039)(-12.35392, -0.0075, -18.87039)(-12.35392, -0.0075, -16.77723)
+(-10.59527, 0.011229, -16.77723)(-10.59527, 0.225237, -18.87039)(-10.59527, 0.011229, -18.87039)
+(-10.59527, 0.011229, -16.77723)(-10.59527, 0.225237, -16.77723)(-10.59527, 0.225237, -18.87039)
+(-12.35392, 0.011229, -16.741)(-10.62758, 0.225237, -16.741)(-10.62758, 0.011229, -16.741)
+(-12.35392, 0.011229, -16.741)(-12.35392, 0.225237, -16.741)(-10.62758, 0.225237, -16.741)
+(-12.35392, 0.243988, -18.87039)(-10.62758, 0.243988, -16.77723)(-12.35392, 0.243988, -16.77723)
+(-12.35392, 0.243988, -18.87039)(-10.62758, 0.243988, -18.87039)(-10.62758, 0.243988, -16.77723)
+(-10.62758, 0.011229, -18.91483)(-12.35392, 0.225237, -18.91483)(-12.35392, 0.011229, -18.91483)
+(-10.62758, 0.011229, -18.91483)(-10.62758, 0.225237, -18.91483)(-12.35392, 0.225237, -18.91483)
+(-12.39006, 0.011229, -18.87039)(-12.39006, 0.225237, -16.77723)(-12.39006, 0.011229, -16.77723)
+(-12.39006, 0.011229, -18.87039)(-12.39006, 0.225237, -18.87039)(-12.39006, 0.225237, -16.77723)
+(15.08714, 1.340998, -17.01636)(-12.00185, 1.340998, -16.97143)(15.08714, 1.340998, -16.97143)
+(15.08714, 1.340998, -17.01636)(-12.00185, 1.340998, -17.01636)(-12.00185, 1.340998, -16.97143)
+(-12.00185, 1.340998, -17.01636)(-12.03841, 1.340998, -18.58876)(-12.03841, 1.340998, -17.01636)
+(-12.00185, 1.340998, -17.01636)(-12.00185, 1.340998, -18.58876)(-12.03841, 1.340998, -18.58876)
+(-12.00185, 1.340998, -18.58876)(15.08714, 1.340998, -18.58876)(15.08714, 1.340998, -18.6332)
+(-12.00185, 1.340998, -18.58876)(15.08714, 1.340998, -18.6332)(-12.00185, 1.340998, -18.6332)
+(-12.00185, 1.472736, -17.01636)(15.08714, 1.472736, -17.01636)(15.08714, 1.453984, -17.01636)
+(-12.00185, 1.472736, -17.01636)(15.08714, 1.453984, -17.01636)(-12.00185, 1.453984, -17.01636)
+(-12.00185, 1.453984, -17.01636)(-12.03841, 1.340998, -17.01636)(-12.03841, 1.453984, -17.01636)
+(-12.00185, 1.453984, -17.01636)(-12.00185, 1.340998, -17.01636)(-12.03841, 1.340998, -17.01636)
+(15.08714, 1.322247, -17.01636)(-12.00185, 1.340998, -17.01636)(15.08714, 1.340998, -17.01636)
+(15.08714, 1.322247, -17.01636)(-12.00185, 1.322247, -17.01636)(-12.00185, 1.340998, -17.01636)
+(15.08714, 1.453984, -18.58876)(-12.00185, 1.453984, -18.6332)(15.08714, 1.453984, -18.6332)
+(15.08714, 1.453984, -18.58876)(-12.00185, 1.453984, -18.58876)(-12.00185, 1.453984, -18.6332)
+(-12.00185, 1.453984, -18.58876)(-12.03841, 1.453984, -17.01636)(-12.03841, 1.453984, -18.58876)
+(-12.00185, 1.453984, -18.58876)(-12.00185, 1.453984, -17.01636)(-12.03841, 1.453984, -17.01636)
+(-12.00185, 1.453984, -17.01636)(15.08714, 1.453984, -17.01636)(15.08714, 1.453984, -16.97143)
+(-12.00185, 1.453984, -17.01636)(15.08714, 1.453984, -16.97143)(-12.00185, 1.453984, -16.97143)
+(-12.00185, 1.322247, -18.58876)(15.08714, 1.322247, -18.58876)(15.08714, 1.340998, -18.58876)
+(-12.00185, 1.322247, -18.58876)(15.08714, 1.340998, -18.58876)(-12.00185, 1.340998, -18.58876)
+(-12.03841, 1.453984, -18.58876)(-12.03841, 1.340998, -18.58876)(-12.00185, 1.340998, -18.58876)
+(-12.03841, 1.453984, -18.58876)(-12.00185, 1.340998, -18.58876)(-12.00185, 1.453984, -18.58876)
+(15.08714, 1.472736, -18.58876)(-12.00185, 1.453984, -18.58876)(15.08714, 1.453984, -18.58876)
+(15.08714, 1.472736, -18.58876)(-12.00185, 1.472736, -18.58876)(-12.00185, 1.453984, -18.58876)
+(-12.00185, 1.453984, -18.58876)(-12.00185, 1.340998, -18.6332)(-12.00185, 1.453984, -18.6332)
+(-12.00185, 1.453984, -18.58876)(-12.00185, 1.340998, -18.58876)(-12.00185, 1.340998, -18.6332)
+(-12.00185, 1.322247, -17.01636)(-12.00185, 1.322247, -18.58876)(-12.00185, 1.340998, -18.58876)
+(-12.00185, 1.322247, -17.01636)(-12.00185, 1.340998, -18.58876)(-12.00185, 1.340998, -17.01636)
+(-12.00185, 1.453984, -16.97143)(-12.00185, 1.340998, -16.97143)(-12.00185, 1.340998, -17.01636)
+(-12.00185, 1.453984, -16.97143)(-12.00185, 1.340998, -17.01636)(-12.00185, 1.453984, -17.01636)
+(-12.00185, 1.472736, -18.58876)(-12.00185, 1.453984, -17.01636)(-12.00185, 1.453984, -18.58876)
+(-12.00185, 1.472736, -18.58876)(-12.00185, 1.472736, -17.01636)(-12.00185, 1.453984, -17.01636)
+(15.08714, 1.322247, -18.58876)(-12.00185, 1.322247, -17.01636)(15.08714, 1.322247, -17.01636)
+(15.08714, 1.322247, -18.58876)(-12.00185, 1.322247, -18.58876)(-12.00185, 1.322247, -17.01636)
+(-12.00185, 1.340998, -16.97143)(15.08714, 1.453984, -16.97143)(15.08714, 1.340998, -16.97143)
+(-12.00185, 1.340998, -16.97143)(-12.00185, 1.453984, -16.97143)(15.08714, 1.453984, -16.97143)
+(-12.00185, 1.472736, -18.58876)(15.08714, 1.472736, -17.01636)(-12.00185, 1.472736, -17.01636)
+(-12.00185, 1.472736, -18.58876)(15.08714, 1.472736, -18.58876)(15.08714, 1.472736, -17.01636)
+(15.08714, 1.340998, -18.6332)(-12.00185, 1.453984, -18.6332)(-12.00185, 1.340998, -18.6332)
+(15.08714, 1.340998, -18.6332)(15.08714, 1.453984, -18.6332)(-12.00185, 1.453984, -18.6332)
+(-12.03841, 1.340998, -18.58876)(-12.03841, 1.453984, -17.01636)(-12.03841, 1.340998, -17.01636)
+(-12.03841, 1.340998, -18.58876)(-12.03841, 1.453984, -18.58876)(-12.03841, 1.453984, -17.01636)
+(-10.83678, 1.322247, -17.75787)(-10.83678, 1.340998, 11.58596)(-10.83678, 1.340998, -17.75787)
+(-10.83678, 1.322247, -17.75787)(-10.83678, 1.322247, 11.58596)(-10.83678, 1.340998, 11.58596)
+(-10.83678, 1.453984, -17.80232)(-10.83678, 1.340998, -17.80232)(-10.83678, 1.340998, -17.75787)
+(-10.83678, 1.453984, -17.80232)(-10.83678, 1.340998, -17.75787)(-10.83678, 1.453984, -17.75787)
+(-10.83678, 1.472736, 11.58596)(-10.83678, 1.472736, -17.75787)(-10.83678, 1.453984, -17.75787)
+(-10.83678, 1.472736, 11.58596)(-10.83678, 1.453984, -17.75787)(-10.83678, 1.453984, 11.58596)
+(-10.83678, 1.340998, -17.75787)(-10.80022, 1.340998, 11.58596)(-10.80022, 1.340998, -17.75787)
+(-10.83678, 1.340998, -17.75787)(-10.83678, 1.340998, 11.58596)(-10.80022, 1.340998, 11.58596)
+(-12.12303, 1.340998, 11.58596)(-12.1596, 1.340998, -17.75787)(-12.1596, 1.340998, 11.58596)
+(-12.12303, 1.340998, 11.58596)(-12.12303, 1.340998, -17.75787)(-12.1596, 1.340998, -17.75787)
+(-12.12303, 1.340998, -17.75787)(-10.83678, 1.340998, -17.75787)(-10.83678, 1.340998, -17.80232)
+(-12.12303, 1.340998, -17.75787)(-10.83678, 1.340998, -17.80232)(-12.12303, 1.340998, -17.80232)
+(-10.83678, 1.453984, 11.58596)(-10.80022, 1.453984, -17.75787)(-10.80022, 1.453984, 11.58596)
+(-10.83678, 1.453984, 11.58596)(-10.83678, 1.453984, -17.75787)(-10.80022, 1.453984, -17.75787)
+(-10.83678, 1.453984, -17.75787)(-12.12303, 1.453984, -17.80232)(-10.83678, 1.453984, -17.80232)
+(-10.83678, 1.453984, -17.75787)(-12.12303, 1.453984, -17.75787)(-12.12303, 1.453984, -17.80232)
+(-12.12303, 1.453984, -17.75787)(-12.1596, 1.453984, 11.58596)(-12.1596, 1.453984, -17.75787)
+(-12.12303, 1.453984, -17.75787)(-12.12303, 1.453984, 11.58596)(-12.1596, 1.453984, 11.58596)
+(-10.83678, 1.453984, -17.75787)(-10.80022, 1.340998, -17.75787)(-10.80022, 1.453984, -17.75787)
+(-10.83678, 1.453984, -17.75787)(-10.83678, 1.340998, -17.75787)(-10.80022, 1.340998, -17.75787)
+(-12.12303, 1.322247, -17.75787)(-10.83678, 1.340998, -17.75787)(-12.12303, 1.340998, -17.75787)
+(-12.12303, 1.322247, -17.75787)(-10.83678, 1.322247, -17.75787)(-10.83678, 1.340998, -17.75787)
+(-10.83678, 1.472736, -17.75787)(-12.12303, 1.453984, -17.75787)(-10.83678, 1.453984, -17.75787)
+(-10.83678, 1.472736, -17.75787)(-12.12303, 1.472736, -17.75787)(-12.12303, 1.453984, -17.75787)
+(-12.1596, 1.453984, -17.75787)(-12.12303, 1.340998, -17.75787)(-12.12303, 1.453984, -17.75787)
+(-12.1596, 1.453984, -17.75787)(-12.1596, 1.340998, -17.75787)(-12.12303, 1.340998, -17.75787)
+(-12.12303, 1.453984, -17.75787)(-12.12303, 1.340998, -17.80232)(-12.12303, 1.453984, -17.80232)
+(-12.12303, 1.453984, -17.75787)(-12.12303, 1.340998, -17.75787)(-12.12303, 1.340998, -17.80232)
+(-12.12303, 1.322247, 11.58596)(-12.12303, 1.322247, -17.75787)(-12.12303, 1.340998, -17.75787)
+(-12.12303, 1.322247, 11.58596)(-12.12303, 1.340998, -17.75787)(-12.12303, 1.340998, 11.58596)
+(-12.12303, 1.472736, -17.75787)(-12.12303, 1.453984, 11.58596)(-12.12303, 1.453984, -17.75787)
+(-12.12303, 1.472736, -17.75787)(-12.12303, 1.472736, 11.58596)(-12.12303, 1.453984, 11.58596)
+(-10.83678, 1.322247, -17.75787)(-12.12303, 1.322247, 11.58596)(-10.83678, 1.322247, 11.58596)
+(-10.83678, 1.322247, -17.75787)(-12.12303, 1.322247, -17.75787)(-12.12303, 1.322247, 11.58596)
+(-10.80022, 1.340998, 11.58596)(-10.80022, 1.453984, -17.75787)(-10.80022, 1.340998, -17.75787)
+(-10.80022, 1.340998, 11.58596)(-10.80022, 1.453984, 11.58596)(-10.80022, 1.453984, -17.75787)
+(-12.12303, 1.472736, -17.75787)(-10.83678, 1.472736, 11.58596)(-12.12303, 1.472736, 11.58596)
+(-12.12303, 1.472736, -17.75787)(-10.83678, 1.472736, -17.75787)(-10.83678, 1.472736, 11.58596)
+(-10.83678, 1.340998, -17.80232)(-12.12303, 1.453984, -17.80232)(-12.12303, 1.340998, -17.80232)
+(-10.83678, 1.340998, -17.80232)(-10.83678, 1.453984, -17.80232)(-12.12303, 1.453984, -17.80232)
+(-12.1596, 1.340998, -17.75787)(-12.1596, 1.453984, 11.58596)(-12.1596, 1.340998, 11.58596)
+(-12.1596, 1.340998, -17.75787)(-12.1596, 1.453984, -17.75787)(-12.1596, 1.453984, 11.58596)
+(-10.62758, 1.314733, -18.87039)(-10.62758, 1.333484, -16.77723)(-10.62758, 1.333484, -18.87039)
+(-10.62758, 1.314733, -18.87039)(-10.62758, 1.314733, -16.77723)(-10.62758, 1.333484, -16.77723)
+(-10.62758, 1.461499, -18.91483)(-10.62758, 1.333484, -18.91483)(-10.62758, 1.333484, -18.87039)
+(-10.62758, 1.461499, -18.91483)(-10.62758, 1.333484, -18.87039)(-10.62758, 1.461499, -18.87039)
+(-10.62758, 1.48025, -16.77723)(-10.62758, 1.48025, -18.87039)(-10.62758, 1.461499, -18.87039)
+(-10.62758, 1.48025, -16.77723)(-10.62758, 1.461499, -18.87039)(-10.62758, 1.461499, -16.77723)
+(-10.62758, 1.333484, -16.741)(-10.62758, 1.461499, -16.77723)(-10.62758, 1.333484, -16.77723)
+(-10.62758, 1.333484, -16.741)(-10.62758, 1.461499, -16.741)(-10.62758, 1.461499, -16.77723)
+(-10.62758, 1.333484, -18.87039)(-10.59527, 1.333484, -16.77723)(-10.59527, 1.333484, -18.87039)
+(-10.62758, 1.333484, -18.87039)(-10.62758, 1.333484, -16.77723)(-10.59527, 1.333484, -16.77723)
+(-10.62758, 1.333484, -16.77723)(-12.35392, 1.333484, -16.741)(-10.62758, 1.333484, -16.741)
+(-10.62758, 1.333484, -16.77723)(-12.35392, 1.333484, -16.77723)(-12.35392, 1.333484, -16.741)
+(-12.35392, 1.333484, -16.77723)(-12.39006, 1.333484, -18.87039)(-12.39006, 1.333484, -16.77723)
+(-12.35392, 1.333484, -16.77723)(-12.35392, 1.333484, -18.87039)(-12.39006, 1.333484, -18.87039)
+(-12.35392, 1.333484, -18.87039)(-10.62758, 1.333484, -18.87039)(-10.62758, 1.333484, -18.91483)
+(-12.35392, 1.333484, -18.87039)(-10.62758, 1.333484, -18.91483)(-12.35392, 1.333484, -18.91483)
+(-10.62758, 1.333484, -16.77723)(-10.59527, 1.461499, -16.77723)(-10.59527, 1.333484, -16.77723)
+(-10.62758, 1.333484, -16.77723)(-10.62758, 1.461499, -16.77723)(-10.59527, 1.461499, -16.77723)
+(-12.35392, 1.48025, -16.77723)(-10.62758, 1.48025, -16.77723)(-10.62758, 1.461499, -16.77723)
+(-12.35392, 1.48025, -16.77723)(-10.62758, 1.461499, -16.77723)(-12.35392, 1.461499, -16.77723)
+(-12.35392, 1.461499, -16.77723)(-12.39006, 1.333484, -16.77723)(-12.39006, 1.461499, -16.77723)
+(-12.35392, 1.461499, -16.77723)(-12.35392, 1.333484, -16.77723)(-12.39006, 1.333484, -16.77723)
+(-10.62758, 1.314733, -16.77723)(-12.35392, 1.333484, -16.77723)(-10.62758, 1.333484, -16.77723)
+(-10.62758, 1.314733, -16.77723)(-12.35392, 1.314733, -16.77723)(-12.35392, 1.333484, -16.77723)
+(-10.62758, 1.461499, -16.77723)(-10.59527, 1.461499, -18.87039)(-10.59527, 1.461499, -16.77723)
+(-10.62758, 1.461499, -16.77723)(-10.62758, 1.461499, -18.87039)(-10.59527, 1.461499, -18.87039)
+(-10.62758, 1.461499, -18.87039)(-12.35392, 1.461499, -18.91483)(-10.62758, 1.461499, -18.91483)
+(-10.62758, 1.461499, -18.87039)(-12.35392, 1.461499, -18.87039)(-12.35392, 1.461499, -18.91483)
+(-12.35392, 1.461499, -18.87039)(-12.39006, 1.461499, -16.77723)(-12.39006, 1.461499, -18.87039)
+(-12.35392, 1.461499, -18.87039)(-12.35392, 1.461499, -16.77723)(-12.39006, 1.461499, -16.77723)
+(-12.35392, 1.461499, -16.77723)(-10.62758, 1.461499, -16.77723)(-10.62758, 1.461499, -16.741)
+(-12.35392, 1.461499, -16.77723)(-10.62758, 1.461499, -16.741)(-12.35392, 1.461499, -16.741)
+(-10.62758, 1.461499, -18.87039)(-10.59527, 1.333484, -18.87039)(-10.59527, 1.461499, -18.87039)
+(-10.62758, 1.461499, -18.87039)(-10.62758, 1.333484, -18.87039)(-10.59527, 1.333484, -18.87039)
+(-12.35392, 1.314733, -18.87039)(-10.62758, 1.314733, -18.87039)(-10.62758, 1.333484, -18.87039)
+(-12.35392, 1.314733, -18.87039)(-10.62758, 1.333484, -18.87039)(-12.35392, 1.333484, -18.87039)
+(-12.39006, 1.461499, -18.87039)(-12.39006, 1.333484, -18.87039)(-12.35392, 1.333484, -18.87039)
+(-12.39006, 1.461499, -18.87039)(-12.35392, 1.333484, -18.87039)(-12.35392, 1.461499, -18.87039)
+(-10.62758, 1.48025, -18.87039)(-12.35392, 1.461499, -18.87039)(-10.62758, 1.461499, -18.87039)
+(-10.62758, 1.48025, -18.87039)(-12.35392, 1.48025, -18.87039)(-12.35392, 1.461499, -18.87039)
+(-12.35392, 1.461499, -18.87039)(-12.35392, 1.333484, -18.91483)(-12.35392, 1.461499, -18.91483)
+(-12.35392, 1.461499, -18.87039)(-12.35392, 1.333484, -18.87039)(-12.35392, 1.333484, -18.91483)
+(-12.35392, 1.314733, -16.77723)(-12.35392, 1.314733, -18.87039)(-12.35392, 1.333484, -18.87039)
+(-12.35392, 1.314733, -16.77723)(-12.35392, 1.333484, -18.87039)(-12.35392, 1.333484, -16.77723)
+(-12.35392, 1.461499, -16.741)(-12.35392, 1.333484, -16.741)(-12.35392, 1.333484, -16.77723)
+(-12.35392, 1.461499, -16.741)(-12.35392, 1.333484, -16.77723)(-12.35392, 1.461499, -16.77723)
+(-12.35392, 1.48025, -18.87039)(-12.35392, 1.461499, -16.77723)(-12.35392, 1.461499, -18.87039)
+(-12.35392, 1.48025, -18.87039)(-12.35392, 1.48025, -16.77723)(-12.35392, 1.461499, -16.77723)
+(-10.62758, 1.314733, -18.87039)(-12.35392, 1.314733, -16.77723)(-10.62758, 1.314733, -16.77723)
+(-10.62758, 1.314733, -18.87039)(-12.35392, 1.314733, -18.87039)(-12.35392, 1.314733, -16.77723)
+(-10.59527, 1.333484, -16.77723)(-10.59527, 1.461499, -18.87039)(-10.59527, 1.333484, -18.87039)
+(-10.59527, 1.333484, -16.77723)(-10.59527, 1.461499, -16.77723)(-10.59527, 1.461499, -18.87039)
+(-12.35392, 1.333484, -16.741)(-10.62758, 1.461499, -16.741)(-10.62758, 1.333484, -16.741)
+(-12.35392, 1.333484, -16.741)(-12.35392, 1.461499, -16.741)(-10.62758, 1.461499, -16.741)
+(-12.35392, 1.48025, -18.87039)(-10.62758, 1.48025, -16.77723)(-12.35392, 1.48025, -16.77723)
+(-12.35392, 1.48025, -18.87039)(-10.62758, 1.48025, -18.87039)(-10.62758, 1.48025, -16.77723)
+(-10.62758, 1.333484, -18.91483)(-12.35392, 1.461499, -18.91483)(-12.35392, 1.333484, -18.91483)
+(-10.62758, 1.333484, -18.91483)(-10.62758, 1.461499, -18.91483)(-12.35392, 1.461499, -18.91483)
+(-12.39006, 1.333484, -18.87039)(-12.39006, 1.461499, -16.77723)(-12.39006, 1.333484, -16.77723)
+(-12.39006, 1.333484, -18.87039)(-12.39006, 1.461499, -18.87039)(-12.39006, 1.461499, -16.77723)
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; @'
+extends SceneTree
+func _initialize():
+ var b = load(\"res://shop3d/models/store/확장매장.glb\").instantiate()
+ var base = b.get_node(\"바닥과벽\")
+ print(base.transform)
+ for s in [3,4,5]:
+  var a = base.mesh.surface_get_arrays(s)
+  var v = a[0]
+  var ids = a[Mesh.ARRAY_INDEX]
+  print(s,\" \",v.size(),\" \",ids.size())
+  var boxes = []
+  for j in range(0,ids.size(),3):
+   var pts = [v[ids[j]],v[ids[j+1]],v[ids[j+2]]]
+   for k in range(boxes.size()-1,-1,-1):
+    if pts.any(func(t): return boxes[k].has(t)):
+     pts.append_array(boxes.pop_at(k))
+   boxes.append(pts)
+  for pts in boxes:
+   var box = AABB(pts[0],Vector3.ZERO)
+   for t in pts: box = box.expand(t)
+   print(pts.size()/3,\" \",box.position,\" \",box.end)
+ b.free()
+ quit()
+'@ | Set-Content .godot/walltest.gd -Encoding UTF8
+& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --log-file .godot/walltest.log --script .godot/walltest.gd 2>"'$null | Out-String' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 1627ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]
+3 584 1080
+60 (-12.03812, -0.000005, -18.48462) (15.12341, 6.124911, -17.1198)
+60 (-12.03812, -0.000005, -17.80221) (-10.92157, 6.124911, 11.6303)
+60 (13.78852, -0.0075, -18.76648) (15.35439, 6.1325, -16.86235)
+60 (-12.26868, -0.0075, -18.76648) (-10.70323, 6.1325, -16.86235)
+60 (-12.26868, -0.0075, 10.69044) (-11.22505, 6.1325, 12.59505)
+60 (14.31034, -0.0075, 10.69044) (15.35439, 6.1325, 12.59505)
+4 1168 2160
+60 (-12.03841, -0.000004, -18.55881) (15.1237, 1.354492, -17.04582)
+60 (-12.09879, -0.000004, -17.80232) (-10.86102, 1.354492, 11.6304)
+60 (13.73456, -0.0075, -18.84093) (15.41497, 1.361988, -16.80187)
+60 (-12.32968, -0.0075, -18.84093) (-10.64927, 1.361988, -16.80187)
+60 (-12.32968, -0.0075, 10.62996) (-11.225, 1.361988, 12.66901)
+60 (14.31028, -0.0075, 10.62996) (15.41497, 1.361988, 12.66901)
+60 (-12.03841, 5.149978, -18.6332) (15.1237, 5.324923, -16.97143)
+60 (-12.1596, 5.149978, -17.80232) (-10.80022, 5.324923, 11.6304)
+60 (13.68056, 5.142482, -18.91483) (15.47577, 5.3325, -16.741)
+60 (-12.39006, 5.142482, -18.91483) (-10.59527, 5.3325, -16.741)
+60 (-12.39006, 5.142482, 10.56909) (-11.225, 5.3325, 12.74341)
+60 (14.31028, 5.142482, 10.56909) (15.47577, 5.3325, 12.74341)
+5 1168 2160
+60 (-12.03841, -0.000008, -18.6332) (15.1237, 0.236497, -16.97143)
+60 (-12.1596, -0.000008, -17.80232) (-10.80022, 0.236497, 11.6304)
+60 (13.68056, -0.0075, -18.91483) (15.47577, 0.243988, -16.741)
+60 (-12.39006, -0.0075, -18.91483) (-10.59527, 0.243988, -16.741)
+60 (-12.39006, -0.0075, 10.56909) (-11.225, 0.243988, 12.74341)
+60 (14.31028, -0.0075, 10.56909) (15.47577, 0.243988, 12.74341)
+60 (-12.03841, 1.322247, -18.6332) (15.1237, 1.472736, -16.97143)
+60 (-12.1596, 1.322247, -17.80232) (-10.80022, 1.472736, 11.6304)
+60 (13.68056, 1.314733, -18.91483) (15.47577, 1.48025, -16.741)
+60 (-12.39006, 1.314733, -18.91483) (-10.59527, 1.48025, -16.741)
+60 (-12.39006, 1.314733, 10.56909) (-11.225, 1.48025, 12.74341)
+60 (14.31028, 1.314733, 10.56909) (15.47577, 1.48025, 12.74341)
+
+
+codex
+원본을 확인해 보니 왼벽과 뒷벽에는 이미 끝면과 띠가 있습니다. 기존 코드가 삼각형 중심만 보고 그 끝면까지 기둥으로 분류했습니다. 같은 꼭짓점으로 이어진 면을 한 덩어리로 판별해 원래 벽 끝을 보존하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; rg -n 'func indoor_surface' shop3d -A14; Get-Content shop3d/front.gd -Encoding UTF8 | Select-Object -Skip 91 -First 26" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 550ms:
+shop3d\shop.gd:758:func indoor_surface(node: Node) -> void:
+shop3d\shop.gd-759-	var meshes: Array = node.find_children("*","MeshInstance3D",true,false)
+shop3d\shop.gd-760-	if node is MeshInstance3D: meshes.append(node)
+shop3d\shop.gd-761-	for m in meshes:
+shop3d\shop.gd-762-		if m.mesh == null: continue
+shop3d\shop.gd-763-		for i in m.mesh.get_surface_count():
+shop3d\shop.gd-764-			var mat = m.get_active_material(i)
+shop3d\shop.gd-765-			if mat is BaseMaterial3D:
+shop3d\shop.gd-766-				mat = mat.duplicate()
+shop3d\shop.gd-767-				mat.disable_receive_shadows = true
+shop3d\shop.gd-768-				m.set_surface_override_material(i, mat)
+shop3d\shop.gd-769-
+shop3d\shop.gd-770-## 발밑 그림자 한 장 (평평한 그림이라 가볍다)
+shop3d\shop.gd-771-func blob(parent: Node3D, size: Vector2, center := Vector2.ZERO) -> MeshInstance3D:
+shop3d\shop.gd-772-	if blob_mat == null:
+
+func _load(id: String) -> Node3D:
+	var node: Node3D = load(DIR + id + ".glb").instantiate()
+	node.name = id
+	match id:
+		"FrontWall", "ShopSign", "DoorFrame": node.position = DOOR_AT
+		"RightWall7x7", "RightWall7x11": node.position = Vector3(10.916, 0, 10.8)
+		"DoorLeaf": node.position = Vector3(-1.715, 0, 11.006)
+	return node
+
+# 문과 간판은 고정하고 앞벽 오른쪽 끝을 바닥과 함께 늘린다.
+func fit_size(width: float, depth: float) -> void:
+	if not facade: return
+	var target: int = sim.merchant.stage()
+	if target > installed_stage and width >= target * sim.merchant.EXTRA_COLS * shop.CELL:
+		_install_store(target)
+		return
+	if sliding_left:
+		return
+	# 공사 중 사용하는 원본 앞벽의 최대 변형은 2칸, 오른벽은 11칸 길이.
+	facade.set_blend_shape_value(0, width / (2 * shop.CELL))
+	right_short.visible = depth <= 0.0
+	right_long.visible = depth > 0.0
+	right_long.position.x = 10.916 + width
+	right_long.scale.z = (21.6 + depth) / (11 * shop.CELL)
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso\shop3d\front.gd
+diff --git a/gumeong-iso/shop3d/front.gd b/gumeong-iso/shop3d/front.gd
+index 68083bc9be23862dc280619ccd723cd1d48ca240..6453df1f14750834b79eefa1f62ebbb46097e64b
+--- a/gumeong-iso/shop3d/front.gd
++++ b/gumeong-iso/shop3d/front.gd
+@@ -148,8 +148,30 @@
+ 	sliding_right = building.get_node("오른문")
+ 	_move_door()
+ 
+-# 편의점 모델은 앞 기둥이 바닥·뒷벽과 한 덩어리라, 앞벽이 내려가도 기둥이 남았다 (대표님 2026-12-18).
+-# 벽 재질 면 중 앞벽 줄(z > 10.9)에 있는 삼각형만 떼어 내 앞벽과 함께 오르내리게 한다. 설치 때 한 번만.
++# 확장매장의 벽과 기둥은 같은 표면 안에 각각 닫힌 덩어리로 들어 있다.
++# 모서리에서 법선 때문에 인덱스가 갈라지므로 위치로 연결해 벽 끝과 띠까지 함께 남긴다.
++func _fixed_wall_vertices(verts: PackedVector3Array, ids: PackedInt32Array) -> Dictionary:
++	var neighbors := {}
++	var fixed := {}
++	var pending: Array[Vector3] = []
++	for j in range(0, ids.size(), 3):
++		for k in 3:
++			var p := verts[ids[j + k]]
++			if not neighbors.has(p):
++				neighbors[p] = []
++				# 앞 기둥은 z >= 10.56, 오른쪽 기둥은 x >= 13.68에서 시작한다.
++				if p.z < 10.0 and p.x < 13.0:
++					fixed[p] = true
++					pending.append(p)
++			neighbors[p].append(verts[ids[j + (k + 1) % 3]])
++	while not pending.is_empty():
++		var point: Vector3 = pending.pop_back()
++		for next in neighbors[point]:
++			if not fixed.has(next):
++				fixed[next] = true
++				pending.append(next)
++	return fixed
++
+ func _split_front_pillars() -> void:
+ 	var base: MeshInstance3D = building.get_node("바닥과벽")
+ 	var src: Mesh = base.mesh
+@@ -157,7 +179,7 @@
+ 	var front := ArrayMesh.new()
+ 	for s in src.get_surface_count():
+ 		var arrays := src.surface_get_arrays(s)
+-		var mat := src.surface_get_material(s)
++		var mat := base.get_active_material(s)
+ 		if s < 3:
+ 			keep.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+ 			keep.surface_set_material(keep.get_surface_count() - 1, mat)
+@@ -166,12 +188,10 @@
+ 		var ids: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(verts.size()))
+ 		var stay := PackedInt32Array()
+ 		var move := PackedInt32Array()
++		var fixed := _fixed_wall_vertices(verts, ids)
+ 		for j in range(0, ids.size(), 3):
+-			var tri := [ids[j], ids[j + 1], ids[j + 2]]
+-			# 앞벽 줄과 오른쪽 벽 줄(오른벽과 함께 내려감)에 있는 면, 앞 모서리 기둥 전체
+-			var mid: Vector3 = (verts[tri[0]] + verts[tri[1]] + verts[tri[2]]) / 3.0
+-			var out := mid.z > 9.6 or mid.x > 13.6
+-			(move if out else stay).append_array(tri)
++			var target := stay if fixed.has(verts[ids[j]]) else move
++			target.append_array(ids.slice(j, j + 3))
+ 		for pair in [[keep, stay], [front, move]]:
+ 			if pair[1].is_empty(): continue
+ 			var part := arrays.duplicate()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; @'
+extends SceneTree
+func _initialize():
+ run.call_deferred()
+func check(mesh,s):
+ var a = mesh.surface_get_arrays(s)
+ var v = a[0]
+ var ids = a[Mesh.ARRAY_INDEX]
+ var edges = {}
+ var tips = [[],[]]
+ for j in range(0,ids.size(),3):
+  for k in 3:
+   var p = v[ids[j+k]]
+   var q = v[ids[j+(k+1)%3]]
+   var key = ([p,q] if p<q else [q,p])
+   edges[key] = edges.get(key,0)+1
+   if p.z>11.63: tips[0].append(p)
+   if p.x>15.123: tips[1].append(p)
+ print(s,\" triangles \",ids.size()/3,\" bad edges \",edges.values().filter(func(n):return n"'!=2).size())
+ for pts in tips:
+  if pts.is_empty(): continue
+  var box = AABB(pts[0],Vector3.ZERO)
+  for p in pts: box = box.expand(p)
+  print(box.position,box.end)
+func run():
+ var s = load("res://shop3d/shop.tscn").instantiate()
+ s.sim.layout_path = "res://.godot/walltest_l.cfg"
+ s.sim.decor_path = "res://.godot/walltest_d.cfg"
+ root.add_child(s)
+ for i in 4: await process_frame
+ var f = s.front
+ f._install_store(1)
+ f._place(false)
+ var b = f.building.get_node("바닥과벽")
+ var pillars = f.rise.get_node("앞기둥")
+ print("down ",pillars.is_visible_in_tree(),b.is_visible_in_tree())
+ for i in [3,4,5]:
+  check(b.mesh,i)
+  print("moving ",pillars.mesh.surface_get_arrays(i-3)[Mesh.ARRAY_INDEX].size()/3)
+ f._place(true)
+ print("up ",pillars.is_visible_in_tree())
+ f._install_store(2)
+ print("mart pillar ",f.rise.has_node("앞기둥"))
+ quit()
+
+'"'@ | Set-Content .godot/walltest.gd -Encoding UTF8
+& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --quit-after 100 --log-file .godot/walltest.log --script .godot/walltest.gd 2>&1 | Out-String " in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 2758ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+위치 줄:48 문자:1
++ & 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --hea ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:75)
+       [4] run (res://.godot/walltest.gd:28)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:75)
+       [4] run (res://.godot/walltest.gd:28)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:75)
+       [6] run (res://.godot/walltest.gd:28)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:75)
+       [6] run (res://.godot/walltest.gd:28)
+down falsetrue
+3 triangles 180 bad edges 0
+(-12.00187, 0.018733, 11.6303)(-10.95781, 6.106173, 11.6303)
+(15.12341, 0.018733, -18.44011)(15.12341, 6.106173, -17.16431)
+moving 180
+4 triangles 360 bad edges 0
+(-12.12303, 0.018738, 11.6304)(-10.83678, 5.306181, 11.6304)
+(15.1237, 0.018738, -18.58876)(15.1237, 5.306181, -17.01636)
+moving 360
+5 triangles 360 bad edges 0
+(-12.12303, 0.018743, 11.6304)(-10.83678, 1.453984, 11.6304)
+(15.1237, 0.018743, -18.58876)(15.1237, 1.453984, -17.01636)
+moving 360
+up true
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _install_store (res://shop3d/front.gd:121)
+       [1] run (res://.godot/walltest.gd:41)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _install_store (res://shop3d/front.gd:121)
+       [1] run (res://.godot/walltest.gd:41)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _install_store (res://shop3d/front.gd:121)
+       [1] run (res://.godot/walltest.gd:41)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _install_store (res://shop3d/front.gd:121)
+       [1] run (res://.godot/walltest.gd:41)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _install_store (res://shop3d/front.gd:121)
+       [1] run (res://.godot/walltest.gd:41)
+ERROR: Parameter "material" is null.
+   at: material_get_instance_shader_parameters (servers/rendering/dummy/storage/material_storage.cpp:264)
+   GDScript backtrace (most recent call first):
+       [0] _install_store (res://shop3d/front.gd:121)
+       [1] run (res://.godot/walltest.gd:41)
+mart pillar false
+WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Get-Content .godot/walltest.log | Select-String '"'^(ERROR|SCRIPT|down|up|moving|'"\\d|\\()'; git diff --check -- shop3d/front.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 498ms:
+
+ERROR: Failed to read the root certificate store.
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+down falsetrue
+3 triangles 180 bad edges 0
+(-12.00187, 0.018733, 11.6303)(-10.95781, 6.106173, 11.6303)
+(15.12341, 0.018733, -18.44011)(15.12341, 6.106173, -17.16431)
+moving 180
+4 triangles 360 bad edges 0
+(-12.12303, 0.018738, 11.6304)(-10.83678, 5.306181, 11.6304)
+(15.1237, 0.018738, -18.58876)(15.1237, 5.306181, -17.01636)
+moving 360
+5 triangles 360 bad edges 0
+(-12.12303, 0.018743, 11.6304)(-10.83678, 1.453984, 11.6304)
+(15.1237, 0.018743, -18.58876)(15.1237, 1.453984, -17.01636)
+moving 360
+up true
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+warning: in the working copy of 'gumeong-iso/shop3d/front.gd', LF will be replaced by CRLF the next time Git touches it
+
+
+
+codex
+크림색 벽과 두 민트 띠 모두 열린 모서리가 0개로 확인됐습니다. 중형마트 전환 때 헤드리스 렌더러가 재질 오류를 출력해, 수정 전 코드에서도 같은 오류가 나는지 비교하고 있습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '[Console]::OutputEncoding=[Text.Encoding]::UTF8; git diff -- shop3d/front.gd | Select-Object -First 22; Get-Content shop3d/front.gd -Encoding UTF8 | Select-Object -First 12; Get-ChildItem .godot/walltest* | Select-Object Name' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 493ms:
+warning: in the working copy of 'gumeong-iso/shop3d/front.gd', LF will be replaced by CRLF the next time Git touches it
+diff --git a/gumeong-iso/shop3d/front.gd b/gumeong-iso/shop3d/front.gd
+index 1696c52..6453df1 100644
+--- a/gumeong-iso/shop3d/front.gd
++++ b/gumeong-iso/shop3d/front.gd
+@@ -117,8 +117,8 @@ func fit_size(width: float, depth: float) -> void:
+ 
+ func _install_store(target: int) -> void:
+ 	if building:
+-		for id in ["통유리와간판", "오른벽", "ConvenienceExterior"]:
+-			rise.get_node(id).free()
++		for id in ["통유리와간판", "오른벽", "ConvenienceExterior", "앞기둥"]:
++			if rise.has_node(id): rise.get_node(id).free()
+ 		building.free()
+ 	installed_stage = target
+ 	var mart := target == 2
+@@ -141,11 +141,72 @@ func _install_store(target: int) -> void:
+ 	var moving := ["정면", "구멍마트", "아치차양", "카트차양", "오른벽", "매장소품"] if mart else ["통유리와간판", "오른벽"]
+ 	for id in moving:
+ 		building.get_node(id).reparent(rise, false)
+-	if not mart: preload("res://shop3d/cvs_exterior.gd").new().install(rise)
++	if not mart:
++		_split_front_pillars()
+extends Node3D
+# 가게 앞쪽 벽과 유리문 (대표님 요청).
+# 바깥 빈 바닥을 누르면 앞쪽 벽이 솟아오르고, 가게 안을 누르면 내려간다. 뒤쪽 두 벽은 고정.
+# 유리문은 늘 보이고, 손님·직원이 드나들 때 열렸다 닫힌다. 밤에 벽이 서 있으면 유리문으로 안쪽 불빛이 샌다.
+
+const DIR := "res://shop3d/models/front/"
+const SAVE := "user://front.cfg"
+const DOWN_Y := -6.6          # 내려간 벽 높이 (바닥 아래)
+const DOOR_AT := Vector3(0, 0, 10.916)
+const OPEN_ANGLE := -1.5      # 문짝이 바깥으로 약 86도 열림
+const OPEN_RANGE := 2.2       # 이 거리 안에 누가 있으면 문이 열림
+
+
+Name                  
+----                  
+walltest.gd           
+walltest.log          
+walltest_d.cfg        
+walltest_d_records.cfg
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; @'
+extends SceneTree
+func _initialize():
+ run.call_deferred()
+func check(mesh,s):
+ var a = mesh.surface_get_arrays(s)
+ var v = a[0]
+ var ids = a[Mesh.ARRAY_INDEX]
+ var edges = {}
+ var tips = [[],[]]
+ for j in range(0,ids.size(),3):
+  for k in 3:
+   var p = v[ids[j+k]]
+   var q = v[ids[j+(k+1)%3]]
+   var key = ([p,q] if p<q else [q,p])
+   edges[key] = edges.get(key,0)+1
+   if p.z>11.63: tips[0].append(p)
+   if p.x>15.123: tips[1].append(p)
+ print(s,\" triangles \",ids.size()/3,\" bad edges \",edges.values().filter(func(n):return n"'!=2).size())
+ for pts in tips:
+  if pts.is_empty(): continue
+  var box = AABB(pts[0],Vector3.ZERO)
+  for p in pts: box = box.expand(p)
+  print(box.position,box.end)
+func run():
+ var script = load("res://shop3d/front.gd")
+ script.source_code = script.source_code.replace("if rise.has_node(id): rise.get_node(id).free()", "print('"'free ',id)\\n\\t\\t\\tif rise.has_node(id): rise.get_node(id).free()\")
+ if OS.get_cmdline_user_args().has(\"old\"):
+  script.source_code = script.source_code.replace(\"var fixed := _fixed_wall_vertices(verts, ids)\", \"pass\").replace(\"var target := stay if fixed.has(verts[ids[j]]) else move\",\"var mid: Vector3 = (verts[ids[j]] + verts[ids[j+1]] + verts[ids[j+2]]) / 3.0\\n\\t\\t\\tvar target := move if mid.z > 9.6 or mid.x > 13.6 else stay\").replace(\"base.get_active_material(s)\", \"src.surface_get_material(s)\")
+ script.reload()
+ var s = load(\"res://shop3d/shop.tscn\").instantiate()
+ s.sim.layout_path = \"res://.godot/walltest_l.cfg\"
+ s.sim.decor_path = \"res://.godot/walltest_d.cfg\"
+ root.add_child(s)
+ for i in 4: await process_frame
+ var f = s.front
+ f._install_store(1)
+ f._place(false)
+ var b = f.building.get_node(\"바닥과벽\")
+ var pillars = f.rise.get_node(\"앞기둥\")
+ print(\"down \",pillars.is_visible_in_tree(),b.is_visible_in_tree())
+ for i in [3,4,5]:
+  check(b.mesh,i)
+  print(\"moving \",pillars.mesh.surface_get_arrays(i-3)[Mesh.ARRAY_INDEX].size()/3)
+ f._place(true)
+ print(\"up \",pillars.is_visible_in_tree())
+ f._install_store(2)
+ print(\"mart pillar \",f.rise.has_node(\"앞기둥\"))
+ quit()
+
+'@ | Set-Content .godot/walltest.gd -Encoding UTF8
+& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --quit-after 100 --log-file .godot/walltest.log --script .godot/walltest.gd -- old 2>"'$null | Out-Null
+Get-Content .godot/walltest.log | Select-String '"'"'^(free|ERROR|SCRIPT|'"\\d|mart)' 
+& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --log-file .godot/walltest.log --script .godot/walltest.gd --quit-after 100 2>"'$null | Out-Null
+Get-Content .godot/walltest.log | Select-String '"'"'^(free|ERROR|SCRIPT|'"\\d|mart)'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 4471ms:
+
+ERROR: Failed to read the root certificate store.
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+3 triangles 144 bad edges 24
+4 triangles 288 bad edges 48
+5 triangles 288 bad edges 48
+free ?듭쑀由ъ?媛꾪뙋
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+free ?ㅻⅨ踰?free ConvenienceExterior
+free ?욊린??mart pillar false
+ERROR: Failed to read the root certificate store.
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+3 triangles 180 bad edges 0
+4 triangles 360 bad edges 0
+5 triangles 360 bad edges 0
+free ?듭쑀由ъ?媛꾪뙋
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+ERROR: Parameter "material" is null.
+free ?ㅻⅨ踰?free ConvenienceExterior
+free ?욊린??mart pillar false
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Remove-Item -LiteralPath '.godot/walltest.gd','.godot/walltest.log','.godot/walltest_d.cfg','.godot/walltest_d_records.cfg'; git diff --check -- shop3d/front.gd" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 410ms:
+warning: in the working copy of 'gumeong-iso/shop3d/front.gd', LF will be replaced by CRLF the next time Git touches it
+
+codex
+**편의점 앞기둥과 벽 끝면을 수정했습니다.**
+
+`shop3d/front.gd`만 변경했습니다. 삼각형 중심으로 잘라내던 방식을 연결된 메시 단위로 분리하도록 바꿨습니다. 앞쪽·오른쪽 기둥은 앞벽과 함께 내려가고, 남는 벽은 원본 끝면과 민트 띠를 그대로 유지합니다.
+
+**Godot 4.7.2 헤드리스 검증 결과**
+
+| 검사 항목 | 수정 전 | 수정 후 |
+|---|---:|---:|
+| 크림색 벽 열린 모서리 | 24개 | 0개 |
+| 민트 띠 열린 모서리 | 48개 | 0개 |
+| 아래 민트 띠 열린 모서리 | 48개 | 0개 |
+
+왼벽 끝은 Z=11.6303, 뒷벽 끝은 X=15.1234에서 막혀 있습니다. 앞벽 표시·숨김과 중형마트 전환 시 기둥 제거도 확인했습니다.
+
+원본 GLB와 다른 매장 단계는 변경하지 않았습니다.
+
+실제 렌더링은 확인하지 못했습니다. 헤드리스 실행에서 기존 이미지 누락과 재질 오류 등이 발생했지만, 수정 전에도 동일하게 재현됐습니다. 새 스크립트 오류는 없었습니다.
+tokens used
+23,585
+**편의점 앞기둥과 벽 끝면을 수정했습니다.**
+
+`shop3d/front.gd`만 변경했습니다. 삼각형 중심으로 잘라내던 방식을 연결된 메시 단위로 분리하도록 바꿨습니다. 앞쪽·오른쪽 기둥은 앞벽과 함께 내려가고, 남는 벽은 원본 끝면과 민트 띠를 그대로 유지합니다.
+
+**Godot 4.7.2 헤드리스 검증 결과**
+
+| 검사 항목 | 수정 전 | 수정 후 |
+|---|---:|---:|
+| 크림색 벽 열린 모서리 | 24개 | 0개 |
+| 민트 띠 열린 모서리 | 48개 | 0개 |
+| 아래 민트 띠 열린 모서리 | 48개 | 0개 |
+
+왼벽 끝은 Z=11.6303, 뒷벽 끝은 X=15.1234에서 막혀 있습니다. 앞벽 표시·숨김과 중형마트 전환 시 기둥 제거도 확인했습니다.
+
+원본 GLB와 다른 매장 단계는 변경하지 않았습니다.
+
+실제 렌더링은 확인하지 못했습니다. 헤드리스 실행에서 기존 이미지 누락과 재질 오류 등이 발생했지만, 수정 전에도 동일하게 재현됐습니다. 새 스크립트 오류는 없었습니다.

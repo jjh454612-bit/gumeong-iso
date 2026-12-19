@@ -76,8 +76,8 @@ func run() -> void:
 	for n in staff.NAMES: assert(n not in staff.GuestNames.values())
 	for i in 3:
 		var counts := [0,0,0,0,0,0,0]
-		for j in 100: counts[staff.roll(i,j)] += 1
-		assert(counts==staff.RATES[i])
+		for j in 100: counts[staff.roll(staff.rates(i),j)] += 1
+		assert(counts==staff.rates(i))
 	for r in 7:
 		for i in 100:
 			var stats: Array = staff.generate(r)

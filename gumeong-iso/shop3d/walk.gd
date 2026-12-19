@@ -6,7 +6,7 @@ var stride := 1.46
 var phase := 0.0
 var weight := 0.0
 var species: String
-var torso := Node3D.new()
+var torso: Node3D
 var feet: Array[Node3D] = []
 var rest: Array[Vector3] = []
 var arms: Array[Node3D] = []
@@ -21,6 +21,8 @@ func bind(actor: Node3D, kind: String) -> void:
 	species = kind
 	breath = float(actor.get_instance_id()%100)*0.0628
 	stride = {"turtle":1.14, "penguin":1.23, "chick":1.26, "duck":1.26, "hen":1.26, "raccoon":1.62}.get(kind,1.46)
+	# 미리 불러오는 복제본에는 bind가 호출되지 않으므로 여기서만 생성한다.
+	torso = Node3D.new()
 	torso.name = "Torso"
 	actor.add_child(torso)
 	torso.position.y = 0.58

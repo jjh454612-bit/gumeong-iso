@@ -10,7 +10,7 @@ const Decor = preload("res://shop3d/decor.gd")
 var decor: Decor
 var decor_path := "user://shop_decor_v1.cfg"
 const PATIENCE := 16.0
-const REGULAR_RULES := [[3,30],[4,25],[5,20],[6,15],[8,10]]
+const REGULAR_RULES := [[5,12],[6,10],[7,8],[8,6],[10,4]]  # 대표님 2026-12-18: 단골이 너무 빨리 생김 (예전 [[3,30],[4,25],[5,20],[6,15],[8,10]])
 const MILESTONES := {5:3,10:5,30:10}
 var members := {}
 var favorites := {}
@@ -20,6 +20,9 @@ var regular_unread := false
 var regulars := preload("res://shop3d/regulars.gd").new()
 var records := preload("res://shop3d/records.gd").new()
 var saved_slots := []
+var saved_upgrades := []
+const Corner = preload("res://shop3d/corner.gd")
+const Upgrade = preload("res://shop3d/upgrade.gd")
 var display_order := [] # 이전 저장 형식
 const FIXTURE_COST := {"counter":1000,"shelf":500,"fridge":1000,"freezer":1500}
 const PER_PRODUCT := 10 * 2
@@ -30,7 +33,14 @@ func _build_room() -> void:
 func _unhandled_input(_event: InputEvent) -> void:
 	pass
 
+# 확인용 치트: -- cheat 로 켜면 따로 저장하고 돈·다이아 가득, 잠금 없음, 4배속 (대표님 2026-12-18)
+var cheat := "cheat" in OS.get_cmdline_user_args()
+
 func _ready() -> void:
+	if cheat:
+		decor_path = "user://cheat_decor.cfg"
+		layout_path = "user://cheat_layout.cfg"
+		_apply_cheat.call_deferred()
 	super()
 	decor = Decor.new()
 	decor.save_path = decor_path
@@ -49,6 +59,9 @@ func _ready() -> void:
 	cam.enabled = false
 	if not restore_layout() and merchant.expanded:
 		_rebuild_nav()
+	for i in mini(saved_upgrades.size(),furniture.size()):
+		Upgrade.restore(furniture[i],saved_upgrades[i])
+	saved_upgrades.clear()
 	_restore_slots(stock)
 	# 이전 저장의 합산 재고 및 계산 전 손님이 집은 상품을 복원한다.
 	var refund := 0
@@ -75,9 +88,23 @@ func _ready() -> void:
 	contest.setup(self)
 
 func _initial_furniture() -> void:
-	_add_furniture("counter",counter_cell).turn = 1  # 손님 서는 쪽이 문 쪽(오른쪽), 주인은 구석에
+	var desk := make_fixture("counter")
+	desk.cell = counter_cell
+	desk.turn = 1
+	desk.paid = 0
+	furniture.append(desk)
+
+func _counter():
+	for f in furniture:
+		if is_counter(f): return f
+	return null
 
 const EQUIPMENT := ["shelf","fridge","freezer","counter"]
+const CORNER_SIZE := 4
+const CORNERS := {
+	"corner_meat":"정육", "corner_produce":"채소과일", "corner_fish":"수산", "corner_bakery":"베이커리",
+	"corner_deli":"즉석반찬", "corner_dairy":"유제품", "corner_snacks":"과자간식", "corner_home":"생활용품"
+}
 const STORE_FIXTURES := {
 	"cvs_counter":{"title":"신형 포스 계산대","cost":5000,"model":"store/계산대","role":"counter"},
 	"cvs_shelf":{"title":"신형 양면 진열대","cost":3000,"model":"store/양면선반","role":"shelf"},
@@ -105,7 +132,7 @@ func places_for(id: String) -> Array:
 	if PLACES.has(id): return PLACES[id]
 	return [STORAGE[id]] if STORAGE.has(id) else ["shelf"]
 
-const AUTO_STORAGE := ["magazine","umbrella"]  # 발주 없이 저절로 채우는 가구 (원가는 자동으로 빠짐)
+const AUTO_STORAGE := ["magazine","umbrella","slush"]  # 발주 없이 저절로 채우는 가구 (원가는 자동으로 빠짐). 슬러시도 발주 안 함 (대표님 2026-12-18)
 ## 쓰면 일정 확률로 다이아를 주는 가구: 가구 → 그걸 쓰는 물품 (대표님 2026-12-17)
 const USES := {
 	"microwave_counter": ["snack","ramen","jjondeugi","apollo","ppopai","lunchbox","frozen","riceball","hotbar"],
@@ -125,27 +152,36 @@ func installed(kind: String) -> bool:
 	return furniture.any(func(f): return f.kind==kind)
 
 func equipment(kind: String) -> bool:
-	return kind in EQUIPMENT or kind in STORE_FIXTURES or kind in merchant.FURNITURE
+	return kind in EQUIPMENT or kind in STORE_FIXTURES or kind in merchant.FURNITURE or kind in CORNERS
 
 func cost_of(kind: String) -> int:
+	if kind in CORNERS: return Corner.build_cost(kind)
 	if kind in STORE_FIXTURES: return STORE_FIXTURES[kind].cost
 	return merchant.FURNITURE[kind][1] if kind in merchant.FURNITURE else FIXTURE_COST[kind]
 
 func label_of(kind: String) -> String:
+	if kind in CORNERS: return ("채소·과일" if kind=="corner_produce" else CORNERS[kind]) + " 코너"
 	if kind in STORE_FIXTURES: return STORE_FIXTURES[kind].title
 	return merchant.FURNITURE[kind][0] if kind in merchant.FURNITURE else NAMES[kind]
 
 func make_fixture(kind: String) -> Dictionary:
 	var id := kind
 	if kind in STORE_FIXTURES: kind = STORE_FIXTURES[kind].role
-	if kind=="counter": return {"kind":id,"cell":Vector2i.ZERO,"turn":0,"flip":false}
-	var f := {"kind":id,"cell":Vector2i.ZERO,"turn":0,"flip":false,"want":[],"slots":[]}
+	var f := {"kind":id,"cell":Vector2i.ZERO,"turn":0,"flip":false,
+		"paid":cost_of(id),"stars":0,"pity":0,"base_slots":0}
+	if Corner.GOODS.has(kind): Corner.restore(f)
+	if kind=="counter" or kind in CORNERS: return f
+	f.want = []
+	f.slots = []
 	# 두 개씩 연속된 낱개 인덱스가 화면의 한 칸이다.
 	var count := PER_PRODUCT * (2 if kind=="shelf" else 1)
 	if kind in merchant.FURNITURE:
 		count = merchant.FURNITURE[kind][3]
 		kind = merchant.FURNITURE[kind][2]
 	f.storage = kind
+	f.base_slots = count
+	f.sections = maxi(1,ceili(float(count)/PER_PRODUCT))
+	f.width = maxi(1,count / f.sections)
 	f.want.resize(count)
 	f.want.fill("" if kind=="shelf" else STORAGE.find_key(kind))
 	f.slots.resize(f.want.size())
@@ -157,9 +193,12 @@ func _refresh_shelf(_f) -> void:
 	pass
 
 func _set_section(f: Dictionary, start: int, id: String) -> void:
-	for j in range(start, mini(f.slots.size(), start + PER_PRODUCT)):
+	for j in range(start,start+f.width):
 		f.want[j] = id
-		if f.has("goods") and f.goods[j] != null:
+	if not f.has("goods"): return
+	var first: int = (start / f.width) * PER_PRODUCT
+	for j in range(first,mini(f.base_slots,first+PER_PRODUCT)):
+		if f.goods[j] != null:
 			f.goods[j].queue_free()
 			f.goods[j] = null
 	if id != "" and f.has("model"): get_parent().fill_section(f, start)
@@ -170,11 +209,11 @@ func _restore_slots(stock: Dictionary) -> void:
 		var f: Dictionary = furniture[i]
 		if not f.has("slots"): continue
 		var saved: Array = saved_slots[i] if i < saved_slots.size() else []
-		for start in range(0, f.slots.size(), PER_PRODUCT):
-			var cells := saved.slice(start, start + PER_PRODUCT)
+		for start in range(0, f.slots.size(), f.width):
+			var cells := saved.slice(start, start + f.width)
 			if f.get("storage","") == "shelf":
 				if saved_slots.is_empty() and section < display_order.size():
-					cells.resize(PER_PRODUCT)
+					cells.resize(f.width)
 					cells.fill(display_order[section])
 				section += 1
 			for offset in cells.size():
@@ -195,8 +234,8 @@ func _capacity(id: String) -> int:
 	var available := []  # [진열 종류, 칸 수]
 	for f in furniture:
 		if not place_of(f) in mine: continue
-		for start in range(0,f.want.size(),PER_PRODUCT):
-			if f.want[start]=="": available.append([place_of(f),mini(PER_PRODUCT,f.want.size()-start)])
+		for start in range(0,f.want.size(),f.width):
+			if f.want[start]=="": available.append([place_of(f),f.width])
 	for other in pending:
 		if other == id: continue
 		var theirs: Array = places_for(other).filter(func(p): return p in SHELF_KINDS)
@@ -222,10 +261,10 @@ func next_section(id: String, count: int) -> Dictionary:
 			if wanted == "" and not place in SHELF_KINDS: break
 			for f in furniture:
 				if place_of(f) != place: continue
-				for start in range(0, f.slots.size(), PER_PRODUCT):
+				for start in range(0, f.slots.size(), f.width):
 					if f.want[start] != wanted: continue
 					var entries := []
-					for j in range(start, mini(f.slots.size(), start + PER_PRODUCT)):
+					for j in range(start,start+f.width):
 						if f.slots[j] == "": entries.append([id, j])
 						if entries.size() == count: break
 					if entries.is_empty(): continue
@@ -264,6 +303,7 @@ func _tick_calendar(dt: float) -> void:
 		records.close_month()
 		investor.refresh_prices()
 		money -= staff.payroll()
+		if money < 0: money = 2000  # 월급으로 마이너스가 되면 모자란 돈에 2,000원을 더 줌 (대표님 2026-12-19)
 		_refresh_money_label()
 		investor.new_month()
 		merchant.new_month()
@@ -273,6 +313,8 @@ func _tick_calendar(dt: float) -> void:
 		contest.start_day(self)
 		_save_stock()
 	investor.tick(dt)
+	staff.tick_orders(dt)
+	Corner.tick(self,dt)
 	merchant.tick(dt)
 	decor.tick_research(dt)
 	_tick_lab_box()
@@ -282,6 +324,9 @@ func _tick_calendar(dt: float) -> void:
 		_auto_refill()
 
 func _spawn_customer() -> void:
+	# 길 위와 가게 안을 합산하고, 이미 걷는 손님은 그대로 둔다.
+	var limit := 12 if hour() >= 19.0 else 15
+	if customers.size() >= roundi(limit * (1.0 + _charm_ratio())): return
 	super()
 	var cu: Dictionary = customers.back()
 	cu.animal = GUESTS[randi_range(0,19) if randf()<0.7 else randi_range(20,GUESTS.size()-1)]
@@ -299,6 +344,8 @@ func _spawn_customer() -> void:
 	while not _clear_step(cu, Vector2.ZERO):
 		cu.pos += outward * GAP
 	cu.path = route
+	if get_parent().front.underground:
+		get_parent().front.underground.arrive(cu.node)
 
 var walker_number := 0
 var queue_number := 0
@@ -377,7 +424,7 @@ func _on_walkway(cu: Dictionary, at: Vector2) -> bool:
 		if cu.state in ["to_seat","return_walk"] and cu.path[0].x>6.8 and p.y<11.85:
 			# The path branches out to the two parasol chairs past the platform.
 			var local_x: float = p.x - get_parent().yard_shift
-			return local_x > (12.0 if p.y<4.5 else 14.0) and local_x<18.4
+			return local_x > (12.0 if p.y < 4.5 + get_parent().yard_z else 14.0) and local_x<18.4
 		return (p.y >= 11.77 and p.y <= 15.73) or (p.x >= -15.73 and p.x <= -11.77 and p.y <= 15.73)
 	if p.y > 9.8: return (absf(p.x)<1.4 or p.y>11.85) and p.y<=15.7
 	var cell := Vector2i(at.round())
@@ -516,6 +563,7 @@ func _queue_step(cu: Dictionary) -> bool:
 	return rank==0 or not cu.path.is_empty()
 
 func _walk_step(cu: Dictionary, to: Vector2, step: float) -> Vector2:
+	if cu.has("forced_exit"): return to.limit_length(step)
 	if cu.state in ["pass","away"]:
 		return _street_step(cu,to,step)
 	var goal := Vector2(cu.path[0])
@@ -648,7 +696,45 @@ func _maybe_use(cu: Dictionary) -> void:
 	cu.state = "use_go"
 	cu.path = p
 
+# 제자리에서 비키기를 반복해도 경유지에 가까워지지 않으면 진행으로 보지 않는다.
+func _check_progress(cu: Dictionary, dt: float) -> void:
+	var goal = cu.path.front() if not cu.path.is_empty() else null
+	var distance := Vector2(cu.pos).distance_to(Vector2(goal)) if goal != null else 0.0
+	if cu.get("last_state") != cu.state or cu.last_goal != goal or distance < cu.closest - 0.08:
+		cu.last_state = cu.state
+		cu.last_goal = goal
+		cu.closest = distance
+		cu.idle_time = 0.0
+	cu.idle_time += dt
+	if cu.idle_time < DAY_LEN: return
+
+	# 계산·좌석 예약을 풀고, 미결제 상품만 돌려놓은 뒤 걸어서 퇴장한다.
+	var rank := checkout.find_custom(func(other): return is_same(cu,other))
+	if rank >= 0: checkout.remove_at(rank)
+	for key in ["rank","register","ticket","seat","use","chair","taking"]:
+		cu.erase(key)
+	cu.forced_exit = true
+	cu.item = null  # 퇴장 후 다시 좌석을 예약하지 않는다.
+	if cu.state in ["in","pick","topay","pay"]:
+		for it in cu.get("bag",[]):
+			money += _put_stock(it.id,1) * it.cost
+		cu.bag = []
+		_refresh_ui()
+		_save_stock()
+	if cu.state in ["pass","enter","away","return_walk","to_seat","rest"]:
+		if cu.state == "pass":
+			cu.path.append_array(street_route(cu,false).slice(1))
+		elif cu.state == "enter":
+			cu.path = street_route(cu,false)  # 입장 전 cell은 실내 길찾기 범위 밖이다.
+		elif cu.state in ["to_seat","rest"]:
+			cu.path = cu.backtrack
+		cu.state = "away"
+	else:
+		cu.state = "exit"
+		_route_around_line(cu,DOOR)
+
 func _update_customer(cu: Dictionary, dt: float) -> bool:
+	if not cu.has("forced_exit"): _check_progress(cu,dt)
 	if cu.state == "use":
 		cu.wait -= dt
 		if cu.wait > 0: return true
@@ -689,7 +775,8 @@ func _update_customer(cu: Dictionary, dt: float) -> bool:
 		var delta := Vector2(cu.path[0])-Vector2(cu.pos)
 		if cu.path.size()>1:
 			var onward := Vector2(cu.path[1])-Vector2(cu.path[0])
-			var joining: bool = cu.state=="return_walk" and cu.path[0].x>6.8 and cu.path[1].x==3
+			# 좌석 복귀 경로의 마지막 지점. 인도 첫 점은 방향마다 달라 좌표로 판별할 수 없다.
+			var joining: bool = cu.state=="return_walk" and cu.path.size()==cu.street_count+1
 			var reached := (delta.dot(onward)<=0 and delta.length()<0.7) or delta.length()<0.32
 			if cu.state in ["pass","away"]:
 				reached = delta.length()<0.09 or (delta.dot(onward)<=0 and delta.length()<0.95)
@@ -710,6 +797,7 @@ func _update_customer(cu: Dictionary, dt: float) -> bool:
 		dt *= cu.pace if cu.state in ["pass","away"] else _base_pace(cu)
 	var alive := super(cu,dt)
 	if previous == "enter" and cu.state == "in": ShopAudio.play("bell")
+	if previous == "enter" and cu.state == "in" and randf() < 0.3: _say(cu,["안녕하세요","안녕하세요!","오~"].pick_random())
 	if previous!=cu.state: cu.erase("ticket")
 	if previous in ["pass","exit"] and cu.state=="away":
 		cu.path = street_route(cu,false)
@@ -719,11 +807,15 @@ func _update_customer(cu: Dictionary, dt: float) -> bool:
 	if previous=="topay" and cu.state=="pay":
 		cu.wait = staff.seconds(cu,hour()>=19.0)
 	if previous=="pay" and cu.state=="exit":
+		Corner.checkout(self,cu.pos)
 		contest.checkout(cu.checkout_time,cu.checkout_time <= PATIENCE * 0.30)
 		if not cu.has("register"): checkout.pop_front()
 		cu.erase("rank")
 		_route_around_line(cu,DOOR)
 		records.guest_left(cu.checkout_time <= PATIENCE * 0.30, cu)
+		if cu.checkout_time <= PATIENCE * 0.30:
+			if randf() < 0.35: _say(cu,["감사합니다","안녕히계세요","좋다!"].pick_random())
+		elif randf() < 0.5: _say(cu,"아…")
 		if cu.checkout_time <= PATIENCE * 0.30:
 			_satisfied_purchase(cu)
 		cu.erase("register")
@@ -741,11 +833,12 @@ func _charm_ratio() -> float:
 	return clampf(staff.attraction() / cap, 0.0, 1.0)
 
 func _charm_bonus() -> float:
-	return 0.10 * _charm_ratio()
+	return 0.05 * _charm_ratio()  # 예전 0.10
 
 # 매력도가 꽉 차면 손님 오는 간격이 절반 = 손님 2배 (대표님 2026-12-17)
 func _spawn_scale() -> float:
-	return 1.0 / (1.0 + _charm_ratio())
+	var rate := 0.60 if hour() >= 19.0 else 0.70
+	return 1.0 / (rate * (1.0 + _charm_ratio()))
 
 func _satisfied_purchase(cu: Dictionary) -> void:
 	var id: String = cu.animal
@@ -757,7 +850,7 @@ func _satisfied_purchase(cu: Dictionary) -> void:
 	var extra := maxi(0,tier-4)
 	var rule: Array = REGULAR_RULES[mini(tier,4)]
 	if purchases[id] < rule[0]+extra: return
-	if randf() >= (rule[1]-extra)/100.0 + _charm_bonus() + staff.bonus(cu,0): return
+	if randf() >= maxi(2,rule[1]-extra)/100.0 + _charm_bonus() + staff.bonus(cu,0): return  # 뒤쪽 손님도 최소 2%
 	members[id] = true
 	contest.add("단골")
 	ShopAudio.play("jingle")
@@ -785,9 +878,13 @@ func _take_product(cu: Dictionary, slot: int) -> void:
 		contest.data.empty = true
 	var f: Dictionary = cu.shelf
 	if f.get("storage","") == "shelf":
-		var start := slot - slot % PER_PRODUCT
-		if f.get("loading", -1) != start and f.slots.slice(start, start + PER_PRODUCT).count("") == mini(PER_PRODUCT,f.slots.size()-start):
+		var start: int = slot - slot % f.width
+		if f.get("loading", -1) != start and f.slots.slice(start,start+f.width).count("") == f.width:
 			_set_section(f, start, "")
+
+func sale_price(it: Dictionary) -> int:
+	if it.has("corner_price"): return it.corner_price
+	return super(it)
 
 func _complete_sale(it: Dictionary, cell: Vector2) -> void:
 	contest.sale(self,it)
@@ -801,9 +898,11 @@ func _sale_reward(amount: int, cell: Vector2, level_up := false) -> void:
 	get_parent().fly_reward(cell, money_label, amount, Color("ffd447"), Callable(), level_up)
 
 func _float_text(t: String, at: Vector2, col: Color) -> void:
+	if t == "텅 비었네…": return  # 손님 혼잣말 "없네…"로 바꿈
 	get_parent().popup(t, pos_cell(at + Vector2(0, 36 if not t.ends_with("도착!") else 80)), col)
 
 func _left_empty(_cu: Dictionary) -> void:
+	_say(_cu,"없네…")
 	records.guest_empty(_cu)
 
 func _save_stock() -> void:
@@ -923,7 +1022,12 @@ var layout_path := "user://shop_layout_v2.cfg"
 const DIRS := [Vector2i.DOWN,Vector2i.RIGHT,Vector2i.UP,Vector2i.LEFT]
 
 func _fcells(f, _at=null, _flip=null) -> Array:
-	return [f.cell]
+	if f.kind not in CORNERS: return [f.cell]
+	# 저장 좌표는 회전과 무관하게 4×4 영역의 왼쪽 뒤 칸이다.
+	var cells := []
+	for y in CORNER_SIZE:
+		for x in CORNER_SIZE: cells.append(f.cell + Vector2i(x,y))
+	return cells
 
 func _ffront(f) -> Vector2i:
 	return DIRS[f.get("turn",0 if is_counter(f) else 1)]
@@ -974,13 +1078,17 @@ var blocked_cell := Vector2i(-99,-99)
 func validate(final_check := true) -> String:
 	blocked_cell = Vector2i(-99,-99)
 	var used := {}
+	var corners := {}
 	for f in furniture:
-		var c: Vector2i = f.cell
-		if not in_room(c) and not (f.kind=="freezer" and c.y==ROWS and c.x>=0 and c.x<COLS):
-			return "격자 안에 놓아 주세요"
-		if c==DOOR or c==DOOR-Vector2i.DOWN: return "입구는 비워 주세요"
-		if used.has(c): return "다른 가구가 있어요"
-		used[c] = true
+		if f.kind in CORNERS:
+			if corners.has(f.kind): return "이미 설치한 코너예요"
+			corners[f.kind] = true
+		for c in _fcells(f):
+			if not in_room(c) and not (f.kind=="freezer" and c.y==ROWS and c.x>=0 and c.x<COLS):
+				return "격자 안에 놓아 주세요"
+			if c==DOOR or c==DOOR-Vector2i.DOWN: return "입구는 비워 주세요"
+			if used.has(c): return "다른 가구가 있어요"
+			used[c] = true
 	for desk in furniture:
 		if not is_counter(desk): continue
 		var clerk: Vector2i = desk.cell-_ffront(desk)
@@ -994,6 +1102,7 @@ func validate(final_check := true) -> String:
 			return "계산대 앞에 손님 자리가 필요해요"
 		used[customer] = false
 	for f in furniture:
+		if f.kind in CORNERS: continue  # 코너 상품은 계산할 때 함께 구매한다.
 		var front: Vector2i = f.cell + _ffront(f)
 		if two_sided(f):
 			var back: Vector2i = f.cell - _ffront(f)
@@ -1045,29 +1154,32 @@ func restore_layout() -> bool:
 	if cfg.load(layout_path)!=OK: return false
 	var data = cfg.get_value("shop","cells",[])
 	var kinds = cfg.get_value("shop","kinds",[])
-	if not data is Array or not kinds is Array or data.size()!=kinds.size() or kinds.is_empty() or kinds[0]!="counter": return false
+	if not data is Array or not kinds is Array or data.size()!=kinds.size(): return false
+	if not ("counter" in kinds or "cvs_counter" in kinds): return false
 	for i in data.size():
 		var v = data[i]
 		if not v is Array or v.size()!=2 or not v[0] is Vector2i or not v[1] is int or v[1]<0 or v[1]>3: return false
 		var kind = kinds[i]
-		if (i>0 and not equipment(kind)) or not (decor.unlocked(kind) or kind in STORE_FIXTURES): return false
+		if not equipment(kind) or not (decor.unlocked(kind) or kind in STORE_FIXTURES): return false
 		if kind in STORE_FIXTURES: decor.owned[kind] = true  # 예전 저장: 이미 놓은 편의점 가구는 연구한 것으로
-	var original := snapshot()
-	for kind in kinds.slice(1): furniture.append(make_fixture(kind))
+	var original := furniture.duplicate()
+	furniture.clear()
+	for kind in kinds: furniture.append(make_fixture(kind))
+	if kinds[0]=="counter": furniture[0].paid = 0  # 구버전의 첫 계산대
 	for i in data.size():
 		furniture[i].cell = data[i][0]
 		furniture[i].turn = data[i][1]
 	if validate()!="":
-		trim_furniture(1)
-		apply_layout(original)
+		furniture.assign(original)
+		_rebuild_nav()
 		return false
 	apply_layout(data)
 	return true
 
-func save_layout() -> bool:
+func save_layout(cells := snapshot()) -> bool:
 	var cfg := ConfigFile.new()
-	cfg.set_value("shop","cells",snapshot())
-	cfg.set_value("shop","kinds",furniture.map(func(f): return f.kind))
+	cfg.set_value("shop","cells",cells)
+	cfg.set_value("shop","kinds",furniture.slice(0,cells.size()).map(func(f): return f.kind))
 	return cfg.save(layout_path)==OK
 
 func _set_mode(m: String) -> void:
@@ -1161,6 +1273,12 @@ func _menu_pick(what: String) -> void:
 	if edit_mode:
 		if drop_open: _toggle_drop()
 		return
+	if what == "강화":
+		if drop_open: _toggle_drop()
+		if order_panel.visible: _toggle_order()
+		_hint("")
+		get_parent().layout.upgrade.open_list()
+		return
 	if what in ["평점", "기록"]:
 		if drop_open: _toggle_drop()
 		if order_panel.visible: _toggle_order()
@@ -1185,3 +1303,16 @@ func _menu_pick(what: String) -> void:
 			decor.open_research()
 		return
 	super(what)
+
+func _apply_cheat() -> void:
+	money = 99999999
+	decor.gems = 99999
+	decor._refresh_gem_label()
+	Engine.time_scale = 4.0
+	_refresh_ui()
+	_refresh_money_label()
+
+## 손님 혼잣말 (대표님 2026-12-18)
+func _say(cu: Dictionary, text: String) -> void:
+	if cu.get("state","") in ["pass","away","enter","return_walk"]: return  # 길에서는 말 안 함, 가게 안에서만 (대표님)
+	get_parent().say(cu,text)

@@ -187,7 +187,7 @@ func _load_textures() -> void:
 	for k in OUT_ANCHOR: tex[k] = load("res://art/out/%s.png" % k)
 	for it in ITEMS:
 		var path := "res://art/items_iso/%s.png" % it.id
-		tex["item_" + it.id] = load(path if ResourceLoader.exists(path) else "res://art/blender_ui/%s.png" % it.id)
+		tex["item_" + it.id] = load(path if ResourceLoader.exists(path) else _icon_path(it.id))
 	for a in ANIMALS:
 		for d in ["front", "back", "side"]:
 			for f in 2:
@@ -461,7 +461,7 @@ func _update_customer(cu: Dictionary, dt: float) -> bool:
 					cu.item = _item(cu.shelf.slots[slot])
 					_take_product(cu, slot)
 					_refresh_ui()     # 진열대에서 하나 집어 감
-					_float_text(cu.item.name, s.position + Vector2(0, -36), Color("fff3c4"))
+					pass  # 물건 집을 때 물품 이름 안 띄움 (대표님 2026-12-18)
 					cu.bag = cu.get("bag",[]) + [cu.item]
 					var more := _stocked_shelves()
 					if cu.bag.size() < cu.get("want",1) and not more.is_empty():
@@ -689,9 +689,9 @@ const BOT_H := 90.0
 const Storefront = preload("res://shop3d/storefront.gd")
 const DROP_W := 268.0
 const MENU_ENTRIES := [
-	["note","연구"], ["06_rating","평점"], ["menu_guest","손님"],
-	["menu_record","기록"], ["menu_setting","설정"], ["menu_staff","직원 고용"],
-	["menu_decor","배치"]
+	["note","연구"], ["menu_staff","직원 고용"], ["diamond","강화"],  # 강화 아이콘은 임시 (대표님 2026-12-18)
+	["menu_guest","손님"], ["06_rating","평점"], ["menu_record","기록"],
+	["menu_setting","설정"]  # 순서: 키우기 → 기록 → 설정, 배치는 건설 창으로 (대표님 2026-12-19)
 ]
 const DROP_STEP := 44
 const DROP_H := 18.0 + DROP_STEP * ceili(len(MENU_ENTRIES)/2.0)
@@ -725,7 +725,7 @@ func _screen_metrics() -> void:
 func _build_ui() -> void:
 	_screen_metrics()
 	var ui := CanvasLayer.new(); add_child(ui)
-	var font: FontFile = load("res://fonts/NanumGothicBold.ttf")
+	var font: Font = load("res://fonts/jua_centered.tres")  # 주아체는 위로 쏠려서 보정본 사용 (대표님 2026-12-18 글씨 정렬 필수)
 	var theme := Theme.new(); theme.default_font = font; theme.default_font_size = 16
 	for state in ["scroll","grabber","grabber_highlight","grabber_pressed"]:
 		var track := StyleBoxFlat.new()
@@ -851,6 +851,7 @@ func _catalog_scroll(parent: Control, top := 57) -> ScrollContainer:
 	scroll.size = Vector2(310,parent.size.y-top-13)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	scroll.add_child(preload("res://shop3d/drag_scroll.gd").new())  # 손가락 끌기 스크롤
 	parent.add_child(scroll)
 	return scroll
 
@@ -1069,6 +1070,13 @@ func _pick_weather() -> void:
 
 const ArtButton = preload("res://shop3d/art_button.gd")
 const HUD_ART := "res://art/blender_ui/"
+
+func _icon_path(id: String) -> String:
+	var path := HUD_ART+id+".png"
+	if id in ["magazine","slush_cup"] and not ResourceLoader.exists(path):
+		return HUD_ART + ("magazine_rack.png" if id=="magazine" else "slush_counter.png")
+	return path
+
 var order_alert: TextureRect
 var build_alert: TextureRect
 var staff_alert: TextureRect
@@ -1082,7 +1090,7 @@ func _art(parent: Control, id: String, area: Rect2) -> TextureRect:
 		"menu_panel","contest_paper","staff_card": Storefront.sheet(art)
 		"menu_row": Storefront.skin(art,Color.WHITE,10,0)
 		"frame": Storefront.skin(art,Storefront.MINT,7,0)
-		_: art.texture = load(HUD_ART+id+".png")
+		_: art.texture = load(_icon_path(id))
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1191,6 +1199,7 @@ func _action(parent: Control, id: String, area: Rect2, title: String, callback: 
 		var label := _caption(button.face,title,Rect2(0,58,72,22),16)
 		label.add_theme_color_override("font_color",Color("fffaf0"))
 		label.add_theme_color_override("font_outline_color",Storefront.TEXT)
+		label.add_theme_font_override("font",preload("res://fonts/jua_centered.tres"))  # 아이콘 글씨는 주아체 (대표님 2026-12-18)
 		label.add_theme_constant_override("outline_size",5)
 	button.accessibility_name = title
 	button.pressed.connect(callback)
@@ -1466,7 +1475,7 @@ func _sale_reward(amount: int, cell: Vector2, _level_up := false) -> void:
 
 func _float_text(t: String, at: Vector2, col: Color) -> void:
 	var l := Label.new(); l.text = t
-	l.add_theme_font_override("font", load("res://fonts/NanumGothicBold.ttf"))
+	l.add_theme_font_override("font", load("res://fonts/jua_centered.tres"))
 	l.add_theme_font_size_override("font_size", 14)
 	l.add_theme_color_override("font_color", col)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
@@ -1516,3 +1525,10 @@ func _autotest_step(dt: float) -> void:
 		_at_step = 2
 		print("자동시험 끝, 오류 없음")
 		get_tree().quit()
+
+## 동물이 말하는 글은 개구체 (대표님 2026-12-18). 획이 가늘어 14보다 작게 쓰지 않는다
+const SPEECH_FONT := preload("res://fonts/Gaegu-Bold.ttf")
+func _speech(label: Label, px := 14) -> Label:
+	label.add_theme_font_override("font",SPEECH_FONT)
+	label.add_theme_font_size_override("font_size",maxi(px,14))
+	return label

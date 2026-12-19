@@ -12,7 +12,7 @@ const MAILBOX_AT := Vector3(12.8, 0, 10.85)
 const PARK := Vector3(10.35, 0, 19.1)
 const SEAT := Vector3(1.12, 1.39, -0.47)
 const CURB := PARK + Vector3(0.48, 0, -3.08)
-const STAND := MAILBOX_AT + Vector3(0.76, 0, 2.08)
+const STAND_OFFSET := Vector3(0.76, 0, 2.08)
 const DRIVE_TIME := 3.3
 const WALK_TIME := 2.35 # 문 열기부터 우편함 앞에 서기까지
 const DROP_TIME := 1.6        # 우편함 앞에서 편지 넣는 시간
@@ -37,11 +37,11 @@ func setup(game) -> void:
 	name = "Post"
 	shop.add_child(self)
 	mailbox = load(DIR + "Mailbox.glb").instantiate()
-	mailbox.position = MAILBOX_AT
+	place_mailbox()
 	mailbox.rotation.y = 0.0   # 투입구가 인도(+z) 쪽을 보게
 	add_child(mailbox)
 	mark.text = "!"
-	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font = preload("res://fonts/jua_centered.tres")
 	mark.font_size = 150
 	mark.outline_size = 34
 	mark.modulate = Color("ff4b3e")
@@ -49,7 +49,6 @@ func setup(game) -> void:
 	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	mark.no_depth_test = true
 	mark.pixel_size = 0.02
-	mark.position = MAILBOX_AT + Vector3(0, 4.1, 0)
 	mark.visible = false
 	add_child(mark)
 	truck = load(DIR + "MailTruck.glb").instantiate()
@@ -74,6 +73,10 @@ func setup(game) -> void:
 	add_child(letter)
 
 # contest.start_day(8월)에서 부름
+func place_mailbox() -> void:
+	mailbox.position = MAILBOX_AT + Vector3.BACK * shop.yard_z
+	mark.position = mailbox.position + Vector3.UP * 4.1
+
 func deliver() -> void:
 	if stage != "": return
 	stage = "coming"
@@ -126,7 +129,7 @@ func _deliver_step(dt: float) -> void:
 			var push := smoothstep(0.51, 0.84, k)
 			var reach := lift - smoothstep(0.81, 1.0, k)
 			letter.visible = k < 0.84
-			letter.position = MAILBOX_AT + Vector3(0.04, 1.08, 1.7).lerp(Vector3(0, 2.005, 1.04), lift)
+			letter.position = mailbox.position + Vector3(0.04, 1.08, 1.7).lerp(Vector3(0, 2.005, 1.04), lift)
 			letter.position.z -= push * 0.56
 			letter.rotation.x = -PI * 0.5 * smoothstep(0.22, 0.51, k)
 			letter.scale = Vector3.ONE.lerp(Vector3(0.57, 1, 0.46), lift)
@@ -172,14 +175,15 @@ func _walk_to_box(t: float, returning: bool, dt: float) -> void:
 	var hop := smoothstep(0.39, 1.08, t)
 	var walk := smoothstep(1.08, WALK_TIME, t)
 	var before := gull.position
+	var stand := mailbox.position + STAND_OFFSET
 	if sim.merchant.mart:
 		var seat := truck.position - truck.basis * SEAT
 		var out := truck.position + truck.basis * Vector3(-.48,0,3.08)
-		gull.position = Lot.walk(seat.lerp(out, hop), STAND, walk)
+		gull.position = Lot.walk(seat.lerp(out, hop), stand, walk)
 	else:
-		gull.position = (PARK + SEAT).lerp(CURB, hop).lerp(STAND, walk)
+		gull.position = (PARK + SEAT).lerp(CURB, hop).lerp(stand, walk)
 	gull.position.y += 0.16 * sin(PI * hop)
-	var heading := atan2(STAND.x - CURB.x, STAND.z - CURB.z)
+	var heading := atan2(stand.x - CURB.x, stand.z - CURB.z)
 	if sim.merchant.mart:
 		heading = PI if gull.position.z > Lot.AISLE + .05 else PI/2
 	var facing := heading - PI if returning else heading

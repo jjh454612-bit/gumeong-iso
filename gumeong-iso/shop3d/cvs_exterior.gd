@@ -14,7 +14,7 @@ const ORANGE := "ff862c"
 const CREAM := "fff3d5"
 const DARK := "35484c"
 const STEEL := "849293"
-const FONT := preload("res://fonts/NanumGothicBold.ttf")
+const FONT := preload("res://fonts/jua_centered.tres")
 
 # 각 면의 로컬 +Z가 바깥. 벽과 함께 움직이는 부품은 한 번에 그린다.
 var face: Node3D

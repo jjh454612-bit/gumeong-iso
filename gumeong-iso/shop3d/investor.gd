@@ -45,17 +45,28 @@ func write(cfg: ConfigFile) -> void:
 func month_id() -> int:
 	return sim.year * 12 + sim.month
 
+# 1년에 3번: 1~4월, 5~8월, 9~12월마다 한 번씩, 그 기간 안의 아무 달에 온다 (장사꾼 달은 뺌). 대표님 2026-12-18
+func _term(id: int) -> int:
+	return ((id - 1) / 12) * 3 + ((id - 1) % 12) / 4
+
 func new_month() -> void:
 	if checked >= month_id(): return
 	checked = month_id()
-	if sim.year < 1 or sim.month == 3 or checked - visit <= 3: return
-	if randf() < 0.2:
+	if sim.year < 1 or sim.month == sim.merchant.VISIT_MONTH: return
+	if visit >= 0 and _term(visit) == _term(checked): return
+	var left := 0
+	for m in range(sim.month, ((sim.month - 1) / 4 + 1) * 4 + 1):
+		if m != sim.merchant.VISIT_MONTH: left += 1
+	if randf() < 1.0 / left:
 		visit = checked
 		depart_at = READY_AT + sim.DAY_LEN
 
+# 장사꾼은 부엉이 차가 완전히 떠난 뒤에 온다 (대표님 2026-12-19: 차 겹침 금지)
 func march_delay() -> float:
+	var gone := depart_at + READY_AT + (2.5 if sim.merchant.mart else 0.0)
+	if visit == month_id(): return maxf(0, gone)
 	if visit != month_id()-1: return 0.0
-	return maxf(0, depart_at + READY_AT - sim.DAY_LEN)
+	return maxf(0, gone - sim.DAY_LEN)
 
 func age() -> float:
 	return (month_id()-visit)*sim.DAY_LEN + sim.day_t
@@ -69,58 +80,286 @@ func hit(point: Vector2) -> bool:
 	open()
 	return true
 
+# 투자금 = 지난달 매출 그대로 (광고면 두 배). 대표님 2026-12-18
+func last_month_sales() -> int:
+	if sim.records.months.is_empty(): return int(sim.records.cur.get("sales",0))
+	return int(sim.records.months.back().sales)
+
 func recent_sales() -> int:
 	var total := int(sim.records.cur.get("sales",0))
 	for entry in sim.records.months.slice(-11):
 		total += int(entry.sales)
 	return total
 
+# ---------- 대화창 (대표님 2026-12-18: 게임에서 흔히 쓰는 대화창 느낌으로) ----------
+const LINE := "가게가 참 예뻐서 발길이 멈췄어요.\n이런 가게라면 저도 투자하고 싶네요.\n사장님, 제 투자를 받아 주시겠어요?"
+var shop_ref
+var portrait_tex: Texture2D
+var talk: Label
+var talk_tween: Tween
+var more: Label
+var choice_box: Control
+
+func _flat(fill: Color, radius: int, edge := Color.TRANSPARENT, border := 0) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fill
+	s.set_corner_radius_all(radius)
+	s.border_color = edge
+	s.set_border_width_all(border)
+	s.anti_aliasing = true
+	return s
+
+func _portrait() -> Texture2D:
+	if portrait_tex: return portrait_tex
+	var view := SubViewport.new()
+	view.size = Vector2i(320,360)
+	view.transparent_bg = true
+	view.own_world_3d = true
+	view.msaa_3d = Viewport.MSAA_4X
+	view.render_target_update_mode = SubViewport.UPDATE_ONCE
+	add_child(view)
+	var owl: Node3D = shop_ref.model("investor_owl", view)
+	owl.rotation.y = 0.35
+	var cam := Camera3D.new()
+	view.add_child(cam)
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.rotation_degrees = Vector3(-6,0,0)
+	var bounds := AABB()
+	var first := true
+	for part in view.find_children("*","MeshInstance3D",true,false):
+		var box: AABB = (cam.transform.inverse()*part.global_transform)*part.get_aabb()
+		bounds = box if first else bounds.merge(box)
+		first = false
+	cam.size = bounds.size.y*1.04
+	cam.position = cam.basis*(bounds.get_center()+Vector3.BACK*20)
+	cam.environment = Environment.new()
+	cam.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	cam.environment.ambient_light_color = Color.WHITE
+	cam.environment.ambient_light_energy = 0.72
+	var key := DirectionalLight3D.new()
+	key.rotation_degrees = Vector3(-40,-30,0)
+	key.light_energy = 0.5
+	view.add_child(key)
+	portrait_tex = view.get_texture()
+	return portrait_tex
+
+func _tw() -> Tween:
+	return panel.create_tween().set_ignore_time_scale(true)
+
 func open() -> void:
 	if not waiting or panel.visible: return
 	for child in panel.get_children():
 		panel.remove_child(child)
 		child.queue_free()
-	var card: Panel = sim._dialog(panel,Vector2(336,236))
-	sim._sheet_header(card,"부엉이 투자자",panel.hide)
-	sim._catalog_caption(card,"가게가 참 예뻐서 발길이 멈췄어요.\n이런 가게라면 저도 투자하고 싶어요.\n사장님, 제 투자를 받아 주시겠어요?",Rect2(10,55,316,76),15)
+	var off: float = floorf((sim.SW-360.0)*0.5)
+	var sw: float = sim.SW
+	var sh: float = sim.SH
+	var root := Control.new()
+	root.position = Vector2(-off,0)
+	root.size = Vector2(sw,sh)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_child(root)
+	# 대화 상자: 화면 아래쪽에 넓게
+	var bh := 84.0
+	var bw := minf(sw-28, 400.0)  # 대화 상자 크기 줄임 (대표님 2026-12-19)
+	var box := Panel.new()
+	box.position = Vector2(round((sw-bw)/2), sh-bh-12)
+	box.size = Vector2(bw, bh)
+	box.add_theme_stylebox_override("panel",sim.Storefront.box(sim.Storefront.PAPER,18,4,Color("4a3426")))
+	root.add_child(box)
+	var inner := Panel.new()
+	inner.position = Vector2(5,5)
+	inner.size = box.size-Vector2(10,10)
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_theme_stylebox_override("panel",_flat(Color.TRANSPARENT,14,Color("ead8bd"),2))
+	box.add_child(inner)
+	box.gui_input.connect(func(e: InputEvent):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _skip())
+	# 부엉이 얼굴: 상자 왼쪽에 서서 위로 솟음
+	var face := TextureRect.new()
+	face.texture = _portrait()
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.size = Vector2(124,140)
+	face.position = Vector2(box.position.x-21, box.position.y-face.size.y+56)  # 왼쪽 끝을 상자에 맞춤 (대표님 2026-12-19)
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# 상자 왼쪽 끝 밖으로 나온 팔은 잘라 낸다 (대표님 2026-12-19)
+	var frame := Control.new()
+	frame.clip_contents = true
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.position = Vector2(box.position.x, face.position.y-20)
+	frame.size = Vector2(face.size.x+40, box.position.y-frame.position.y+20)
+	root.add_child(frame)
+	root.move_child(frame, 0)
+	face.position -= frame.position
+	frame.add_child(face)
+	# 이름표
+	var tag := Panel.new()
+	tag.size = Vector2(96,24)
+	tag.position = Vector2(box.position.x, box.position.y-12)  # 이름표는 부엉이 밑 (대표님 2026-12-19)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.add_theme_stylebox_override("panel",_flat(Color("4a3426"),12))
+	root.add_child(tag)
+	var name_label: Label = sim._catalog_caption(tag,"부엉이 투자자",Rect2(0,0,96,24),12)
+	name_label.add_theme_color_override("font_color",Color("ffe9b8"))
+	# 대사: 한 글자씩
+	talk = sim._catalog_caption(box,LINE,Rect2(28,16,box.size.x-56,bh-24),15)
+	sim._speech(talk,15)
+	talk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	talk.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	talk.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+	talk.visible_ratio = 0.0
+	more = sim._catalog_caption(box,"▼",Rect2(box.size.x-28,bh-26,20,20),12)
+	more.add_theme_color_override("font_color",Color("c07a3a"))
+	more.hide()
+	# 고르기: 오른쪽에 쌓아서
+	choice_box = Control.new()
+	choice_box.size = Vector2(122, 88)
+	choice_box.position = Vector2(box.position.x+box.size.x-choice_box.size.x, box.position.y-choice_box.size.y-10)
+	choice_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	choice_box.hide()
+	root.add_child(choice_box)
 	choices.clear()
 	for i in 2:
-		var title := "받기" if i == 0 else "▶ 광고  두 배 받기"
-		var button: Button = sim.decor.action_button(card,Rect2(14+i*157,145,151,74),"")
+		var button: Button = sim.decor.action_button(choice_box,Rect2(0,i*32,122,28),"")
+		# 색은 대화 상자와 같은 크림·갈색 (대표님 2026-12-19)
+		var ink := Color("4a3426")
+		var fills := [Color("fff7ea"),Color("fdebc8"),Color("f3dcb4")] if i == 0 else [Color("ffe3a8"),Color("ffeabb"),Color("f5cf86")]
+		button.add_theme_stylebox_override("normal",sim.Storefront.box(fills[0],11,2,ink))
+		button.add_theme_stylebox_override("hover",sim.Storefront.box(fills[1],11,2,ink))
+		button.add_theme_stylebox_override("pressed",sim.Storefront.box(fills[2],11,1,ink))
+		for k in ["font_color","font_hover_color","font_pressed_color"]: button.add_theme_color_override(k,ink)
 		choices.append(button)
 		button.name = "Receive" if i == 0 else "Double"
-		sim._catalog_caption(button,title,Rect2(0,6,151,22),14)
-		sim._price_row(button,Rect2(0,29,151,23),0,"coin","",15)
-		sim._catalog_caption(button,"최근 12개월 매출 %d%%" % (20*(i+1)),Rect2(0,51,151,18),11)
+		var title: Label = sim._catalog_caption(button,"받을게요" if i == 0 else "▶ 광고 x2",Rect2(9,0,56,28),10)
+		title.add_theme_color_override("font_color",ink)
+		title.name = "Title"
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		# 금액은 버튼 안 작은 흰 칸에 (대표님 2026-12-19: 글씨 줄이고 게임과 어울리게)
+		var tag_box := Panel.new()
+		tag_box.position = Vector2(64,4)
+		tag_box.size = Vector2(52,20)
+		tag_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tag_box.add_theme_stylebox_override("panel",_flat(Color.TRANSPARENT,10))  # 금액 뒤 칸은 없앰 (대표님 2026-12-19)
+		button.add_child(tag_box)
+		var price: HBoxContainer = sim._price_row(tag_box,Rect2(0,0,52,20),0,"coin","",10)
+		price.name = "Price"
+		sim._catalog_price(price,12)
 		button.pressed.connect(accept.bind(i+1))
+	var later := Button.new()
+	sim.Storefront.button(later)
+	later.name = "Later"
+	later.position = Vector2(60,66)
+	later.size = Vector2(62,22)
+	choice_box.add_child(later)
+	sim._catalog_caption(later,"거절하기",Rect2(0,0,62,22),10).add_theme_color_override("font_color",sim.Storefront.MUTED)
+	later.pressed.connect(decline)
 	panel.show()
 	refresh_prices()
 	mark.hide()
-	card.pivot_offset = card.size/2
-	card.scale = Vector2.ONE*0.62
-	card.create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(card,"scale",Vector2.ONE,0.22)
+	# 등장: 상자는 아래에서, 얼굴은 옆에서
+	var box_y := box.position.y
+	box.position.y += 40
+	box.modulate.a = 0
+	face.position.x -= 50
+	face.modulate.a = 0
+	tag.modulate.a = 0
+	var t := _tw().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(box,"position:y",box_y,0.28)
+	t.tween_property(box,"modulate:a",1.0,0.15)
+	t.tween_property(face,"position:x",face.position.x+50,0.32).set_delay(0.06)
+	t.tween_property(face,"modulate:a",1.0,0.15).set_delay(0.06)
+	t.tween_property(tag,"modulate:a",1.0,0.15).set_delay(0.18)
+	t.chain().tween_callback(_type)
+
+func _type() -> void:
+	if not is_instance_valid(talk): return
+	talk_tween = _tw()
+	talk_tween.tween_property(talk,"visible_ratio",1.0,LINE.length()*0.035)
+	talk_tween.tween_callback(_done)
+
+func _skip() -> void:
+	if not is_instance_valid(talk) or talk.visible_ratio >= 1.0: return
+	if talk_tween: talk_tween.kill()
+	talk.visible_ratio = 1.0
+	_done()
+
+func _done() -> void:
+	if not is_instance_valid(more) or choice_box.visible: return
+	more.show()
+	var blink := more.create_tween().set_ignore_time_scale(true).set_loops()
+	blink.tween_property(more,"position:y",more.position.y+3,0.35)
+	blink.tween_property(more,"position:y",more.position.y,0.35)
+	choice_box.show()
+	var bx := choice_box.position.x
+	choice_box.position.x += 30
+	choice_box.modulate.a = 0
+	var t := _tw().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.tween_property(choice_box,"position:x",bx,0.25)
+	t.tween_property(choice_box,"modulate:a",1.0,0.15)
 
 func refresh_prices() -> void:
 	if not panel.visible: return
-	var sales := recent_sales()
+	var sales := last_month_sales()
 	for i in choices.size():
 		var button := choices[i]
-		var value: String = sim._comma(floori(sales*(i+1)/5.0))
-		button.get_node("Price/Amount").text = value
-		button.get_node("Price").accessibility_name = "동전 " + value
+		var value: String = sim._comma(sales*(i+1))
+		var row: Node = button.find_child("Price",true,false)
+		row.get_node("Amount").text = value
+		row.accessibility_name = "동전 " + value
 		button.accessibility_name = ("받기" if i == 0 else "광고 두 배 받기") + " 동전 " + value
+	_fit_choices()
+
+# 버튼 폭을 글씨에 딱 맞춰 가운데 빈 곳을 줄인다 (대표님 2026-12-19)
+func _fit_choices() -> void:
+	const PAD := 9.0
+	const GAP := 10.0
+	var title_w := 0.0
+	var price_w := 0.0
+	for button in choices:
+		var title: Label = button.get_node("Title")
+		var row: HBoxContainer = button.find_child("Price",true,false)
+		var amount: Label = row.get_node("Amount")
+		title_w = maxf(title_w, title.get_theme_font("font").get_string_size(title.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title.get_theme_font_size("font_size")).x)
+		price_w = maxf(price_w, row.get_node("Icon").custom_minimum_size.x + row.get_theme_constant("separation") + amount.get_theme_font("font").get_string_size(amount.text,HORIZONTAL_ALIGNMENT_LEFT,-1,amount.get_theme_font_size("font_size")).x)
+	var w := ceilf(PAD + title_w + GAP + price_w + PAD)
+	var right := choice_box.position.x + choice_box.size.x
+	choice_box.size.x = w
+	choice_box.position.x = right - w
+	for button in choices:
+		button.size.x = w
+		var title: Label = button.get_node("Title")
+		title.position.x = PAD
+		title.size.x = title_w + 2
+		var box: Control = button.find_child("Price",true,false).get_parent()
+		box.position.x = w - PAD - price_w
+		box.size.x = price_w
+		var row: HBoxContainer = box.get_node("Price")
+		row.size.x = price_w
+		row.alignment = BoxContainer.ALIGNMENT_END
+	var later: Control = choice_box.get_node("Later")
+	later.position.x = w - later.size.x
+
+# 거절하면 돈 없이 돌아간다 (대표님 2026-12-19)
+func decline() -> void:
+	if not waiting or not panel.visible or age() >= depart_at: return
+	panel.hide()
+	depart_at = age()
+	tick(0)
+	sim._save_stock()
 
 func accept(multiplier: int) -> void:
 	if not waiting or not panel.visible or age() >= depart_at: return
 	panel.hide()
 	depart_at = age()
-	sim.money += floori(recent_sales()*multiplier/5.0)
+	sim.money += last_month_sales()*multiplier
 	sim._refresh_money_label()
 	tick(0)
 	sim._save_stock()
 
 func setup(shop) -> void:
 	sim = shop.sim
+	shop_ref = shop
 	camera = shop.camera
 	panel.theme = sim.decor.modal.theme
 	panel.color = sim.Storefront.DIM
@@ -140,7 +379,7 @@ func setup(shop) -> void:
 	Walk.new().bind(aide, "eagle")
 	Walk.new().bind(boss, "eagle")
 	mark.text = "!"
-	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font = preload("res://fonts/jua_centered.tres")
 	mark.font_size = 150
 	mark.outline_size = 34
 	mark.modulate = Color("ff4b3e")
@@ -161,6 +400,10 @@ func setup(shop) -> void:
 	if sim.year >= 1 and checked < month_id() and sim.day_t == 0:
 		new_month()
 		sim.decor.save()
+	# 확인용: 치트 실행에 owl 을 붙이면 부엉이가 바로 온다
+	if sim.cheat and "owl" in OS.get_cmdline_user_args():
+		visit = month_id()
+		depart_at = READY_AT + sim.DAY_LEN
 	tick(0)
 
 func _notification(what: int) -> void:

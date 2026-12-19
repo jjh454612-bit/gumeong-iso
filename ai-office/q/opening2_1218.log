@@ -1,0 +1,2450 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.179.0-alpha.5.1
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a288ed-f5f7-7731-a15d-7e65b0c5b561
+--------
+user
+gumeong-iso 폴더의 구멍가게 키우기 3D (Godot 4.7) 작업입니다. 한국어로 답하세요. AGENTS.md 규칙을 지키세요.
+오프닝 화면(shop3d/opening.gd)을 새 동화풍 그림 층으로 다시 짭니다. 대표님이 확인한 계획이니 아래대로만 만들고, 시키지 않은 것은 넣지 마세요.
+게임은 가로 화면(기본 640×360, keep_height)이고 폰은 20:9 등 더 넓을 수 있습니다. 어떤 비율에서도 그림 밖(빈 곳)이 보이면 안 됩니다.
+
+[그림 재료] 모두 제미나이 그림, art/gemini_raw/ 에 있음. 원본은 건드리지 말고, 가공본은 art/opening/ 아래 새 PNG로 저장해 쓰세요.
+(이 컴퓨터엔 일반 python이 없습니다. Godot Image API 도구 스크립트(--headless --script)나 블렌더 파이썬으로 처리하세요.)
+1. opening_street_book.webp (1493×640): 확정된 동화풍 거리. 왼쪽부터 구멍가게, 편의점, 구멍마트, 대형마트, 백화점. 하늘·구름 3개·좌우 위 벚꽃 가지·떨어지는 꽃잎이 그림에 붙어 있음.
+   → 임시 "가게 층"을 만드세요(art/opening/street.png): 하늘, 그림 속 구름, 좌우 위 벚꽃 가지(나무줄기 포함), 하늘에 떠 있는 꽃잎을 투명하게 지우고 가게·지붕·뒤쪽 초록 나무·울타리·인도·차도만 남깁니다.
+     하늘은 연한 하늘색 그라데이션이라 색으로 고르되, 가게 지붕선 위쪽 영역에서만 지우세요(가게 안 유리·간판의 하늘색을 지우면 안 됨). 가장자리는 1~2px 부드럽게.
+     나중에 대표님이 하늘을 비운 정식 가게 층을 주시면 이 파일만 바꿔 끼울 것이니, 코드는 art/opening/street.png 만 보게 하세요.
+2. opening_clouds.webp (1493×640): 마젠타(#FF00FF) 배경에 구름 6개. 마젠타를 빼서 투명하게 하고, 구름 하나하나 잘라 art/opening/cloud_1.png ~ cloud_6.png 로 저장.
+   오른쪽 아래 구름 근처 제미나이 반짝이 표시(✦, 대략 x 1360~1390, y 520~545)는 지우세요.
+3. opening_branches.webp (1493×640): 초록(#00FF00) 배경에 왼쪽 위·오른쪽 위 벚꽃 가지. 초록을 빼서 투명하게, 가지 두 개를 각각 잘라 art/opening/branch_left.png, branch_right.png 로.
+   오른쪽 아래 반짝이 표시(대략 x 1350~1400, y 495~545)는 배경이라 같이 지우면 됨.
+4. opening_animals.webp (1493×640): 마젠타 배경에 오른쪽으로 걷는 고양이(초록 멜빵)·토끼(빨간 멜빵)·병아리(가방)·펭귄(서류가방). 마젠타를 빼고 한 마리씩 잘라
+   art/opening/cat.png, rabbit.png, chick.png, penguin.png 를 새 그림으로 덮어쓰세요(지금 파일은 예전 3D 렌더라 버림). 펭귄 서류가방 위 반짝이 표시(대략 x 1355~1385, y 495~525)는 가방 색으로 덮어 지우세요.
+   크로마 키는 마젠타/초록과 비슷한 가장자리 번짐(분홍·연두 테두리)이 남지 않게 색 거리로 알파를 주고 테두리 색을 빼 주세요(despill).
+   opening_sign.webp 는 쓰지 않습니다.
+
+[화면 구성] 뒤에서 앞으로:
+- 하늘: 코드로 그리는 세로 그라데이션(위는 조금 진한 하늘색, 지평선 쪽은 아주 연한 크림빛 하늘색). 그림의 하늘 색에 맞추세요.
+- 구름: 하늘을 아주 천천히 오른쪽에서 왼쪽으로 흘러감. 구름마다 속도·높이·크기 조금씩 다르게, 화면 밖으로 나가면 반대편에서 다시. 카메라 이동보다 훨씬 덜 움직이는(먼) 느낌으로 패럴랙스.
+- 가게 층(street.png): 지금처럼 구멍가게에서 시작해 백화점까지 카메라가 오른쪽으로 천천히 이동(약 9초). 확대 배율은 지금 코드처럼 흐려지지 않는 선에서.
+- 동물 4마리: 고양이가 앞장서고 토끼·병아리·펭귄이 뒤따라 인도를 걸어감(지금 코드의 걸음 방식 유지: 한 걸음마다 통통 튀고, 착지 때 납작했다 늘어나고, 좌우 살랑, 동물마다 박자 다르게). 발밑에 옅은 그림자. 크기는 가게 문 높이에 어울리게, 발이 인도 위에.
+- 벚꽃 가지: 화면 왼쪽 위·오른쪽 위 모서리에 고정(카메라 따라 움직이지 않는 맨 앞 층). 바람에 살랑살랑 흔들림 — 줄기 밑동(화면 모서리 쪽)을 축으로 아주 작게 회전(±2~3도)하며 천천히, 두 가지 박자 다르게. 화면 비율이 넓어도 모서리에 붙어 있게.
+- 꽃잎: 가지 쪽에서 떨어져 바람에 날리며 빙글빙글 내려오는 꽃잎. 지금의 코드로 그린 꽃잎 방식 유지·다듬기(개수는 지금 정도, 발열 고려). 일부는 가지 근처에서 생겨나게.
+
+[끝 장면 — 버튼 없앰]
+- "가게 열기" 버튼(ArtButton, Storefront 장식)을 없앱니다.
+- 애니메이션 중 화면을 누르면 지금처럼 끝 장면으로 바로 넘어감(이 누름으로 가게에 들어가지는 않음).
+- 끝 장면: 로고는 지금처럼 톡 튀어나오며 등장. 로고 아래쪽(화면 아래 약 80% 높이 근처)에 "화면을 터치해 주세요" 글자.
+  글꼴 fonts/NanumGothicBold.ttf, 크기 약 20, 진갈색 글자에 흰 테두리(outline 약 6)로 배경 위에서도 잘 보이게.
+  숨 쉬듯 천천히 깜빡임(투명도 약 0.35↔1, 주기 약 1.6초) + 살짝 위아래로 통통(2~3px). 접근성 이름도 "화면을 터치해 주세요".
+- 끝 장면이 된 뒤 약 0.4초 지나서부터 화면 아무 데나 누르면(터치/마우스 왼쪽) begin() 호출 → 가게로 이동(지금 begin 동작 유지, 두 번 눌러도 한 번만).
+  건너뛰기로 누른 손가락이 그대로 시작으로 이어지지 않게 하세요.
+
+[기타]
+- 프레임 설정 Engine.max_fps(ShopAudio.fps 30/60)를 그대로 따름. 오프닝에서 3D 쓰지 말 것. 매 프레임 이미지 가공 금지(가공은 미리 PNG로).
+- 다 만든 뒤 Godot headless로 오류 없는지 확인. 가능하면 창 렌더링으로 0초·4초·끝 장면을 캡처해 ai-office/q/opening2_frames/ 에 저장.
+Godot 실행 파일: C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe
+답에는 바꾼 파일, 만든 PNG, 임시 가게 층에서 지우기 어려웠던 부분, 확인 못 한 점을 짧게 적어 주세요.
+
+codex
+먼저 기존 오프닝 코드와 원본 그림을 확인하겠습니다. 그림은 요청하신 대로 Godot 도구로 미리 가공하고, 화면 비율과 터치 동작까지 검증하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; git status --short; Get-Content shop3d/opening.gd -Encoding UTF8; Get-ChildItem art/gemini_raw/opening*,art/opening | Select-Object Name; Test-Path "'$g; Get-Command blender -ErrorAction SilentlyContinue; Get-ChildItem '"'C:/Program Files/Blender Foundation'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 2303ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/decor.gd
+ M shop3d/lighting.gd
+ M shop3d/merchant.gd
+ M shop3d/opening.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/staff.gd
+ M shop3d/staff_view.gd
+ M shop3d/stocker.gd
+ M shop3d/tutorial.gd
+ M shop3d/works.gd
+?? ../ai-office/q/feedback_1218.log
+?? ../ai-office/q/feedback_1218.txt
+?? ../ai-office/q/feedback_1218_a.txt
+?? ../ai-office/q/fps_1218.log
+?? ../ai-office/q/fps_1218.txt
+?? ../ai-office/q/fps_1218_a.txt
+?? ../ai-office/q/lights_1218.log
+?? ../ai-office/q/lights_1218.txt
+?? ../ai-office/q/lights_1218_a.txt
+?? ../ai-office/q/mole_1218.log
+?? ../ai-office/q/mole_1218.txt
+?? ../ai-office/q/mole_1218_a.txt
+?? ../ai-office/q/opening2_1218.log
+?? ../ai-office/q/opening2_1218.txt
+?? ../ai-office/q/opening2_1218_a.txt
+?? ../ai-office/q/opening_1218.log
+?? ../ai-office/q/opening_1218.txt
+?? ../ai-office/q/opening_1218_a.txt
+?? art/gemini_raw/opening_animals.webp
+?? art/gemini_raw/opening_branches.webp
+?? art/gemini_raw/opening_clouds.webp
+?? art/gemini_raw/opening_sign.webp
+?? art/gemini_raw/opening_street.webp
+?? art/gemini_raw/opening_street.webp.import
+?? art/gemini_raw/opening_street_book.webp
+?? art/gemini_raw/opening_street_clean.png
+?? art/gemini_raw/opening_street_clean.png.import
+?? art/opening/cat.png
+?? art/opening/cat.png.import
+?? art/opening/chick.png
+?? art/opening/chick.png.import
+?? art/opening/penguin.png
+?? art/opening/penguin.png.import
+?? art/opening/rabbit.png
+?? art/opening/rabbit.png.import
+?? tools/run_game.ps1
+extends Control
+
+const Storefront = preload("res://shop3d/storefront.gd")
+const ArtButton = preload("res://shop3d/art_button.gd")
+const STREET = preload("res://art/gemini_raw/opening_street_clean.png")
+const WALKERS = [
+	preload("res://art/opening/cat.png"),
+	preload("res://art/opening/rabbit.png"),
+	preload("res://art/opening/chick.png"),
+	preload("res://art/opening/penguin.png"),
+]
+const HEIGHTS = [80.0, 86.0, 60.0, 68.0]
+const STEPS = [22, 21, 25, 23]
+const DURATION := 9.0
+var start := ArtButton.new("start",Rect2(74,0,212,62))
+var logo := TextureRect.new()
+var elapsed := 0.0
+var breeze := 0.0
+
+func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	logo.hide()
+	start.hide()
+	logo.texture = preload("res://art/gemini_ui/logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.size = Vector2(258,161)
+	add_child(logo)
+	start.face.texture = null
+	Storefront.skin(start.face,Storefront.SUN,18,4)
+	start.accessibility_name = "가게 열기"
+	var title := Label.new()
+	title.text = "가게 열기"
+	title.add_theme_font_override("font",preload("res://fonts/NanumGothicBold.ttf"))
+	title.add_theme_font_size_override("font_size",22)
+	title.add_theme_color_override("font_color",Storefront.INK)
+	title.add_theme_color_override("font_outline_color",Storefront.INK)
+	title.add_theme_constant_override("outline_size",1)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.size = Vector2(212,57)
+	title.mouse_filter = MOUSE_FILTER_IGNORE
+	start.face.add_child(title)
+	Storefront.awning(start.face)
+	add_child(start)
+	logo.pivot_offset = logo.size/2
+	start.pressed.connect(begin)
+	var arrange := func():
+		logo.position = Vector2(51,maxf(4,size.y*0.35-161))
+		start.position.y = minf(size.y*0.80,size.y-72)
+	resized.connect(arrange)
+	arrange.call()
+
+func _process(delta: float) -> void:
+	breeze += delta
+	if elapsed < DURATION:
+		elapsed = minf(elapsed + delta, DURATION)
+		if elapsed >= DURATION:
+			_finish(false)
+	queue_redraw()
+
+func _input(event: InputEvent) -> void:
+	if elapsed >= DURATION:
+		return
+	if (event is InputEventScreenTouch and event.pressed) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		get_viewport().set_input_as_handled()
+		_finish(true)
+
+func _finish(skip: bool) -> void:
+	elapsed = DURATION
+	queue_redraw()
+	logo.show()
+	start.show()
+	if not skip:
+		logo.scale = Vector2.ONE * 0.75
+		create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(logo,"scale",Vector2.ONE,0.48)
+
+func _draw() -> void:
+	var t := elapsed / DURATION
+	# Ease into and out of the pan while keeping most of the trip nearly linear.
+	var travel := t - sin(TAU * t) * 0.40 / TAU
+	var zoom := maxf(size.y / 360.0, size.x / STREET.get_width())
+	var extent := STREET.get_size() * zoom
+	var offset := Vector2((size.x - extent.x) * travel, size.y - lerpf(626, 534, travel) * zoom)
+	offset.y = clampf(offset.y, size.y - extent.y, 0.0)
+	draw_texture_rect(STREET, Rect2(offset, extent), false)
+	var lead := lerpf(maxf(240, size.x / zoom * 0.50), STREET.get_width() - size.x / zoom * 0.19, travel)
+	for i in WALKERS.size():
+		_draw_walker(i, lead - i * 68.0, t, offset, zoom)
+	draw_set_transform(Vector2.ZERO, 0)
+	_draw_petals()
+
+func _draw_walker(i: int, x: float, t: float, offset: Vector2, zoom: float) -> void:
+	# Sidewalk coordinates in the original painting.
+	var foot := Vector2(x, 584 - x * 0.065)
+	var phase: float = t * STEPS[i] * PI
+	var hop := absf(sin(phase))
+	var squash := maxf(0.0, 1.0 - hop * 4.0)
+	var stretch := (0.065 * hop - 0.11 * squash) * minf(1.0, (1.0 - t) * 90.0)
+	var h: float = HEIGHTS[i] * lerpf(1.0, 0.78, x / STREET.get_width())
+	var tex: Texture2D = WALKERS[i]
+	var w := h * tex.get_width() / tex.get_height()
+	draw_set_transform(offset + foot * zoom, 0, Vector2(1, 0.22) * zoom)
+	draw_circle(Vector2.ZERO, w * 0.42, Color(0.24, 0.13, 0.09, 0.23 - hop * 0.07))
+	foot.y -= hop * h * 0.095
+	draw_set_transform(offset + foot * zoom, sin(phase) * 0.07, Vector2(1 - stretch, 1 + stretch) * zoom)
+	draw_texture_rect(tex, Rect2(-w / 2, -h, w, h), false)
+
+func _draw_petals() -> void:
+	for i in 24:
+		var a := breeze * (1.5 + 0.17 * (i % 6)) + i * 7.1
+		var x := fposmod(i * 173.4 + breeze * (13 + i % 9) + sin(a) * 9, size.x + 16) - 8
+		var y := fposmod(i * 91.7 + breeze * (18 + i % 13) + cos(a) * 4, size.y + 16) - 8
+		draw_set_transform(Vector2(x, y), a * 0.8, Vector2(1, 0.16 + 0.42 * absf(cos(a))))
+		draw_circle(Vector2.ZERO, 2.5 + i % 3, Color(1, 0.68, 0.75, 0.77), true, -1, true)
+
+func begin():
+	start.disabled = true
+	await get_tree().create_timer(0.22).timeout
+	get_tree().change_scene_to_file("res://shop3d/shop.tscn")
+
+Name                           
+----                           
+opening_animals.webp           
+opening_bg.webp                
+opening_bg.webp.import         
+opening_branches.webp          
+opening_clouds.webp            
+opening_sign.webp              
+opening_street.webp            
+opening_street.webp.import     
+opening_street_book.webp       
+opening_street_clean.png       
+opening_street_clean.png.import
+bg.png                         
+bg.png.import                  
+cat.png                        
+cat.png.import                 
+chick.png                      
+chick.png.import               
+concept.png                    
+concept.png.import             
+logo_button.png                
+logo_button.png.import         
+penguin.png                    
+penguin.png.import             
+rabbit.png                     
+rabbit.png.import              
+True
+Blender 5.0                    
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; Get-Content shop3d/opening.tscn; Select-String -Path project.godot -Pattern 'window|main_scene'; Get-ChildItem 'C:/Program Files/Blender Foundation' -Filter python.exe -Recurse | Select-Object FullName; Test-Path .godot/imported; Get-Content art/opening/cat.png.import" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 956ms:
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://shop3d/opening.gd" id="1"]
+
+[node name="Opening" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+project.godot:7:run/main_scene="res://shop3d/opening.tscn"
+project.godot:21:window/size/viewport_width=640
+project.godot:22:window/size/viewport_height=360
+project.godot:23:window/size/window_width_override=1280
+project.godot:24:window/size/window_height_override=720
+project.godot:25:window/stretch/mode="canvas_items"
+project.godot:26:window/stretch/aspect="keep_height"
+project.godot:27:window/handheld/orientation=0
+
+FullName : C:\Program Files\Blender Foundation\Blender 5.0\5.0\python\bin\python.exe
+
+
+FullName : C:\Program Files\Blender Foundation\Blender 5.0\5.0\python\lib\venv\scripts\nt\python.exe
+
+True
+[remap]
+
+importer="texture"
+type="CompressedTexture2D"
+uid="uid://bdwgjc0anjyrq"
+path="res://.godot/imported/cat.png-c982d0d22f60f54f3a184da968019c5c.ctex"
+metadata={
+"vram_texture": false
+}
+
+[deps]
+
+source_file="res://art/opening/cat.png"
+dest_files=["res://.godot/imported/cat.png-c982d0d22f60f54f3a184da968019c5c.ctex"]
+
+[params]
+
+compress/mode=0
+compress/high_quality=false
+compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
+compress/hdr_compression=1
+compress/normal_map=0
+compress/channel_pack=0
+mipmaps/generate=false
+mipmaps/limit=-1
+roughness/mode=0
+roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
+process/fix_alpha_border=true
+process/premult_alpha=false
+process/normal_map_invert_y=false
+process/hdr_as_srgb=false
+process/hdr_clamp_exposure=false
+process/size_limit=0
+detect_3d/compress_to=1
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; function Invoke-OpeningTool {param("'$body) Set-Content .godot/op.gd -Value $body -Encoding utf8; & $g --headless --script .godot/op.gd | Out-String }; Invoke-OpeningTool @'"'
+extends SceneTree
+func _init():
+ for n in [\"street_book\",\"clouds\",\"branches\",\"animals\"]:
+  var im=Image.load_from_file(\"art/gemini_raw/opening_\"+n+\".webp\")
+  print(n,im.get_size(),im.get_pixel(750,2))
+  if n"'!="street_book":
+   im.get_region(Rect2i(1300,450,193,150)).save_png(".godot/"+n+"c.png")
+   im.resize(747,320)
+  im.save_png(".godot/"+n+".png")
+ quit()
+'"'@" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 1586ms:
+ERROR: Failed to open 'user://logs/godot2026-12-18T20.34.15.log'.
+   at: copy (core/io/dir_access.cpp:429)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+street_book(1493, 640)(0.8431, 0.9255, 0.9216, 1.0)
+clouds(1493, 640)(1.0, 0.0118, 0.9961, 1.0)
+branches(1493, 640)(0.0039, 0.9961, 0.0, 1.0)
+animals(1493, 640)(0.9961, 0.0157, 0.9961, 1.0)
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; function Invoke-OpeningTool {param("'$body) Set-Content .godot/op.gd -Value $body -Encoding utf8; & $g --headless --script .godot/op.gd | Out-String }; Invoke-OpeningTool @'"'
+extends SceneTree
+func _init():
+ var im=Image.load_from_file(\"art/gemini_raw/opening_animals.webp\")
+ for y in [495,510,520,530,540]:
+  var row=[]
+  for x in range(1350,1410,5): row.append(im.get_pixel(x,y).to_html(false))
+  print(y,row)
+ quit()
+'@; Get-Content shop3d/audio.gd -Encoding utf8 | Select-String 'fps'; Get-Content project.godot | Select-String 'render|autoload|Audio'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 937ms:
+ERROR: Failed to open 'user://logs/godot2026-12-18T20.34.29.log'.
+   at: copy (core/io/dir_access.cpp:429)
+ERROR: Failed to open log file for writing: user://logs/godot.log
+   at: rotate_file (core/io/logger.cpp:169)
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+495["4e3028", "524243", "3d383e", "453d44", "474044", "484146", "4a4046", "4b4147", "4a4046", "534951", "5f5357", "392925"]
+510["4c444b", "494149", "3e363b", "7a7378", "847c81", "878084", "867d80", "483e43", "4f454a", "544a50", "4b4145", "372522"]
+520["8e6c51", "926d55", "846a63", "817e7f", "7a7376", "817a7d", "837b7e", "817a7d", "847c7f", "7f757b", "4c4547", "3d2a22"]
+530["f39e34", "632700", "7d4813", "775c4c", "80797b", "847a7e", "72676d", "4f454a", "4f454a", "4b4147", "4d4447", "402e2b"]
+540["f79c39", "e19b53", "5e321c", "492821", "3c2622", "452c29", "3f2c27", "392621", "3e2a26", "35211e", "392621", "3c1f1b"]
+
+
+var fps := 30
+		fps = 60 if cfg.get_value("video","fps",30) == 60 else 30
+	Engine.max_fps = fps
+	cfg.set_value("video","fps",fps)
+[autoload]
+ShopAudio="*res://shop3d/audio.gd"
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+
+
+
+codex
+원본을 보니 펭귄의 반짝이는 가방과 발이 만나는 부분까지 걸쳐 있고, 오른쪽 아래 구름에도 반짝이 끝이 붙어 있습니다. 두 곳은 별도로 보정하고, 거리 그림은 지붕선과 나무 윤곽을 따라 하늘을 지우겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe';  @'
+extends SceneTree
+func save(im,n):
+ im.fix_alpha_edges()
+ assert(im.save_png(\"art/opening/\"+n+\".png\")==OK)
+func _init():
+ for src in [\"animals\",\"clouds\",\"branches\",\"street_book\"]:
+  var im=Image.load_from_file(\"art/gemini_raw/opening_\"+src+\".webp\")
+  im.convert(Image.FORMAT_RGBA8)
+  if src==\"street_book\":
+   street(im)
+   continue
+  var green=src==\"branches\"
+  for y in 640:
+   for x in 1493:
+    var c=im.get_pixel(x,y)
+    if src==\"animals\" and abs(x-1373)+abs(y-520)<29 and c.g8>78 and c.b8>66:
+     var k=smoothstep(78,117,c.g8)*smoothstep(66,108,c.b8)
+     c=c.lerp(Color(\"4a4046\"),k)
+    var spill=c.g-max(c.r,c.b) if green else min(c.b,c.r)-c.g
+    c.a=1-smoothstep(0.055,0.91,spill)
+    if spill>0:
+     if green: c.g-=spill
+     else:
+      c.r-=spill
+      c.b-=spill
+    if src==\"clouds\" and x>1363 and x<1383 and y>floor(535-(x-1363)*0.23): c.a=0
+    im.set_pixel(x,y,c)
+  var boxes={\"branch_left\":[0,0,450,260],\"branch_right\":[1070,0,423,220]}
+  if src==\"animals\": boxes={\"cat\":[0,0,390,640],\"rabbit\":[390,0,350,640],\"chick\":[740,0,360,640],\"penguin\":[1100,0,393,640]}
+  if src==\"clouds\": boxes={\"cloud_1\":[145,80,470,218],\"cloud_2\":[738,150,342,219],\"cloud_3\":[1060,65,270,151],\"cloud_4\":[90,380,325,190],\"cloud_5\":[515,307,254,108],\"cloud_6\":[950,376,480,196]}
+  for n in boxes:
+   var b=boxes[n]
+   var pic=im.get_region(Rect2i(b[0],b[1],b[2],b[3]))
+   if n==\"cloud_5\" or n==\"cloud_2\":
+    for y in pic.get_height():
+     for x in pic.get_width():
+      if (x+b[0]-740 > (y+b[1]-325)*0.63)==(n==\"cloud_5\"): pic.set_pixel(x,y,Color.TRANSPARENT)
+   var r=pic.get_used_rect()
+   print(n,r)
+   save(pic.get_region(r),n)
+ quit()
+func street(im):
+ var limits=[[25,273],[65,278],[265,320],[290,288],[413,238],[506,299],[610,305],[645,300],[853,263],[887,300],[927,240],[1170,205],[1194,202],[1325,146],[1388,181],[1442,211],[1493,308]]
+ var idx=0
+ for x in 1493:
+  if x>=limits[idx][0]: idx+=1
+  var y=limits[idx][1]
+  while y<455:
+   var c=im.get_pixel(x,y)
+   if c.g8<194 or c.b8<165: break
+   y+=1
+  im.fill_rect(Rect2i(x,0,1,y),Color.TRANSPARENT)
+  var edge=im.get_pixel(x,y)
+  edge.a=0.72
+  im.set_pixel(x,y,edge)
+  if x<78 or x>1440 or (x>=599 and x<608):
+   for j in range(376 if x>=599 and x<608 else 400,456):
+    var c=im.get_pixel(x,j)
+    if c.r8>232 and c.g8>223 and c.b8>196 and (x<78 and j>432 or x>1440 or x>=599 and x<608):
+     c.a=1-smoothstep(223,239,c.g8)
+     im.set_pixel(x,j,c)
+ save(im,\"street\")
+ im.save_png(\".godot/street.png\")
+
+'@ | Set-Content .godot/gen.gd -Encoding UTF8; & "'$g --headless --log-file .godot/gen.log --script .godot/gen.gd | Out-String' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 2907ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+cat[P: (47, 131), S: (320, 446)]
+rabbit[P: (39, 61), S: (284, 514)]
+chick[P: (38, 139), S: (301, 440)]
+penguin[P: (25, 159), S: (321, 421)]
+cloud_1[P: (17, 21), S: (434, 180)]
+cloud_2[P: (3, 9), S: (339, 203)]
+cloud_3[P: (15, 23), S: (230, 120)]
+cloud_4[P: (20, 21), S: (288, 144)]
+cloud_5[P: (21, 11), S: (225, 85)]
+cloud_6[P: (24, 7), S: (425, 177)]
+branch_left[P: (0, 0), S: (417, 241)]
+branch_right[P: (19, 0), S: (404, 189)]
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe';  @'
+extends SceneTree
+func save(im,n):
+ im.fix_alpha_edges()
+ assert(im.save_png(\"art/opening/\"+n+\".png\")==OK)
+func _init():
+ for src in [\"animals\",\"clouds\",\"branches\",\"street_book\"]:
+  var im=Image.load_from_file(\"art/gemini_raw/opening_\"+src+\".webp\")
+  im.convert(Image.FORMAT_RGBA8)
+  if src==\"street_book\":
+   street(im)
+   continue
+  var green=src==\"branches\"
+  for y in 640:
+   for x in 1493:
+    var c=im.get_pixel(x,y)
+    if src==\"animals\" and abs(x-1373)+abs(y-520)<30 and c.g8>70 and c.b8>66:
+     var k=smoothstep(70,88,c.g8)*smoothstep(66,85,c.b8)
+     c=c.lerp(Color(\"4a4046\"),k)
+    var spill=c.g-max(c.r,c.b) if green else min(c.b,c.r)-c.g
+    c.a=1-smoothstep(0.055,0.91,spill)
+    if spill>0:
+     if green: c.g-=spill
+     else:
+      c.r-=spill
+      c.b-=spill
+    if src==\"clouds\" and x>1363 and x<1383 and y>floor(535-(x-1363)*0.23): c.a=0
+    im.set_pixel(x,y,c)
+  var boxes={\"branch_left\":[0,0,450,260],\"branch_right\":[1070,0,423,220]}
+  if src==\"animals\": boxes={\"cat\":[0,0,390,640],\"rabbit\":[390,0,350,640],\"chick\":[740,0,360,640],\"penguin\":[1100,0,393,640]}
+  if src==\"clouds\": boxes={\"cloud_1\":[145,80,470,218],\"cloud_2\":[738,150,342,219],\"cloud_3\":[1060,65,270,151],\"cloud_4\":[90,380,325,190],\"cloud_5\":[515,307,254,108],\"cloud_6\":[950,376,480,196]}
+  for n in boxes:
+   var b=boxes[n]
+   var pic=im.get_region(Rect2i(b[0],b[1],b[2],b[3]))
+   if n==\"cloud_2\": pic.fill_rect(Rect2i(310,0,32,50),Color.TRANSPARENT)
+   if n==\"cloud_5\" or n==\"cloud_2\":
+    for y in pic.get_height():
+     for x in pic.get_width():
+      if (x+b[0]-740 > (y+b[1]-325)*0.63)==(n==\"cloud_5\"): pic.set_pixel(x,y,Color.TRANSPARENT)
+   var r=pic.get_used_rect()
+   print(n,r)
+   save(pic.get_region(r),n)
+ quit()
+func street(im):
+ var limits=[[25,273],[65,278],[265,320],[290,288],[413,238],[506,299],[610,305],[645,300],[853,263],[887,300],[927,240],[1170,205],[1194,202],[1325,146],[1388,181],[1434,211],[1442,256],[1493,308]]
+ var idx=0
+ for x in 1493:
+  if x>=limits[idx][0]: idx+=1
+  var y=limits[idx][1]
+  while y<455:
+   var c=im.get_pixel(x,y)
+   if c.g8<194 or c.b8<165: break
+   y+=1
+  im.fill_rect(Rect2i(x,0,1,y),Color.TRANSPARENT)
+  var edge=im.get_pixel(x,y)
+  edge.a=0.72
+  im.set_pixel(x,y,edge)
+  if x<78 or x>1440 or (x>=599 and x<608):
+   for j in range(376 if x>=599 and x<608 else 400,456):
+    var c=im.get_pixel(x,j)
+    if c.r8>232 and c.g8>223 and c.b8>196 and (x<78 and j>432 or x>1440 or x>=599 and x<608):
+     c.a=1-smoothstep(223,239,c.g8)
+     im.set_pixel(x,j,c)
+ var mask=im.duplicate()
+ for x in range(1,1492):
+  for y in range(150,455):
+   var c=im.get_pixel(x,y)
+   if c.a==0: continue
+   var a=0.0
+   for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+    a+=mask.get_pixelv(Vector2i(x,y)+d).a
+   c.a=c.a*0.52+a*0.12
+   im.set_pixel(x,y,c)
+ save(im,\"street\")
+ im.save_png(\".godot/street.png\")
+
+'@ | Set-Content .godot/gen.gd -Encoding UTF8; & "'$g --headless --log-file .godot/gen.log --script .godot/gen.gd | Out-String' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 3237ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+cat[P: (47, 131), S: (320, 446)]
+rabbit[P: (39, 61), S: (284, 514)]
+chick[P: (38, 139), S: (301, 440)]
+penguin[P: (25, 159), S: (321, 421)]
+cloud_1[P: (17, 21), S: (434, 180)]
+cloud_2[P: (3, 17), S: (339, 195)]
+cloud_3[P: (15, 23), S: (230, 120)]
+cloud_4[P: (20, 21), S: (288, 144)]
+cloud_5[P: (21, 11), S: (225, 85)]
+cloud_6[P: (24, 7), S: (425, 177)]
+branch_left[P: (0, 0), S: (417, 241)]
+branch_right[P: (19, 0), S: (404, 189)]
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --import --log-file .godot/opimport.log | Out-String" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+2026-12-18T11:35:24.260099Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-18T11:35:24.268412Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; & "'$g --headless --import --log-file .godot/opimport.log | Out-Null' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+codex
+가게 층과 구름·가지·동물 PNG 13장을 만들었습니다. 새 거리 그림은 인도가 거의 수평이라 기존 발 위치 공식을 그대로 쓰면 고양이가 차도로 내려갑니다. 걸음 애니메이션은 유지하고 발 위치를 새 인도에 맞추겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; git status --short | Select-Object -First 60; Get-Content .godot/opimport.log -Tail 4" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 590ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M .app_icon.png.import
+ M .cvs_exterior.png.import
+ M art/blender_ui/03_calendar.png.import
+ M art/blender_ui/04_menu.png.import
+ M art/blender_ui/05_shop.png.import
+ M art/blender_ui/06_rating.png.import
+ M art/blender_ui/07_order.png.import
+ M art/blender_ui/08_build.png.import
+ M art/blender_ui/09_alert.png.import
+ M art/blender_ui/apollo.png.import
+ M art/blender_ui/bakery_case.png.import
+ M art/blender_ui/bananamilk.png.import
+ M art/blender_ui/basket_stack.png.import
+ M art/blender_ui/battery.png.import
+ M art/blender_ui/boardgame.png.import
+ M art/blender_ui/bottle.png.import
+ M art/blender_ui/bubbles.png.import
+ M art/blender_ui/can.png.import
+ M art/blender_ui/candy.png.import
+ M art/blender_ui/cardpack.png.import
+ M art/blender_ui/coffee_counter.png.import
+ M art/blender_ui/coin.png.import
+ M art/blender_ui/contest_gold.png.import
+ M art/blender_ui/contest_mint.png.import
+ M art/blender_ui/contest_no.png.import
+ M art/blender_ui/contest_paper.png.import
+ M art/blender_ui/contest_plain.png.import
+ M art/blender_ui/contest_seal.png.import
+ M art/blender_ui/contest_yes.png.import
+ M art/blender_ui/counter_deluxe.png.import
+ M art/blender_ui/cupcoffee.png.import
+ M art/blender_ui/cupramen.png.import
+ M art/blender_ui/cvsnack.png.import
+ M art/blender_ui/dalgona.png.import
+ M art/blender_ui/diamond.png.import
+ M art/blender_ui/drink.png.import
+ M art/blender_ui/energybar.png.import
+ M art/blender_ui/eraser.png.import
+ M art/blender_ui/frame.png.import
+ M art/blender_ui/freezer_icecream.png.import
+ M art/blender_ui/freezer_upright.png.import
+ M art/blender_ui/fridge_double.png.import
+ M art/blender_ui/fridge_triple.png.import
+ M art/blender_ui/frozen.png.import
+ M art/blender_ui/gonggi.png.import
+ M art/blender_ui/gum.png.import
+ M art/blender_ui/hotbar.png.import
+ M art/blender_ui/hud_build.png.import
+ M art/blender_ui/hud_cloud.png.import
+ M art/blender_ui/hud_order.png.import
+ M art/blender_ui/hud_rain.png.import
+ M art/blender_ui/hud_snow.png.import
+ M art/blender_ui/hud_sun.png.import
+ M art/blender_ui/icecream.png.import
+ M art/blender_ui/jelly.png.import
+ M art/blender_ui/jjondeugi.png.import
+ M art/blender_ui/lunchbox.png.import
+ M art/blender_ui/magazine_rack.png.import
+ M art/blender_ui/marbles.png.import
+[   1% ] import | 而ㅼ뒪? ?ㅽ겕由쏀듃 ?ㅽ뻾 以?..
+[  99% ] import | ???以?..
+[ DONE ] import
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; git diff -- .app_icon.png.import; git diff --name-only | Where-Object {"'$_ -notmatch '"'import"'$'"'} | Select-Object -First 30; Get-ChildItem art/opening/*.import | Select-Object Name; Get-Content .godot/opimport.log -Tail 3" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 1732ms:
+warning: in the working copy of 'gumeong-iso/.app_icon.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'ai-office/log.jsonl', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/.app_icon.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/.cvs_exterior.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/03_calendar.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/04_menu.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/05_shop.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/06_rating.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/07_order.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/08_build.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/09_alert.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/apollo.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/bakery_case.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/bananamilk.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/basket_stack.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/battery.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/boardgame.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/bottle.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/bubbles.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/can.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/candy.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/cardpack.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/coffee_counter.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/coin.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/contest_gold.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/contest_mint.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/contest_no.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/contest_paper.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/contest_plain.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/contest_seal.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/contest_yes.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/counter_deluxe.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/cupcoffee.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/cupramen.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/cvsnack.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/dalgona.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/diamond.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/drink.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/energybar.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/eraser.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/frame.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/freezer_icecream.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/freezer_upright.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/fridge_double.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/fridge_triple.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/frozen.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/gonggi.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/gum.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/hotbar.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/hud_build.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/hud_cloud.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/hud_order.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/hud_rain.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/hud_snow.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/hud_sun.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/icecream.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/jelly.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/jjondeugi.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/lunchbox.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/magazine_rack.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/marbles.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/mechpencil.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/melodica.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/menu_decor.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/menu_guest.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/menu_panel.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/menu_rating.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/menu_record.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/menu_research.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/menu_row.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/menu_setting.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/menu_shop.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/menu_staff.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/microwave_counter.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/note.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/paperdoll.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/pen.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/ppopai.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/produce_stand.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/pudding.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/ramen.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/rccar.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/recorder.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/recruit_flyer.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/recruit_social.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/recruit_web.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/recycling_station.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/riceball.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/sandwich.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/shampoo.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/shelf_candy.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/shelf_double.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/shelf_endcap.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/shelf_metal.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/shelf_wall.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/slush_counter.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/snack.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/snack_table.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/soccerball.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/staff_card.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/staff_help.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/tissue.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/top.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/ttakji.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/umbrella.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/umbrella_stand.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/warm_coffee.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/warmer.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/water.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/xylophone.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/blender_ui/yoyo.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/bear_back_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/bear_back_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/bear_front_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/bear_front_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/bear_side_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/bear_side_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/cat_back_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/cat_back_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/cat_front_t0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/cat_front_t1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/cat_front_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/cat_front_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/cat_side_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/cat_side_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/chick_back_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/chick_back_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/chick_front_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/chick_front_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/chick_side_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/chick_side_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/dog_back_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/dog_back_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/dog_front_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/dog_front_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/dog_side_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/dog_side_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/gcat_back_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/gcat_back_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/gcat_front_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/gcat_front_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/gcat_side_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/gcat_side_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/hamster_back_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/hamster_back_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/hamster_front_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/hamster_front_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/hamster_side_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/hamster_side_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/penguin_back_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/penguin_back_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/penguin_front_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/penguin_front_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/penguin_side_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/penguin_side_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/rabbit_back_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/rabbit_back_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/rabbit_front_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/rabbit_front_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/rabbit_side_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/rabbit_side_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/raccoon_back_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/raccoon_back_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/raccoon_front_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/raccoon_front_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/raccoon_side_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/raccoon_side_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/turtle_back_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/turtle_back_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/turtle_front_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/turtle_front_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/turtle_side_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/turtle_side_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/wcat_back_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/wcat_back_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/wcat_front_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/wcat_front_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/wcat_side_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/wcat_side_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/wdog_back_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/wdog_back_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/wdog_front_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/wdog_front_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/wdog_side_w0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/chars/wdog_side_w1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/counter.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/counter_small.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/floor.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/fridge.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/01_money.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/02_diamond.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/03_date.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/04_menu.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/05_shop.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/06_rating.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/07_order.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/08_build.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/09_alert.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/app_icon.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/bag_ramen.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/corners4.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/cvs_exterior.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/investor_owls.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/logo_button.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/mid_mart.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_raw/opening_bg.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_ui/01_money.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_ui/02_diamond.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_ui/03_date.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_ui/04_menu.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_ui/05_shop.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_ui/06_rating.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_ui/07_order.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_ui/08_build.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_ui/09_alert.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_ui/logo.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/gemini_ui/start.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/b_order.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/b_rating.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/b_upgrade.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/big_btn.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/bottom_bar.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/date.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/drop.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/info.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/m_guest.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/m_record.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/m_setting.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/m_staff.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/menu_btn.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/top_bar.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/w_cloud.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/w_rain.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/w_snow.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/hud/w_sun.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items/candy.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items/drink.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items/eraser.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items/icecream.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items/note.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items/pen.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items/ramen.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items/snack.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items_iso/candy.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items_iso/drink.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items_iso/eraser.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items_iso/icecream.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items_iso/note.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items_iso/pen.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items_iso/ramen.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/items_iso/snack.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/jh_games_logo.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/opening/bg.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/opening/concept.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/opening/logo_button.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/aboard.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/bench.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/bush.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/curb.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/flower.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/freezer.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/grass.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/lamp.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/mailbox.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/mat.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/parasol.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/road.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/road_line.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/tree.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/truck_back.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/truck_front.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/out/walk.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/fridge.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/hud_left.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/hud_right.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/items_left.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/items_right.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/out_left.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/out_right.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/road_left.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/road_right.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/sheet1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/sheet2.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/sheet3_left.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/sheet3_right.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/shelf_empty.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/ui_left.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/raw/ui_right.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/fennec_arcticfox_pig_1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/fennec_arcticfox_pig_2.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/giraffe_ref.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/home_concept.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/horse_otter_seaotter_1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/horse_otter_seaotter_2.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/lion_elephant_cheetah_1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/lion_elephant_cheetah_2.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/mail_truck.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/mail_truck.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/mailbox_barrier.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/merchant_eagle_ref.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/mole.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/seagull.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/sheep_deer_tiger_1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/sheep_deer_tiger_2.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/sportscar_ref.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/squirrel_rhino_gibbon_ref.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/store_furniture.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/store_shell.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/wall_decor.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ref3d/worktruck.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/arcticfox.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/arcticfox_berry.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/arcticfox_gold.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/arcticfox_lilac.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/bear.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/bear_coal.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/bear_snow.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/bear_trip.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/blackcat.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/blackdog.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/cat_brown.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/cheetah.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/cheetah_blue.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/cheetah_lime.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/cheetah_run.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/chick.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/chick_grape.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/chick_leaf.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/chick_trip.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/creamcat.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/deer.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/deer_blue.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/deer_leaf.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/deer_plum.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/dog.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/dog_chestnut.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/dog_honey.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/duck.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/duck_lavender.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/duck_leaf.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/duck_rose.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/elephant.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/elephant_leaf.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/elephant_lilac.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/elephant_sun.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/fennec.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/fennec_berry.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/fennec_leaf.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/fennec_trip.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/gcat.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/gibbon.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/gibbon_brown.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/gibbon_dark.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/gibbon_gold.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/ginger.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/giraffe.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/giraffe_dark.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/giraffe_pale.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/giraffe_russet.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/hamster.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/hamster_ash.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/hamster_milk.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/hamster_snow.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/hen.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/hen_black.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/hen_brown.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/hen_buff.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/horse.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/horse_ash.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/horse_coal.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/horse_milk.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/lion.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/lion_berry.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/lion_mint.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/lion_sky.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/mallard.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/mallard_grape.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/mallard_rose.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/mallard_sky.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/otter.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/otter_berry.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/otter_sea.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/otter_sun.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/penguin.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/penguin_lemon.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/penguin_peach.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/penguin_snow.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/pig.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/pig_cocoa.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/pig_ink.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/pig_milk.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/rabbit.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/rabbit_ash.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/rabbit_cocoa.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/rabbit_ink.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/rhino.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/rhino_mud.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/rhino_sand.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/rhino_slate.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/seaotter.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/seaotter_leaf.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/seaotter_night.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/seaotter_rose.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/sheep.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/sheep_ash.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/sheep_ink.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/sheep_mocha.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/spotdog.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/squirrel.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/squirrel_ash.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/squirrel_black.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/squirrel_red.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/tiger.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/tiger_star.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/tiger_sun.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/tiger_trip.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/turtle.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/turtle_rose.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/turtle_sky.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/turtle_tea.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/wcat.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/regulars/wdog.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/shelf.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/shelf_empty.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/shelf_full.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/b_order.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/b_rating.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/b_upgrade.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/candy.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/close.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/coin.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/delivery_van.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/drink.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/eraser.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/gem.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/icecream.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/m_guest.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/m_record.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/m_setting.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/m_staff.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/menu_btn.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/note.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/pen.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/ramen.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/snack.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/w_cloud.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/w_rain.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/w_snow.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/soft/w_sun.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/tips/build.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/tips/contest.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/tips/edit.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/tips/merchant.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/tips/order.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/tips/regulars.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/tips/research.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/tips/staff.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/btn.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/btn_off.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/card.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/cat_decor.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/cat_fixture.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/cat_yard.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/cell_low.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/cell_off.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/cell_on.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/close.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/coin.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/panel.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/place_candy.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/place_coffee.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/place_freezer.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/place_fridge.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/place_shelf.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/place_slush.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/place_warmer.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/ribbon.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/ring.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui/truck.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui_c/01_money.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui_c/02_diamond.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui_c/03_date.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui_c/04_menu.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui_c/05_shop.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui_c/06_rating.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui_c/07_order.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui_c/08_build.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui_c/09_alert.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui_concept/layout_A_B.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui_concept/layout_B.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/ui_concept/layout_B_C.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/wall_door.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/wall_left.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/art/wall_right.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/bell.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/bgm_title.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/box.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/click.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/coin.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/gem.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/jingle.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/music.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/night.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/off.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/platform.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/pop.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/register.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/speaker.svg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/sport_in.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/sport_out.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/truck_in.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/truck_out.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/audio/unlock.wav.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/docs/order_mockup.jpg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/docs/screen_mockup.jpg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/fonts/NanumGothicBold.ttf.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/fonts/NeoDunggeunmoPro-Regular.ttf.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/01_start.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/02_decor.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/03_shop.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/04_parasol.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/05_platform.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/06_orders.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/07_menu.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/animals4.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/apron.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/arrange.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/arrange_staff.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/bags_check.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/blender_menu.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/blender_ui_compare.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/blender_ui_game.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/box.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/cat_ear.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/charm_build.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/charm_research.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/construction.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/construction_before.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/contest_apply.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/contest_result.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/core.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/cvs_done.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/cvs_inside.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/cvs_place.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/cvs_walls.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/cvs_work.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/cvsticket_build.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/cvsticket_merchant.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/cvsticket_research.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/cvsticket_research_done.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/diamond_shop.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/edit_view.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/evening.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/expand.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/far_snow.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/far_sun.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/fly_coin.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/free_slots.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/freezer.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/furniture.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/game_C.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/gibbon_face.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/guests.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/guests2.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/guests_fix.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/headlight.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/headlight_car.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/hud_crop.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/hud_top.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/interview_result.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/investors.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/items2.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/lab_menu.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/lab_window.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/land_build.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/land_main.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/land_menu.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/land_order.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/land_research.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/land_settings.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/land_staff.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/landscape.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/levels.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/low_30.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/low_59.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/machines.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/mail_truck_preview.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/menu_crop.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/menu_icons_preview.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/menu_moved.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/merchant.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/merchant2.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/merchant2_game.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/mid_mart_front.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/mid_mart_top.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/moles_models.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/morning.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/need_shelf.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/new_items.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/night.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/opening.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/opening_C.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/order.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/order_icons.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/order_panel.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/otter.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/penguin_beak.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/penguin_before_after.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/place_icons.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/post_form.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/post_mark.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/post_walk.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/products.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/queue.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/raccoon_arm.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/rec_rating.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/rec_records.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/regulars.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/research.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/research_decor.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/settings.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/sidewalk.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/sidewalk2.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/sidewalk2_after.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/sidewalk2_before.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/staff_card.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/staff_interview.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/staff_menu.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/staff_rates.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/staff_recruit_0.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/staff_recruit_1.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/staff_recruit_2.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/staff_work.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/tips_grid.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/tut_1_start.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/tut_2_tip.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/tut_3_build.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/tut_4_edit.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/tut_5_order.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/tut_grid.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_build.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_feedback/12.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_feedback/13.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_feedback/14.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_feedback/15.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_feedback/16.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_feedback/17.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_feedback/18.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_feedback/19.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_feedback/20.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_feedback/ref_hud.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_feedback/ref_recruit.webp.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_hud_cloud.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_hud_rain.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_hud_snow.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_hud_sun.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_main.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_mockup.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_notice.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_order.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_research.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/ui_staff.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/upgrade_after.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/upgrade_before.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/variants.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/variants2.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/wall_decor.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/wall_decor_room.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/walldecor_game.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/walls_down.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/walls_models.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/walls_night.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/walls_up.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/weather_pool.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/weather_rain.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/weather_snow.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/weather_tracks.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/web_game_C.jpg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/web_game_C2.jpg.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/wide_done.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/wide_walls.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/wide_work.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/wood_window.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/works_12.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/works_25.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/works_4.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/yard.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/yard_street.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/빈매장.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/편의점.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/outputs/편의점가구.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/contest_window.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/courier.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/decor.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/merchant.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/apollo.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/arcticfox.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/bear.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/cheetah.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/deer.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/dog.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/duck.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/elephant.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/fennec.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/gcat.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/gibbon.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/giraffe.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/hamster.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/hen.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/horse.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/lion.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/otter.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/penguin.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/pig.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/rabbit.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/rhino.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/seaotter.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/sheep.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/squirrel.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/tiger.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/wcat.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/aprons/wdog.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/arcticfox.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/bananamilk.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/battery.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/bear.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/boardgame.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/bottle.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/bubbles.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/can.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/candy.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/cardpack.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/cat.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/cheetah.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/chick.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/counter.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/cupcoffee.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/cupramen.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/cvsnack.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/dalgona.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/deer.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/delivery_van.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/dog.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/drink.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/duck.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/elephant.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/energybar.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/eraser.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/fennec.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/freezer.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/fridge.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/front/DoorFrame.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/front/DoorLeaf.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/front/FrontWall.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/front/RightWall7x11.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/front/RightWall7x7.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/front/ShopSign.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/frozen.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/bakery_case.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/basket_stack.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/coffee_counter.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/counter_deluxe.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/freezer_icecream.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/freezer_upright.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/fridge_double.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/fridge_triple.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/magazine_rack.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/microwave_counter.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/pendulum_clock.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/produce_stand.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/recycling_station.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/shelf_candy.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/shelf_double.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/shelf_endcap.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/shelf_metal.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/furniture/shelf_wall.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/gcat.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/gibbon.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/giraffe.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/gonggi.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/gum.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/hamster.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/hen.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/horse.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/hotbar.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/icecream.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/investor_owl.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/jelly.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/jjondeugi.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/lion.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/lunchbox.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/luxury_sedan.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/marbles.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/mechpencil.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/melodica.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/merchant_eagle.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/note.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/otter.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/paperdoll.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/pen.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/penguin.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/pig.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/ppopai.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/pudding.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/rabbit.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/ramen.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/rccar.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/recorder.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/rhino.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/riceball.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/sandwich.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/scarlet_gt.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/seaotter.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/secretary_owl.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/shampoo.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/sheep.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/shelf.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/slush_cup.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/snack.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/soccerball.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/squirrel.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/tiger.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/tissue.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/top.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/ttakji.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/turtle.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/umbrella.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/van_tire.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/warm_coffee.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/water.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/wcat.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/wdog.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/works/MoleHammer.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/works/MoleShovel.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/works/Seagull.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/works/WorkTruck.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/xylophone.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/yard.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/models/yoyo.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/opening.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/regulars.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/shop.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/simulation.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/staff.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/staff_view.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/stocker.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/store.glb.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/shop3d/tutorial.gd', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/tools/bottom_bar_fix.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/tools/order_title_fix.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/tools/preview.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/tools/preview_hud.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/tools/preview_out.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/tools/preview_road.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/tools/preview_small.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/tools/preview_stock.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/tools/preview_stock2.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/tools/preview_ui.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/tools/street_view.png.import', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'gumeong-iso/tools/top_menu_fix.png.import', LF will be replaced by CRLF the next time Git touches it
+ai-office/log.jsonl
+gumeong-iso/shop3d/audio.gd
+gumeong-iso/shop3d/contest_window.gd
+gumeong-iso/shop3d/decor.gd
+gumeong-iso/shop3d/lighting.gd
+gumeong-iso/shop3d/merchant.gd
+gumeong-iso/shop3d/opening.gd
+gumeong-iso/shop3d/regulars.gd
+gumeong-iso/shop3d/shop.gd
+gumeong-iso/shop3d/simulation.gd
+gumeong-iso/shop3d/staff.gd
+gumeong-iso/shop3d/staff_view.gd
+gumeong-iso/shop3d/stocker.gd
+gumeong-iso/shop3d/tutorial.gd
+gumeong-iso/shop3d/works.gd
+
+Name                   
+----                   
+bg.png.import          
+branch_left.png.import 
+branch_right.png.import
+cat.png.import         
+chick.png.import       
+cloud_1.png.import     
+cloud_2.png.import     
+cloud_3.png.import     
+cloud_4.png.import     
+cloud_5.png.import     
+cloud_6.png.import     
+concept.png.import     
+logo_button.png.import 
+penguin.png.import     
+rabbit.png.import      
+street.png.import      
+[  99% ] import | ???以?..
+[ DONE ] import
+
+
+
+
+ succeeded in 33551ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Unable to open Android 'build-tools' directory.
+ERROR: Could not create child process: C:\Users\jjh45\AppData\Local\Android\Sdk\platform-tools\adb.exe kill-server
+   at: execute (platform/windows/os_windows.cpp:1495)
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+   at: save (scene/resources/resource_format_text.cpp:1768)
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+   at: save (editor/settings/editor_settings.cpp:1525)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/opening.gd -Raw -Encoding UTF8' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 310ms:
+extends Control
+
+const Storefront = preload("res://shop3d/storefront.gd")
+const ArtButton = preload("res://shop3d/art_button.gd")
+const STREET = preload("res://art/gemini_raw/opening_street_clean.png")
+const WALKERS = [
+	preload("res://art/opening/cat.png"),
+	preload("res://art/opening/rabbit.png"),
+	preload("res://art/opening/chick.png"),
+	preload("res://art/opening/penguin.png"),
+]
+const HEIGHTS = [80.0, 86.0, 60.0, 68.0]
+const STEPS = [22, 21, 25, 23]
+const DURATION := 9.0
+var start := ArtButton.new("start",Rect2(74,0,212,62))
+var logo := TextureRect.new()
+var elapsed := 0.0
+var breeze := 0.0
+
+func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	logo.hide()
+	start.hide()
+	logo.texture = preload("res://art/gemini_ui/logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.size = Vector2(258,161)
+	add_child(logo)
+	start.face.texture = null
+	Storefront.skin(start.face,Storefront.SUN,18,4)
+	start.accessibility_name = "가게 열기"
+	var title := Label.new()
+	title.text = "가게 열기"
+	title.add_theme_font_override("font",preload("res://fonts/NanumGothicBold.ttf"))
+	title.add_theme_font_size_override("font_size",22)
+	title.add_theme_color_override("font_color",Storefront.INK)
+	title.add_theme_color_override("font_outline_color",Storefront.INK)
+	title.add_theme_constant_override("outline_size",1)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.size = Vector2(212,57)
+	title.mouse_filter = MOUSE_FILTER_IGNORE
+	start.face.add_child(title)
+	Storefront.awning(start.face)
+	add_child(start)
+	logo.pivot_offset = logo.size/2
+	start.pressed.connect(begin)
+	var arrange := func():
+		logo.position = Vector2(51,maxf(4,size.y*0.35-161))
+		start.position.y = minf(size.y*0.80,size.y-72)
+	resized.connect(arrange)
+	arrange.call()
+
+func _process(delta: float) -> void:
+	breeze += delta
+	if elapsed < DURATION:
+		elapsed = minf(elapsed + delta, DURATION)
+		if elapsed >= DURATION:
+			_finish(false)
+	queue_redraw()
+
+func _input(event: InputEvent) -> void:
+	if elapsed >= DURATION:
+		return
+	if (event is InputEventScreenTouch and event.pressed) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		get_viewport().set_input_as_handled()
+		_finish(true)
+
+func _finish(skip: bool) -> void:
+	elapsed = DURATION
+	queue_redraw()
+	logo.show()
+	start.show()
+	if not skip:
+		logo.scale = Vector2.ONE * 0.75
+		create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(logo,"scale",Vector2.ONE,0.48)
+
+func _draw() -> void:
+	var t := elapsed / DURATION
+	# Ease into and out of the pan while keeping most of the trip nearly linear.
+	var travel := t - sin(TAU * t) * 0.40 / TAU
+	var zoom := maxf(size.y / 360.0, size.x / STREET.get_width())
+	var extent := STREET.get_size() * zoom
+	var offset := Vector2((size.x - extent.x) * travel, size.y - lerpf(626, 534, travel) * zoom)
+	offset.y = clampf(offset.y, size.y - extent.y, 0.0)
+	draw_texture_rect(STREET, Rect2(offset, extent), false)
+	var lead := lerpf(maxf(240, size.x / zoom * 0.50), STREET.get_width() - size.x / zoom * 0.19, travel)
+	for i in WALKERS.size():
+		_draw_walker(i, lead - i * 68.0, t, offset, zoom)
+	draw_set_transform(Vector2.ZERO, 0)
+	_draw_petals()
+
+func _draw_walker(i: int, x: float, t: float, offset: Vector2, zoom: float) -> void:
+	# Sidewalk coordinates in the original painting.
+	var foot := Vector2(x, 584 - x * 0.065)
+	var phase: float = t * STEPS[i] * PI
+	var hop := absf(sin(phase))
+	var squash := maxf(0.0, 1.0 - hop * 4.0)
+	var stretch := (0.065 * hop - 0.11 * squash) * minf(1.0, (1.0 - t) * 90.0)
+	var h: float = HEIGHTS[i] * lerpf(1.0, 0.78, x / STREET.get_width())
+	var tex: Texture2D = WALKERS[i]
+	var w := h * tex.get_width() / tex.get_height()
+	draw_set_transform(offset + foot * zoom, 0, Vector2(1, 0.22) * zoom)
+	draw_circle(Vector2.ZERO, w * 0.42, Color(0.24, 0.13, 0.09, 0.23 - hop * 0.07))
+	foot.y -= hop * h * 0.095
+	draw_set_transform(offset + foot * zoom, sin(phase) * 0.07, Vector2(1 - stretch, 1 + stretch) * zoom)
+	draw_texture_rect(tex, Rect2(-w / 2, -h, w, h), false)
+
+func _draw_petals() -> void:
+	for i in 24:
+		var a := breeze * (1.5 + 0.17 * (i % 6)) + i * 7.1
+		var x := fposmod(i * 173.4 + breeze * (13 + i % 9) + sin(a) * 9, size.x + 16) - 8
+		var y := fposmod(i * 91.7 + breeze * (18 + i % 13) + cos(a) * 4, size.y + 16) - 8
+		draw_set_transform(Vector2(x, y), a * 0.8, Vector2(1, 0.16 + 0.42 * absf(cos(a))))
+		draw_circle(Vector2.ZERO, 2.5 + i % 3, Color(1, 0.68, 0.75, 0.77), true, -1, true)
+
+func begin():
+	start.disabled = true
+	await get_tree().create_timer(0.22).timeout
+	get_tree().change_scene_to_file("res://shop3d/shop.tscn")
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; [IO.File]::WriteAllText((Resolve-Path shop3d/opening.gd), @'
+extends Control
+
+const STREET = preload(\"res://art/opening/street.png\")
+const CLOUDS = [
+	preload(\"res://art/opening/cloud_1.png\"),
+	preload(\"res://art/opening/cloud_2.png\"),
+	preload(\"res://art/opening/cloud_3.png\"),
+	preload(\"res://art/opening/cloud_4.png\"),
+	preload(\"res://art/opening/cloud_5.png\"),
+	preload(\"res://art/opening/cloud_6.png\"),
+]
+# Starting x fraction, centre y, width and drift speed.
+const CLOUD_PATHS = [
+	Vector4(0.37, 57, 137, 4), Vector4(0.76, 34, 98, 3),
+	Vector4(1.08, 85, 79, 5), Vector4(0.10, 111, 91, 3.6),
+	Vector4(0.57, 97, 67, 4.5), Vector4(1.34, 43, 128, 3.2),
+]
+const LEFT = preload(\"res://art/opening/branch_left.png\")
+const RIGHT = preload(\"res://art/opening/branch_right.png\")
+const WALKERS = [
+	preload(\"res://art/opening/cat.png\"),
+	preload(\"res://art/opening/rabbit.png\"),
+	preload(\"res://art/opening/chick.png\"),
+	preload(\"res://art/opening/penguin.png\"),
+]
+const HEIGHTS = [72.0, 78.0, 51.0, 61.0]
+const STEPS = [22, 21, 25, 23]
+const DURATION := 9.0
+var prompt := Label.new()
+var logo := TextureRect.new()
+var elapsed := 0.0
+var breeze := 0.0
+var end_time := 0.0
+var entering := false
+
+func _ready() -> void:
+	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	logo.hide()
+	logo.texture = preload(\"res://art/gemini_ui/logo.png\")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.size = Vector2(258,161)
+	logo.pivot_offset = logo.size / 2
+	add_child(logo)
+	prompt.hide()
+	prompt.text = \"화면을 터치해 주세요\"
+	prompt.accessibility_name = prompt.text
+	prompt.add_theme_font_override(\"font\", preload(\"res://fonts/NanumGothicBold.ttf\"))
+	prompt.add_theme_font_size_override(\"font_size\", 20)
+	prompt.add_theme_color_override(\"font_color\", Color(\"482918\"))
+	prompt.add_theme_color_override(\"font_outline_color\", Color.WHITE)
+	prompt.add_theme_constant_override(\"outline_size\", 6)
+	add_child(prompt)
+	prompt.reset_size()
+
+func _process(delta: float) -> void:
+	breeze += delta
+	if elapsed < DURATION:
+		elapsed = minf(elapsed + delta, DURATION)
+		if elapsed >= DURATION:
+			_finish()
+	else:
+		end_time += delta
+		_arrange_end()
+	queue_redraw()
+
+func _input(event: InputEvent) -> void:
+	if (event is InputEventScreenTouch and event.pressed and not event.canceled) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		get_viewport().set_input_as_handled()
+		if elapsed < DURATION:
+			_finish()
+		elif end_time >= 0.4:
+			begin()
+
+func _finish() -> void:
+	elapsed = DURATION
+	queue_redraw()
+	_arrange_end()
+	logo.show()
+	prompt.show()
+	logo.scale = Vector2.ONE * 0.75
+	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).tween_property(logo,\"scale\",Vector2.ONE,0.48)
+
+func _arrange_end() -> void:
+	var phase := end_time * TAU / 1.6
+	logo.position = Vector2(size.x / 2, size.y * 0.36) - logo.pivot_offset
+	prompt.position = Vector2(size.x / 2, size.y * 0.80 - sin(phase) * 2.5) - prompt.size / 2
+	prompt.modulate.a = 0.675 + 0.325 * cos(phase)
+
+func _draw() -> void:
+	var t := elapsed / DURATION
+	var travel := t - sin(TAU * t) * 0.40 / TAU
+	var zoom := maxf(size.y / 430.0, size.x / STREET.get_width())
+	var extent := STREET.get_size() * zoom
+	var offset := Vector2((size.x - extent.x) * travel, size.y * 0.88 - 530 * zoom)
+	_draw_sky(-offset.x)
+	draw_texture_rect(STREET, Rect2(offset, extent), false)
+	var lead := lerpf(maxf(240, size.x / zoom * 0.41), STREET.get_width() - size.x / zoom * 0.19, travel)
+	for i in WALKERS.size():
+		_draw_walker(i, lead - i * 66.0, t, offset, zoom)
+	var branch_scale := minf(0.44, size.x / 1200)
+	draw_set_transform(Vector2(-8,-10), sin(breeze * 1.23) * 0.043, Vector2.ONE * branch_scale)
+	draw_texture(LEFT, Vector2.ZERO)
+	draw_set_transform(Vector2(size.x + 8,-10), sin(breeze * 1.04 + 2) * 0.04, Vector2.ONE * branch_scale)
+	draw_texture(RIGHT, Vector2(-RIGHT.get_width(),0))
+	_draw_petals()
+	draw_set_transform(Vector2.ZERO, 0)
+
+func _draw_sky(pan: float) -> void:
+	var top := Color(\"b9e2ef\")
+	var bottom := Color(\"fff8e7\")
+	draw_polygon([Vector2.ZERO, Vector2(size.x,0), size, Vector2(0,size.y)], [top, top, bottom, bottom])
+	for i in CLOUDS.size():
+		var path: Vector4 = CLOUD_PATHS[i]
+		var tex: Texture2D = CLOUDS[i]
+		var dims := tex.get_size() * (path.z / tex.get_width())
+		var x := path.x * size.x - breeze * path.w - pan * (0.09 + i * 0.008)
+		x = fposmod(x + dims.x / 2, size.x * 1.5 + dims.x) - dims.x / 2
+		draw_texture_rect(tex, Rect2(Vector2(x,path.y) - dims / 2, dims), false)
+
+func _draw_walker(i: int, x: float, t: float, offset: Vector2, zoom: float) -> void:
+	# Sidewalk coordinates in the original painting.
+	var foot := Vector2(x, 530)
+	var phase: float = t * STEPS[i] * PI
+	var hop := absf(sin(phase))
+	var squash := maxf(0.0, 1.0 - hop * 4.0)
+	var stretch := (0.065 * hop - 0.11 * squash) * minf(1.0, (1.0 - t) * 90.0)
+	var h: float = HEIGHTS[i]
+	var tex: Texture2D = WALKERS[i]
+	var w := h * tex.get_width() / tex.get_height()
+	draw_set_transform(offset + foot * zoom, 0, Vector2(1, 0.22) * zoom)
+	draw_circle(Vector2.ZERO, w * 0.42, Color(0.24, 0.13, 0.09, 0.23 - hop * 0.07))
+	foot.y -= hop * h * 0.095
+	draw_set_transform(offset + foot * zoom, sin(phase) * 0.07, Vector2(1 - stretch, 1 + stretch) * zoom)
+	draw_texture_rect(tex, Rect2(-w / 2, -h, w, h), false)
+func _draw_petals() -> void:
+	for i in 24:
+		var a := breeze * (1.5 + 0.17 * (i % 6)) + i * 7.1
+		var fall := fposmod(i * 91.7 + breeze * (18 + i % 13), size.y + 16)
+		var x := fposmod(i * 173.4 + breeze * (13 + i % 9), size.x + 16) - 8
+		if i < 10:
+			var origin := minf(135, size.x * 0.22) * (0.3 + 0.07 * i)
+			x = origin + fall * 0.55 if i % 2 == 0 else size.x - origin - fall * 0.28
+		var pos := Vector2(x + sin(a) * 9, fall + cos(a) * 4 - 8)
+		draw_set_transform(pos, a * 0.8, Vector2(1, 0.16 + 0.42 * absf(cos(a))))
+		draw_circle(Vector2.ZERO, 2.5 + i % 3, Color(1, 0.68, 0.75, 0.77), true, -1, true)
+
+func begin() -> void:
+	if entering:
+		return
+	entering = true
+	await get_tree().create_timer(0.22).timeout
+	get_tree().change_scene_to_file(\"res://shop3d/shop.tscn\")
+
+'@ + \"
+\".Replace('
+', [char]10), [Text.UTF8Encoding]::new("'$false)); & $g --headless --log-file .godot/check.log --quit-after 4 | Out-String' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 1230ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+
+codex
+오프닝 코드와 터치 전환을 적용했습니다. 헤드리스 실행에서 스크립트 오류는 없었고, 샌드박스의 인증서 저장소 접근 오류가 남았습니다. 이제 창 렌더링으로 세 장면을 확인하고 건너뛰기와 연속 입력을 따로 테스트하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; @'
+extends SceneTree
+func _initialize():
+ run.call_deferred()
+func run():
+ var op=load(\"res://shop3d/opening.tscn\").instantiate()
+ root.add_child(op)
+ op.set_process(false)
+ for sec in [0,4,9]:
+  op._process(5.0 if sec==9 else sec)
+  if sec==9: await create_timer(0.55).timeout
+  await RenderingServer.frame_post_draw
+  var im=root.get_texture().get_image()
+  print(im.get_size(),im.save_png(\".godot/frame%d.png\"%sec))
+  im.resize(640,360,Image.INTERPOLATE_LANCZOS)
+  im.save_png(\".godot/small%d.png\"%sec)
+ quit()
+'@ | Set-Content .godot/frames.gd -Encoding utf8; git status --short 2>"'$null | Select-Object -Last 40' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 456ms:
+?? art/gemini_raw/opening_animals.webp.import
+?? art/gemini_raw/opening_branches.webp
+?? art/gemini_raw/opening_branches.webp.import
+?? art/gemini_raw/opening_clouds.webp
+?? art/gemini_raw/opening_clouds.webp.import
+?? art/gemini_raw/opening_sign.webp
+?? art/gemini_raw/opening_sign.webp.import
+?? art/gemini_raw/opening_street.webp
+?? art/gemini_raw/opening_street.webp.import
+?? art/gemini_raw/opening_street_book.webp
+?? art/gemini_raw/opening_street_book.webp.import
+?? art/gemini_raw/opening_street_clean.png
+?? art/gemini_raw/opening_street_clean.png.import
+?? art/opening/branch_left.png
+?? art/opening/branch_left.png.import
+?? art/opening/branch_right.png
+?? art/opening/branch_right.png.import
+?? art/opening/cat.png
+?? art/opening/cat.png.import
+?? art/opening/chick.png
+?? art/opening/chick.png.import
+?? art/opening/cloud_1.png
+?? art/opening/cloud_1.png.import
+?? art/opening/cloud_2.png
+?? art/opening/cloud_2.png.import
+?? art/opening/cloud_3.png
+?? art/opening/cloud_3.png.import
+?? art/opening/cloud_4.png
+?? art/opening/cloud_4.png.import
+?? art/opening/cloud_5.png
+?? art/opening/cloud_5.png.import
+?? art/opening/cloud_6.png
+?? art/opening/cloud_6.png.import
+?? art/opening/penguin.png
+?? art/opening/penguin.png.import
+?? art/opening/rabbit.png
+?? art/opening/rabbit.png.import
+?? art/opening/street.png
+?? art/opening/street.png.import
+?? tools/run_game.ps1
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --log-file .godot/frames.log --script .godot/frames.gd | Out-String" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+2026-12-18T11:37:01.324935Z ERROR codex_app_server::bespoke_event_handling: client approval request failed
+ exited 1:
+2026-12-18T11:37:01.331845Z ERROR codex_core::tools::router: error=exec_command failed: CreateProcess { message: "Rejected(\"approval request failed\")" }
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; & "'$g --help | Select-String "headless|offscreen|display-driver"; Get-Content .godot/check.log; git diff --stat 2>$null | Select-Object -Last 20' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 1514ms:
+
+  [92m--display-driver [95m<driver>[0m         [1;92mR[0m  Display driver (and rendering driver) ["windows" ("vulk
+an", "d3d12", "opengl3", "opengl3_angle", "dummy"), "headless" ("dummy")].
+  [92m--headless                        [1;92mR[0m  Enable headless mode (--display-driver headless --audio-driver D
+ummy). Useful for servers and with --script.
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ ai-office/log.jsonl                  |   1 +
+ gumeong-iso/shop3d/audio.gd          |   4 +
+ gumeong-iso/shop3d/contest_window.gd |  10 +-
+ gumeong-iso/shop3d/decor.gd          |  18 ++--
+ gumeong-iso/shop3d/lighting.gd       |  14 ++-
+ gumeong-iso/shop3d/merchant.gd       |   2 +-
+ gumeong-iso/shop3d/opening.gd        | 179 +++++++++++++++++++++++++++--------
+ gumeong-iso/shop3d/regulars.gd       |   5 +-
+ gumeong-iso/shop3d/shop.gd           |  49 +++++-----
+ gumeong-iso/shop3d/simulation.gd     |   6 +-
+ gumeong-iso/shop3d/staff.gd          |   4 +-
+ gumeong-iso/shop3d/staff_view.gd     |   3 +-
+ gumeong-iso/shop3d/stocker.gd        |   1 +
+ gumeong-iso/shop3d/tutorial.gd       |   2 +-
+ gumeong-iso/shop3d/works.gd          |  36 ++++---
+ 15 files changed, 235 insertions(+), 99 deletions(-)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; @'
+extends SceneTree
+func _initialize():
+ run.call_deferred()
+func run():
+ var op=load(\"res://shop3d/opening.tscn\").instantiate()
+ root.add_child(op)
+ op.set_process(false)
+ var tap=InputEventScreenTouch.new()
+ tap.pressed=true
+ var click=InputEventMouseButton.new()
+ click.pressed=true
+ click.button_index=MOUSE_BUTTON_LEFT
+ for width in [480,640,800,960,1400]:
+  op.size=Vector2(width,360)
+  for sec in [0,4,9]:
+   op.elapsed=sec
+   op.queue_redraw()
+   await process_frame
+   var z=maxf(360.0/430,width/1493.0)
+   assert(1493*z>=width-0.01 and 316.8+110*z>=360)
+ op.elapsed=0
+ op._input(tap)
+ assert(op.elapsed==9 and not op.entering and op.prompt.visible)
+ op._process(0.39)
+ op._input(click)
+ assert(not op.entering)
+ op._process(0.02)
+ tap.pressed=false
+ op._input(tap)
+ assert(not op.entering)
+ op._input(click)
+ assert(op.entering)
+ op._input(click)
+ print(\"PASS skip / guard / release / enter / coverage \",op.prompt.size)
+ await create_timer(0.3).timeout
+ print(current_scene.scene_file_path if current_scene else \"missing shop\")
+ quit()
+'@ | Set-Content .godot/verify.gd -Encoding UTF8; & "'$g --headless --log-file .godot/verify.log --script .godot/verify.gd --quit-after 100 | Out-String' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 2942ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+If you want to set size, change the anchors or consider using set_deferred().
+   at: _set_size (scene/gui/control.cpp:1519)
+   GDScript backtrace (most recent call first):
+       [0] run (res://.godot/verify.gd:14)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:74)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:74)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:74)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:74)
+WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS skip / guard / release / enter / coverage (181.0, 24.0)
+res://shop3d/shop.tscn
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; Select-String 'ERROR' .godot/verify.log; Get-Content shop3d/opening.gd -Tail 42; git status --short 2>"'$null | Select-Object -First 23; Test-Path art/blender_ui/slush_cup.png' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 429ms:
+
+.godot\verify.log:3:ERROR: Failed to read the root certificate store.
+.godot\verify.log:11:ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+.godot\verify.log:18:ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+.godot\verify.log:25:ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+.godot\verify.log:34:ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+	for i in CLOUDS.size():
+		var path: Vector4 = CLOUD_PATHS[i]
+		var tex: Texture2D = CLOUDS[i]
+		var dims := tex.get_size() * (path.z / tex.get_width())
+		var x := path.x * size.x - breeze * path.w - pan * (0.09 + i * 0.008)
+		x = fposmod(x + dims.x / 2, size.x * 1.5 + dims.x) - dims.x / 2
+		draw_texture_rect(tex, Rect2(Vector2(x,path.y) - dims / 2, dims), false)
+
+func _draw_walker(i: int, x: float, t: float, offset: Vector2, zoom: float) -> void:
+	# Sidewalk coordinates in the original painting.
+	var foot := Vector2(x, 530)
+	var phase: float = t * STEPS[i] * PI
+	var hop := absf(sin(phase))
+	var squash := maxf(0.0, 1.0 - hop * 4.0)
+	var stretch := (0.065 * hop - 0.11 * squash) * minf(1.0, (1.0 - t) * 90.0)
+	var h: float = HEIGHTS[i]
+	var tex: Texture2D = WALKERS[i]
+	var w := h * tex.get_width() / tex.get_height()
+	draw_set_transform(offset + foot * zoom, 0, Vector2(1, 0.22) * zoom)
+	draw_circle(Vector2.ZERO, w * 0.42, Color(0.24, 0.13, 0.09, 0.23 - hop * 0.07))
+	foot.y -= hop * h * 0.095
+	draw_set_transform(offset + foot * zoom, sin(phase) * 0.07, Vector2(1 - stretch, 1 + stretch) * zoom)
+	draw_texture_rect(tex, Rect2(-w / 2, -h, w, h), false)
+func _draw_petals() -> void:
+	for i in 24:
+		var a := breeze * (1.5 + 0.17 * (i % 6)) + i * 7.1
+		var fall := fposmod(i * 91.7 + breeze * (18 + i % 13), size.y + 16)
+		var x := fposmod(i * 173.4 + breeze * (13 + i % 9), size.x + 16) - 8
+		if i < 10:
+			var origin := minf(135, size.x * 0.22) * (0.3 + 0.07 * i)
+			x = origin + fall * 0.55 if i % 2 == 0 else size.x - origin - fall * 0.28
+		var pos := Vector2(x + sin(a) * 9, fall + cos(a) * 4 - 8)
+		draw_set_transform(pos, a * 0.8, Vector2(1, 0.16 + 0.42 * absf(cos(a))))
+		draw_circle(Vector2.ZERO, 2.5 + i % 3, Color(1, 0.68, 0.75, 0.77), true, -1, true)
+
+func begin() -> void:
+	if entering:
+		return
+	entering = true
+	await get_tree().create_timer(0.22).timeout
+	get_tree().change_scene_to_file("res://shop3d/shop.tscn")
+
+ M ../ai-office/log.jsonl
+ M .app_icon.png.import
+ M .cvs_exterior.png.import
+ M art/blender_ui/03_calendar.png.import
+ M art/blender_ui/04_menu.png.import
+ M art/blender_ui/05_shop.png.import
+ M art/blender_ui/06_rating.png.import
+ M art/blender_ui/07_order.png.import
+ M art/blender_ui/08_build.png.import
+ M art/blender_ui/09_alert.png.import
+ M art/blender_ui/apollo.png.import
+ M art/blender_ui/bakery_case.png.import
+ M art/blender_ui/bananamilk.png.import
+ M art/blender_ui/basket_stack.png.import
+ M art/blender_ui/battery.png.import
+ M art/blender_ui/boardgame.png.import
+ M art/blender_ui/bottle.png.import
+ M art/blender_ui/bubbles.png.import
+ M art/blender_ui/can.png.import
+ M art/blender_ui/candy.png.import
+ M art/blender_ui/cardpack.png.import
+ M art/blender_ui/coffee_counter.png.import
+ M art/blender_ui/coin.png.import
+False
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; @'
+extends SceneTree
+func _init():
+ var im=Image.create(1493,640,false,Image.FORMAT_RGBA8)
+ im.fill(Color(\"b9e2ef\"))
+ var s=Image.load_from_file(\"art/opening/street.png\")
+ im.blend_rect(s,Rect2i(0,0,1493,640),Vector2i.ZERO)
+ im.get_region(Rect2i(0,140,1493,320)).save_png(\".godot/matte.png\")
+ var a=Image.create(1060,180,false,Image.FORMAT_RGBA8)
+ a.fill(Color(\"ccebf0\"))
+ var x=0
+ for n in [\"branch_left\",\"branch_right\",\"cloud_1\",\"cloud_2\",\"cloud_3\",\"cloud_4\",\"cloud_5\",\"cloud_6\",\"cat\",\"rabbit\",\"chick\",\"penguin\"]:
+  var p=Image.load_from_file(\"art/opening/\"+n+\".png\")
+  p.resize(145,roundi(145.0*p.get_height()/p.get_width()),Image.INTERPOLATE_LANCZOS) if x<8 else p.resize(roundi(164.0*p.get_width()/p.get_height()),164,Image.INTERPOLATE_LANCZOS)
+  a.blend_rect(p,Rect2i(Vector2i.ZERO,p.get_size()),Vector2i(150*(x%4),85*(x/4)) if x<8 else Vector2i(600+(x-8)*112,0))
+  x+=1
+ a.save_png(\".godot/assets.png\")
+ quit()
+'@ | Set-Content .godot/matte.gd -Encoding utf8; & "'$g --headless --log-file .godot/matte.log --script .godot/matte.gd | Out-String; git ls-files --eol -- .app_icon.png.import; git diff --name-only -- '"'*.import' 2>"'$null | Measure-Object' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+2026-12-18T11:37:54.113715Z ERROR codex_core::tools::router: error=unable to locate image at `C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso\.godot\assets.png`: 지정된 파일을 찾을 수 없습니다. (os error 2)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; Get-CimInstance Win32_Process -Filter \"Name like 'Godot%'\" | Where-Object {"'$_.CommandLine -like '"'*matte.gd*'} | Select-Object ProcessId,CommandLine; (Get-Content .godot/matte.gd -Raw).Replace('  p.resize(145','  if x<8: p.resize(145').Replace(' if x<8 else p.resize(', \""'`n  else: p.resize(") | Set-Content .godot/testassets.gd -Encoding utf8; & $g --headless --log-file .godot/testassets.log --script .godot/testassets.gd --quit-after 1 | Out-String; git ls-files --eol -- .app_icon.png.import; git diff --name-only -- '"'*.import' 2>"'$null | Measure-Object' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 2459ms:
+Get-CimInstance : 액세스가 거부되었습니다. 
+위치 줄:2 문자:67
++ ... win64.exe'; Get-CimInstance Win32_Process -Filter "Name like 'Godot%' ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (:) [Get-CimInstance], CimException
+    + FullyQualifiedErrorId : HRESULT 0x80041003,Microsoft.Management.Infrastructure.CimCmdlets.GetCimInstanceCommand
+ 
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+i/lf    w/lf    attr/                 	.app_icon.png.import
+
+
+Count    : 0
+Average  : 
+Sum      : 
+Maximum  : 
+Minimum  : 
+Property : 
+
+
+
+
+ exited 1 in 24848ms:
+SCRIPT ERROR: Trying to get a return value of a method that returns "void"
+   at: _init (res://.godot/matte.gd:13)
+   GDScript backtrace (most recent call first):
+       [0] _init (res://.godot/matte.gd:13)
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+
+codex
+헤드리스 테스트에서 건너뛰기, 0.4초 입력 대기, 손가락을 뗄 때 진입하지 않는 동작과 가게 전환을 확인했습니다. 가게 진입 후에는 기존 `slush_cup.png`와 `magazine.png` 누락 오류가 나왔습니다. 창 실행은 승인 요청이 실패해, PNG를 하늘색 배경에 합성해 경계를 확인하고 있습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe';  @'
+extends SceneTree
+func save(im,n):
+ im.fix_alpha_edges()
+ assert(im.save_png(\"art/opening/\"+n+\".png\")==OK)
+func _init():
+ for src in [\"animals\",\"clouds\",\"branches\",\"street_book\"]:
+  var im=Image.load_from_file(\"art/gemini_raw/opening_\"+src+\".webp\")
+  im.convert(Image.FORMAT_RGBA8)
+  if src==\"street_book\":
+   street(im)
+   continue
+  var green=src==\"branches\"
+  for y in 640:
+   for x in 1493:
+    var c=im.get_pixel(x,y)
+    if src==\"animals\" and abs(x-1373)+abs(y-520)<30 and c.g8>70 and c.b8>66:
+     var k=smoothstep(70,88,c.g8)*smoothstep(66,85,c.b8)
+     c=c.lerp(Color(\"4a4046\"),k)
+    var spill=c.g-max(c.r,c.b) if green else min(c.b,c.r)-c.g
+    c.a=1-smoothstep(0.055,0.91,spill)
+    if spill>0:
+     if green: c.g-=spill
+     else:
+      c.r-=spill
+      c.b-=spill
+    if src==\"clouds\" and x>1363 and x<1383 and y>floor(535-(x-1363)*0.23): c.a=0
+    im.set_pixel(x,y,c)
+  var boxes={\"branch_left\":[0,0,450,260],\"branch_right\":[1070,0,423,220]}
+  if src==\"animals\": boxes={\"cat\":[0,0,390,640],\"rabbit\":[390,0,350,640],\"chick\":[740,0,360,640],\"penguin\":[1100,0,393,640]}
+  if src==\"clouds\": boxes={\"cloud_1\":[145,80,470,218],\"cloud_2\":[738,150,342,219],\"cloud_3\":[1060,65,270,151],\"cloud_4\":[90,380,325,190],\"cloud_5\":[515,307,254,108],\"cloud_6\":[950,376,480,196]}
+  for n in boxes:
+   var b=boxes[n]
+   var pic=im.get_region(Rect2i(b[0],b[1],b[2],b[3]))
+   if n==\"cloud_2\": pic.fill_rect(Rect2i(310,0,32,50),Color.TRANSPARENT)
+   if n==\"cloud_5\" or n==\"cloud_2\":
+    for y in pic.get_height():
+     for x in pic.get_width():
+      if (x+b[0]-740 > (y+b[1]-325)*0.63)==(n==\"cloud_5\"): pic.set_pixel(x,y,Color.TRANSPARENT)
+   var r=pic.get_used_rect()
+   print(n,r)
+   save(pic.get_region(r),n)
+ quit()
+func street(im):
+ var limits=[[25,273],[65,278],[265,320],[290,288],[413,238],[506,299],[610,305],[645,300],[853,263],[887,300],[927,240],[1170,205],[1194,202],[1325,146],[1388,181],[1434,211],[1442,256],[1493,308]]
+ var idx=0
+ for x in 1493:
+  if x>=limits[idx][0]: idx+=1
+  var y=limits[idx][1]
+  while y<455:
+   var c=im.get_pixel(x,y)
+   if c.g8<194 or c.b8<165: break
+   y+=1
+  im.fill_rect(Rect2i(x,0,1,y),Color.TRANSPARENT)
+  var edge=im.get_pixel(x,y)
+  edge.a=0.72
+  im.set_pixel(x,y,edge)
+  if x<78 or x>1440 or (x>=599 and x<608):
+   for j in range(376 if x>=599 and x<608 else 400,456):
+    var c=im.get_pixel(x,j)
+    if c.r8>232 and c.g8>223 and c.b8>196 and (x<78 and (j>443 or x<23 and j>415) or x>1440 or x>=599 and x<608):
+     c.a=1-smoothstep(223,239,c.g8)
+     im.set_pixel(x,j,c)
+ var mask=im.duplicate()
+ for x in range(1,1492):
+  for y in range(150,455):
+   var c=im.get_pixel(x,y)
+   if c.a==0: continue
+   var a=0.0
+   for d in [Vector2i.LEFT,Vector2i.RIGHT,Vector2i.UP,Vector2i.DOWN]:
+    a+=mask.get_pixelv(Vector2i(x,y)+d).a
+   c.a=c.a*0.52+a*0.12
+   im.set_pixel(x,y,c)
+ save(im,\"street\")
+ im.save_png(\".godot/street.png\")
+
+'@ | Set-Content .godot/gen.gd -Encoding UTF8; & "'$g --headless --log-file .godot/gen.log --script .godot/gen.gd | Out-String' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 2867ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+cat[P: (47, 131), S: (320, 446)]
+rabbit[P: (39, 61), S: (284, 514)]
+chick[P: (38, 139), S: (301, 440)]
+penguin[P: (25, 159), S: (321, 421)]
+cloud_1[P: (17, 21), S: (434, 180)]
+cloud_2[P: (3, 17), S: (339, 195)]
+cloud_3[P: (15, 23), S: (230, 120)]
+cloud_4[P: (20, 21), S: (288, 144)]
+cloud_5[P: (21, 11), S: (225, 85)]
+cloud_6[P: (24, 7), S: (425, 177)]
+branch_left[P: (0, 0), S: (417, 241)]
+branch_right[P: (19, 0), S: (404, 189)]
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; & "'$g --headless --import --log-file .godot/reimport.log | Out-Null; & $g --headless --log-file .godot/testassets.log --script .godot/testassets.gd --quit-after 1 | Out-String; git -c core.autocrlf=false status --short 2>$null | Select-Object -First 4' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 5731ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Unable to open Android 'build-tools' directory.
+ERROR: Could not create child process: C:\Users\jjh45\AppData\Local\Android\Sdk\platform-tools\adb.exe kill-server
+   at: execute (platform/windows/os_windows.cpp:1495)
+ERROR: Cannot save file 'C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres'.
+   at: save (scene/resources/resource_format_text.cpp:1768)
+ERROR: Error saving editor settings to C:/Users/jjh45/AppData/Roaming/Godot/editor_settings-4.7.tres
+   at: save (editor/settings/editor_settings.cpp:1525)
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+ M ../ai-office/log.jsonl
+ M .app_icon.png.import
+ M .cvs_exterior.png.import
+ M art/blender_ui/03_calendar.png.import
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; git status --short 2>"'$null | Select-Object -First 6; git ls-files --eol '"'*.import' | Group-Object { "'$_.Split(" ")[0..4] -join '"' '} | Select-Object Count,Name -First 4; git diff --check -- shop3d/opening.gd; Get-Content shop3d/opening.gd -First 28" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 920ms:
+ M ../ai-office/log.jsonl
+ M .app_icon.png.import
+ M .cvs_exterior.png.import
+ M art/blender_ui/03_calendar.png.import
+ M art/blender_ui/04_menu.png.import
+ M art/blender_ui/05_shop.png.import
+
+warning: in the working copy of 'gumeong-iso/shop3d/opening.gd', LF will be replaced by CRLF the next time Git touches it
+gumeong-iso/shop3d/opening.gd:153: new blank line at EOF.
+Count Name          
+----- ----          
+  867 i/lf    w/lf  
+    7 i/lf    w/crlf
+extends Control
+
+const STREET = preload("res://art/opening/street.png")
+const CLOUDS = [
+	preload("res://art/opening/cloud_1.png"),
+	preload("res://art/opening/cloud_2.png"),
+	preload("res://art/opening/cloud_3.png"),
+	preload("res://art/opening/cloud_4.png"),
+	preload("res://art/opening/cloud_5.png"),
+	preload("res://art/opening/cloud_6.png"),
+]
+# Starting x fraction, centre y, width and drift speed.
+const CLOUD_PATHS = [
+	Vector4(0.37, 57, 137, 4), Vector4(0.76, 34, 98, 3),
+	Vector4(1.08, 85, 79, 5), Vector4(0.10, 111, 91, 3.6),
+	Vector4(0.57, 97, 67, 4.5), Vector4(1.34, 43, 128, 3.2),
+]
+const LEFT = preload("res://art/opening/branch_left.png")
+const RIGHT = preload("res://art/opening/branch_right.png")
+const WALKERS = [
+	preload("res://art/opening/cat.png"),
+	preload("res://art/opening/rabbit.png"),
+	preload("res://art/opening/chick.png"),
+	preload("res://art/opening/penguin.png"),
+]
+const HEIGHTS = [72.0, 78.0, 51.0, 61.0]
+const STEPS = [22, 21, 25, 23]
+const DURATION := 9.0
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; "'$files=git -c core.quotepath=false ls-files --modified -- '"'*.import' 2>"'$null
+$files.Count
+if (!(git diff --name-only -- '"'*.import' 2>"'$null)) {
+ foreach ($file in $files) {
+  $path=(Resolve-Path -LiteralPath $file).Path
+  $body=[IO.File]::ReadAllText($path)
+  if (!$body.Contains("`r")) { [IO.File]::WriteAllText($path,$body.Replace("`n","`r`n"),[Text.UTF8Encoding]::new($false)) }
+ }
+}
+$path=(Resolve-Path shop3d/opening.gd).Path
+$body=[IO.File]::ReadAllText($path).TrimEnd().Replace('"'STREET.get_width() - size.x / zoom * 0.19','STREET.get_width() - 50.0').Replace(\""'`nfunc _draw_petals", "`n`nfunc _draw_petals")
+[IO.File]::WriteAllText($path,($body+"`n").Replace("`n","`r`n"),[Text.UTF8Encoding]::new($false))
+git status --short 2>$null | Select-Object -First 6; git diff --check -- shop3d/opening.gd; & $g --headless --log-file .godot/final.log --quit-after 5 | Out-String' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 3354ms:
+867
+ M ../ai-office/log.jsonl
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/decor.gd
+ M shop3d/lighting.gd
+ M shop3d/merchant.gd
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$g='"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe'; @'
+extends SceneTree
+func _initialize():
+ run.call_deferred()
+func run():
+ var op=load(\"res://shop3d/opening.tscn\").instantiate()
+ root.add_child(op)
+ op.set_process(false)
+ for i in 271: op._process(1.0/30)
+ await process_frame
+ assert(op.prompt.visible and op.logo.visible and not op.entering)
+ op._process(0.5)
+ var tap=InputEventScreenTouch.new()
+ tap.pressed=true
+ op._input(tap)
+ assert(op.entering)
+ print(\"PASS natural finish and touch\")
+ quit()
+'@ | Set-Content .godot/natural.gd -Encoding utf8; & "'$g --headless --log-file .godot/natural.log --script .godot/natural.gd --quit-after 10 | Out-String; git status --short 2>$null | Where-Object {$_ -notmatch '"'opening|shop3d|ai-office|run_game'} | Select-Object -First 10" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 1374ms:
+ERROR: Failed to read the root certificate store.
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+PASS natural finish and touch
+
+
+codex
+`shop3d/opening.gd`를 새 동화풍 2D 오프닝으로 교체했습니다. 9초 카메라 이동, 구름 패럴랙스, 동물 걸음, 벚꽃 가지 흔들림과 꽃잎, 끝 장면의 터치 안내를 적용했습니다. 기존 FPS 설정은 유지했습니다.
+
+**가공한 PNG 13장**은 `art/opening/`에 저장했습니다.
+
+- `street.png`
+- `cloud_1.png` ~ `cloud_6.png`
+- `branch_left.png`, `branch_right.png`
+- `cat.png`, `rabbit.png`, `chick.png`, `penguin.png`
+
+원본 그림은 변경하지 않았습니다. 임시 가게 층은 초록 나무의 잔가지와 울타리·파라솔 주변의 하늘 경계가 가장 까다로웠습니다. 미세한 잔색이 남아 있을 수 있으며, 정식 그림이 나오면 `street.png`만 교체하면 됩니다.
+
+**검증 결과** Godot 4.7.2 헤드리스에서 오프닝 스크립트, 자연 종료, 건너뛰기, 0.4초 입력 대기, 가게 전환을 확인했습니다. 다만 인증서 접근 오류와 가게 진입 후 기존 `slush_cup.png`, `magazine.png` 누락 오류가 확인됐습니다.
+
+창 렌더링은 실행 승인 요청이 실패해 0초·4초·끝 장면 캡처와 실제 화면의 시각적 확인은 완료하지 못했습니다.
+tokens used
+38,941
+`shop3d/opening.gd`를 새 동화풍 2D 오프닝으로 교체했습니다. 9초 카메라 이동, 구름 패럴랙스, 동물 걸음, 벚꽃 가지 흔들림과 꽃잎, 끝 장면의 터치 안내를 적용했습니다. 기존 FPS 설정은 유지했습니다.
+
+**가공한 PNG 13장**은 `art/opening/`에 저장했습니다.
+
+- `street.png`
+- `cloud_1.png` ~ `cloud_6.png`
+- `branch_left.png`, `branch_right.png`
+- `cat.png`, `rabbit.png`, `chick.png`, `penguin.png`
+
+원본 그림은 변경하지 않았습니다. 임시 가게 층은 초록 나무의 잔가지와 울타리·파라솔 주변의 하늘 경계가 가장 까다로웠습니다. 미세한 잔색이 남아 있을 수 있으며, 정식 그림이 나오면 `street.png`만 교체하면 됩니다.
+
+**검증 결과** Godot 4.7.2 헤드리스에서 오프닝 스크립트, 자연 종료, 건너뛰기, 0.4초 입력 대기, 가게 전환을 확인했습니다. 다만 인증서 접근 오류와 가게 진입 후 기존 `slush_cup.png`, `magazine.png` 누락 오류가 확인됐습니다.
+
+창 렌더링은 실행 승인 요청이 실패해 0초·4초·끝 장면 캡처와 실제 화면의 시각적 확인은 완료하지 못했습니다.

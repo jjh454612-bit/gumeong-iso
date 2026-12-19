@@ -120,7 +120,7 @@ func _build_bubble() -> void:
 	bubble = sim._plate(self, Rect2(30,0,300,58), "fffdf3", "b87042")
 	bubble.add_theme_stylebox_override("panel",sim.Storefront.surface("fffdf8","ebddc6",16))
 	bubble.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bubble_text = sim._catalog_caption(bubble, "", Rect2(10,4,280,50), 14)
+	bubble_text = sim._speech(sim._catalog_caption(bubble, "", Rect2(10,4,280,50), 14), 16)
 	bubble_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bubble_text.add_theme_constant_override("outline_size",0)
 	arrow = sim._catalog_caption(self, "▼", Rect2(0,0,40,40), 30)
@@ -182,7 +182,7 @@ func _guide() -> void:
 		return
 	if wait_left < 0.0: wait_left = 7.0
 	if sim.order_panel.visible: return
-	_say("트럭이 오면 진열대가 채워져요.\n손님이 오면 저절로 팔려요!")
+	_say("트럭이 오면 진열대가 채워져요.\n손님들이 곧 올 거예요!")
 
 func _process(dt: float) -> void:
 	if not enabled or sim == null: return

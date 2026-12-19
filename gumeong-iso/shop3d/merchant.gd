@@ -9,6 +9,9 @@ const PERMIT_PRICE := 35     # 확장권 다이아
 const BUILD_COST := 75000    # 착공비 (공사 2달)
 const MART_PERMIT_PRICE := 150
 const MART_BUILD_COST := 1300000
+const LARGE_MART_PERMIT_PRICE := 300
+const LARGE_MART_BUILD_COST := 4000000
+const MAX_STAGE := 3
 const SPECIAL := ["jjondeugi","dalgona","apollo","ppopai","ttakji","marbles","gonggi","paperdoll","yoyo","bubbles","gum"]
 # 표시명, 설치비, 보관 종류, 진열 수
 const FURNITURE := {
@@ -50,6 +53,7 @@ var permit := false
 var remaining := 0.0
 var expanded := false
 var mart := false
+var large_mart := false
 var trading := false
 var panel: ColorRect
 var prices := {}
@@ -61,11 +65,14 @@ func restore(cfg: ConfigFile) -> void:
 	tickets = cfg.get_value("merchant","tickets",0)
 	permit = cfg.get_value("merchant","permit",false)
 	remaining = cfg.get_value("merchant","remaining",0.0)
-	mart = cfg.get_value("merchant","mart",false)
+	large_mart = cfg.get_value("merchant","large_mart",false)
+	mart = large_mart or cfg.get_value("merchant","mart",false)
 	expanded = mart or cfg.get_value("merchant","expanded",false)
+	if "cheat" in OS.get_cmdline_user_args() and "bigmart" in OS.get_cmdline_user_args():  # 확인용: 대형마트로 바로
+		large_mart = true; mart = true; expanded = true; remaining = 0.0
 
 func write(cfg: ConfigFile) -> void:
-	for key in ["visit","offers","tickets","permit","remaining","expanded","mart"]:
+	for key in ["visit","offers","tickets","permit","remaining","expanded","mart","large_mart"]:
 		cfg.set_value("merchant",key,get(key))
 
 func setup(game) -> void:
@@ -79,7 +86,7 @@ func setup(game) -> void:
 	preload("res://shop3d/walk.gd").new().bind(eagle,"eagle")
 	# 장사 중이면 독수리 머리 위 느낌표 (우편함 느낌표보다 작게, 대표님 2026-12-17)
 	mark.text = "!"
-	mark.font = preload("res://fonts/NanumGothicBold.ttf")
+	mark.font = preload("res://fonts/jua_centered.tres")
 	mark.font_size = 150
 	mark.outline_size = 34
 	mark.modulate = Color("ff4b3e")
@@ -98,7 +105,7 @@ func setup(game) -> void:
 	resize(stage())
 	panel = ColorRect.new()
 	panel.theme = decor.modal.theme
-	panel.size = decor.modal.size
+	sim.center_overlay(panel)
 	panel.color = decor.modal.color
 	panel.hide()
 	decor.modal.get_parent().add_child(panel)
@@ -120,8 +127,9 @@ func cycle_speed() -> void:
 func _exit_tree() -> void:
 	if speed: Engine.time_scale = 1.0
 
+const VISIT_MONTH := 1  # 장사꾼이 오는 달 (대표님 2026-12-19: 3월이면 물품을 다 연 뒤라 1월로)
 func new_month() -> void:
-	if sim.month!=3:
+	if sim.month!=VISIT_MONTH:
 		panel.hide()
 		return
 	if visit==sim.year: return
@@ -144,13 +152,13 @@ var mark_height := 3.0
 var mark_bob := 0.0
 func pose(dt: float) -> void:
 	_pose_mark(dt)
-	# 3월 초에 와서 한 달의 반이 지나면 떠남 (대표님)
+	# 1월 초에 와서 한 달의 반이 지나면 떠남 (대표님 2026-12-19: 3월 → 1월)
 	var half: float = sim.DAY_LEN*0.5
-	# 도로에 정차하는 단계에서만 투자자의 세단이 떠날 때까지 기다린다.
-	var delay: float = sim.investor.march_delay() if sim.month == 3 and not mart else 0.0
-	var arriving: bool = sim.month==3 and sim.day_t>=delay and sim.day_t<half
+	# 투자자의 세단이 떠난 뒤 도착한다.
+	var delay: float = sim.investor.march_delay() if sim.month == VISIT_MONTH else 0.0
+	var arriving: bool = sim.month==VISIT_MONTH and sim.day_t>=delay and sim.day_t<half
 	var visit_time := 6.3 if mart else 5.4
-	var leaving: bool = sim.month==3 and sim.day_t>=half and sim.day_t<half+visit_time
+	var leaving: bool = sim.month==VISIT_MONTH and sim.day_t>=half and sim.day_t<half+visit_time
 	var t: float = sim.day_t-delay if arriving else sim.day_t-half
 	if arriving and (t < dt or (dt == 0 and t == 0)): ShopAudio.play("sport_in")
 	if leaving and t >= visit_time-3 and t-dt < visit_time-3: ShopAudio.play("sport_out")
@@ -212,23 +220,29 @@ func hit(point: Vector2) -> bool:
 	return true
 
 func stage() -> int:
+	if large_mart: return MAX_STAGE
 	return 2 if mart else (1 if expanded else 0)
+
+func next_store() -> String:
+	return "대형마트" if mart else ("중형마트" if expanded else "편의점")
 
 func apply_size(game) -> void:
 	game.first_row = -stage() * EXTRA_ROWS
 	game.COLS = 7 + stage() * EXTRA_COLS
 
 func permit_price() -> int:
+	if mart: return LARGE_MART_PERMIT_PRICE
 	return MART_PERMIT_PRICE if expanded else PERMIT_PRICE
 
 func build_cost() -> int:
+	if mart: return LARGE_MART_BUILD_COST
 	return MART_BUILD_COST if expanded else BUILD_COST
 
 func duration() -> float:
-	return sim.DAY_LEN * (4 if expanded else 2)
+	return sim.DAY_LEN * (6 if mart else (4 if expanded else 2))
 
 func eligible() -> bool:
-	if sim.month!=3 or permit or mart or remaining>0: return false
+	if sim.month!=VISIT_MONTH or permit or large_mart or remaining>0: return false
 	if not expanded and decor.gems<30: return false
 	return not sim.edit_mode   # 가구 조건은 착공 때 체크리스트로 (대표님 2026-12-18)
 
@@ -266,13 +280,13 @@ func open() -> void:
 			icon.size = Vector2(68,42)
 			row.add_child(icon)
 		else:
-			title = ("중형마트 확장권" if expanded else "확장공사권") if id=="permit" else "고급 알바 공고권"
+			title = (next_store()+" 확장권" if expanded else "확장공사권") if id=="permit" else "고급 알바 공고권"
 			var ticket := Panel.new()
 			ticket.position = Vector2(14,10)
 			ticket.size = Vector2(44,32)
 			ticket.add_theme_stylebox_override("panel",sim.Storefront.surface("f3e8d6","",8))
 			row.add_child(ticket)
-			sim._catalog_caption(ticket,"+" if id=="permit" else "★",Rect2(0,0,44,32),19)
+			sim._catalog_caption(ticket,"+" if id=="permit" else "★",Rect2(1 if id=="permit" and mart else 0,0,44,32),19)
 			if id=="ticket":
 				var held: Label = sim._catalog_caption(row,"보유 %d" % tickets,Rect2(70,26,132,20),12)
 				held.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -282,6 +296,12 @@ func open() -> void:
 		name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		name_label.size.x = 132
 		var b: Button = decor.price_button(row,rows[id])
+		if id == "permit" and mart:
+			decor.expansion_font(name_label,0.10)
+			var amount: Label = b.get_node("Price/Amount")
+			amount.add_theme_font_size_override("font_size",15)
+			decor.expansion_font(amount,0.10)
+			b.get_node("Price").add_theme_constant_override("separation",3)
 		b.set_meta("title",title)
 		prices[id] = b
 		b.pressed.connect(buy.bind(id))
@@ -336,7 +356,7 @@ func buy(id: String) -> void:
 
 func start() -> void:
 	var cost := build_cost()
-	if not permit or mart or remaining>0 or sim.money<cost: return
+	if not permit or large_mart or remaining>0 or sim.money<cost: return
 	if not expanded and not fixtures_ready(): return
 	sim.money -= cost
 	permit = false
@@ -363,11 +383,13 @@ func tick(dt: float) -> void:
 	if remaining>0:
 		if ceili(remaining/10)!=checkpoint: decor.save()
 		return
+	large_mart = mart
 	mart = expanded
 	expanded = true
 	if not sim.edit_mode: shop.show_completed_shop()
 	apply_size(sim)
 	sim._rebuild_nav()
+	if sim.edit_mode: shop.layout.refresh_grid()
 	decor.save()
 	if decor.modal.visible:
 		if decor.researching: decor.open_research(0)

@@ -1,0 +1,2109 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.179.0-alpha.5.1
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a2892a-9959-73a1-b819-417e698622e8
+--------
+user
+gumeong-iso 폴더의 구멍가게 키우기 3D (Godot 4.7) 작업입니다. 한국어로 답하세요. AGENTS.md 규칙을 지키세요.
+대표님 피드백: "뭐가 겹쳤나 봐. 이거 확인해서 수정 좀 해 줘."
+스크린샷 두 장: ai-office/q/overlap_1.png, ai-office/q/overlap_2.png (게임 화면 일부를 잘라낸 것, 아주 작음).
+벽 아래쪽 민트색 띠(걸레받이) 모서리에서 가로 줄무늬가 생김 — 두 면이 같은 자리에 겹쳐 번갈아 그려지는(z-fighting) 현상으로 보임. 두 번째 그림은 잔디 옆 모서리.
+
+방금 편의점 앞기둥·벽 끝면 작업(shop3d/front.gd 의 _split_front_pillars, 앞기둥 분리)을 했으므로 그것과 관련됐을 가능성이 큼:
+- 앞벽을 올렸을 때 원래 "바닥과벽" 메시의 띠와 떼어 낸 "앞기둥" 띠가 겹치거나, cvs_exterior.gd 가 rise에 붙이는 걸레받이·벽돌·몰딩(_plinth, _band 등)과 모델 원래 띠가 같은 자리에 겹칠 수 있음.
+- 앞벽 내렸을 때 남는 왼벽 앞끝·뒷벽 오른끝의 민트 띠도 확인.
+- 편의점 외벽 네 모서리, 앞벽 올림·내림 두 상태 모두 확인.
+
+할 일: 겹치는 면을 찾아(같은 평면에 거의 같은 깊이로 겹친 삼각형들, 좌표 계산으로) 한쪽을 없애거나 아주 조금(0.005~0.02) 띄워서 줄무늬가 안 생기게 고치세요. 원래 모습(색·두께)은 유지. 구멍가게·중형마트 단계는 건드리지 말 것.
+찾은 겹침 위치와 고친 방법을 답에 적어 주세요. 창 렌더 캡처는 Claude가 따로 하니 못 해도 됨.
+
+다 만든 뒤 Godot headless로 오류 확인. Godot 실행 파일: C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe
+
+codex
+편의점 모델과 앞기둥 분리 코드를 살펴보고, 앞벽을 올리고 내린 상태에서 네 모서리의 삼각형 좌표를 비교하겠습니다. 수정 후에는 Godot headless로 확인하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; rg -n 'split_front|앞기둥|바닥과벽|cvs_|rise' shop3d/front.gd; rg -n 'plinth|band|"'^func|''^static func'"' shop3d/cvs_exterior.gd; rg --files | rg '편의점|cvs.*glb|test.*front'; python -c \"import shapely\"" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 2612ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M .app_icon.png.import
+ M .cvs_exterior.png.import
+ M art/blender_ui/03_calendar.png.import
+ M art/blender_ui/04_menu.png.import
+ M art/blender_ui/05_shop.png.import
+ M art/blender_ui/06_rating.png.import
+ M art/blender_ui/07_order.png.import
+ M art/blender_ui/08_build.png.import
+ M art/blender_ui/09_alert.png.import
+ M art/blender_ui/apollo.png.import
+ M art/blender_ui/bakery_case.png.import
+ M art/blender_ui/bananamilk.png.import
+ M art/blender_ui/basket_stack.png.import
+ M art/blender_ui/battery.png.import
+ M art/blender_ui/boardgame.png.import
+ M art/blender_ui/bottle.png.import
+ M art/blender_ui/bubbles.png.import
+ M art/blender_ui/can.png.import
+ M art/blender_ui/candy.png.import
+ M art/blender_ui/cardpack.png.import
+ M art/blender_ui/coffee_counter.png.import
+ M art/blender_ui/coin.png.import
+ M art/blender_ui/contest_gold.png.import
+ M art/blender_ui/contest_mint.png.import
+ M art/blender_ui/contest_no.png.import
+ M art/blender_ui/contest_paper.png.import
+ M art/blender_ui/contest_plain.png.import
+ M art/blender_ui/contest_seal.png.import
+ M art/blender_ui/contest_yes.png.import
+ M art/blender_ui/counter_deluxe.png.import
+ M art/blender_ui/cupcoffee.png.import
+ M art/blender_ui/cupramen.png.import
+ M art/blender_ui/cvsnack.png.import
+ M art/blender_ui/dalgona.png.import
+ M art/blender_ui/diamond.png.import
+ M art/blender_ui/drink.png.import
+ M art/blender_ui/energybar.png.import
+ M art/blender_ui/eraser.png.import
+ M art/blender_ui/frame.png.import
+ M art/blender_ui/freezer_icecream.png.import
+ M art/blender_ui/freezer_upright.png.import
+ M art/blender_ui/fridge_double.png.import
+ M art/blender_ui/fridge_triple.png.import
+ M art/blender_ui/frozen.png.import
+ M art/blender_ui/gonggi.png.import
+ M art/blender_ui/gum.png.import
+ M art/blender_ui/hotbar.png.import
+ M art/blender_ui/hud_build.png.import
+ M art/blender_ui/hud_cloud.png.import
+ M art/blender_ui/hud_order.png.import
+ M art/blender_ui/hud_rain.png.import
+ M art/blender_ui/hud_snow.png.import
+ M art/blender_ui/hud_sun.png.import
+ M art/blender_ui/icecream.png.import
+ M art/blender_ui/jelly.png.import
+ M art/blender_ui/jjondeugi.png.import
+ M art/blender_ui/lunchbox.png.import
+ M art/blender_ui/magazine_rack.png.import
+ M art/blender_ui/marbles.png.import
+ M art/blender_ui/mechpencil.png.import
+ M art/blender_ui/melodica.png.import
+ M art/blender_ui/menu_decor.png.import
+ M art/blender_ui/menu_guest.png.import
+ M art/blender_ui/menu_panel.png.import
+ M art/blender_ui/menu_rating.png.import
+ M art/blender_ui/menu_record.png.import
+ M art/blender_ui/menu_research.png.import
+ M art/blender_ui/menu_row.png.import
+ M art/blender_ui/menu_setting.png.import
+ M art/blender_ui/menu_shop.png.import
+ M art/blender_ui/menu_staff.png.import
+ M art/blender_ui/microwave_counter.png.import
+ M art/blender_ui/note.png.import
+ M art/blender_ui/paperdoll.png.import
+ M art/blender_ui/pen.png.import
+ M art/blender_ui/ppopai.png.import
+ M art/blender_ui/produce_stand.png.import
+ M art/blender_ui/pudding.png.import
+ M art/blender_ui/ramen.png.import
+ M art/blender_ui/rccar.png.import
+ M art/blender_ui/recorder.png.import
+ M art/blender_ui/recruit_flyer.png.import
+ M art/blender_ui/recruit_social.png.import
+ M art/blender_ui/recruit_web.png.import
+ M art/blender_ui/recycling_station.png.import
+ M art/blender_ui/riceball.png.import
+ M art/blender_ui/sandwich.png.import
+ M art/blender_ui/shampoo.png.import
+ M art/blender_ui/shelf_candy.png.import
+ M art/blender_ui/shelf_double.png.import
+ M art/blender_ui/shelf_endcap.png.import
+ M art/blender_ui/shelf_metal.png.import
+ M art/blender_ui/shelf_wall.png.import
+ M art/blender_ui/slush_counter.png.import
+ M art/blender_ui/snack.png.import
+ M art/blender_ui/snack_table.png.import
+ M art/blender_ui/soccerball.png.import
+ M art/blender_ui/staff_card.png.import
+ M art/blender_ui/staff_help.png.import
+ M art/blender_ui/tissue.png.import
+ M art/blender_ui/top.png.import
+ M art/blender_ui/ttakji.png.import
+ M art/blender_ui/umbrella.png.import
+ M art/blender_ui/umbrella_stand.png.import
+ M art/blender_ui/warm_coffee.png.import
+ M art/blender_ui/warmer.png.import
+ M art/blender_ui/water.png.import
+ M art/blender_ui/xylophone.png.import
+ M art/blender_ui/yoyo.png.import
+ M art/chars/bear_back_w0.png.import
+ M art/chars/bear_back_w1.png.import
+ M art/chars/bear_front_w0.png.import
+ M art/chars/bear_front_w1.png.import
+ M art/chars/bear_side_w0.png.import
+ M art/chars/bear_side_w1.png.import
+ M art/chars/cat_back_w0.png.import
+ M art/chars/cat_back_w1.png.import
+ M art/chars/cat_front_t0.png.import
+ M art/chars/cat_front_t1.png.import
+ M art/chars/cat_front_w0.png.import
+ M art/chars/cat_front_w1.png.import
+ M art/chars/cat_side_w0.png.import
+ M art/chars/cat_side_w1.png.import
+ M art/chars/chick_back_w0.png.import
+ M art/chars/chick_back_w1.png.import
+ M art/chars/chick_front_w0.png.import
+ M art/chars/chick_front_w1.png.import
+ M art/chars/chick_side_w0.png.import
+ M art/chars/chick_side_w1.png.import
+ M art/chars/dog_back_w0.png.import
+ M art/chars/dog_back_w1.png.import
+ M art/chars/dog_front_w0.png.import
+ M art/chars/dog_front_w1.png.import
+ M art/chars/dog_side_w0.png.import
+ M art/chars/dog_side_w1.png.import
+ M art/chars/gcat_back_w0.png.import
+ M art/chars/gcat_back_w1.png.import
+ M art/chars/gcat_front_w0.png.import
+ M art/chars/gcat_front_w1.png.import
+ M art/chars/gcat_side_w0.png.import
+ M art/chars/gcat_side_w1.png.import
+ M art/chars/hamster_back_w0.png.import
+ M art/chars/hamster_back_w1.png.import
+ M art/chars/hamster_front_w0.png.import
+ M art/chars/hamster_front_w1.png.import
+ M art/chars/hamster_side_w0.png.import
+ M art/chars/hamster_side_w1.png.import
+ M art/chars/penguin_back_w0.png.import
+ M art/chars/penguin_back_w1.png.import
+ M art/chars/penguin_front_w0.png.import
+ M art/chars/penguin_front_w1.png.import
+ M art/chars/penguin_side_w0.png.import
+ M art/chars/penguin_side_w1.png.import
+ M art/chars/rabbit_back_w0.png.import
+ M art/chars/rabbit_back_w1.png.import
+ M art/chars/rabbit_front_w0.png.import
+ M art/chars/rabbit_front_w1.png.import
+ M art/chars/rabbit_side_w0.png.import
+ M art/chars/rabbit_side_w1.png.import
+ M art/chars/raccoon_back_w0.png.import
+ M art/chars/raccoon_back_w1.png.import
+ M art/chars/raccoon_front_w0.png.import
+ M art/chars/raccoon_front_w1.png.import
+ M art/chars/raccoon_side_w0.png.import
+ M art/chars/raccoon_side_w1.png.import
+ M art/chars/turtle_back_w0.png.import
+ M art/chars/turtle_back_w1.png.import
+ M art/chars/turtle_front_w0.png.import
+ M art/chars/turtle_front_w1.png.import
+ M art/chars/turtle_side_w0.png.import
+ M art/chars/turtle_side_w1.png.import
+ M art/chars/wcat_back_w0.png.import
+ M art/chars/wcat_back_w1.png.import
+ M art/chars/wcat_front_w0.png.import
+ M art/chars/wcat_front_w1.png.import
+ M art/chars/wcat_side_w0.png.import
+ M art/chars/wcat_side_w1.png.import
+ M art/chars/wdog_back_w0.png.import
+ M art/chars/wdog_back_w1.png.import
+ M art/chars/wdog_front_w0.png.import
+ M art/chars/wdog_front_w1.png.import
+ M art/chars/wdog_side_w0.png.import
+ M art/chars/wdog_side_w1.png.import
+ M art/counter.png.import
+ M art/counter_small.png.import
+ M art/floor.png.import
+ M art/fridge.png.import
+ M art/gemini_raw/01_money.webp.import
+ M art/gemini_raw/02_diamond.webp.import
+ M art/gemini_raw/03_date.webp.import
+ M art/gemini_raw/04_menu.webp.import
+ M art/gemini_raw/05_shop.webp.import
+ M art/gemini_raw/06_rating.webp.import
+ M art/gemini_raw/07_order.webp.import
+ M art/gemini_raw/08_build.webp.import
+ M art/gemini_raw/09_alert.webp.import
+ M art/gemini_raw/app_icon.webp.import
+ M art/gemini_raw/bag_ramen.webp.import
+ M art/gemini_raw/corners4.png.import
+ M art/gemini_raw/cvs_exterior.webp.import
+ M art/gemini_raw/investor_owls.webp.import
+ M art/gemini_raw/logo_button.webp.import
+ M art/gemini_raw/mid_mart.webp.import
+ M art/gemini_raw/opening_bg.webp.import
+ M art/gemini_ui/01_money.png.import
+ M art/gemini_ui/02_diamond.png.import
+ M art/gemini_ui/03_date.png.import
+ M art/gemini_ui/04_menu.png.import
+ M art/gemini_ui/05_shop.png.import
+ M art/gemini_ui/06_rating.png.import
+ M art/gemini_ui/07_order.png.import
+ M art/gemini_ui/08_build.png.import
+ M art/gemini_ui/09_alert.png.import
+ M art/gemini_ui/logo.png.import
+ M art/gemini_ui/start.png.import
+ M art/hud/b_order.png.import
+ M art/hud/b_rating.png.import
+ M art/hud/b_upgrade.png.import
+ M art/hud/big_btn.png.import
+ M art/hud/bottom_bar.png.import
+ M art/hud/date.png.import
+ M art/hud/drop.png.import
+ M art/hud/info.png.import
+ M art/hud/m_guest.png.import
+ M art/hud/m_record.png.import
+ M art/hud/m_setting.png.import
+ M art/hud/m_staff.png.import
+ M art/hud/menu_btn.png.import
+ M art/hud/top_bar.png.import
+ M art/hud/w_cloud.png.import
+ M art/hud/w_rain.png.import
+ M art/hud/w_snow.png.import
+ M art/hud/w_sun.png.import
+ M art/items/candy.png.import
+ M art/items/drink.png.import
+ M art/items/eraser.png.import
+ M art/items/icecream.png.import
+ M art/items/note.png.import
+ M art/items/pen.png.import
+ M art/items/ramen.png.import
+ M art/items/snack.png.import
+ M art/items_iso/candy.png.import
+ M art/items_iso/drink.png.import
+ M art/items_iso/eraser.png.import
+ M art/items_iso/icecream.png.import
+ M art/items_iso/note.png.import
+ M art/items_iso/pen.png.import
+ M art/items_iso/ramen.png.import
+ M art/items_iso/snack.png.import
+ M art/jh_games_logo.png.import
+ M art/opening/bg.png.import
+ M art/opening/concept.png.import
+ M art/opening/logo_button.png.import
+ M art/out/aboard.png.import
+ M art/out/bench.png.import
+ M art/out/bush.png.import
+ M art/out/curb.png.import
+ M art/out/flower.png.import
+ M art/out/freezer.png.import
+ M art/out/grass.png.import
+ M art/out/lamp.png.import
+ M art/out/mailbox.png.import
+ M art/out/mat.png.import
+ M art/out/parasol.png.import
+ M art/out/road.png.import
+ M art/out/road_line.png.import
+ M art/out/tree.png.import
+ M art/out/truck_back.png.import
+ M art/out/truck_front.png.import
+ M art/out/walk.png.import
+ M art/raw/fridge.png.import
+ M art/raw/hud_left.png.import
+ M art/raw/hud_right.png.import
+ M art/raw/items_left.png.import
+ M art/raw/items_right.png.import
+ M art/raw/out_left.png.import
+ M art/raw/out_right.png.import
+ M art/raw/road_left.png.import
+ M art/raw/road_right.png.import
+ M art/raw/sheet1.png.import
+ M art/raw/sheet2.png.import
+ M art/raw/sheet3_left.png.import
+ M art/raw/sheet3_right.png.import
+ M art/raw/shelf_empty.png.import
+ M art/raw/ui_left.png.import
+ M art/raw/ui_right.png.import
+ M art/ref3d/fennec_arcticfox_pig_1.png.import
+ M art/ref3d/fennec_arcticfox_pig_2.png.import
+ M art/ref3d/giraffe_ref.png.import
+ M art/ref3d/home_concept.png.import
+ M art/ref3d/horse_otter_seaotter_1.png.import
+ M art/ref3d/horse_otter_seaotter_2.png.import
+ M art/ref3d/lion_elephant_cheetah_1.png.import
+ M art/ref3d/lion_elephant_cheetah_2.png.import
+ M art/ref3d/mail_truck.png.import
+ M art/ref3d/mail_truck.webp.import
+ M art/ref3d/mailbox_barrier.webp.import
+ M art/ref3d/merchant_eagle_ref.webp.import
+ M art/ref3d/mole.webp.import
+ M art/ref3d/seagull.webp.import
+ M art/ref3d/sheep_deer_tiger_1.png.import
+ M art/ref3d/sheep_deer_tiger_2.png.import
+ M art/ref3d/sportscar_ref.webp.import
+ M art/ref3d/squirrel_rhino_gibbon_ref.png.import
+ M art/ref3d/store_furniture.webp.import
+ M art/ref3d/store_shell.webp.import
+ M art/ref3d/wall_decor.png.import
+ M art/ref3d/worktruck.webp.import
+ M art/regulars/arcticfox.png.import
+ M art/regulars/arcticfox_berry.png.import
+ M art/regulars/arcticfox_gold.png.import
+ M art/regulars/arcticfox_lilac.png.import
+ M art/regulars/bear.png.import
+ M art/regulars/bear_coal.png.import
+ M art/regulars/bear_snow.png.import
+ M art/regulars/bear_trip.png.import
+ M art/regulars/blackcat.png.import
+ M art/regulars/blackdog.png.import
+ M art/regulars/cat_brown.png.import
+ M art/regulars/cheetah.png.import
+ M art/regulars/cheetah_blue.png.import
+ M art/regulars/cheetah_lime.png.import
+ M art/regulars/cheetah_run.png.import
+ M art/regulars/chick.png.import
+ M art/regulars/chick_grape.png.import
+ M art/regulars/chick_leaf.png.import
+ M art/regulars/chick_trip.png.import
+ M art/regulars/creamcat.png.import
+ M art/regulars/deer.png.import
+ M art/regulars/deer_blue.png.import
+ M art/regulars/deer_leaf.png.import
+ M art/regulars/deer_plum.png.import
+ M art/regulars/dog.png.import
+ M art/regulars/dog_chestnut.png.import
+ M art/regulars/dog_honey.png.import
+ M art/regulars/duck.png.import
+ M art/regulars/duck_lavender.png.import
+ M art/regulars/duck_leaf.png.import
+ M art/regulars/duck_rose.png.import
+ M art/regulars/elephant.png.import
+ M art/regulars/elephant_leaf.png.import
+ M art/regulars/elephant_lilac.png.import
+ M art/regulars/elephant_sun.png.import
+ M art/regulars/fennec.png.import
+ M art/regulars/fennec_berry.png.import
+ M art/regulars/fennec_leaf.png.import
+ M art/regulars/fennec_trip.png.import
+ M art/regulars/gcat.png.import
+ M art/regulars/gibbon.png.import
+ M art/regulars/gibbon_brown.png.import
+ M art/regulars/gibbon_dark.png.import
+ M art/regulars/gibbon_gold.png.import
+ M art/regulars/ginger.png.import
+ M art/regulars/giraffe.png.import
+ M art/regulars/giraffe_dark.png.import
+ M art/regulars/giraffe_pale.png.import
+ M art/regulars/giraffe_russet.png.import
+ M art/regulars/hamster.png.import
+ M art/regulars/hamster_ash.png.import
+ M art/regulars/hamster_milk.png.import
+ M art/regulars/hamster_snow.png.import
+ M art/regulars/hen.png.import
+ M art/regulars/hen_black.png.import
+ M art/regulars/hen_brown.png.import
+ M art/regulars/hen_buff.png.import
+ M art/regulars/horse.png.import
+ M art/regulars/horse_ash.png.import
+ M art/regulars/horse_coal.png.import
+ M art/regulars/horse_milk.png.import
+ M art/regulars/lion.png.import
+ M art/regulars/lion_berry.png.import
+ M art/regulars/lion_mint.png.import
+ M art/regulars/lion_sky.png.import
+ M art/regulars/mallard.png.import
+ M art/regulars/mallard_grape.png.import
+ M art/regulars/mallard_rose.png.import
+ M art/regulars/mallard_sky.png.import
+ M art/regulars/otter.png.import
+ M art/regulars/otter_berry.png.import
+ M art/regulars/otter_sea.png.import
+ M art/regulars/otter_sun.png.import
+ M art/regulars/penguin.png.import
+ M art/regulars/penguin_lemon.png.import
+ M art/regulars/penguin_peach.png.import
+ M art/regulars/penguin_snow.png.import
+ M art/regulars/pig.png.import
+ M art/regulars/pig_cocoa.png.import
+ M art/regulars/pig_ink.png.import
+ M art/regulars/pig_milk.png.import
+ M art/regulars/rabbit.png.import
+ M art/regulars/rabbit_ash.png.import
+ M art/regulars/rabbit_cocoa.png.import
+ M art/regulars/rabbit_ink.png.import
+ M art/regulars/rhino.png.import
+ M art/regulars/rhino_mud.png.import
+ M art/regulars/rhino_sand.png.import
+ M art/regulars/rhino_slate.png.import
+ M art/regulars/seaotter.png.import
+ M art/regulars/seaotter_leaf.png.import
+ M art/regulars/seaotter_night.png.import
+ M art/regulars/seaotter_rose.png.import
+ M art/regulars/sheep.png.import
+ M art/regulars/sheep_ash.png.import
+ M art/regulars/sheep_ink.png.import
+ M art/regulars/sheep_mocha.png.import
+ M art/regulars/spotdog.png.import
+ M art/regulars/squirrel.png.import
+ M art/regulars/squirrel_ash.png.import
+ M art/regulars/squirrel_black.png.import
+ M art/regulars/squirrel_red.png.import
+ M art/regulars/tiger.png.import
+ M art/regulars/tiger_star.png.import
+ M art/regulars/tiger_sun.png.import
+ M art/regulars/tiger_trip.png.import
+ M art/regulars/turtle.png.import
+ M art/regulars/turtle_rose.png.import
+ M art/regulars/turtle_sky.png.import
+ M art/regulars/turtle_tea.png.import
+ M art/regulars/wcat.png.import
+ M art/regulars/wdog.png.import
+ M art/shelf.png.import
+ M art/shelf_empty.png.import
+ M art/shelf_full.png.import
+ M art/soft/b_order.svg.import
+ M art/soft/b_rating.svg.import
+ M art/soft/b_upgrade.svg.import
+ M art/soft/candy.png.import
+ M art/soft/close.svg.import
+ M art/soft/coin.svg.import
+ M art/soft/delivery_van.png.import
+ M art/soft/drink.png.import
+ M art/soft/eraser.png.import
+ M art/soft/gem.svg.import
+ M art/soft/icecream.png.import
+ M art/soft/m_guest.svg.import
+ M art/soft/m_record.svg.import
+ M art/soft/m_setting.svg.import
+ M art/soft/m_staff.svg.import
+ M art/soft/menu_btn.svg.import
+ M art/soft/note.png.import
+ M art/soft/pen.png.import
+ M art/soft/ramen.png.import
+ M art/soft/snack.png.import
+ M art/soft/w_cloud.svg.import
+ M art/soft/w_rain.svg.import
+ M art/soft/w_snow.svg.import
+ M art/soft/w_sun.svg.import
+ M art/tips/build.png.import
+ M art/tips/contest.png.import
+ M art/tips/edit.png.import
+ M art/tips/merchant.png.import
+ M art/tips/order.png.import
+ M art/tips/regulars.png.import
+ M art/tips/research.png.import
+ M art/tips/staff.png.import
+ M art/ui/btn.png.import
+ M art/ui/btn_off.png.import
+ M art/ui/card.png.import
+ M art/ui/cat_decor.png.import
+ M art/ui/cat_fixture.png.import
+ M art/ui/cat_yard.png.import
+ M art/ui/cell_low.png.import
+ M art/ui/cell_off.png.import
+ M art/ui/cell_on.png.import
+ M art/ui/close.png.import
+ M art/ui/coin.png.import
+ M art/ui/panel.png.import
+ M art/ui/place_candy.png.import
+ M art/ui/place_coffee.png.import
+ M art/ui/place_freezer.png.import
+ M art/ui/place_fridge.png.import
+ M art/ui/place_shelf.png.import
+ M art/ui/place_slush.png.import
+ M art/ui/place_warmer.png.import
+ M art/ui/ribbon.png.import
+ M art/ui/ring.png.import
+ M art/ui/truck.png.import
+ M art/ui_c/01_money.png.import
+ M art/ui_c/02_diamond.png.import
+ M art/ui_c/03_date.png.import
+ M art/ui_c/04_menu.png.import
+ M art/ui_c/05_shop.png.import
+ M art/ui_c/06_rating.png.import
+ M art/ui_c/07_order.png.import
+ M art/ui_c/08_build.png.import
+ M art/ui_c/09_alert.png.import
+ M art/ui_concept/layout_A_B.png.import
+ M art/ui_concept/layout_B.png.import
+ M art/ui_concept/layout_B_C.png.import
+ M art/wall_door.png.import
+ M art/wall_left.png.import
+ M art/wall_right.png.import
+ M audio/bell.wav.import
+ M audio/bgm_title.wav.import
+ M audio/box.wav.import
+ M audio/click.wav.import
+ M audio/coin.wav.import
+ M audio/gem.wav.import
+ M audio/jingle.wav.import
+ M audio/music.svg.import
+ M audio/night.wav.import
+ M audio/off.svg.import
+ M audio/platform.wav.import
+ M audio/pop.wav.import
+ M audio/register.wav.import
+ M audio/speaker.svg.import
+ M audio/sport_in.wav.import
+ M audio/sport_out.wav.import
+ M audio/truck_in.wav.import
+ M audio/truck_out.wav.import
+ M audio/unlock.wav.import
+ M docs/order_mockup.jpg.import
+ M docs/screen_mockup.jpg.import
+ M fonts/NanumGothicBold.ttf.import
+ M fonts/NeoDunggeunmoPro-Regular.ttf.import
+ M outputs/01_start.png.import
+ M outputs/02_decor.png.import
+ M outputs/03_shop.png.import
+ M outputs/04_parasol.png.import
+ M outputs/05_platform.png.import
+ M outputs/06_orders.png.import
+ M outputs/07_menu.png.import
+ M outputs/animals4.png.import
+ M outputs/apron.png.import
+ M outputs/arrange.png.import
+ M outputs/arrange_staff.png.import
+ M outputs/bags_check.png.import
+ M outputs/blender_menu.png.import
+ M outputs/blender_ui_compare.png.import
+ M outputs/blender_ui_game.png.import
+ M outputs/box.png.import
+ M outputs/cat_ear.png.import
+ M outputs/charm_build.png.import
+ M outputs/charm_research.png.import
+ M outputs/construction.png.import
+ M outputs/construction_before.png.import
+ M outputs/contest_apply.png.import
+ M outputs/contest_result.png.import
+ M outputs/core.png.import
+ M outputs/cvs_done.png.import
+ M outputs/cvs_inside.png.import
+ M outputs/cvs_place.png.import
+ M outputs/cvs_walls.png.import
+ M outputs/cvs_work.png.import
+ M outputs/cvsticket_build.png.import
+ M outputs/cvsticket_merchant.png.import
+ M outputs/cvsticket_research.png.import
+ M outputs/cvsticket_research_done.png.import
+ M outputs/diamond_shop.png.import
+ M outputs/edit_view.png.import
+ M outputs/evening.png.import
+ M outputs/expand.png.import
+ M outputs/far_snow.png.import
+ M outputs/far_sun.png.import
+ M outputs/fly_coin.png.import
+ M outputs/free_slots.png.import
+ M outputs/freezer.png.import
+ M outputs/furniture.png.import
+ M outputs/game_C.png.import
+ M outputs/gibbon_face.png.import
+ M outputs/guests.png.import
+ M outputs/guests2.png.import
+ M outputs/guests_fix.png.import
+ M outputs/headlight.png.import
+ M outputs/headlight_car.png.import
+ M outputs/hud_crop.png.import
+ M outputs/hud_top.png.import
+ M outputs/interview_result.png.import
+ M outputs/investors.png.import
+ M outputs/items2.png.import
+ M outputs/lab_menu.png.import
+ M outputs/lab_window.png.import
+ M outputs/land_build.png.import
+ M outputs/land_main.png.import
+ M outputs/land_menu.png.import
+ M outputs/land_order.png.import
+ M outputs/land_research.png.import
+ M outputs/land_settings.png.import
+ M outputs/land_staff.png.import
+ M outputs/landscape.png.import
+ M outputs/levels.png.import
+ M outputs/low_30.png.import
+ M outputs/low_59.png.import
+ M outputs/machines.png.import
+ M outputs/mail_truck_preview.png.import
+ M outputs/menu_crop.png.import
+ M outputs/menu_icons_preview.png.import
+ M outputs/menu_moved.png.import
+ M outputs/merchant.png.import
+ M outputs/merchant2.png.import
+ M outputs/merchant2_game.png.import
+ M outputs/mid_mart_front.png.import
+ M outputs/mid_mart_top.png.import
+ M outputs/moles_models.png.import
+ M outputs/morning.png.import
+ M outputs/need_shelf.png.import
+ M outputs/new_items.png.import
+ M outputs/night.png.import
+ M outputs/opening.png.import
+ M outputs/opening_C.png.import
+ M outputs/order.png.import
+ M outputs/order_icons.png.import
+ M outputs/order_panel.png.import
+ M outputs/otter.png.import
+ M outputs/penguin_beak.png.import
+ M outputs/penguin_before_after.png.import
+ M outputs/place_icons.png.import
+ M outputs/post_form.png.import
+ M outputs/post_mark.png.import
+ M outputs/post_walk.png.import
+ M outputs/products.png.import
+ M outputs/queue.png.import
+ M outputs/raccoon_arm.png.import
+ M outputs/rec_rating.png.import
+ M outputs/rec_records.png.import
+ M outputs/regulars.png.import
+ M outputs/research.png.import
+ M outputs/research_decor.png.import
+ M outputs/settings.png.import
+ M outputs/sidewalk.png.import
+ M outputs/sidewalk2.png.import
+ M outputs/sidewalk2_after.png.import
+ M outputs/sidewalk2_before.png.import
+ M outputs/staff_card.png.import
+ M outputs/staff_interview.png.import
+ M outputs/staff_menu.png.import
+ M outputs/staff_rates.png.import
+ M outputs/staff_recruit_0.png.import
+ M outputs/staff_recruit_1.png.import
+ M outputs/staff_recruit_2.png.import
+ M outputs/staff_work.png.import
+ M outputs/tips_grid.png.import
+ M outputs/tut_1_start.png.import
+ M outputs/tut_2_tip.png.import
+ M outputs/tut_3_build.png.import
+ M outputs/tut_4_edit.png.import
+ M outputs/tut_5_order.png.import
+ M outputs/tut_grid.png.import
+ M outputs/ui_build.png.import
+ M outputs/ui_feedback/12.png.import
+ M outputs/ui_feedback/13.png.import
+ M outputs/ui_feedback/14.png.import
+ M outputs/ui_feedback/15.png.import
+ M outputs/ui_feedback/16.png.import
+ M outputs/ui_feedback/17.png.import
+ M outputs/ui_feedback/18.png.import
+ M outputs/ui_feedback/19.png.import
+ M outputs/ui_feedback/20.png.import
+ M outputs/ui_feedback/ref_hud.webp.import
+ M outputs/ui_feedback/ref_recruit.webp.import
+ M outputs/ui_hud_cloud.png.import
+ M outputs/ui_hud_rain.png.import
+ M outputs/ui_hud_snow.png.import
+ M outputs/ui_hud_sun.png.import
+ M outputs/ui_main.png.import
+ M outputs/ui_mockup.png.import
+ M outputs/ui_notice.png.import
+ M outputs/ui_order.png.import
+ M outputs/ui_research.png.import
+ M outputs/ui_staff.png.import
+ M outputs/upgrade_after.png.import
+ M outputs/upgrade_before.png.import
+ M outputs/variants.png.import
+ M outputs/variants2.png.import
+ M outputs/wall_decor.png.import
+ M outputs/wall_decor_room.png.import
+ M outputs/walldecor_game.png.import
+ M outputs/walls_down.png.import
+ M outputs/walls_models.png.import
+ M outputs/walls_night.png.import
+ M outputs/walls_up.png.import
+ M outputs/weather_pool.png.import
+ M outputs/weather_rain.png.import
+ M outputs/weather_snow.png.import
+ M outputs/weather_tracks.png.import
+ M outputs/web_game_C.jpg.import
+ M outputs/web_game_C2.jpg.import
+ M outputs/wide_done.png.import
+ M outputs/wide_walls.png.import
+ M outputs/wide_work.png.import
+ M outputs/wood_window.png.import
+ M outputs/works_12.png.import
+ M outputs/works_25.png.import
+ M outputs/works_4.png.import
+ M outputs/yard.png.import
+ M outputs/yard_street.png.import
+ M "outputs/\353\271\210\353\247\244\354\236\245.png.import"
+ M "outputs/\355\216\270\354\235\230\354\240\220.png.import"
+ M "outputs/\355\216\270\354\235\230\354\240\220\352\260\200\352\265\254.png.import"
+ M project.godot
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/courier.glb.import
+ M shop3d/decor.gd
+ M shop3d/front.gd
+ M shop3d/lighting.gd
+ M shop3d/merchant.gd
+ M shop3d/models/apollo.glb.import
+ M shop3d/models/aprons/arcticfox.glb.import
+ M shop3d/models/aprons/bear.glb.import
+ M shop3d/models/aprons/cheetah.glb.import
+ M shop3d/models/aprons/deer.glb.import
+ M shop3d/models/aprons/dog.glb.import
+ M shop3d/models/aprons/duck.glb.import
+ M shop3d/models/aprons/elephant.glb.import
+ M shop3d/models/aprons/fennec.glb.import
+ M shop3d/models/aprons/gcat.glb.import
+ M shop3d/models/aprons/gibbon.glb.import
+ M shop3d/models/aprons/giraffe.glb.import
+ M shop3d/models/aprons/hamster.glb.import
+ M shop3d/models/aprons/hen.glb.import
+ M shop3d/models/aprons/horse.glb.import
+ M shop3d/models/aprons/lion.glb.import
+ M shop3d/models/aprons/otter.glb.import
+ M shop3d/models/aprons/penguin.glb.import
+ M shop3d/models/aprons/pig.glb.import
+ M shop3d/models/aprons/rabbit.glb.import
+ M shop3d/models/aprons/rhino.glb.import
+ M shop3d/models/aprons/seaotter.glb.import
+ M shop3d/models/aprons/sheep.glb.import
+ M shop3d/models/aprons/squirrel.glb.import
+ M shop3d/models/aprons/tiger.glb.import
+ M shop3d/models/aprons/wcat.glb.import
+ M shop3d/models/aprons/wdog.glb.import
+ M shop3d/models/arcticfox.glb.import
+ M shop3d/models/bananamilk.glb.import
+ M shop3d/models/battery.glb.import
+ M shop3d/models/bear.glb.import
+ M shop3d/models/boardgame.glb.import
+ M shop3d/models/bottle.glb.import
+ M shop3d/models/bubbles.glb.import
+ M shop3d/models/can.glb.import
+ M shop3d/models/candy.glb.import
+ M shop3d/models/cardpack.glb.import
+ M shop3d/models/cat.glb.import
+ M shop3d/models/cheetah.glb.import
+ M shop3d/models/chick.glb.import
+ M shop3d/models/counter.glb.import
+ M shop3d/models/cupcoffee.glb.import
+ M shop3d/models/cupramen.glb.import
+ M shop3d/models/cvsnack.glb.import
+ M shop3d/models/dalgona.glb.import
+ M shop3d/models/deer.glb.import
+ M shop3d/models/delivery_van.glb.import
+ M shop3d/models/dog.glb.import
+ M shop3d/models/drink.glb.import
+ M shop3d/models/duck.glb.import
+ M shop3d/models/elephant.glb.import
+ M shop3d/models/energybar.glb.import
+ M shop3d/models/eraser.glb.import
+ M shop3d/models/fennec.glb.import
+ M shop3d/models/freezer.glb.import
+ M shop3d/models/fridge.glb.import
+ M shop3d/models/front/DoorFrame.glb.import
+ M shop3d/models/front/DoorLeaf.glb.import
+ M shop3d/models/front/FrontWall.glb.import
+ M shop3d/models/front/RightWall7x11.glb.import
+ M shop3d/models/front/RightWall7x7.glb.import
+ M shop3d/models/front/ShopSign.glb.import
+ M shop3d/models/frozen.glb.import
+ M shop3d/models/furniture/bakery_case.glb.import
+ M shop3d/models/furniture/basket_stack.glb.import
+ M shop3d/models/furniture/coffee_counter.glb.import
+ M shop3d/models/furniture/counter_deluxe.glb.import
+ M shop3d/models/furniture/freezer_icecream.glb.import
+ M shop3d/models/furniture/freezer_upright.glb.import
+ M shop3d/models/furniture/fridge_double.glb.import
+ M shop3d/models/furniture/fridge_triple.glb.import
+ M shop3d/models/furniture/magazine_rack.glb.import
+ M shop3d/models/furniture/microwave_counter.glb.import
+ M shop3d/models/furniture/pendulum_clock.glb.import
+ M shop3d/models/furniture/produce_stand.glb.import
+ M shop3d/models/furniture/recycling_station.glb.import
+ M shop3d/models/furniture/shelf_candy.glb.import
+ M shop3d/models/furniture/shelf_double.glb.import
+ M shop3d/models/furniture/shelf_endcap.glb.import
+ M shop3d/models/furniture/shelf_metal.glb.import
+ M shop3d/models/furniture/shelf_wall.glb.import
+ M shop3d/models/furniture/slush_counter.glb.import
+ M shop3d/models/furniture/snack_table.glb.import
+ M shop3d/models/furniture/umbrella_stand.glb.import
+ M shop3d/models/furniture/wall_calendar.glb.import
+ M shop3d/models/furniture/wall_clock.glb.import
+ M shop3d/models/furniture/warmer.glb.import
+ M shop3d/models/furniture/wood_window.glb.import
+ M shop3d/models/gcat.glb.import
+ M shop3d/models/gibbon.glb.import
+ M shop3d/models/giraffe.glb.import
+ M shop3d/models/gonggi.glb.import
+ M shop3d/models/gum.glb.import
+ M shop3d/models/hamster.glb.import
+ M shop3d/models/hen.glb.import
+ M shop3d/models/horse.glb.import
+ M shop3d/models/hotbar.glb.import
+ M shop3d/models/icecream.glb.import
+ M shop3d/models/investor_owl.glb.import
+ M shop3d/models/jelly.glb.import
+ M shop3d/models/jjondeugi.glb.import
+ M shop3d/models/lion.glb.import
+ M shop3d/models/lunchbox.glb.import
+ M shop3d/models/luxury_sedan.glb.import
+ M shop3d/models/marbles.glb.import
+ M shop3d/models/mechpencil.glb.import
+ M shop3d/models/melodica.glb.import
+ M shop3d/models/merchant_eagle.glb.import
+ M shop3d/models/note.glb.import
+ M shop3d/models/otter.glb.import
+ M shop3d/models/paperdoll.glb.import
+ M shop3d/models/pen.glb.import
+ M shop3d/models/penguin.glb.import
+ M shop3d/models/pig.glb.import
+ M shop3d/models/ppopai.glb.import
+ M shop3d/models/pudding.glb.import
+ M shop3d/models/rabbit.glb.import
+ M shop3d/models/ramen.glb.import
+ M shop3d/models/rccar.glb.import
+ M shop3d/models/recorder.glb.import
+ M shop3d/models/rhino.glb.import
+ M shop3d/models/riceball.glb.import
+ M shop3d/models/sandwich.glb.import
+ M shop3d/models/scarlet_gt.glb.import
+ M shop3d/models/seaotter.glb.import
+ M shop3d/models/secretary_owl.glb.import
+ M shop3d/models/shampoo.glb.import
+ M shop3d/models/sheep.glb.import
+ M shop3d/models/shelf.glb.import
+ M shop3d/models/slush_cup.glb.import
+ M shop3d/models/snack.glb.import
+ M shop3d/models/soccerball.glb.import
+ M shop3d/models/squirrel.glb.import
+ M "shop3d/models/store/\352\263\204\354\202\260\353\214\200.glb.import"
+ M "shop3d/models/store/\353\247\244\354\236\245.glb.import"
+ M "shop3d/models/store/\354\226\221\353\251\264\354\204\240\353\260\230.glb.import"
+ M "shop3d/models/store/\354\235\214\353\243\214\353\203\211\354\236\245\352\263\240.glb.import"
+ M "shop3d/models/store/\354\244\221\355\230\225\353\247\210\355\212\270.glb.import"
+ M "shop3d/models/store/\355\231\225\354\236\245\353\247\244\354\236\245.glb.import"
+ M shop3d/models/tiger.glb.import
+ M shop3d/models/tissue.glb.import
+ M shop3d/models/top.glb.import
+ M shop3d/models/ttakji.glb.import
+ M shop3d/models/turtle.glb.import
+ M shop3d/models/umbrella.glb.import
+ M shop3d/models/van_tire.glb.import
+ M shop3d/models/warm_coffee.glb.import
+ M shop3d/models/water.glb.import
+ M shop3d/models/wcat.glb.import
+ M shop3d/models/wdog.glb.import
+ M shop3d/models/works/Barrier.glb.import
+ M shop3d/models/works/Bricks.glb.import
+ M shop3d/models/works/Cone.glb.import
+ M shop3d/models/works/Letter.glb.import
+ M shop3d/models/works/MailTruck.glb.import
+ M shop3d/models/works/Mailbox.glb.import
+ M shop3d/models/works/Mole.glb.import
+ M shop3d/models/works/MoleHammer.glb.import
+ M shop3d/models/works/MoleShovel.glb.import
+ M shop3d/models/works/Seagull.glb.import
+ M shop3d/models/works/WorkTruck.glb.import
+ M shop3d/models/xylophone.glb.import
+ M shop3d/models/yard.glb.import
+ M shop3d/models/yoyo.glb.import
+ M shop3d/opening.gd
+ M shop3d/post.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/staff.gd
+ M shop3d/staff_view.gd
+ M shop3d/stocker.gd
+ M shop3d/store.glb.import
+ M shop3d/tutorial.gd
+ M shop3d/works.gd
+ M tools/bottom_bar_fix.png.import
+ M tools/cap_yard.gd
+ M tools/order_title_fix.png.import
+ M tools/preview.png.import
+ M tools/preview_hud.png.import
+ M tools/preview_out.png.import
+ M tools/preview_road.png.import
+ M tools/preview_small.png.import
+ M tools/preview_stock.png.import
+ M tools/preview_stock2.png.import
+ M tools/preview_ui.png.import
+ M tools/street_view.png.import
+ M tools/top_menu_fix.png.import
+?? ../ai-office/q/apron_1218.log
+?? ../ai-office/q/apron_1218.txt
+?? ../ai-office/q/apron_1218_a.txt
+?? ../ai-office/q/backup_walk/
+?? ../ai-office/q/feedback_1218.log
+?? ../ai-office/q/feedback_1218.txt
+?? ../ai-office/q/feedback_1218_a.txt
+?? ../ai-office/q/feet_1218.log
+?? ../ai-office/q/feet_1218.txt
+?? ../ai-office/q/feet_1218_a.txt
+?? ../ai-office/q/fix_logo_feet_1218.log
+?? ../ai-office/q/fix_logo_feet_1218.txt
+?? ../ai-office/q/fix_logo_feet_1218_a.txt
+?? ../ai-office/q/fps_1218.log
+?? ../ai-office/q/fps_1218.txt
+?? ../ai-office/q/fps_1218_a.txt
+?? ../ai-office/q/lights_1218.log
+?? ../ai-office/q/lights_1218.txt
+?? ../ai-office/q/lights_1218_a.txt
+?? ../ai-office/q/logo_1218.log
+?? ../ai-office/q/logo_1218.txt
+?? ../ai-office/q/logo_1218_a.txt
+?? ../ai-office/q/loop_1218.log
+?? ../ai-office/q/loop_1218.txt
+?? ../ai-office/q/loop_1218_a.txt
+?? ../ai-office/q/mole_1218.log
+?? ../ai-office/q/mole_1218.txt
+?? ../ai-office/q/mole_1218_a.txt
+?? ../ai-office/q/opening2_1218.log
+?? ../ai-office/q/opening2_1218.txt
+?? ../ai-office/q/opening2_1218_a.txt
+?? ../ai-office/q/opening_1218.log
+?? ../ai-office/q/opening_1218.txt
+?? ../ai-office/q/opening_1218_a.txt
+?? ../ai-office/q/overlap_1.png
+?? ../ai-office/q/overlap_1218.log
+?? ../ai-office/q/overlap_1218.txt
+?? ../ai-office/q/overlap_1218_a.txt
+?? ../ai-office/q/overlap_2.png
+?? ../ai-office/q/pillar_1218.log
+?? ../ai-office/q/pillar_1218.txt
+?? ../ai-office/q/pillar_1218_a.txt
+?? ../ai-office/q/splash_1218.log
+?? ../ai-office/q/splash_1218.txt
+?? ../ai-office/q/splash_1218_a.txt
+?? ../ai-office/q/yard_1218.log
+?? ../ai-office/q/yard_1218.txt
+?? ../ai-office/q/yard_1218_a.txt
+?? .c.png.import
+?? .detail.png.import
+?? .logo_compare.png.import
+?? .measure.gd.uid
+?? .r.png.import
+?? .walk_check.png.import
+?? ai-office/
+?? art/gemini_raw/logo_letters.webp
+?? art/gemini_raw/logo_letters.webp.import
+?? art/gemini_raw/logo_plate.webp
+?? art/gemini_raw/logo_plate.webp.import
+?? art/gemini_raw/opening_animals.webp
+?? art/gemini_raw/opening_animals.webp.import
+?? art/gemini_raw/opening_animals_apron.webp
+?? art/gemini_raw/opening_animals_apron.webp.import
+?? art/gemini_raw/opening_animals_parts.webp
+?? art/gemini_raw/opening_animals_parts.webp.import
+?? art/gemini_raw/opening_branches.webp
+?? art/gemini_raw/opening_branches.webp.import
+?? art/gemini_raw/opening_clouds.webp
+?? art/gemini_raw/opening_clouds.webp.import
+?? art/gemini_raw/opening_sign.webp
+?? art/gemini_raw/opening_sign.webp.import
+?? art/gemini_raw/opening_street.webp
+?? art/gemini_raw/opening_street.webp.import
+?? art/gemini_raw/opening_street_book.webp
+?? art/gemini_raw/opening_street_book.webp.import
+?? art/gemini_raw/opening_street_clean.png
+?? art/gemini_raw/opening_street_clean.png.import
+?? art/gemini_raw/opening_street_layer.webp
+?? art/gemini_raw/opening_street_layer.webp.import
+?? art/jh_logo/
+?? art/opening/branch_left.png
+?? art/opening/branch_left.png.import
+?? art/opening/branch_right.png
+?? art/opening/branch_right.png.import
+?? art/opening/cat.png
+?? art/opening/cat.png.import
+?? art/opening/chick.png
+?? art/opening/chick.png.import
+?? art/opening/cloud_1.png
+?? art/opening/cloud_1.png.import
+?? art/opening/cloud_2.png
+?? art/opening/cloud_2.png.import
+?? art/opening/cloud_3.png
+?? art/opening/cloud_3.png.import
+?? art/opening/cloud_4.png
+?? art/opening/cloud_4.png.import
+?? art/opening/cloud_5.png
+?? art/opening/cloud_5.png.import
+?? art/opening/cloud_6.png
+?? art/opening/cloud_6.png.import
+?? art/opening/logo/
+?? art/opening/penguin.png
+?? art/opening/penguin.png.import
+?? art/opening/rabbit.png
+?? art/opening/rabbit.png.import
+?? art/opening/street.png
+?? art/opening/street.png.import
+?? art/opening/street_loop.png
+?? art/opening/street_loop.png.import
+?? art/opening/walk/
+?? shop3d/splash.gd
+?? shop3d/splash.tscn
+?? tools/cap_pillar.gd
+?? tools/cap_pillar.ps1
+?? tools/cap_splash.gd
+?? tools/cap_splash.ps1
+?? tools/cap_walk.gd
+?? tools/cap_walk.gd.uid
+?? tools/cap_walk.ps1
+?? tools/cap_yard.ps1
+?? tools/run_game.ps1
+15:var rise := Node3D.new()      # 솟고 내려가는 부분: 앞벽, 오른쪽 벽, 간판
+37:	add_child(rise)
+39:		rise.add_child(_load(id))
+40:	facade = rise.get_node("FrontWall").find_children("*", "MeshInstance3D", true, false)[0]
+43:	rise.add_child(right_short)
+44:	rise.add_child(right_long)
+120:		for id in ["통유리와간판", "오른벽", "ConvenienceExterior", "앞기둥"]:
+121:			if rise.has_node(id): rise.get_node(id).free()
+138:	for part in rise.get_children(): part.hide()
+143:		building.get_node(id).reparent(rise, false)
+145:		_split_front_pillars()
+146:		preload("res://shop3d/cvs_exterior.gd").new().install(rise)
+175:func _split_front_pillars() -> void:
+176:	var base: MeshInstance3D = building.get_node("바닥과벽")
+204:	pillars.name = "앞기둥"
+208:	rise.add_child(pillars)
+236:	rise.visible = up
+237:	rise.position.y = 0.0 if up else DOWN_Y
+244:		rise.visible = true
+245:		rise.position.y = DOWN_Y
+247:		tween.tween_property(rise, "position:y", 0.0, 0.62).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+249:		tween.tween_property(rise, "position:y", DOWN_Y, 0.42).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+250:		tween.tween_callback(func(): rise.visible = false)
+24:func install(rise: Node3D) -> void:
+28:	_band()
+29:	_plinth()
+56:func _band() -> void:
+57:	_band_layer(5.47, 1.39, -0.48, 0.0, CREAM)
+58:	_band_layer(5.47, 0.91, 0.0, 0.075, GREEN)
+60:		_band_layer(5.47 + (i-1)*0.255, 0.11, 0.075, 0.15, ORANGE)
+62:func _band_layer(y: float, h: float, inner: float, outer: float, tint: String) -> void:
+83:func _box(x: float, y: float, z: float, w: float, h: float, d: float, tint: String, angle := 0.0) -> void:
+88:func _disc(x: float, y: float, z: float, radius: float, tint: String) -> void:
+104:func _sign(x: float, z: float) -> void:
+122:func _plinth() -> void:
+151:func _bricks(left: float, right: float, z: float, rows: int, depth: float, corner := false, extension := Vector2.ZERO) -> void:
+170:func _poster(x: float, z: float, art: Texture2D, paper: String) -> void:
+181:func _lamp(x: float, z: float) -> void:
+187:func _front() -> void:
+198:func _side() -> void:
+shop3d\models\cvsnack.glb.import
+shop3d\models\cvsnack.glb
+python : 'python' 용어가 cmdlet, 함수, 스크립트 파일 또는 실행할 수 있는 프로그램 이름으로 인식되지 않습니다. 이름이 정확한지 확인하고 경로가 포함된 경우 경로가 올바른지 검증한 다음 다시 
+시도하십시오.
+위치 줄:2 문자:184
++ ... terior.gd; rg --files | rg '편의점|cvs.*glb|test.*front'; python -c "imp ...
++                                                            ~~~~~~
+    + CategoryInfo          : ObjectNotFound: (python:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+ 
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content shop3d/front.gd -Encoding UTF8)[129..230]; (Get-Content shop3d/cvs_exterior.gd -Encoding UTF8)[122..150]; Get-Content tools/cap_pillar.gd -Encoding UTF8 -TotalCount 35; Get-ChildItem 'C:/Users/jjh45/OneDrive/바탕 화면/Godot*exe' -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 378ms:
+		for id in ["카트차양", "카트한줄"]:
+			building.get_node(id).position.z -= 1.95
+		# 주차면 윗면(-0.0905)을 기존 인도 경계석(0) 바로 위에 맞춘다.
+		for id in ["보도와주차장", "전기차충전기"]:
+			building.get_node(id).position.y += 0.1
+	for part in building.find_children("*", "MeshInstance3D", true, false):
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shop.indoor_surface(building)   # 편의점 바닥도 해 그림자를 받지 않음 (천장 형광등)
+	for part in rise.get_children(): part.hide()
+	for part in [$DoorFrame, leaf, $"../Floor", $"../LeftWall", $"../BackWall"]:
+		part.hide()
+	var moving := ["정면", "구멍마트", "아치차양", "카트차양", "오른벽", "매장소품"] if mart else ["통유리와간판", "오른벽"]
+	for id in moving:
+		building.get_node(id).reparent(rise, false)
+	if not mart:
+		_split_front_pillars()
+		preload("res://shop3d/cvs_exterior.gd").new().install(rise)
+	sliding_left = building.get_node("왼문")
+	sliding_right = building.get_node("오른문")
+	_move_door()
+
+# 확장매장의 벽과 기둥은 같은 표면 안에 각각 닫힌 덩어리로 들어 있다.
+# 모서리에서 법선 때문에 인덱스가 갈라지므로 위치로 연결해 벽 끝과 띠까지 함께 남긴다.
+func _fixed_wall_vertices(verts: PackedVector3Array, ids: PackedInt32Array) -> Dictionary:
+	var neighbors := {}
+	var fixed := {}
+	var pending: Array[Vector3] = []
+	for j in range(0, ids.size(), 3):
+		for k in 3:
+			var p := verts[ids[j + k]]
+			if not neighbors.has(p):
+				neighbors[p] = []
+				# 앞 기둥은 z >= 10.56, 오른쪽 기둥은 x >= 13.68에서 시작한다.
+				if p.z < 10.0 and p.x < 13.0:
+					fixed[p] = true
+					pending.append(p)
+			neighbors[p].append(verts[ids[j + (k + 1) % 3]])
+	while not pending.is_empty():
+		var point: Vector3 = pending.pop_back()
+		for next in neighbors[point]:
+			if not fixed.has(next):
+				fixed[next] = true
+				pending.append(next)
+	return fixed
+
+func _split_front_pillars() -> void:
+	var base: MeshInstance3D = building.get_node("바닥과벽")
+	var src: Mesh = base.mesh
+	var keep := ArrayMesh.new()
+	var front := ArrayMesh.new()
+	for s in src.get_surface_count():
+		var arrays := src.surface_get_arrays(s)
+		var mat := base.get_active_material(s)
+		if s < 3:
+			keep.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			keep.surface_set_material(keep.get_surface_count() - 1, mat)
+			continue
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var ids: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array(range(verts.size()))
+		var stay := PackedInt32Array()
+		var move := PackedInt32Array()
+		var fixed := _fixed_wall_vertices(verts, ids)
+		for j in range(0, ids.size(), 3):
+			var target := stay if fixed.has(verts[ids[j]]) else move
+			target.append_array(ids.slice(j, j + 3))
+		for pair in [[keep, stay], [front, move]]:
+			if pair[1].is_empty(): continue
+			var part := arrays.duplicate()
+			part[Mesh.ARRAY_INDEX] = pair[1]
+			pair[0].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part)
+			pair[0].surface_set_material(pair[0].get_surface_count() - 1, mat)
+	base.mesh = keep
+	if front.get_surface_count() == 0: return
+	var pillars := MeshInstance3D.new()
+	pillars.name = "앞기둥"
+	pillars.mesh = front
+	pillars.transform = building.transform * base.transform
+	pillars.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	rise.add_child(pillars)
+
+func _move_door() -> void:
+	var amount := smoothstep(0.0, 1.0, openness)
+	if sliding_left:
+		sliding_left.position.x = -1.62 * amount
+		sliding_right.position.x = 1.62 * amount
+	else:
+		leaf.rotation.y = OPEN_ANGLE * amount
+
+func _wall_key() -> String:
+	return "mart_up" if sim.merchant.mart else "up"
+
+# 바깥/안 터치 (shop.focus_tap에서 다른 것이 안 눌렸을 때만 부름)
+func tap_floor(inside: bool) -> void:
+	if inside == not wanted_up: return
+	wanted_up = not inside
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE)
+	cfg.set_value("front", _wall_key(), wanted_up)
+	cfg.save(SAVE)
+
+# 가게 안을 봐야 하는 화면에서는 벽을 잠깐 내림
+func _busy() -> bool:
+	var base := face
+	# 유리 아래 두 단은 안쪽으로 후퇴하고, 양쪽 기둥은 네 단으로 감싼다.
+	_bricks(-11.2, -1.74, 11.91, 2, 0.12)
+	_bricks(1.74, PILLAR, 11.91, 2, 0.12)
+	_bricks(LEFT, -11.2, FRONT, 4, 0.52, true)
+	_bricks(PILLAR, RIGHT, FRONT, 4, 0.52, true)
+	for dir in [-1,1]:
+		var side := Node3D.new()
+		base.add_child(side)
+		face = side
+		side.rotation.y = dir * PI/2
+		var edge := RIGHT if dir > 0 else -LEFT
+		var a := -FRONT if dir > 0 else REAR
+		var b := -REAR if dir > 0 else FRONT
+		_bricks(a+0.52, b-0.52, edge, 4, 0.52, false, Vector2(0.52, 0.52))
+		# 앞 기둥에서 창 아래로 돌아가는 짧은 면
+		var x := -11.2 if dir > 0 else -PILLAR
+		if dir > 0:
+			_bricks(-FRONT+0.52, -11.91, x, 4, 0.16, false, Vector2(0.52, 0))
+		else:
+			_bricks(11.91, FRONT-0.52, x, 4, 0.16, false, Vector2(0, 0.52))
+	var back := Node3D.new()
+	base.add_child(back)
+	face = back
+	back.rotation.y = PI
+	_bricks(-RIGHT, -LEFT, -REAR, 4, 0.52, true)
+	face = base
+
+func _bricks(left: float, right: float, z: float, rows: int, depth: float, corner := false, extension := Vector2.ZERO) -> void:
+extends SceneTree
+# 편의점 단계: 앞벽 올림/내림 전체 모습과, 내렸을 때 왼벽 앞끝·뒷벽 오른끝 가까이를 실제 창으로 찍는다.
+var shots: Array[Image] = []
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var s = load("res://shop3d/shop.tscn").instantiate()
+	s.sim.layout_path = "res://.godot/cappillar_l.cfg"
+	s.sim.decor_path = "res://.godot/cappillar_d.cfg"
+	var cfg := ConfigFile.new()
+	cfg.set_value("merchant", "expanded", true)
+	cfg.set_value("merchant", "mart", false)
+	cfg.save(s.sim.decor_path)
+	root.add_child(s)
+	for i in 8: await process_frame
+	for up in [true, false]:
+		s.front.wanted_up = up
+		s.front._place(up)
+		for i in 20: await process_frame
+		shots.append(root.get_texture().get_image())
+	var cam := Camera3D.new()
+	s.add_child(cam)
+	cam.fov = 40
+	for spot in [[Vector3(-12, 2.5, 11), Vector3(-5, 7, 20)], [Vector3(14.5, 2.5, -18), Vector3(22, 7, -9)]]:
+		cam.position = spot[1]
+		cam.look_at(spot[0])
+		cam.make_current()
+		for i in 10: await process_frame
+		shots.append(root.get_texture().get_image())
+	var w := shots[0].get_width(); var h := shots[0].get_height()
+	var sheet := Image.create(w * 2, h * 2, false, shots[0].get_format())
+	for i in shots.size(): sheet.blit_rect(shots[i], Rect2i(0, 0, w, h), Vector2i((i % 2) * w, (i / 2) * h))
+	sheet.resize(w, h)
+Godot_v4.7.2-stable_win64.exe
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$src=(Get-Content tools/cap_pillar.gd -Encoding UTF8)[0..16]
+$src; (Get-Content shop3d/cvs_exterior.gd -Encoding UTF8)[0..39]; (Get-Content shop3d/front.gd -Encoding UTF8)[120..128]' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 324ms:
+extends SceneTree
+# 편의점 단계: 앞벽 올림/내림 전체 모습과, 내렸을 때 왼벽 앞끝·뒷벽 오른끝 가까이를 실제 창으로 찍는다.
+var shots: Array[Image] = []
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func run() -> void:
+	var s = load("res://shop3d/shop.tscn").instantiate()
+	s.sim.layout_path = "res://.godot/cappillar_l.cfg"
+	s.sim.decor_path = "res://.godot/cappillar_d.cfg"
+	var cfg := ConfigFile.new()
+	cfg.set_value("merchant", "expanded", true)
+	cfg.set_value("merchant", "mart", false)
+	cfg.save(s.sim.decor_path)
+	root.add_child(s)
+	for i in 8: await process_frame
+extends RefCounted
+
+const LEFT := -12.44
+const CELL := 21.6 / 7
+const RIGHT := 10.8 + CELL + 1.64
+const REAR := -10.8 - 2 * CELL - 1.997
+const PILLAR := RIGHT - 1.29
+const PANEL := PILLAR - 1.07
+const FRONT := 12.79
+const SHADES := ["ba6646","cc7852","d48b60","ae5c43"]
+
+const GREEN := "188567"
+const ORANGE := "ff862c"
+const CREAM := "fff3d5"
+const DARK := "35484c"
+const STEEL := "849293"
+const FONT := preload("res://fonts/NanumGothicBold.ttf")
+
+# 각 면의 로컬 +Z가 바깥. 벽과 함께 움직이는 부품은 한 번에 그린다.
+var face: Node3D
+var poses: Array[Transform3D] = []
+var colors: Array[Color] = []
+
+func install(rise: Node3D) -> void:
+	face = Node3D.new()
+	face.name = "ConvenienceExterior"
+	rise.add_child(face)
+	_band()
+	_plinth()
+	_front()
+	var base := face
+	var side := Node3D.new()
+	base.add_child(side)
+	side.position = Vector3(RIGHT - 0.4, 0, 10.8)
+	side.rotation.y = PI / 2
+	face = side
+	_side()
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_colors = true
+			if rise.has_node(id): rise.get_node(id).free()
+		building.free()
+	installed_stage = target
+	var mart := target == 2
+	var scene := preload("res://shop3d/models/store/중형마트.glb") if mart else preload("res://shop3d/models/store/확장매장.glb")
+	building = scene.instantiate()
+	add_child(building)
+	if mart:
+		# 차양 안쪽 끝을 정면 유리에 맞추고 카트도 같은 거리만큼 옮긴다.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$src=(Get-Content tools/cap_pillar.gd -Encoding UTF8)[0..16]
+$src+=@'"'
+	for n in [s.front.building.get_node(\"바닥과벽\"),s.front.rise.get_node(\"앞기둥\"),s.front.rise.get_node(\"오른벽\")]:
+		print(n.name,n.transform)
+		for i in n.mesh.get_surface_count():
+			var a=n.mesh.surface_get_arrays(i)
+			var vs=a[0]
+			var idx=a[12]
+			var coords=[{}, {}, {}]
+			for j in idx:
+				for k in 3: coords[k][snappedf(vs[j][k],0.0001)]=1
+			print(i,\" \",n.get_active_material(i).albedo_color,\" \",idx.size(),\" \",coords.map(func(d):return d.keys().slice(0,16)))
+	quit()
+'@
+Set-Content tools/checktrim.gd "'$src -Encoding UTF8
+& '"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --log-file .godot/checktrim.log --script res://tools/checktrim.gd 2>&1 | Select-Object -First 50" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 2832ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+위치 줄:17 문자:1
++ & 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --hea ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:75)
+       [4] run (res://tools/checktrim.gd:16)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _load_textures (res://main.gd:190)
+       [1] _ready (res://main.gd:159)
+       [2] _ready (res://shop3d/simulation.gd:34)
+       [3] _ready (res://shop3d/shop.gd:75)
+       [4] run (res://tools/checktrim.gd:16)
+ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:75)
+       [6] run (res://tools/checktrim.gd:16)
+ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+   at: _load (core/io/resource_loader.cpp:325)
+   GDScript backtrace (most recent call first):
+       [0] _art (res://main.gd:1085)
+       [1] _build_order_ui (res://main.gd:938)
+       [2] _build_ui (res://main.gd:737)
+       [3] _ready (res://main.gd:170)
+       [4] _ready (res://shop3d/simulation.gd:34)
+       [5] _ready (res://shop3d/shop.gd:75)
+       [6] run (res://tools/checktrim.gd:16)
+바닥과벽[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]
+0 (0.7765, 0.8235, 0.8078, 1.0) 180 [[15.075, 15.1723, -11.9897, -12.0866], [-0.4125, -0.3625, -0.1125, -0.0625], [-18.4255, 12.2536, -18.544, 12.3725]]
+1 (0.8745, 0.8667, 0.8392, 1.0) 12960 [[14.5374, 14.5521, 12.3566, 12.3439, 12.307, 12.3201, 10.1988, 10.1857, 10.1492, 10.1623, 8.041, 8.0279, 7.9914, 8.0045, 5.8832, 5.8701], [-0.125, -0.1175, -0.0075, 0.0], [9.0797, 11.5965, 9.0654, 11.6145, 4.2248, 6.5966, 4.21, 6.611, -0.6306, 1.7412, -0.645, 1.756, -5.4856, -3.1138, -5.5, -3.0994]]
+2 (0.8902, 0.8824, 0.8588, 1.0) 12960 [[14.5374, 14.5521, 12.3566, 12.3439, 12.307, 12.3201, 10.1988, 10.1857, 10.1492, 10.1623, 8.041, 8.0279, 7.9914, 8.0045, 5.8832, 5.8701], [-0.125, -0.1175, -0.0075, 0.0], [6.6523, 9.0241, 6.6379, 9.0385, 1.7973, 4.1687, 1.7825, 4.1835, -3.0581, -0.6863, -3.0725, -0.6719, -7.9131, -5.5412, -7.9279, -5.5269]]
+3 (0.9176, 0.8941, 0.8471, 1.0) 540 [[15.0872, 15.1234, -12.0019, -12.0381, -10.9578, -10.9216, -10.7357, -10.7032, -12.2324, -12.2687], [0.0, 0.0187, 6.1062, 6.1249, -0.0075, 0.0112, 6.1137, 6.1325], [-18.4401, -17.1643, -18.4846, -17.1198, -17.7577, 11.5858, -17.8022, 11.6303, -18.722, -16.8987, -18.7665, -16.8623]]
+4 (0.6392, 0.8392, 0.7647, 1.0) 1080 [[15.0871, 15.1237, -12.0018, -12.0384, -10.8972, -10.861, -12.0627, -12.0988, -10.6816, -10.6493, -12.2931, -12.3297, -10.8368, -10.8002, -12.123, -12.1596], [0.0, 0.0187, 1.3357, 1.3545, -0.0075, 0.0112, 1.3432, 1.362, 5.15, 5.1687, 5.3062, 5.3249, 5.1425, 5.1612, 5.3137, 5.3325], [-18.5144, -17.0903, -18.5588, -17.0458, -17.7579, 11.586, -17.8023, 11.6304, -18.7965, -16.8381, -18.8409, -16.8019, -18.5888, -17.0164, -18.6332, -16.9714]]
+5 (0.4588, 0.6745, 0.6235, 1.0) 1080 [[15.0871, 15.1237, -12.0018, -12.0384, -10.8368, -10.8002, -12.123, -12.1596, -10.6276, -10.5953, -12.3539, -12.3901], [0.0, 0.0187, 0.2177, 0.2365, -0.0075, 0.0112, 0.2252, 0.244, 1.3222, 1.341, 1.454, 1.4727, 1.3147, 1.3335, 1.4615, 1.4803], [-18.5888, -17.0164, -18.6332, -16.9714, -17.7579, 11.586, -17.8023, 11.6304, -18.8704, -16.7772, -18.9148, -16.741]]
+앞기둥[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]
+0 (0.9176, 0.8941, 0.8471, 1.0) 540 [[15.3177, 15.3544, 13.821, 13.7885, -11.2613, -11.225, -12.2324, -12.2687, 14.3466, 14.3103], [-0.0075, 0.0112, 6.1137, 6.1325], [-18.722, -16.8987, -18.7665, -16.8623, 10.7268, 12.5501, 10.6904, 12.5951]]
+1 (0.6392, 0.8392, 0.7647, 1.0) 1080 [[15.3784, 15.415, 13.7669, 13.7346, -11.2616, -11.225, -12.2931, -12.3297, 14.3469, 14.3103, 15.4392, 15.4758, 13.7129, 13.6806, -12.3539, -12.3901], [-0.0075, 0.0112, 1.3432, 1.362, 5.1425, 5.1612, 5.3137, 5.3325], [-18.7965, -16.8381, -18.8409, -16.8019, 10.6662, 12.6246, 10.63, 12.669, -18.8704, -16.7772, -18.9148, -16.741, 10.6053, 12.6985, 10.5691, 12.7434]]
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content .godot/checktrim.log -Encoding UTF8 -Tail 6; (Get-Content shop3d/cvs_exterior.gd -Encoding UTF8)[151..169]' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 363ms:
+1 (0.6392, 0.8392, 0.7647, 1.0) 1080 [[15.3784, 15.415, 13.7669, 13.7346, -11.2616, -11.225, -12.2931, -12.3297, 14.3469, 14.3103, 15.4392, 15.4758, 13.7129, 13.6806, -12.3539, -12.3901], [-0.0075, 0.0112, 1.3432, 1.362, 5.1425, 5.1612, 5.3137, 5.3325], [-18.7965, -16.8381, -18.8409, -16.8019, 10.6662, 12.6246, 10.63, 12.669, -18.8704, -16.7772, -18.9148, -16.741, 10.6053, 12.6985, 10.5691, 12.7434]]
+2 (0.4588, 0.6745, 0.6235, 1.0) 1080 [[15.4392, 15.4758, 13.7129, 13.6806, -11.2616, -11.225, -12.3539, -12.3901, 14.3469, 14.3103], [-0.0075, 0.0112, 0.2252, 0.244, 1.3147, 1.3335, 1.4615, 1.4803], [-18.8704, -16.7772, -18.9148, -16.741, 10.6053, 12.6985, 10.5691, 12.7434]]
+오른벽[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.0, 0.0)]
+0 (0.9176, 0.8941, 0.8471, 1.0) 180 [[14.0221, 14.0071, 15.1088, 15.1238], [0.0, 0.0187, 6.1062, 6.125], [-16.9566, 10.7847, -16.9714, 10.8]]
+1 (0.6392, 0.8392, 0.7647, 1.0) 360 [[13.9614, 13.9464, 15.1695, 15.1845, 13.9007, 13.8857, 15.2301, 15.2452], [0.0, 0.0187, 1.3357, 1.3544, 5.15, 5.1687, 5.3062, 5.325], [-16.9566, 10.7847, -16.9714, 10.8]]
+2 (0.4588, 0.6745, 0.6235, 1.0) 360 [[13.9007, 13.8857, 15.2301, 15.2452], [0.0, 0.0187, 0.2177, 0.2365, 1.3223, 1.341, 1.454, 1.4727], [-16.9566, 10.7847, 10.8, -16.9714]]
+	_box((right+left)/2, rows*0.19, z-depth/2, right-left, rows*0.38, depth, "e6c5a2")
+	var lip := 0.08 if corner else 0.0
+	_box((left+right)/2, rows*0.38, z+(0.08-depth)/2, right-left+2*lip, 0.07, depth+0.08, "95543c")
+	# 모서리에서는 벽돌 표면만 연장해 줄눈 바탕과 윗마감이 겹치지 않게 한다.
+	left -= extension.x
+	right += extension.y
+	var count := maxi(1, roundi((right-left)/0.98))
+	var pitch := (right-left)/count
+	for row in rows:
+		for i in count + row%2:
+			var start := left + (i - (row%2)*0.5)*pitch
+			var a := maxf(left, start) + 0.0175
+			var b := minf(right, start+pitch) - 0.0175
+			if corner:
+				if i == 0: a = left-0.045
+				if i == count+row%2-1: b = right+0.045
+			_box((a+b)/2, 0.19+row*0.38, z+0.0225, b-a, 0.34, 0.045, SHADES[(i*7+row+i/3)%4])
+
+func _poster(x: float, z: float, art: Texture2D, paper: String) -> void:
+
+codex
+모델 자체에서 겹침을 찾았습니다. 왼벽 앞끝은 Z가 약 11.6304, 뒷벽 오른끝은 X가 약 15.1237인 곳에서 밝은 민트색 벽과 진한 걸레받이 끝면이 일치합니다. 앞벽을 내려도 남는 부분입니다. 모따기까지 함께 옮겨 끝면을 분리하고, 기둥과 외장재도 대조하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '(Get-Content shop3d/cvs_exterior.gd -Encoding UTF8)[39..55]; git diff --stat -- shop3d/front.gd; Get-Content shop3d/front.gd -Encoding UTF8 -TotalCount 20' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 403ms:
+	batch.use_colors = true
+	batch.mesh = BoxMesh.new()
+	batch.instance_count = poses.size()
+	for i in poses.size():
+		batch.set_instance_transform(i, poses[i])
+		batch.set_instance_color(i, colors[i])
+	var parts := MultiMeshInstance3D.new()
+	parts.multimesh = batch
+	var mat := StandardMaterial3D.new()
+	mat.vertex_color_use_as_albedo = true
+	parts.material_override = mat
+	parts.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	base.add_child(parts)
+
+# 각 층의 바깥선까지 앞뒤 조각을 뻗고, 그 사이에 양옆 조각을 끼운다.
+# 원본 앞 간판 받침이 오른벽보다 넓어 그 끝에서도 띠를 한 번 꺾는다.
+func _band() -> void:
+warning: in the working copy of 'gumeong-iso/shop3d/front.gd', LF will be replaced by CRLF the next time Git touches it
+ gumeong-iso/shop3d/front.gd | 67 +++++++++++++++++++++++++++++++++++++++++++--
+ 1 file changed, 64 insertions(+), 3 deletions(-)
+extends Node3D
+# 가게 앞쪽 벽과 유리문 (대표님 요청).
+# 바깥 빈 바닥을 누르면 앞쪽 벽이 솟아오르고, 가게 안을 누르면 내려간다. 뒤쪽 두 벽은 고정.
+# 유리문은 늘 보이고, 손님·직원이 드나들 때 열렸다 닫힌다. 밤에 벽이 서 있으면 유리문으로 안쪽 불빛이 샌다.
+
+const DIR := "res://shop3d/models/front/"
+const SAVE := "user://front.cfg"
+const DOWN_Y := -6.6          # 내려간 벽 높이 (바닥 아래)
+const DOOR_AT := Vector3(0, 0, 10.916)
+const OPEN_ANGLE := -1.5      # 문짝이 바깥으로 약 86도 열림
+const OPEN_RANGE := 2.2       # 이 거리 안에 누가 있으면 문이 열림
+
+var shop
+var sim
+var rise := Node3D.new()      # 솟고 내려가는 부분: 앞벽, 오른쪽 벽, 간판
+var facade: MeshInstance3D
+var right_short: Node3D
+var right_long: Node3D
+var leaf: Node3D
+var glow := OmniLight3D.new()
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$src=(Get-Content tools/checktrim.gd -Encoding UTF8)[0..16]
+$src+=@'"'
+	for up in [false,true]:
+		s.front._place(up)
+		faces.clear()
+		for n in [s.front.building.get_node(\"바닥과벽\"),s.front.rise.get_node(\"앞기둥\"),s.front.rise.get_node(\"오른벽\"),s.front.rise.get_node(\"통유리와간판\")]:
+			if not n.is_visible_in_tree(): continue
+			for i in n.mesh.get_surface_count():
+				if n.name==\"바닥과벽\" and i<3: continue
+				add(n.mesh,i,n.transform,str(n.name,i))
+		if up:
+			var mm=s.front.rise.find_children(\"*\",\"MultiMeshInstance3D\",true,false)[0].multimesh
+			for i in mm.instance_count:
+				var t=mm.get_instance_transform(i)
+				if t.origin.y<2: add(mm.mesh,0,t,\"brick\")
+		var hits={}
+		for a in faces:
+			if a[0] not in [\"바닥과벽5\",\"앞기둥2\",\"오른벽2\"]: continue
+			for b in faces:
+				if a==b or a[1]"'!=b[1] or abs(a[2]-b[2])>0.001: continue
+				if not a[4].intersects(b[4]): continue
+				for poly in Geometry2D.intersect_polygons(a[3],b[3]):
+					var area=0.0
+					for j in range(1,poly.size()-1): area+=abs((poly[j]-poly[0]).cross(poly[j+1]-poly[0]))/2
+					if area>0.00001:
+						var key=str(a[0]," ",b[0]," ",a[1]," ",a[2]," y",snappedf(a[4].position.y,0.1))
+						hits[key]=hits.get(key,0.0)+area
+		print("HIT ",up," ",hits)
+	print("DONE")
+	quit()
+var faces=[]
+func add(mesh,i,t,id):
+	var a=mesh.surface_get_arrays(i)
+	var idx=a[12]
+	for j in range(0,idx.size(),3):
+		var p=t*a[0][idx[j]]
+		var q=t*a[0][idx[j+1]]
+		var r=t*a[0][idx[j+2]]
+		if min(p.y,q.y,r.y)>1.5: continue
+		for k in [0,2]:
+			if abs(q[k]-p[k])+abs(r[k]-p[k])>0.0001: continue
+			var poly=PackedVector2Array([Vector2(p[2-k],p.y),Vector2(q[2-k],q.y),Vector2(r[2-k],r.y)])
+			faces.append([id,k,p[k],poly,Rect2(poly[0],Vector2.ZERO).expand(poly[1]).expand(poly[2])])
+'"'@
+Set-Content tools/checktrim.gd "'$src -Encoding UTF8
+& '"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --log-file .godot/checktrim.log --script res://tools/checktrim.gd 2>&1 | Select-String 'HIT|SCRIPT|Parse|DONE'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 3109ms:
+
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+HIT false { "바닥과벽5 바닥과벽3 0 15.0871362686157 y0.0": 0.02390572533477, "바닥과벽5 바닥과벽4 0 15.0871362686157 y0.0": 0.026684543
+46713, "바닥과벽5 바닥과벽3 0 15.0871362686157 y0.2": 0.0016646948352, "바닥과벽5 바닥과벽4 0 15.0871362686157 y0.2": 0.00165820677648,
+ "바닥과벽5 바닥과벽3 0 -12.0018472671509 y0.0": 0.03779695602134, "바닥과벽5 바닥과벽4 0 -12.0018472671509 y0.0": 0.02668454241939, "바
+닥과벽5 바닥과벽3 0 -12.0018472671509 y0.2": 0.00249938419438, "바닥과벽5 바닥과벽4 0 -12.0018472671509 y0.2": 0.00165822534473, "바닥과벽
+5 바닥과벽3 0 15.123703956604 y0.0": 0.25388152245432, "바닥과벽5 바닥과벽4 0 15.123703956604 y0.0": 0.28339289492578, "바닥과벽5 바닥과벽3
+ 0 -12.0384149551392 y0.0": 0.40140798006905, "바닥과벽5 바닥과벽4 0 -12.0384149551392 y0.0": 0.28339289434371, "바닥과벽5 바닥과벽3 2 
+-17.7578735351563 y0.0": 0.01956323249033, "바닥과벽5 바닥과벽4 2 -17.7578735351563 y0.0": 0.02183869524742, "바닥과벽5 바닥과벽3 2 -17
+.7578735351563 y0.2": 0.00135607947595, "바닥과벽5 바닥과벽4 2 -17.7578735351563 y0.2": 0.00134852682822, "바닥과벽5 바닥과벽3 2 11.585
+9622955322 y0.0": 0.01956323298509, "바닥과벽5 바닥과벽4 2 11.5859622955322 y0.0": 0.02183869492728, "바닥과벽5 바닥과벽3 2 11.58596229
+55322 y0.2": 0.00135606800904, "바닥과벽5 바닥과벽4 2 11.5859622955322 y0.2": 0.0013485221134, "바닥과벽5 바닥과벽3 2 11.6304035186768 
+y0.0": 0.2077637607581, "바닥과벽5 바닥과벽4 2 11.6304035186768 y0.0": 0.23192942806054, "바닥과벽5 바닥과벽3 2 -17.8023166656494 y0.0"
+: 0.20776376174763, "바닥과벽5 바닥과벽4 2 -17.8023166656494 y0.0": 0.23192943638423, "바닥과벽5 바닥과벽3 0 15.0871362686157 y1.3": 0.
+00166857027216, "바닥과벽5 바닥과벽4 0 15.0871362686157 y1.3": 0.00877054064767, "바닥과벽5 바닥과벽3 0 15.0871362686157 y1.5": 0.00166
+857027216, "바닥과벽5 바닥과벽3 0 -12.0018472671509 y1.3": 0.00250292691635, "바닥과벽5 바닥과벽4 0 -12.0018472671509 y1.3": 0.00877059
+373306, "바닥과벽5 바닥과벽3 0 -12.0018472671509 y1.5": 0.00250292691635, "바닥과벽5 바닥과벽3 0 15.123703956604 y1.3": 0.1441546395653
+9, "바닥과벽5 바닥과벽3 0 -12.0384149551392 y1.3": 0.22792056179605, "바닥과벽5 바닥과벽3 2 -17.7578735351563 y1.3": 0.0013592261821, "
+바닥과벽5 바닥과벽4 2 -17.7578735351563 y1.3": 0.00717168938718, "바닥과벽5 바닥과벽3 2 -17.7578735351563 y1.5": 0.0013592261821, "바닥과벽
+5 바닥과벽3 2 11.5859622955322 y1.3": 0.0013592261821, "바닥과벽5 바닥과벽4 2 11.5859622955322 y1.3": 0.0071717404644, "바닥과벽5 바닥과벽3
+ 2 11.5859622955322 y1.5": 0.0013592261821, "바닥과벽5 바닥과벽3 2 11.6304035186768 y1.3": 0.11796884285286, "바닥과벽5 바닥과벽3 2 -17
+.8023166656494 y1.3": 0.11796884413343 }
+HIT true { "바닥과벽5 바닥과벽3 0 15.0871362686157 y0.0": 0.02390572533477, "바닥과벽5 바닥과벽4 0 15.0871362686157 y0.0": 0.0266845434
+6713, "바닥과벽5 바닥과벽3 0 15.0871362686157 y0.2": 0.0016646948352, "바닥과벽5 바닥과벽4 0 15.0871362686157 y0.2": 0.00165820677648, 
+"바닥과벽5 바닥과벽3 0 -12.0018472671509 y0.0": 0.03779695602134, "바닥과벽5 바닥과벽4 0 -12.0018472671509 y0.0": 0.02668454241939, "바닥
+과벽5 바닥과벽3 0 -12.0018472671509 y0.2": 0.00249938419438, "바닥과벽5 바닥과벽4 0 -12.0018472671509 y0.2": 0.00165822534473, "바닥과벽5
+ 바닥과벽3 0 15.123703956604 y0.0": 0.25388152245432, "바닥과벽5 바닥과벽4 0 15.123703956604 y0.0": 0.28339289492578, "바닥과벽5 오른벽0 2
+ -16.9714298248291 y0.0": 0.21194193564588, "바닥과벽5 오른벽1 2 -16.9714298248291 y0.0": 0.22402097570011, "바닥과벽5 오른벽2 2 -16.
+9714298248291 y0.0": 0.23608640953898, "바닥과벽5 바닥과벽3 0 -12.0384149551392 y0.0": 0.40140798006905, "바닥과벽5 바닥과벽4 0 -12.038
+4149551392 y0.0": 0.28339289434371, "바닥과벽5 바닥과벽3 2 -17.7578735351563 y0.0": 0.01956323249033, "바닥과벽5 바닥과벽4 2 -17.757873
+5351563 y0.0": 0.02183869524742, "바닥과벽5 바닥과벽3 2 -17.7578735351563 y0.2": 0.00135607947595, "바닥과벽5 바닥과벽4 2 -17.757873535
+1563 y0.2": 0.00134852682822, "바닥과벽5 바닥과벽3 2 11.5859622955322 y0.0": 0.01956323298509, "바닥과벽5 바닥과벽4 2 11.5859622955322 
+y0.0": 0.02183869492728, "바닥과벽5 바닥과벽3 2 11.5859622955322 y0.2": 0.00135606800904, "바닥과벽5 바닥과벽4 2 11.5859622955322 y0.2"
+: 0.0013485221134, "바닥과벽5 바닥과벽3 2 11.6304035186768 y0.0": 0.2077637607581, "바닥과벽5 바닥과벽4 2 11.6304035186768 y0.0": 0.231
+92942806054, "바닥과벽5 바닥과벽3 2 -17.8023166656494 y0.0": 0.20776376174763, "바닥과벽5 바닥과벽4 2 -17.8023166656494 y0.0": 0.231929
+43638423, "바닥과벽5 바닥과벽3 0 15.0871362686157 y1.3": 0.00166857027216, "바닥과벽5 바닥과벽4 0 15.0871362686157 y1.3": 0.00877054064
+767, "바닥과벽5 바닥과벽3 0 15.0871362686157 y1.5": 0.00166857027216, "바닥과벽5 바닥과벽3 0 -12.0018472671509 y1.3": 0.00250292691635,
+ "바닥과벽5 바닥과벽4 0 -12.0018472671509 y1.3": 0.00877059373306, "바닥과벽5 바닥과벽3 0 -12.0018472671509 y1.5": 0.00250292691635, "바
+닥과벽5 바닥과벽3 0 15.123703956604 y1.3": 0.14415463956539, "바닥과벽5 오른벽0 2 -16.9714298248291 y1.3": 0.12034121766919, "바닥과벽5 오
+른벽2 2 -16.9714298248291 y1.3": 0.13405565614812, "바닥과벽5 바닥과벽3 0 -12.0384149551392 y1.3": 0.22792056179605, "바닥과벽5 바닥과벽3
+ 2 -17.7578735351563 y1.3": 0.0013592261821, "바닥과벽5 바닥과벽4 2 -17.7578735351563 y1.3": 0.00717168938718, "바닥과벽5 바닥과벽3 2 -
+17.7578735351563 y1.5": 0.0013592261821, "바닥과벽5 바닥과벽3 2 11.5859622955322 y1.3": 0.0013592261821, "바닥과벽5 바닥과벽4 2 11.5859
+622955322 y1.3": 0.0071717404644, "바닥과벽5 바닥과벽3 2 11.5859622955322 y1.5": 0.0013592261821, "바닥과벽5 바닥과벽3 2 11.63040351867
+68 y1.3": 0.11796884285286, "바닥과벽5 바닥과벽3 2 -17.8023166656494 y1.3": 0.11796884413343, "앞기둥2 앞기둥0 0 -11.2615642547607 y0
+.0": 0.0341499101196, "앞기둥2 앞기둥1 0 -11.2615642547607 y0.0": 0.03668080756324, "앞기둥2 앞기둥0 0 -11.2615642547607 y0.2": 0.0
+0152275463915, "앞기둥2 앞기둥1 0 -11.2615642547607 y0.2": 0.00150752748596, "앞기둥2 앞기둥0 0 -11.2249965667725 y0.0": 0.39017140
+926444, "앞기둥2 앞기둥1 0 -11.2249965667725 y0.0": 0.41908758415957, "앞기둥2 앞기둥0 0 14.3468542098999 y0.0": 0.03414990947931, 
+"앞기둥2 앞기둥1 0 14.3468542098999 y0.0": 0.03668080805801, "앞기둥2 앞기둥0 0 14.3468542098999 y0.2": 0.00152258912567, "앞기둥2 앞기둥
+1 0 14.3468542098999 y0.2": 0.00150680384832, "앞기둥2 앞기둥0 0 14.310284614563 y0.0": 0.39017141950899, "앞기둥2 앞기둥1 0 14.310
+284614563 y0.0": 0.4190875706845, "앞기둥2 앞기둥0 0 -11.2615642547607 y1.3": 0.00150748802116, "앞기둥2 앞기둥1 0 -11.261564254760
+7 y1.3": 0.00150232057786, "앞기둥2 앞기둥0 0 -11.2615642547607 y1.5": 0.00151608581655, "앞기둥2 앞기둥0 0 -11.2249965667725 y1.3"
+: 0.23341567732859, "앞기둥2 앞기둥1 0 -11.2249965667725 y1.3": 0.01912482082844, "앞기둥2 앞기둥0 0 14.3468542098999 y1.3": 0.0015
+1881441707, "앞기둥2 앞기둥1 0 14.3468542098999 y1.3": 0.00150220427895, "앞기둥2 앞기둥0 0 14.3468542098999 y1.5": 0.0015180781483
+7, "앞기둥2 앞기둥0 0 14.310284614563 y1.3": 0.23341568384785, "앞기둥2 앞기둥1 0 14.310284614563 y1.3": 0.01912482100306, "오른벽2 오른
+벽0 2 10.7847442626953 y0.2": 0.00054325148812, "오른벽2 오른벽1 2 10.7847442626953 y0.2": 0.00053973629838, "오른벽2 오른벽0 2 10.7
+847442626953 y0.0": 0.02031219459604, "오른벽2 오른벽1 2 10.7847442626953 y0.0": 0.02258138527395, "오른벽2 오른벽0 2 -16.956596374
+5117 y0.0": 0.0203121950035, "오른벽2 오른벽1 2 -16.9565963745117 y0.0": 0.02258138556499, "오른벽2 오른벽0 2 -16.9565963745117 y0.
+2": 0.00054339450435, "오른벽2 오른벽1 2 -16.9565963745117 y0.2": 0.00053973679314, "오른벽2 오른벽0 2 10.7999992370605 y0.0": 0.21
+623782662209, "오른벽2 오른벽1 2 10.7999992370605 y0.0": 0.24039497348713, "오른벽2 바닥과벽5 2 -16.9714279174805 y0.0": 0.236086409
+53898, "오른벽2 오른벽0 2 -16.9714279174805 y0.0": 0.21623782772804, "오른벽2 오른벽1 2 -16.9714279174805 y0.0": 0.24039497954072, 
+"오른벽2 오른벽0 2 10.7847442626953 y1.5": 0.00055150644039, "오른벽2 오른벽0 2 10.7847442626953 y1.3": 0.00055208965205, "오른벽2 오른벽
+1 2 10.7847442626953 y1.3": 0.00675292668166, "오른벽2 오른벽0 2 -16.9565963745117 y1.3": 0.00055210190476, "오른벽2 오른벽1 2 -16.
+9565963745117 y1.3": 0.00675287519698, "오른벽2 오른벽0 2 -16.9565963745117 y1.5": 0.00055151752895, "오른벽2 오른벽0 2 10.79999923
+70605 y1.3": 0.12278514564969, "오른벽2 바닥과벽5 2 -16.9714279174805 y1.3": 0.13405565614812, "오른벽2 오른벽0 2 -16.9714279174805 
+y1.3": 0.12278514518403 }
+DONE
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$line=(Select-String -Path .godot/checktrim.log -Pattern '"'HIT true' -Encoding UTF8).Line; [regex]::Matches("'$line,'"'\"(["'^"]+)": ([0-9.]+)'"') | ForEach-Object {if ([double]"'$_.Groups[2].Value -gt 0.05){$_.Groups[1].Value}}' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 403ms:
+바닥과벽5 바닥과벽3 0 15.123703956604 y0.0
+바닥과벽5 바닥과벽4 0 15.123703956604 y0.0
+바닥과벽5 오른벽0 2 -16.9714298248291 y0.0
+바닥과벽5 오른벽1 2 -16.9714298248291 y0.0
+바닥과벽5 오른벽2 2 -16.9714298248291 y0.0
+바닥과벽5 바닥과벽3 0 -12.0384149551392 y0.0
+바닥과벽5 바닥과벽4 0 -12.0384149551392 y0.0
+바닥과벽5 바닥과벽3 2 11.6304035186768 y0.0
+바닥과벽5 바닥과벽4 2 11.6304035186768 y0.0
+바닥과벽5 바닥과벽3 2 -17.8023166656494 y0.0
+바닥과벽5 바닥과벽4 2 -17.8023166656494 y0.0
+바닥과벽5 바닥과벽3 0 15.123703956604 y1.3
+바닥과벽5 오른벽0 2 -16.9714298248291 y1.3
+바닥과벽5 오른벽2 2 -16.9714298248291 y1.3
+바닥과벽5 바닥과벽3 0 -12.0384149551392 y1.3
+바닥과벽5 바닥과벽3 2 11.6304035186768 y1.3
+바닥과벽5 바닥과벽3 2 -17.8023166656494 y1.3
+앞기둥2 앞기둥0 0 -11.2249965667725 y0.0
+앞기둥2 앞기둥1 0 -11.2249965667725 y0.0
+앞기둥2 앞기둥0 0 14.310284614563 y0.0
+앞기둥2 앞기둥1 0 14.310284614563 y0.0
+앞기둥2 앞기둥0 0 -11.2249965667725 y1.3
+앞기둥2 앞기둥0 0 14.310284614563 y1.3
+오른벽2 오른벽0 2 10.7999992370605 y0.0
+오른벽2 오른벽1 2 10.7999992370605 y0.0
+오른벽2 바닥과벽5 2 -16.9714279174805 y0.0
+오른벽2 오른벽0 2 -16.9714279174805 y0.0
+오른벽2 오른벽1 2 -16.9714279174805 y0.0
+오른벽2 오른벽0 2 10.7999992370605 y1.3
+오른벽2 바닥과벽5 2 -16.9714279174805 y1.3
+오른벽2 오른벽0 2 -16.9714279174805 y1.3
+
+codex
+앞벽을 올리면 양쪽 앞기둥의 안쪽 끝과 오른벽 양끝에서도 같은 겹침이 생깁니다. 특히 뒤쪽 오른 모서리는 두 벽의 진한 띠까지 겹칩니다. 이곳은 두 띠를 서로 다른 방향으로 조정하고, 색과 두께는 그대로 두겠습니다.
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso\shop3d\front.gd
+diff --git a/gumeong-iso/shop3d/front.gd b/gumeong-iso/shop3d/front.gd
+index 6453df1f14750834b79eefa1f62ebbb46097e64b..3be499192a3c22ca929770caf0bd9d7d0cac7f4f
+--- a/gumeong-iso/shop3d/front.gd
++++ b/gumeong-iso/shop3d/front.gd
+@@ -172,6 +172,25 @@
+ 				pending.append(next)
+ 	return fixed
+ 
++# 확장매장 GLB의 벽체·민트 벽·걸레받이는 끝면이 일치한다.
++# 끝에서 0.05 이내의 모따기까지 길이 방향으로 함께 옮겨 단면을 유지한다.
++func _offset_trim_ends(verts: PackedVector3Array, offset: float, right_wall: bool) -> void:
++	for i in verts.size():
++		var p := verts[i]
++		if p.y > 1.5: continue
++		if right_wall:
++			# 뒤쪽은 뒷벽 띠의 안쪽 면(z=-16.9714)과도 겹쳐 앞쪽으로 당긴다.
++			p.z += offset
++		elif absf(p.x - 15.124) < 0.05 or absf(p.x + 11.225) < 0.05:
++			p.x += offset  # 뒷벽 오른끝, 왼쪽 앞기둥
++		elif absf(p.x + 12.038) < 0.05 or absf(p.x - 14.310) < 0.05:
++			p.x -= offset  # 뒷벽 왼끝, 오른쪽 앞기둥
++		elif absf(p.z - 11.630) < 0.05:
++			p.z += offset
++		elif absf(p.z + 17.802) < 0.05:
++			p.z -= offset
++		verts[i] = p
++
+ func _split_front_pillars() -> void:
+ 	var base: MeshInstance3D = building.get_node("바닥과벽")
+ 	var src: Mesh = base.mesh
+@@ -189,6 +208,8 @@
+ 		var stay := PackedInt32Array()
+ 		var move := PackedInt32Array()
+ 		var fixed := _fixed_wall_vertices(verts, ids)
++		if s == 4 or s == 5:
++			_offset_trim_ends(verts, 0.006 if s == 4 else 0.012, false)
+ 		for j in range(0, ids.size(), 3):
+ 			var target := stay if fixed.has(verts[ids[j]]) else move
+ 			target.append_array(ids.slice(j, j + 3))
+@@ -199,6 +220,15 @@
+ 			pair[0].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part)
+ 			pair[0].surface_set_material(pair[0].get_surface_count() - 1, mat)
+ 	base.mesh = keep
++	var right: MeshInstance3D = rise.get_node("오른벽")
++	var side := ArrayMesh.new()
++	for s in right.mesh.get_surface_count():
++		var arrays := right.mesh.surface_get_arrays(s)
++		if s == 1 or s == 2:
++			_offset_trim_ends(arrays[Mesh.ARRAY_VERTEX], 0.006 if s == 1 else 0.012, true)
++		side.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
++		side.surface_set_material(s, right.get_active_material(s))
++	right.mesh = side
+ 	if front.get_surface_count() == 0: return
+ 	var pillars := MeshInstance3D.new()
+ 	pillars.name = "앞기둥"
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso\shop3d\front.gd
+diff --git a/gumeong-iso/shop3d/front.gd b/gumeong-iso/shop3d/front.gd
+index 6453df1f14750834b79eefa1f62ebbb46097e64b..9a0042e4d6ae87de05313b263fbbcfb8efe1c3f9
+--- a/gumeong-iso/shop3d/front.gd
++++ b/gumeong-iso/shop3d/front.gd
+@@ -172,6 +172,25 @@
+ 				pending.append(next)
+ 	return fixed
+ 
++# 확장매장 GLB의 벽체·민트 벽·걸레받이는 끝면이 일치한다.
++# 끝에서 0.05 이내의 모따기까지 길이 방향으로 함께 옮겨 단면을 유지한다.
++func _offset_trim_ends(verts: PackedVector3Array, offset: float, right_wall: bool) -> void:
++	for i in verts.size():
++		var p := verts[i]
++		if p.y > 1.5: continue
++		if right_wall:
++			# 뒤쪽은 뒷벽 띠의 안쪽 면(z=-16.9714)과도 겹쳐 앞쪽으로 당긴다.
++			p.z += offset
++		elif absf(p.x - 15.124) < 0.05 or absf(p.x + 11.225) < 0.05:
++			p.x += offset  # 뒷벽 오른끝, 왼쪽 앞기둥
++		elif absf(p.x + 12.038) < 0.05 or absf(p.x - 14.310) < 0.05:
++			p.x -= offset  # 뒷벽 왼끝, 오른쪽 앞기둥
++		elif absf(p.z - 11.630) < 0.05:
++			p.z += offset
++		elif absf(p.z + 17.802) < 0.05:
++			p.z -= offset
++		verts[i] = p
++
+ func _split_front_pillars() -> void:
+ 	var base: MeshInstance3D = building.get_node("바닥과벽")
+ 	var src: Mesh = base.mesh
+@@ -192,6 +211,8 @@
+ 		for j in range(0, ids.size(), 3):
+ 			var target := stay if fixed.has(verts[ids[j]]) else move
+ 			target.append_array(ids.slice(j, j + 3))
++		if s == 4 or s == 5:
++			_offset_trim_ends(verts, 0.006 if s == 4 else 0.012, false)
+ 		for pair in [[keep, stay], [front, move]]:
+ 			if pair[1].is_empty(): continue
+ 			var part := arrays.duplicate()
+@@ -199,6 +220,15 @@
+ 			pair[0].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part)
+ 			pair[0].surface_set_material(pair[0].get_surface_count() - 1, mat)
+ 	base.mesh = keep
++	var right: MeshInstance3D = rise.get_node("오른벽")
++	var side := ArrayMesh.new()
++	for s in right.mesh.get_surface_count():
++		var arrays := right.mesh.surface_get_arrays(s)
++		if s == 1 or s == 2:
++			_offset_trim_ends(arrays[Mesh.ARRAY_VERTEX], 0.006 if s == 1 else 0.012, true)
++		side.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
++		side.surface_set_material(s, right.get_active_material(s))
++	right.mesh = side
+ 	if front.get_surface_count() == 0: return
+ 	var pillars := MeshInstance3D.new()
+ 	pillars.name = "앞기둥"
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --log-file .godot/checktrim.log --script res://tools/checktrim.gd 2>&1 | Select-String 'HIT|SCRIPT|Parse|DONE'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 2972ms:
+
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+HIT false {  }
+HIT true { "바닥과벽5 오른벽0 2 -16.9714298248291 y0.0": 0.214330105111, "바닥과벽5 오른벽0 2 -16.9714298248291 y1.3": 0.121697232825
+68 }
+DONE
+
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso\shop3d\front.gd
+diff --git a/gumeong-iso/shop3d/front.gd b/gumeong-iso/shop3d/front.gd
+index 6453df1f14750834b79eefa1f62ebbb46097e64b..a882b3f4c4c8907ab8cd3538db7e2882013c38d0
+--- a/gumeong-iso/shop3d/front.gd
++++ b/gumeong-iso/shop3d/front.gd
+@@ -172,6 +172,28 @@
+ 				pending.append(next)
+ 	return fixed
+ 
++# 확장매장 GLB의 벽체·민트 벽·걸레받이는 끝면이 일치한다.
++# 끝에서 0.05 이내의 모따기까지 길이 방향으로 함께 옮겨 단면을 유지한다.
++func _offset_trim_ends(verts: PackedVector3Array, offset: float, right_wall: bool) -> void:
++	for i in verts.size():
++		var p := verts[i]
++		if right_wall:
++			# 뒤쪽은 뒷벽 띠의 안쪽 면(z=-16.9714)과도 겹쳐 앞쪽으로 당긴다.
++			if offset < 0.0:
++				if p.z < 0.0: p.z += offset
++			elif p.y <= 1.5:
++				p.z += offset
++		elif p.y > 1.5: continue
++		elif absf(p.x - 15.124) < 0.05 or absf(p.x + 11.225) < 0.05:
++			p.x += offset  # 뒷벽 오른끝, 왼쪽 앞기둥
++		elif absf(p.x + 12.038) < 0.05 or absf(p.x - 14.310) < 0.05:
++			p.x -= offset  # 뒷벽 왼끝, 오른쪽 앞기둥
++		elif absf(p.z - 11.630) < 0.05:
++			p.z += offset
++		elif absf(p.z + 17.802) < 0.05:
++			p.z -= offset
++		verts[i] = p
++
+ func _split_front_pillars() -> void:
+ 	var base: MeshInstance3D = building.get_node("바닥과벽")
+ 	var src: Mesh = base.mesh
+@@ -192,6 +214,8 @@
+ 		for j in range(0, ids.size(), 3):
+ 			var target := stay if fixed.has(verts[ids[j]]) else move
+ 			target.append_array(ids.slice(j, j + 3))
++		if s == 4 or s == 5:
++			_offset_trim_ends(verts, 0.006 if s == 4 else 0.012, false)
+ 		for pair in [[keep, stay], [front, move]]:
+ 			if pair[1].is_empty(): continue
+ 			var part := arrays.duplicate()
+@@ -199,6 +223,15 @@
+ 			pair[0].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part)
+ 			pair[0].surface_set_material(pair[0].get_surface_count() - 1, mat)
+ 	base.mesh = keep
++	var right: MeshInstance3D = rise.get_node("오른벽")
++	var side := ArrayMesh.new()
++	for s in right.mesh.get_surface_count():
++		var arrays := right.mesh.surface_get_arrays(s)
++		# 벽체 뒤끝만 뒷벽 안으로 넣고 두 띠는 앞쪽으로 분리한다.
++		_offset_trim_ends(arrays[Mesh.ARRAY_VERTEX], [-0.006, 0.006, 0.012][s], true)
++		side.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
++		side.surface_set_material(s, right.get_active_material(s))
++	right.mesh = side
+ 	if front.get_surface_count() == 0: return
+ 	var pillars := MeshInstance3D.new()
+ 	pillars.name = "앞기둥"
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "(Get-Content tools/checktrim.gd -Raw -Encoding UTF8).Replace('[\"바닥과벽5\",\"앞기둥2\",\"오른벽2\"]','[\"바닥과벽5\",\"앞기둥2\",\"오른벽2\",\"바닥과벽4\",\"앞기둥1\",\"오른벽1\"]') | Set-Content tools/checktrim.gd -Encoding UTF8
+& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --log-file .godot/checktrim.log --script res://tools/checktrim.gd 2>&1 | Select-String 'HIT|SCRIPT|Parse|DONE'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 3461ms:
+
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+HIT false {  }
+HIT true {  }
+DONE
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path .godot/checktrim.log -Pattern '"'^ERROR|''^SCRIPT|''^WARNING'"'; git diff --check -- shop3d/front.gd; Get-ChildItem tools/checktrim* -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 459ms:
+
+.godot\checktrim.log:3:ERROR: Failed to read the root certificate store.
+.godot\checktrim.log:5:ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+.godot\checktrim.log:13:ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+.godot\checktrim.log:21:ERROR: Resource file not found: res://art/blender_ui/magazine.png (expected type: unknown)
+.godot\checktrim.log:31:ERROR: Resource file not found: res://art/blender_ui/slush_cup.png (expected type: unknown)
+warning: in the working copy of 'gumeong-iso/shop3d/front.gd', LF will be replaced by CRLF the next time Git touches it
+checktrim.gd
+
+
+
+codex
+수정 후 앞벽 올림·내림 모두에서 검사한 민트색 수직면의 겹침은 0건입니다. 마지막으로 모따기 좌표가 조정 범위에 정확히 들어가는지 확인하고 있습니다. Headless 실행에서는 수정 전부터 있던 이미지 두 개 누락과 인증서 저장소 오류도 확인했습니다.
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso\shop3d\front.gd
+diff --git a/gumeong-iso/shop3d/front.gd b/gumeong-iso/shop3d/front.gd
+index 6453df1f14750834b79eefa1f62ebbb46097e64b..e91ada8801150d10120ca948b6c410f353c32c2b
+--- a/gumeong-iso/shop3d/front.gd
++++ b/gumeong-iso/shop3d/front.gd
+@@ -172,6 +172,22 @@
+ 				pending.append(next)
+ 	return fixed
+ 
++# 확장매장 GLB의 벽체·민트 벽·걸레받이는 끝면이 일치한다.
++# 끝에서 0.05 이내의 모따기까지 길이 방향으로 함께 옮겨 단면을 유지한다.
++func _offset_trim_ends(verts: PackedVector3Array, offset: float) -> void:
++	for i in verts.size():
++		var p := verts[i]
++		if p.y > 1.5: continue
++		if absf(p.x - 15.124) < 0.05 or absf(p.x + 11.225) < 0.05:
++			p.x += offset  # 뒷벽 오른끝, 왼쪽 앞기둥
++		elif (-12.04 <= p.x and p.x <= -12.0) or absf(p.x - 14.310) < 0.05:
++			p.x -= offset  # 뒷벽 왼끝, 오른쪽 앞기둥
++		elif absf(p.z - 11.630) < 0.05:
++			p.z += offset
++		elif absf(p.z + 17.802) < 0.05:
++			p.z -= offset
++		verts[i] = p
++
+ func _split_front_pillars() -> void:
+ 	var base: MeshInstance3D = building.get_node("바닥과벽")
+ 	var src: Mesh = base.mesh
+@@ -192,6 +208,8 @@
+ 		for j in range(0, ids.size(), 3):
+ 			var target := stay if fixed.has(verts[ids[j]]) else move
+ 			target.append_array(ids.slice(j, j + 3))
++		if s == 4 or s == 5:
++			_offset_trim_ends(verts, 0.006 if s == 4 else 0.012)
+ 		for pair in [[keep, stay], [front, move]]:
+ 			if pair[1].is_empty(): continue
+ 			var part := arrays.duplicate()
+@@ -199,6 +217,20 @@
+ 			pair[0].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part)
+ 			pair[0].surface_set_material(pair[0].get_surface_count() - 1, mat)
+ 	base.mesh = keep
++	var right: MeshInstance3D = rise.get_node("오른벽")
++	var side := ArrayMesh.new()
++	for s in right.mesh.get_surface_count():
++		var arrays := right.mesh.surface_get_arrays(s)
++		# 뒷벽 띠 안쪽(z=-16.9714)과도 겹쳐 벽체 뒤끝은 안으로, 두 띠는 앞으로 옮긴다.
++		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
++		for i in verts.size():
++			if s == 0 and verts[i].z < 0.0:
++				verts[i].z -= 0.006
++			elif (s == 1 or s == 2) and verts[i].y <= 1.5:
++				verts[i].z += 0.006 if s == 1 else 0.012
++		side.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
++		side.surface_set_material(s, right.get_active_material(s))
++	right.mesh = side
+ 	if front.get_surface_count() == 0: return
+ 	var pillars := MeshInstance3D.new()
+ 	pillars.name = "앞기둥"
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --log-file .godot/checktrim.log --script res://tools/checktrim.gd 2>&1 | Select-String 'HIT|SCRIPT|Parse|DONE'; "'$LASTEXITCODE; git diff --check -- shop3d/front.gd' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 3715ms:
+
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+   GDScript backtrace (most recent call first):
+HIT false {  }
+HIT true {  }
+DONE
+0
+warning: in the working copy of 'gumeong-iso/shop3d/front.gd', LF will be replaced by CRLF the next time Git touches it
+
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso\tools\checktrim.gd
+diff --git a/gumeong-iso/shop3d/front.gd b/gumeong-iso/shop3d/front.gd
+index 6453df1f14750834b79eefa1f62ebbb46097e64b..e91ada8801150d10120ca948b6c410f353c32c2b
+--- a/gumeong-iso/shop3d/front.gd
++++ b/gumeong-iso/shop3d/front.gd
+@@ -172,6 +172,22 @@
+ 				pending.append(next)
+ 	return fixed
+ 
++# 확장매장 GLB의 벽체·민트 벽·걸레받이는 끝면이 일치한다.
++# 끝에서 0.05 이내의 모따기까지 길이 방향으로 함께 옮겨 단면을 유지한다.
++func _offset_trim_ends(verts: PackedVector3Array, offset: float) -> void:
++	for i in verts.size():
++		var p := verts[i]
++		if p.y > 1.5: continue
++		if absf(p.x - 15.124) < 0.05 or absf(p.x + 11.225) < 0.05:
++			p.x += offset  # 뒷벽 오른끝, 왼쪽 앞기둥
++		elif (-12.04 <= p.x and p.x <= -12.0) or absf(p.x - 14.310) < 0.05:
++			p.x -= offset  # 뒷벽 왼끝, 오른쪽 앞기둥
++		elif absf(p.z - 11.630) < 0.05:
++			p.z += offset
++		elif absf(p.z + 17.802) < 0.05:
++			p.z -= offset
++		verts[i] = p
++
+ func _split_front_pillars() -> void:
+ 	var base: MeshInstance3D = building.get_node("바닥과벽")
+ 	var src: Mesh = base.mesh
+@@ -192,6 +208,8 @@
+ 		for j in range(0, ids.size(), 3):
+ 			var target := stay if fixed.has(verts[ids[j]]) else move
+ 			target.append_array(ids.slice(j, j + 3))
++		if s == 4 or s == 5:
++			_offset_trim_ends(verts, 0.006 if s == 4 else 0.012)
+ 		for pair in [[keep, stay], [front, move]]:
+ 			if pair[1].is_empty(): continue
+ 			var part := arrays.duplicate()
+@@ -199,6 +217,20 @@
+ 			pair[0].add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, part)
+ 			pair[0].surface_set_material(pair[0].get_surface_count() - 1, mat)
+ 	base.mesh = keep
++	var right: MeshInstance3D = rise.get_node("오른벽")
++	var side := ArrayMesh.new()
++	for s in right.mesh.get_surface_count():
++		var arrays := right.mesh.surface_get_arrays(s)
++		# 뒷벽 띠 안쪽(z=-16.9714)과도 겹쳐 벽체 뒤끝은 안으로, 두 띠는 앞으로 옮긴다.
++		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
++		for i in verts.size():
++			if s == 0 and verts[i].z < 0.0:
++				verts[i].z -= 0.006
++			elif (s == 1 or s == 2) and verts[i].y <= 1.5:
++				verts[i].z += 0.006 if s == 1 else 0.012
++		side.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
++		side.surface_set_material(s, right.get_active_material(s))
++	right.mesh = side
+ 	if front.get_surface_count() == 0: return
+ 	var pillars := MeshInstance3D.new()
+ 	pillars.name = "앞기둥"
+diff --git a/gumeong-iso/tools/checktrim.gd b/gumeong-iso/tools/checktrim.gd
+deleted file mode 100644
+index b1fb4237afccf2f56aadc8c667c4506be396d08d..0000000000000000000000000000000000000000
+--- a/gumeong-iso/tools/checktrim.gd
++++ /dev/null
+@@ -1,59 +0,0 @@
+-﻿extends SceneTree
+-# 편의점 단계: 앞벽 올림/내림 전체 모습과, 내렸을 때 왼벽 앞끝·뒷벽 오른끝 가까이를 실제 창으로 찍는다.
+-var shots: Array[Image] = []
+-
+-func _initialize() -> void:
+-	run.call_deferred()
+-
+-func run() -> void:
+-	var s = load("res://shop3d/shop.tscn").instantiate()
+-	s.sim.layout_path = "res://.godot/cappillar_l.cfg"
+-	s.sim.decor_path = "res://.godot/cappillar_d.cfg"
+-	var cfg := ConfigFile.new()
+-	cfg.set_value("merchant", "expanded", true)
+-	cfg.set_value("merchant", "mart", false)
+-	cfg.save(s.sim.decor_path)
+-	root.add_child(s)
+-	for i in 8: await process_frame
+-	for up in [false,true]:
+-		s.front._place(up)
+-		faces.clear()
+-		for n in [s.front.building.get_node("바닥과벽"),s.front.rise.get_node("앞기둥"),s.front.rise.get_node("오른벽"),s.front.rise.get_node("통유리와간판")]:
+-			if not n.is_visible_in_tree(): continue
+-			for i in n.mesh.get_surface_count():
+-				if n.name=="바닥과벽" and i<3: continue
+-				add(n.mesh,i,n.transform,str(n.name,i))
+-		if up:
+-			var mm=s.front.rise.find_children("*","MultiMeshInstance3D",true,false)[0].multimesh
+-			for i in mm.instance_count:
+-				var t=mm.get_instance_transform(i)
+-				if t.origin.y<2: add(mm.mesh,0,t,"brick")
+-		var hits={}
+-		for a in faces:
+-			if a[0] not in ["바닥과벽5","앞기둥2","오른벽2","바닥과벽4","앞기둥1","오른벽1"]: continue
+-			for b in faces:
+-				if a==b or a[1]!=b[1] or abs(a[2]-b[2])>0.001: continue
+-				if not a[4].intersects(b[4]): continue
+-				for poly in Geometry2D.intersect_polygons(a[3],b[3]):
+-					var area=0.0
+-					for j in range(1,poly.size()-1): area+=abs((poly[j]-poly[0]).cross(poly[j+1]-poly[0]))/2
+-					if area>0.00001:
+-						var key=str(a[0]," ",b[0]," ",a[1]," ",a[2]," y",snappedf(a[4].position.y,0.1))
+-						hits[key]=hits.get(key,0.0)+area
+-		print("HIT ",up," ",hits)
+-	print("DONE")
+-	quit()
+-var faces=[]
+-func add(mesh,i,t,id):
+-	var a=mesh.surface_get_arrays(i)
+-	var idx=a[12]
+-	for j in range(0,idx.size(),3):
+-		var p=t*a[0][idx[j]]
+-		var q=t*a[0][idx[j+1]]
+-		var r=t*a[0][idx[j+2]]
+-		if min(p.y,q.y,r.y)>1.5: continue
+-		for k in [0,2]:
+-			if abs(q[k]-p[k])+abs(r[k]-p[k])>0.0001: continue
+-			var poly=PackedVector2Array([Vector2(p[2-k],p.y),Vector2(q[2-k],q.y),Vector2(r[2-k],r.y)])
+-			faces.append([id,k,p[k],poly,Rect2(poly[0],Vector2.ZERO).expand(poly[1]).expand(poly[2])])
+-
+
+codex
+**편의점 모서리의 민트색 띠 겹침을 수정했습니다.**
+
+원인은 `확장매장.glb` 모델 자체에서 벽체와 걸레받이의 끝면이 같은 평면에 겹치는 현상이었습니다.
+
+| 겹침 위치 | 좌표 |
+|---|---|
+| 왼벽 앞끝 | Z = 11.6304 |
+| 뒷벽 오른끝 | X = 15.1237 |
+| 양쪽 앞기둥 안쪽 | X = -11.2250, 14.3103 |
+| 오른벽 양끝 | Z = -16.9714, 10.8000 |
+
+`shop3d/front.gd`에서 밝은 민트색 띠와 진한 걸레받이 끝면을 각각 0.006, 0.012만큼 분리했습니다. 기존 색상과 두께는 유지했으며, 구멍가게·중형마트는 건드리지 않았습니다.
+
+**검증 결과** Godot 4.7.2 headless에서 앞벽 올림·내림 두 상태 모두 검사한 민트색 수직면의 삼각형 겹침이 0건이었습니다. 스크립트 오류 없이 종료 코드 0으로 완료했습니다.
+
+기존 이미지 누락(`slush_cup.png`, `magazine.png`)과 인증서 저장소 오류는 남아 있습니다. 실제 렌더링 화면은 별도로 확인하지 않았습니다.
+tokens used
+28,350
+**편의점 모서리의 민트색 띠 겹침을 수정했습니다.**
+
+원인은 `확장매장.glb` 모델 자체에서 벽체와 걸레받이의 끝면이 같은 평면에 겹치는 현상이었습니다.
+
+| 겹침 위치 | 좌표 |
+|---|---|
+| 왼벽 앞끝 | Z = 11.6304 |
+| 뒷벽 오른끝 | X = 15.1237 |
+| 양쪽 앞기둥 안쪽 | X = -11.2250, 14.3103 |
+| 오른벽 양끝 | Z = -16.9714, 10.8000 |
+
+`shop3d/front.gd`에서 밝은 민트색 띠와 진한 걸레받이 끝면을 각각 0.006, 0.012만큼 분리했습니다. 기존 색상과 두께는 유지했으며, 구멍가게·중형마트는 건드리지 않았습니다.
+
+**검증 결과** Godot 4.7.2 headless에서 앞벽 올림·내림 두 상태 모두 검사한 민트색 수직면의 삼각형 겹침이 0건이었습니다. 스크립트 오류 없이 종료 코드 0으로 완료했습니다.
+
+기존 이미지 누락(`slush_cup.png`, `magazine.png`)과 인증서 저장소 오류는 남아 있습니다. 실제 렌더링 화면은 별도로 확인하지 않았습니다.

@@ -1,0 +1,528 @@
+WARNING: This thread is configured to ask a human for approval. `codex exec` runs non-interactively and immediately rejects approval requests it receives.
+- To review requests yourself, run this turn from the TUI.
+- To change the thread's saved reviewer, pass `--config 'approvals_reviewer="auto_review"'` to `codex exec resume`.
+- To disable approval prompts for this and future turns, pass `--config 'approval_policy="never"'` to `codex exec resume`.
+OpenAI Codex v0.178.0-alpha.5
+--------
+workdir: C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+model: gpt-6.3-astra
+provider: openai
+approval: on-request
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: medium
+reasoning summaries: none
+session id: 01a28754-8f5b-7402-b008-0f8404ffdbe2
+--------
+user
+gumeong-iso 폴더의 구멍가게 키우기 3D (Godot 4) 작업입니다. 한국어로 답하세요. AGENTS.md 규칙을 지키세요.
+휴대폰 발열(밤에 조명이 많아 GL Compatibility에서 물체를 여러 번 그림)을 줄이려고 실내 조명을 합칩니다. shop3d/lighting.gd 기준입니다.
+아래대로만 하고 시키지 않은 것은 넣지 마세요.
+
+1. 실내 천장 조명 4개(interior에 add_light로 붙는 x,z = ±5 네 개)를 가운데 1개로 합칩니다.
+   - 위치는 실내 가운데 위쪽, 범위(omni_range)와 밝기는 가게 안이 지금과 최대한 비슷하게 밝아 보이도록 조정.
+   - fit_interior로 가게가 넓어질 때(편의점·중형마트)도 가운데에 오고 가게 전체를 덮게 해 주세요.
+2. 벽등 4개(wall에 add_light로 붙는 것)는 OmniLight를 만들지 않습니다. 대신 전구가 빛나는 모습(halo 스프라이트, wall_lamp 발광 재질)은 그대로 둡니다.
+3. 가로등 조명(Streetlamp마다 붙는 add_light)은 그대로 둡니다.
+4. 밤에만 켜지는 기존 동작(update의 bulbs 처리)은 그대로 유지.
+5. 결과적으로 밤에 실내 OmniLight가 8개 → 1개가 되는지 확인해서 답에 숫자로 적어 주세요.
+
+다 고친 뒤 Godot headless로 돌려 스크립트 오류가 없는지 확인하고, 바꾼 내용을 짧게 답해 주세요.
+Godot 실행 파일: C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe
+
+codex
+`lighting.gd`에서 조명 배치와 확장 방식을 먼저 확인한 뒤, 요청하신 부분만 수정하고 Godot headless로 검증하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "git status --short; Get-Content shop3d/lighting.gd -Encoding UTF8; rg -n 'fit_interior|lighting.gd' -g '*.gd'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ exited 1 in 265ms:
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+warning: unable to access 'C:\Users\jjh45/.config/git/ignore': Permission denied
+ M ../ai-office/log.jsonl
+ M shop3d/audio.gd
+ M shop3d/contest_window.gd
+ M shop3d/decor.gd
+ M shop3d/merchant.gd
+ M shop3d/regulars.gd
+ M shop3d/shop.gd
+ M shop3d/simulation.gd
+ M shop3d/staff.gd
+ M shop3d/staff_view.gd
+ M shop3d/stocker.gd
+ M shop3d/tutorial.gd
+?? ../ai-office/q/feedback_1218.log
+?? ../ai-office/q/feedback_1218.txt
+?? ../ai-office/q/feedback_1218_a.txt
+?? ../ai-office/q/fps_1218.log
+?? ../ai-office/q/fps_1218.txt
+?? ../ai-office/q/fps_1218_a.txt
+?? ../ai-office/q/lights_1218.log
+?? ../ai-office/q/lights_1218.txt
+?? ../ai-office/q/lights_1218_a.txt
+?? tools/run_game.ps1
+extends RefCounted
+
+var bulbs: Array[OmniLight3D] = []
+var halos: Array[Sprite3D] = []
+var glass := StandardMaterial3D.new()
+var lantern := StandardMaterial3D.new()
+var interior := Node3D.new()
+var glow := GradientTexture2D.new()
+
+func setup(store: Node3D, yard: Node3D) -> void:
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5,0.5)
+	glow.fill_to = Vector2(1.0,0.5)
+	glow.gradient = Gradient.new()
+	glow.gradient.offsets = PackedFloat32Array([0,0.25,0.6,1])
+	glow.gradient.colors = PackedColorArray([Color("fff5c7"),Color("ffbf6099"),Color("ff95332a"),Color("ff832000")])
+	for mat in [glass,lantern]:
+		mat.emission_enabled = true
+		mat.emission = Color("ffda84")
+	lantern.albedo_color = Color("ffe39a")
+	for lamp in yard.get_children():
+		if not lamp.name.begins_with("Streetlamp"): continue
+		for i in lamp.mesh.get_surface_count():
+			if lamp.mesh.surface_get_material(i).resource_name == "FFE39A":
+				lamp.set_surface_override_material(i,lantern)
+		var center := Vector3(-1.88,5.9,0)
+		add_light(lamp,center,10.5,Color("ffba62"))
+		halo(lamp,center,6.5)
+	store_root = store
+	store.add_child(interior)
+	for side in 2:
+		var wall := Node3D.new()
+		interior.add_child(wall)
+		wall.rotation.y = side*PI/2
+		for x in [-5.4,5.4]:
+			halo(wall,Vector3(x,4.67,-10.35),6.0)
+			add_light(wall,Vector3(x,4.82,-8.79),7.5,Color("ffc073"))
+	for x in [-5.0,5.0]:
+		for z in [-5.0,5.0]:
+			add_light(interior,Vector3(x,7,z),12.0,Color("ffdfad"))
+
+func fit_interior(width: float, depth: float) -> void:
+	interior.position = Vector3(width * 0.5, 0, -depth * 0.5)
+	interior.scale = Vector3(1.0 + width / 21.6, 1, 1.0 + depth / 21.6)
+
+func halo(parent: Node3D, pos: Vector3, diameter: float) -> void:
+	var sprite := Sprite3D.new()
+	sprite.texture = glow
+	sprite.pixel_size = diameter/glow.width
+	sprite.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	sprite.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(sprite)
+	sprite.position = pos
+	halos.append(sprite)
+
+func add_light(parent: Node3D, pos: Vector3, radius: float, tint: Color) -> void:
+	var light := OmniLight3D.new()
+	parent.add_child(light)
+	light.position = pos
+	light.omni_range = radius
+	light.omni_attenuation = 0.65
+	light.light_color = tint
+	bulbs.append(light)
+
+# 자동차 헤드라이트 (대표님: 밤에 오면 헤드라이트, 디테일 보는 맛)
+var car_lights: Array = []
+
+func _aabb_of(root: Node3D) -> AABB:
+	var box := AABB()
+	var first := true
+	var inv := root.global_transform.affine_inverse()
+	for mi in root.find_children("*","MeshInstance3D",true,false):
+		var b: AABB = (inv*(mi as MeshInstance3D).global_transform)*(mi as MeshInstance3D).get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+# 모델 안의 실제 램프 면(재질 이름)을 찾아서 그 자리를 밤에 빛나게 하고, 그 자리에서 앞으로 빛을 쏨
+func add_headlights(root: Node3D, head_mats: Array, tail_mats: Array) -> void:
+	var inv := root.global_transform.affine_inverse()
+	var center := _aabb_of(root).get_center()
+	var head := StandardMaterial3D.new()
+	var tail := StandardMaterial3D.new()
+	var heads := {}   # 옆(+1/-1) → 램프 점들
+	for mi in root.find_children("*","MeshInstance3D",true,false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		if mesh == null: continue
+		var to_root: Transform3D = inv*(mi as MeshInstance3D).global_transform
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i)
+			if mat == null: continue
+			var key := mat.resource_name.to_lower()
+			var is_head := head_mats.has(key)
+			if not is_head and not tail_mats.has(key): continue
+			var lit := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+			lit.emission_enabled = true
+			lit.emission = Color("fff1c4") if is_head else Color("ff2a1c")
+			(mi as MeshInstance3D).set_surface_override_material(i,lit)
+			if is_head:
+				head = lit
+				for v in mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+					var p: Vector3 = to_root*v
+					var side := 1 if p.z>center.z else -1
+					if not heads.has(side): heads[side] = []
+					heads[side].append(p)
+			else:
+				tail = lit
+	var spots: Array = []
+	for side in heads:
+		var sum := Vector3.ZERO
+		for p in heads[side]: sum += p
+		var at: Vector3 = sum/heads[side].size()
+		var ahead := signf(at.x-center.x)
+		var spot := SpotLight3D.new()
+		spot.position = at + Vector3(ahead*0.05,0,0)
+		spot.basis = Basis.looking_at(Vector3(ahead,-0.18,0))
+		spot.light_color = Color("ffe9b8")
+		spot.spot_range = 10.0
+		spot.spot_angle = 24.0
+		spot.spot_attenuation = 0.8
+		spot.shadow_enabled = true  # 앞을 지나는 사람·물건에 가려지고 그림자가 지게 (대표님 2026-12-17)
+		spot.shadow_bias = 0.05
+		spot.visible = false
+		root.add_child(spot)
+		spots.append(spot)
+	car_lights.append({"head":head,"tail":tail,"spots":spots})
+	_apply_car_lights()
+
+var _car_glow := 0.0
+func _apply_car_lights() -> void:
+	for set in car_lights:
+		set.head.emission_energy_multiplier = _car_glow*4.0
+		set.tail.emission_energy_multiplier = _car_glow*3.0
+		for spot in set.spots:
+			spot.visible = _car_glow>0.02
+			spot.light_energy = _car_glow*4.0
+
+## 가게 바깥 벽에 붙은 등(노란 갓 FFDA79)을 밤에 은은하게 (대표님 2026-12-17)
+var store_root: Node3D
+var wall_lamp := StandardMaterial3D.new()
+var _lamp_scan := 0
+func _light_wall_lamps() -> void:
+	if store_root == null: return
+	for mi in store_root.find_children("*","MeshInstance3D",true,false):
+		if mi.has_meta("wall_lamp") or mi.mesh == null: continue
+		mi.set_meta("wall_lamp",true)
+		for i in mi.mesh.get_surface_count():
+			var mat: Material = mi.mesh.surface_get_material(i)
+			if mat and mat.resource_name == "FFDA79":
+				if not wall_lamp.emission_enabled:
+					wall_lamp = (mat as StandardMaterial3D).duplicate()
+					wall_lamp.emission_enabled = true
+					wall_lamp.emission = Color("ffd98a")
+				mi.set_surface_override_material(i,wall_lamp)
+
+func update(sky_color: Color, dusk: float, night: float) -> void:
+	_lamp_scan -= 1
+	if _lamp_scan <= 0:   # 벽이 바뀔 수 있어 가끔 다시 찾음
+		_lamp_scan = 120
+		_light_wall_lamps()
+	wall_lamp.emission_energy_multiplier = maxf(dusk*0.3,night*0.9)
+	_car_glow = maxf(night,dusk*0.6)
+	_apply_car_lights()
+	glass.albedo_color = sky_color.lerp(Color("fff1cc"),0.22)
+	glass.emission_energy_multiplier = maxf(dusk*0.32,night*0.92)
+	lantern.emission_energy_multiplier = night*1.7
+	for light in bulbs:
+		light.visible = night>0
+		light.light_energy = night*0.85
+	for sprite in halos:
+		sprite.visible = night>0
+		sprite.modulate.a = night*0.64
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-ChildItem -Name; rg -n 'fit_interior|lighting.gd|lighting.setup' --no-ignore -g '*.gd' | Select-Object -First 20; Get-Content tools/run_game.ps1 -Encoding utf8 | Select-Object -First 25" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 260ms:
+.godot
+art
+audio
+docs
+fonts
+outputs
+shop3d
+tools
+.app_icon.png
+.app_icon.png.import
+.cvs_exterior.png
+.cvs_exterior.png.import
+.gitignore
+AGENTS.md
+export_presets.cfg
+main.gd
+main.gd.uid
+main.tscn
+project.godot
+slot_capture.gd
+slot_capture.gd.uid
+slot_capture.tscn
+staff_probe.gd
+staff_probe.gd.uid
+staff_probe.tscn
+$godot = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Godot_v4.7.2-stable_win64.exe'
+& $godot --path (Split-Path $PSScriptRoot -Parent)
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path main.gd,shop3d/*.gd -Pattern 'fit_interior|lighting.gd|lighting.setup|\\.bulbs' -Context 2,2; Get-ChildItem 'C:/Users/jjh45/OneDrive/바탕 화면/Godot*exe' -Name" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 263ms:
+
+  shop3d\lighting.gd:40:			add_light(interior,Vector3(x,7,z),12.0,Color("ffdfad"))
+  shop3d\lighting.gd:41:
+> shop3d\lighting.gd:42:func fit_interior(width: float, depth: float) -> void:
+  shop3d\lighting.gd:43:	interior.position = Vector3(width * 0.5, 0, -depth * 0.5)
+  shop3d\lighting.gd:44:	interior.scale = Vector3(1.0 + width / 21.6, 1, 1.0 + depth / 21.6)
+  shop3d\merchant.gd:393:	shop.extension_x = width
+  shop3d\merchant.gd:394:	decor.sync_walls()
+> shop3d\merchant.gd:395:	shop.weather_fx.lighting.fit_interior(width, depth)
+  shop3d\merchant.gd:396:	shop.front.fit_size(width, depth)
+  shop3d\merchant.gd:397:	if not shop.close and not sim.edit_mode: shop.frame_shop()
+  shop3d\weather.gd:54:var ambient: Color
+  shop3d\weather.gd:55:var background: Color
+> shop3d\weather.gd:56:var lighting := preload("res://shop3d/lighting.gd").new()
+  shop3d\weather.gd:57:var clouds := 0.0
+  shop3d\weather.gd:58:var reflection := Color.WHITE
+  shop3d\weather.gd:106:	sun_power = sun.light_energy
+  shop3d\weather.gd:107:	ambient_power = sky.ambient_light_energy
+> shop3d\weather.gd:108:	lighting.setup(yard.get_node("../Store"),yard)
+  shop3d\weather.gd:109:	rng.seed = 3217
+  shop3d\weather.gd:110:	grass.set_shader_parameter("lawn",true)
+Godot_v4.7.2-stable_win64.exe
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content shop3d/merchant.gd -Encoding utf8 | Select-Object -Skip 368 -First 28; Select-String -Path shop3d/merchant.gd -Pattern 'width|depth' | Select-Object -First 14" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 252ms:
+	apply_size(sim)
+	sim._rebuild_nav()
+	decor.save()
+	if decor.modal.visible:
+		if decor.researching: decor.open_research(0)
+		elif decor.note: decor.open_build_tab(0)
+	create_tween().set_ignore_time_scale(true).set_trans(Tween.TRANS_SINE).tween_method(resize,float(stage()-1),float(stage()),1.65)
+
+func resize(amount: float) -> void:
+	var depth: float = amount*EXTRA_ROWS*shop.CELL
+	var width: float = amount*EXTRA_COLS*shop.CELL
+	var store: Node3D = shop.get_node("Store")
+	for part in [store.get_node("Floor"),store.get_node("LeftWall")]:
+		part.scale.z = 1.0+depth/21.6
+		part.position.z = -depth*.5
+	# 오른쪽으로도 넓힘: 바닥·뒷벽 폭
+	var floor_node: Node3D = store.get_node("Floor")
+	floor_node.scale.x = 1.0+width/21.6
+	floor_node.position.x = width*.5
+	var back: Node3D = store.get_node("BackWall")
+	back.position.z = -depth
+	back.scale.x = 1.0+width/21.6
+	back.position.x = width*.5
+	shop.extension = depth
+	shop.extension_x = width
+	decor.sync_walls()
+	shop.weather_fx.lighting.fit_interior(width, depth)
+	shop.front.fit_size(width, depth)
+
+shop3d\merchant.gd:88:	mark.no_depth_test = true
+shop3d\merchant.gd:378:	var depth: float = amount*EXTRA_ROWS*shop.CELL
+shop3d\merchant.gd:379:	var width: float = amount*EXTRA_COLS*shop.CELL
+shop3d\merchant.gd:382:		part.scale.z = 1.0+depth/21.6
+shop3d\merchant.gd:383:		part.position.z = -depth*.5
+shop3d\merchant.gd:386:	floor_node.scale.x = 1.0+width/21.6
+shop3d\merchant.gd:387:	floor_node.position.x = width*.5
+shop3d\merchant.gd:389:	back.position.z = -depth
+shop3d\merchant.gd:390:	back.scale.x = 1.0+width/21.6
+shop3d\merchant.gd:391:	back.position.x = width*.5
+shop3d\merchant.gd:392:	shop.extension = depth
+shop3d\merchant.gd:393:	shop.extension_x = width
+shop3d\merchant.gd:395:	shop.weather_fx.lighting.fit_interior(width, depth)
+shop3d\merchant.gd:396:	shop.front.fit_size(width, depth)
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Select-String -Path shop3d/merchant.gd,shop3d/shop.gd -Pattern 'const EXTRA_|const CELL'" in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 244ms:
+
+shop3d\merchant.gd:6:const EXTRA_ROWS := 2
+shop3d\merchant.gd:7:const EXTRA_COLS := 1      # 뒤로 2줄 + 오른쪽 1칸 → 8×9
+shop3d\shop.gd:4:const CELL := 21.6 / GRID
+
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content shop3d/shop.gd -TotalCount 6; Get-Content AGENTS.md -Encoding UTF8 -TotalCount 5' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 192ms:
+extends Node3D
+
+const GRID := 7
+const CELL := 21.6 / GRID
+const CENTER := Vector2i(3, 3)
+@onready var courier: Node3D = $Courier
+# 게임 UI
+
+새 화면을 만들거나 기존 화면을 수정할 때 금액은 항상 통화 아이콘과 숫자로 표시한다. main.gd의 _price_row를 사용하고 돈은 coin, 다이아는 diamond를 지정한다. 변동 금액은 Price/Amount에 _comma로 넣는다. 화면에 원, 다이아, 개 등 통화 단위를 붙이지 않는다. 화면 읽기 프로그램용 접근성 이름에는 통화를 명시한다.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+extends SceneTree
+func _initialize():
+	var fx = preload(\"res://shop3d/lighting.gd\").new()
+	var shop = Node3D.new()
+	var yard = Node3D.new()
+	fx.setup(shop,yard)
+	for stage in 3:
+		var w = stage*21.6/7
+		fx.fit_interior(w,2*w)
+		for night in [0.0,1.0]:
+			fx.update(Color.WHITE,0,night)
+			var lights = shop.find_children(\"*\",\"OmniLight3D\",true,false).filter(func(l): return l.visible)
+			print(stage,\" night=\",night,\" lights=\",lights.size(),\" halos=\",fx.halos.filter(func(h): return h.visible).size())
+			if lights.size()==1:
+				var l = lights[0]
+				var pos = fx.interior.transform*l.position
+				var corner = pos.distance_to(Vector3(-10.8,0,10.8))
+				print(pos,\" range=\",l.omni_range,\" corner=\",corner,\" energy=\",l.light_energy)
+				assert(pos.is_equal_approx(Vector3(w/2,pos.y,-w)) and l.omni_range>corner)
+	shop.free()
+	yard.free()
+	quit()
+'@ | Set-Content lighting_test.gd -Encoding ascii
+& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file \""'$PWD/lighting_test.log" --script res://lighting_test.gd 2>&1 | Out-String; exit $LASTEXITCODE' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 591ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+위치 줄:26 문자:1
++ & 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --hea ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+0 night=0.0 lights=0 halos=0
+0 night=1.0 lights=8 halos=4
+1 night=0.0 lights=0 halos=0
+1 night=1.0 lights=8 halos=4
+2 night=0.0 lights=0 halos=0
+2 night=1.0 lights=8 halos=4
+
+
+apply patch
+patch: completed
+C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso\shop3d\lighting.gd
+diff --git a/gumeong-iso/shop3d/lighting.gd b/gumeong-iso/shop3d/lighting.gd
+index 716d175c50b07d5b0a9f27bf2769e4bd12046d26..a6fbb0fe585dc545271f5f8106fa8e1e4ece6c23
+--- a/gumeong-iso/shop3d/lighting.gd
++++ b/gumeong-iso/shop3d/lighting.gd
+@@ -5,6 +5,7 @@
+ var glass := StandardMaterial3D.new()
+ var lantern := StandardMaterial3D.new()
+ var interior := Node3D.new()
++var ceiling: OmniLight3D
+ var glow := GradientTexture2D.new()
+ 
+ func setup(store: Node3D, yard: Node3D) -> void:
+@@ -34,14 +35,16 @@
+ 		wall.rotation.y = side*PI/2
+ 		for x in [-5.4,5.4]:
+ 			halo(wall,Vector3(x,4.67,-10.35),6.0)
+-			add_light(wall,Vector3(x,4.82,-8.79),7.5,Color("ffc073"))
+-	for x in [-5.0,5.0]:
+-		for z in [-5.0,5.0]:
+-			add_light(interior,Vector3(x,7,z),12.0,Color("ffdfad"))
++	ceiling = add_light(interior,Vector3(0,13,0),28.0,Color("ffdfad"))
++	ceiling.omni_attenuation = 0.43
+ 
+ func fit_interior(width: float, depth: float) -> void:
+ 	interior.position = Vector3(width * 0.5, 0, -depth * 0.5)
+ 	interior.scale = Vector3(1.0 + width / 21.6, 1, 1.0 + depth / 21.6)
++	# 바닥 대각선에 맞춰 중앙등의 높이와 범위를 함께 늘린다.
++	var ratio := Vector2(interior.scale.x, interior.scale.z).length() / Vector2.ONE.length()
++	ceiling.position.y = 13.0 * ratio
++	ceiling.omni_range = 28.0 * ratio
+ 
+ func halo(parent: Node3D, pos: Vector3, diameter: float) -> void:
+ 	var sprite := Sprite3D.new()
+@@ -53,7 +56,7 @@
+ 	sprite.position = pos
+ 	halos.append(sprite)
+ 
+-func add_light(parent: Node3D, pos: Vector3, radius: float, tint: Color) -> void:
++func add_light(parent: Node3D, pos: Vector3, radius: float, tint: Color) -> OmniLight3D:
+ 	var light := OmniLight3D.new()
+ 	parent.add_child(light)
+ 	light.position = pos
+@@ -61,6 +64,7 @@
+ 	light.omni_attenuation = 0.65
+ 	light.light_color = tint
+ 	bulbs.append(light)
++	return light
+ 
+ # 자동차 헤드라이트 (대표님: 밤에 오면 헤드라이트, 디테일 보는 맛)
+ var car_lights: Array = []
+
+codex
+수정 전에는 세 매장 모두 밤에 실내 조명 8개가 켜졌습니다. 이제 같은 검사로 수정 후 개수와 모서리까지의 조명 범위를 확인하고, 게임도 headless로 실행하겠습니다.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "& 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file \""'$PWD/lighting_test.log" --script res://lighting_test.gd 2>&1 | Out-String
+& '"'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --headless --path . --log-file \""'$PWD/lighting_test.log" --quit-after 5 2>&1 | Out-String; exit $LASTEXITCODE' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 1065ms:
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+위치 줄:2 문자:1
++ & 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --hea ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+0 night=0.0 lights=0 halos=0
+0 night=1.0 lights=1 halos=4
+(0.0, 13.0, 0.0) range=28.0 corner=20.0569190979004 energy=0.85000002384186
+1 night=0.0 lights=0 halos=0
+1 night=1.0 lights=1 halos=4
+(1.542857, 15.813, -3.085714) range=34.0587730407715 corner=24.3969306945801 energy=0.85000002384186
+2 night=0.0 lights=0 halos=0
+2 night=1.0 lights=1 halos=4
+(3.085714, 18.66405, -6.171429) range=40.1995010375977 corner=28.7956485748291 energy=0.85000002384186
+
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Godot_v4.7.2-stable_win64.exe : ERROR: Failed to read the root certificate store.
+위치 줄:3 문자:1
++ & 'C:/Users/jjh45/OneDrive/바탕 화면/Godot_v4.7.2-stable_win64.exe' --hea ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (ERROR: Failed t...tificate store.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+   at: get_system_ca_certificates (platform/windows/os_windows.cpp:2582)
+
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Remove-Item -LiteralPath lighting_test.gd,lighting_test.log; git diff --check -- shop3d/lighting.gd; git diff --stat -- shop3d/lighting.gd; Get-ChildItem lighting_test*' in C:\Users\jjh45\Documents\Codex\2026-12-13\gumeong-iso\.claude\worktrees\convenience-game-feedback-8f0f33\gumeong-iso
+ succeeded in 256ms:
+ gumeong-iso/shop3d/lighting.gd | 14 +++++++++-----
+ 1 file changed, 9 insertions(+), 5 deletions(-)
+
+codex
+`shop3d/lighting.gd`만 수정했습니다.
+
+- 야간 실내 OmniLight **8개 → 1개**로 감소했습니다.
+- 매장 확장에 따라 중앙 조명의 위치·높이·범위가 자동 조정됩니다.
+- 벽등 발광 효과, 가로등, 야간 점등 동작은 유지했습니다.
+
+Godot 4.7.2 headless 실행 결과 스크립트 오류는 없었습니다. 세 매장 모두 낮 0개, 밤 1개이며 모서리까지 조명 범위에 들어오는 것을 확인했습니다.
+
+실제 화면의 밝기와 휴대폰 발열은 headless 환경에서 확인하지 못했습니다.
+tokens used
+14,804
+`shop3d/lighting.gd`만 수정했습니다.
+
+- 야간 실내 OmniLight **8개 → 1개**로 감소했습니다.
+- 매장 확장에 따라 중앙 조명의 위치·높이·범위가 자동 조정됩니다.
+- 벽등 발광 효과, 가로등, 야간 점등 동작은 유지했습니다.
+
+Godot 4.7.2 headless 실행 결과 스크립트 오류는 없었습니다. 세 매장 모두 낮 0개, 밤 1개이며 모서리까지 조명 범위에 들어오는 것을 확인했습니다.
+
+실제 화면의 밝기와 휴대폰 발열은 headless 환경에서 확인하지 못했습니다.

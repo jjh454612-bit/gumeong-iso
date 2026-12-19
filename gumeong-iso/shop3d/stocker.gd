@@ -200,6 +200,8 @@ func fill(dt: float) -> void:
 	face(f.model.position,dt)
 	if f.has("doors") and f.openness<0.65: return
 	var j: int = plan.entries[0][1]
+	var index: int = shop.product_index(f,j)
+	if f.goods[index] == null: shop.ensure_cold_item(f,index)
 	if not product: product = shop.model(id)
 	var order: Dictionary = sim.pending[id]
 	var factor: float = 1.0 if worker.is_empty() else sim.staff.fill_factor(worker)
@@ -207,14 +209,14 @@ func fill(dt: float) -> void:
 	order.progress = t
 	hold_box(sin(PI*t))
 	var start: Vector3 = boxes[id].position+Vector3.UP*0.6
-	product.position = start.lerp(f.goods[j].global_position,t)+Vector3.UP*sin(PI*t)*0.72
+	product.position = start.lerp(f.goods[index].global_position,t)+Vector3.UP*sin(PI*t)*0.72
 	product.rotation.y = f.model.rotation.y
 	if t<1: return
 	product.queue_free()
 	product = null
 	order.progress = 0.0
 	f.slots[j] = id
-	f.goods[j].show()
+	f.goods[index].show()
 	order.remaining -= 1
 	plan.entries.pop_front()
 	if order.remaining==0:

@@ -22,6 +22,7 @@ const PAN_LIMIT := 30.0
 var press := Vector2.ZERO
 var moved := false
 var yard_shift := 0.0
+var yard_z := 0.0
 var site_width := 0.0
 var extension := 0.0
 var extension_x := 0.0   # 오른쪽으로 넓어진 만큼
@@ -110,18 +111,30 @@ void fragment() {
 # 착공 때 마당을 먼저 비우고 완공 뒤에도 그 위치를 유지한다.
 func move_right_yard(width: float) -> void:
 	site_width = width
-	# 중형마트 오른쪽 외벽과 실외 설비가 차지하는 한 칸은 마당에서만 비운다.
-	var offset := width + (CELL if width > sim.merchant.EXTRA_COLS * CELL else 0.0)
+	# 바닥 끝에서 편의점 외장재는 2.73, 마트 설비는 1.88 돌출된다.
+	# 벽 바로 옆에 붙이되 겹치지 않게 0.4쯤만 띄운다 (대표님 2026-12-18).
+	var offset := width + (1.8 if width > sim.merchant.EXTRA_COLS * CELL else 2.6)
+	if width <= 0.0: offset = 0.0
+	# 우편함 앞끝(z=11.69)이 인도(z=10.8)를 넘지 않도록 좌석도 함께 뒤로 옮긴다.
+	var dz := (-1.1 if width > 0.0 else 0.0) - yard_z
 	var shift := offset - yard_shift
 	if is_zero_approx(shift): return
 	yard_shift = offset
+	yard_z += dz
 	for prop in $Yard.get_children():
 		if prop is MeshInstance3D and prop.mesh == $Yard/Lawn.mesh: continue
 		if prop.position.x >= 10.0:
 			prop.position.x += shift
+			if prop.position.z < 10.8:
+				prop.position.z += dz
+	# 집배원이 서는 자리를 비우고 선택 장식 화분은 평상 왼편 잔디에 둔다.
+	$Yard/Flowerpot_001.position = Vector3(offset + 10.0,0,8.9) if width > 0.0 else Vector3(13.85,0,11.75)
 	post.position.x = offset
+	if post.mailbox: post.place_mailbox()
+	if close and previous_view.z > 0:
+		pan += Vector3(shift, 0, dz)
 	frame_shop()
-	sim.decor.move_seats(shift)
+	sim.decor.move_seats(shift, dz)
 
 func build_left_sidewalk() -> void:
 	# Continue the three courses of Yard/Lawn around the corner.
@@ -188,7 +201,7 @@ func _build_fixture_model(f: Dictionary, parent: Node = self) -> void:
 				f.doors = [hinge]
 				f.openness = 0.0
 		elif f.storage in sim.AUTO_STORAGE:
-			return  # 잡지·우산은 가구 모델에 이미 꽂혀 있어 따로 안 그림
+			return  # 잡지·우산·슬러시는 가구 모델에 이미 있어 따로 안 그림
 		else:
 			f.markers = f.model.find_children("*_Slot_*","Node3D",true,false)
 			if f.markers.is_empty() and f.slots.size() > 0: f.markers = _top_markers(f.model,f.slots.size())
@@ -196,24 +209,39 @@ func _build_fixture_model(f: Dictionary, parent: Node = self) -> void:
 			if f.want[start]!="": fill_section(f,start)
 		return
 	f.model = model("furniture/counter_deluxe" if deluxe else f.kind,parent)
-	if f.kind=="fridge":
-		build_fridge(f)
+	if f.kind in ["fridge","freezer"]:
+		f.goods = []
+		f.goods.resize(f.slots.size())
+		if f.kind=="fridge": build_fridge(f)
+		for j in f.slots.size():
+			if f.slots[j] != "": ensure_cold_item(f,j)
 	if f.kind == "shelf":
 		f.model.scale=Vector3((CELL-0.015)/2.894,1,1.38)
 		f.goods = []
 		f.goods.resize(f.slots.size())
 		for start in [0,sim.PER_PRODUCT]:
 			if f.want[start]!="": fill_section(f,start)
+
+# 빈 가구와 미리보기에는 상품을 만들지 않고, 배송할 때 한 칸씩 준비한다.
+func ensure_cold_item(f: Dictionary, j: int) -> void:
+	if f.goods[j] != null: return
+	var item: Node3D
 	if f.kind=="freezer":
-		f.goods=[]
-		for j in f.slots.size():
-			var item := model("icecream",f.model)
-			# 유리 두 장 아래에 각각 두 줄씩 놓고 가운데 손잡이 자리는 비운다.
-			var side := -1 if j < 10 else 1
-			item.position=Vector3(side*(0.51+0.53*(j%2)),1.392,(floori(j/2.0)%5-2)*0.34)
-			item.scale*=0.72
-			item.visible=f.slots[j]!=""
-			f.goods.append(item)
+		item = model("icecream",f.model)
+		var side := -1 if j < 10 else 1
+		item.position=Vector3(side*(0.51+0.53*(j%2)),1.392,(floori(j/2.0)%5-2)*0.34)
+		item.scale*=0.72
+	elif f.kind=="fridge":
+		item = model("drink",f.model)
+		var row := floori(j/4.0)
+		var x := (-0.59 if j%4<2 else 0.59) + (-0.24 if j%2==0 else 0.24)
+		item.position=Vector3(x,0.572+row*0.63,0.70)
+		item.scale.y=0.91
+		block(item,Vector3(0,0.21,0.144),Vector3(0.19,0.12,0.026),["ee6041","ffb924","5baa53","4ba8db","d96185"][row])
+	else: return
+	_shadows_off(item)
+	item.visible = f.slots[j] != ""
+	f.goods[j] = item
 
 ## 진열 자리 표시가 없는 기계(커피·슬러시): 윗면 앞쪽에 컵을 한 줄로 놓을 자리를 만든다
 func _top_markers(root: Node3D, count: int) -> Array:
@@ -274,17 +302,6 @@ func block(parent: Node, pos: Vector3, size: Vector3, color: String) -> void:
 	parent.add_child(part)
 
 func build_fridge(f) -> void:
-	f.goods=[]
-	for j in 10:
-		var bundle := Node3D.new()
-		f.model.add_child(bundle)
-		bundle.position=Vector3(-0.59 if j%2==0 else 0.59,0.572+floori(j/2.0)*0.63,0.70)
-		for k in [-1,1]:
-			var bottle := model("drink",bundle)
-			bottle.position.x=k*0.24
-			bottle.scale.y=0.91
-			block(bottle,Vector3(0,0.21,0.144),Vector3(0.19,0.12,0.026),["ee6041","ffb924","5baa53","4ba8db","d96185"][floori(j/2.0)])
-			f.goods.append(bottle)
 	f.doors=[]
 	f.openness=0.0
 	for side in [-1,1]:
@@ -616,6 +633,7 @@ func _process(delta: float) -> void:
 				if absf(p.x-$Yard/RightPot.position.x)<=2.8: right_clear=false
 		if f.has("goods"):
 			for j in f.goods.size():
+				if f.goods[j] == null and f.slots[j] != "": ensure_cold_item(f,j)
 				if f.goods[j]!=null: f.goods[j].visible = f.slots[j] != ""
 		if f.has("doors"):
 			var opening: bool = f.get("restocking",false)
@@ -803,3 +821,35 @@ func _indoor_actor(actor: Node3D, inside: bool) -> void:
 	shade.visible = inside
 	if inside: _shadows_off(actor)
 	else: _shadows_on(actor)
+
+## 손님 혼잣말: 머리 위에 짧게 떴다가 사라진다. 말풍선 없이 글씨만, 개구체 (대표님 2026-12-18)
+const SAY_FONT := preload("res://fonts/Gaegu-Bold.ttf")
+var say_cooldown := 0.0
+func say(cu: Dictionary, text: String) -> void:
+	var key = cu.get("node")  # 손님 cu.node는 2D 대리 노드, 실제 3D 모델은 actors에 있다
+	var node = actors.get(key.get_instance_id()) if is_instance_valid(key) else null
+	if not (node is Node3D) or not is_instance_valid(node): return
+	var now := Time.get_ticks_msec() / 1000.0
+	if now < say_cooldown: return  # 여러 명이 한꺼번에 떠들지 않게
+	say_cooldown = now + 1.2
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_override("font",SAY_FONT)
+	label.add_theme_font_size_override("font_size",13)  # 대표님: 좀 작게
+	label.add_theme_color_override("font_color",Color("fffaf0"))
+	label.add_theme_color_override("font_outline_color",Color("33211a"))
+	label.add_theme_constant_override("outline_size",5)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.size = Vector2(120,22)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$HUD.add_child(label)
+	var follow := func(rise: float) -> void:
+		if not is_instance_valid(node) or not node.is_inside_tree():
+			label.queue_free()
+			return
+		label.position = camera.unproject_position(node.global_position+Vector3.UP*2.6)-Vector2(60,18+rise)
+	follow.call(0.0)
+	var tween := label.create_tween().set_ignore_time_scale(true)  # 배속이어도 읽을 시간은 같게
+	tween.tween_method(follow,0.0,8.0,1.3)
+	tween.parallel().tween_property(label,"modulate:a",0.0,0.35).set_delay(0.95)
+	tween.tween_callback(label.queue_free)

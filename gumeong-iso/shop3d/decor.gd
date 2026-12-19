@@ -40,6 +40,7 @@ var labs: Array = []  # 진행 중인 연구 [{id, left, total}] (연구는 실�
 var flying_gems := 0
 var owned := {}
 var built := {}
+var storage := []  # 보관함: 배치 화면에서 보관 칸에 넣은 가구 (강화 별 그대로, 대표님 2026-12-19)
 const RESEARCH := ["pen","eraser","note","drink","icecream","fridge","freezer"]
 var researching := false
 var card: Control
@@ -79,6 +80,8 @@ func setup(game, outside: Node3D) -> Dictionary:
 			built.counter_deluxe = true
 		sim.set_regular_alert(cfg.get_value("guests", "unread", false))
 		sim.saved_slots = cfg.get_value("stock", "slots", [])
+		sim.saved_upgrades = cfg.get_value("stock","upgrades",[])
+		storage = cfg.get_value("stock","storage",[])
 		sim.display_order = cfg.get_value("stock","display_order",[])
 		sim.money = cfg.get_value("wallet", "money", sim.money)
 		sim.units_sold = cfg.get_value("sales", "units", {})
@@ -89,10 +92,11 @@ func setup(game, outside: Node3D) -> Dictionary:
 		platform_gems = clampi(cfg.get_value("calendar","platform",0),0,PLATFORM_LIMIT)
 		research_tickets = cfg.get_value("research","tickets",{})
 		labs = cfg.get_value("research","labs",[])
-		for id in sim.STORE_FIXTURES.keys()+sim.merchant.SPECIAL+sim.merchant.FURNITURE.keys()+PRICES.keys()+THRESHOLDS.keys()+ITEMS.map(func(item): return item[0]):
+		for id in sim.STORE_FIXTURES.keys()+sim.merchant.SPECIAL+sim.merchant.FURNITURE.keys()+PRICES.keys()+THRESHOLDS.keys()+CVS_GOODS.keys()+ITEMS.map(func(item): return item[0]):
 			if cfg.get_value("owned",id,false) == true: owned[id] = true
 		for it in sim.ITEMS:
-			if not unlocked(it.id): continue
+			# 기계 설치 여부는 배치 복원 뒤에야 알 수 있다.
+			if not unlocked(it.id) and not sim.STORAGE.get(it.id,"") in sim.AUTO_STORAGE + ["coffee"]: continue
 			stock[it.id] = maxi(0, cfg.get_value("stock", it.id, 0))
 			var remaining: int = cfg.get_value("delivery", it.id, 0)
 			if remaining > 0:
@@ -203,7 +207,7 @@ func clear_card() -> void:
 func open_audio() -> void:
 	clear_card()
 	researching = false
-	card = sim._dialog(modal,Vector2(320,57+4*52+9))
+	card = sim._dialog(modal,Vector2(320,57+5*52+9))
 	sim._sheet_header(card,"설정",modal.hide)
 	for i in 2:
 		var is_music := i == 0
@@ -261,8 +265,12 @@ func open_audio() -> void:
 		ShopAudio.quality = k
 		ShopAudio.save_settings()
 		sim.get_parent().apply_quality(k))
+	_segment_row(57+3*52,"프레임",["30","60"],1 if ShopAudio.fps == 60 else 0,func(k: int):
+		ShopAudio.fps = 30 if k == 0 else 60
+		Engine.max_fps = ShopAudio.fps
+		ShopAudio.save_settings())
 	var speeds := [1.0,1.5,2.0]
-	_segment_row(57+3*52,"게임 속도",["1×","1.5×","2×"],maxi(0,speeds.find(Engine.time_scale)),func(k: int):
+	_segment_row(57+4*52,"게임 속도",["1×","1.5×","2×"],maxi(0,speeds.find(Engine.time_scale)),func(k: int):
 		Engine.time_scale = speeds[k])
 	modal.show()
 
@@ -459,17 +467,27 @@ func open_build_tab(index: int) -> void:
 	var groups := [fixtures,[ITEMS[0],ITEMS[2],ITEMS[4]],[ITEMS[1],ITEMS[3],ITEMS[5]]]
 	for item in ITEMS:
 		if item[0] in WALL_SCALE: groups[2].append(item)
-	var tabs := []
+	var corners := []
+	for kind in sim.CORNERS:
+		if unlocked(kind): corners.append([kind,sim.label_of(kind),""])
+	tab_titles = BUILD_TABS.slice(0,3)
+	if not corners.is_empty():
+		groups.append(corners)
+		tab_titles.append("코너")
 	for i in groups.size():
 		groups[i] = groups[i].filter(func(item): return unlocked(item[0]))
-		if not groups[i].is_empty(): tabs.append(i)
+	# 보관함: 배치 화면에서 보관 칸에 넣은 가구, 다시 놓을 때 공짜 (대표님 2026-12-19)
+	if not storage.is_empty():
+		groups.append(range(storage.size()).map(func(n): return ["stored:%d"%n,sim.label_of(storage[n].kind),""]))
+		tab_titles.append("보관함")
+	var tabs := range(groups.size())
 	if index not in tabs: index = tabs[0]
 	var items: Array = groups[index]
 	if sim.SW > sim.SH:
 		_build_strip(tabs,index,items)
 		return
 	var extra := 0
-	_tabs([0,1,2],index,BUILD_TABS,open_build_tab)
+	_tabs(tabs,index,tab_titles,open_build_tab)
 	var top := 99 if tabs.size() > 1 else 57
 	var sc := ScrollContainer.new()
 	sc.position = Vector2(13,top+extra)
@@ -488,7 +506,7 @@ func open_build_tab(index: int) -> void:
 		var b := action_button(body,Rect2(TILE_STEP.x*(i%2),TILE_STEP.y*floori(i/2.0),TILE_SIZE.x,TILE_SIZE.y),"")
 		UI.button(b,"fffdf8","ebddc6",UI.TEXT,16)
 		var icon := TextureRect.new()
-		icon.texture = preview_texture(id)
+		icon.texture = preview_texture(storage[_stored(id)].kind if _stored(id)>=0 else id)
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -500,11 +518,14 @@ func open_build_tab(index: int) -> void:
 		if title.get_minimum_size().x > 145:
 			title.add_theme_font_size_override("font_size",12)
 			title.size.x = 145
+		if _stored(id)>=0:
+			_stored_state(b,_stored(id),Rect2(0,89,153,18),12)
+			continue
 		build_badges(b,id,item[1])
 		if id in WALL_SCALE: b.accessibility_name = item[1] + " 벽에 배치"
 		if sim.equipment(id):
 			sim._catalog_price(sim._price_row(b,Rect2(0,89,153,18),sim.cost_of(id),"coin","",13))
-		else:
+		if not sim.equipment(id) or id in sim.CORNERS:  # 코너는 값과 "설치됨"을 번갈아 보인다
 			var state: Label = sim._catalog_caption(b,"",Rect2(0,89,153,18),12)
 			state.name = "State"
 			state.add_theme_color_override("font_color",UI.MUTED)
@@ -535,13 +556,33 @@ func _build_strip(tabs: Array, index: int, items: Array) -> void:
 	band.add_theme_stylebox_override("panel",band_style)
 	card.add_child(band)
 	# 위 띠: 분류를 글씨 목록으로 (가구 · 외부 가구 · 장식, 대표님 2026-12-18)
-	var x := 10.0
-	for i in 3:
-		var w := 96.0
-		var tab := action_button(band,Rect2(x,5,w,34),BUILD_TABS[i])
-		if index==i: UI.button(tab,"fff3c4","9a6a3a")
-		else: UI.button(tab,"eaa52f","c98a26",Color("5a3a22"))
+	var x := 22.0  # 고른 탭이 아래 판의 둥근 모서리(8+12)를 피해 곧은 윗선에 붙게
+	# 분류는 글씨 대신 작은 아이콘 (대표님 2026-12-19: 글씨 칸이 너무 큼직함). 그림이 없으면 글씨로
+	const TAB_ICONS := {"가구":"build_tab_fixture","외부 가구":"build_tab_outdoor","장식":"build_tab_decor","코너":"build_tab_corner","보관함":"build_tab_storage"}
+	# 서류철 탭: 위 두 모서리만 둥글고 아랫변이 없음. 고른 탭은 아래 목록 판과 같은 색으로 이어 붙임 (대표님 2026-12-19)
+	var picked: Button = null
+	for i in tabs:
+		var icon_id: String = TAB_ICONS.get(tab_titles[i],"")
+		var has_icon := icon_id != "" and ResourceLoader.exists(sim._icon_path(icon_id))
+		var w := 44.0 if has_icon else minf(96.0,floorf((card.size.x-92)/tabs.size())-6)
+		var on: bool = index==i
+		var h := 48.0 if on else 39.0   # 고른 탭은 판(50)에 3칸 겹쳐 판 윗선을 덮고, 나머지는 띠 아래 끝(44)까지
+		var tab := action_button(band,Rect2(x,5,w,h),"" if has_icon else tab_titles[i])
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color("b98552") if on else Color("eaa52f")
+		box.border_color = Color("9a6a3a") if on else Color("c98a26")
+		box.border_width_left = 2; box.border_width_right = 2; box.border_width_top = 2; box.border_width_bottom = 0
+		box.corner_radius_top_left = 12; box.corner_radius_top_right = 12
+		box.content_margin_bottom = 9.0 if on else 5.0   # 글씨 분류일 때도 보이는 칸(띠 위 34칸) 가운데에 오게
+		for state in ["normal","hover","pressed","focus","disabled"]: tab.add_theme_stylebox_override(state,box)
+		for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
+			tab.add_theme_color_override(state,Color.WHITE if on else Color("5a3a22"))
+		if has_icon:
+			tab.accessibility_name = tab_titles[i]
+			tab.tooltip_text = tab_titles[i]
+			sim._art(tab,icon_id,Rect2(9,4,26,26))   # 띠 위로 보이는 34칸 안에서 위아래 4칸씩
 		tab.pressed.connect(open_build_tab.bind(i))
+		if on: picked = tab
 		x += w + 6.0
 	var close := action_button(band,Rect2(card.size.x-42,5,34,34),"")
 	UI.button(close,"8a5a3c","6e4630")
@@ -550,6 +591,14 @@ func _build_strip(tabs: Array, index: int, items: Array) -> void:
 		close.draw_line(Vector2(11,11),Vector2(23,23),Color.WHITE,3.0,true)
 		close.draw_line(Vector2(23,11),Vector2(11,23),Color.WHITE,3.0,true))
 	close.pressed.connect(modal.hide)
+	# 닫기 옆 배치 버튼: 누르면 가게 가구를 다시 놓는 배치 화면으로 (대표님 2026-12-19, 메뉴의 배치를 옮김)
+	var arrange := action_button(band,Rect2(card.size.x-82,5,34,34),"")
+	UI.button(arrange,"fff3c4","9a6a3a")
+	arrange.accessibility_name = "배치"
+	sim._art(arrange,"menu_decor",Rect2(4,4,26,26)).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	arrange.pressed.connect(func():
+		modal.hide()
+		sim._set_mode("edit"))
 	var band_note_x := x + 100.0
 	# 아래 받침: 진한 나무색 판 위에 카드가 가로로 쭉
 	var tray := Panel.new()
@@ -557,6 +606,7 @@ func _build_strip(tabs: Array, index: int, items: Array) -> void:
 	tray.size = Vector2(card.size.x-16,90)
 	tray.add_theme_stylebox_override("panel",UI.surface("b98552","9a6a3a",12))
 	card.add_child(tray)
+	if picked: picked.reparent(card)  # 고른 탭이 판 윗선 위에 그려지게
 	var sc := ScrollContainer.new()
 	sc.position = Vector2(6,5)
 	sc.size = Vector2(tray.size.x-12,80)
@@ -566,18 +616,16 @@ func _build_strip(tabs: Array, index: int, items: Array) -> void:
 	var body := Control.new()
 	const W := 92
 	const GAP := 6
-	body.custom_minimum_size = Vector2((W+GAP)*items.size()-GAP,80)
+	body.custom_minimum_size = Vector2((W+GAP)*items.size()-GAP+6,80)  # 끝 카드의 매력도 배지(오른쪽으로 4칸 삐져나옴)가 안 잘리게 (대표님 2026-12-18)
 	sc.add_child(body)
 	for i in items.size():
 		var item: Array = items[i]
 		var id: String = item[0]
 		var b := action_button(body,Rect2((W+GAP)*i,7,W,73),"")  # 위 7칸은 매력도 배지가 걸칠 자리
 		UI.button(b,"fff8ea","e2c79c",UI.TEXT,12)
-		var name_label: Label = sim._catalog_caption(b,item[1],Rect2(2,5,W-4,16),12)
-		if name_label.get_minimum_size().x > W-4:
-			name_label.add_theme_font_size_override("font_size",10)
+		_marquee_name(b,item[1],Rect2(5,4,W-10,17),12)
 		var icon := TextureRect.new()
-		icon.texture = preview_texture(id)
+		icon.texture = preview_texture(storage[_stored(id)].kind if _stored(id)>=0 else id)
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		icon.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -585,12 +633,15 @@ func _build_strip(tabs: Array, index: int, items: Array) -> void:
 		icon.size=Vector2(W-20,35)
 		icon.mouse_filter=Control.MOUSE_FILTER_IGNORE
 		b.add_child(icon)
+		if _stored(id)>=0:
+			_stored_state(b,_stored(id),Rect2(0,55,W,16),11)
+			continue
 		build_badges(b,id,item[1],W,-7.0,false)  # 중급·신형은 왼쪽 위 모서리, 매력도는 오른쪽 위 모서리
 		charm_badge(b,id,W)
 		if id in WALL_SCALE: b.accessibility_name = item[1] + " 벽에 배치"
 		if sim.equipment(id):
 			sim._catalog_price(sim._price_row(b,Rect2(0,55,W,16),sim.cost_of(id),"coin","",12))
-		else:
+		if not sim.equipment(id) or id in sim.CORNERS:  # 코너는 값과 "설치됨"을 번갈아 보인다
 			var state: Label = sim._catalog_caption(b,"",Rect2(0,55,W,16),11)
 			state.name = "State"
 			state.add_theme_color_override("font_color",UI.MUTED)
@@ -605,6 +656,7 @@ func _build_strip(tabs: Array, index: int, items: Array) -> void:
 
 func build(id: String) -> void:
 	if researching or (id!="move" and not unlocked(id)): return
+	if id in sim.CORNERS and sim.installed(id): return
 	if id in WALL_SCALE:
 		open_wall(id)
 	elif id=="move" or sim.equipment(id):
@@ -671,7 +723,16 @@ func refresh() -> void:
 		if id=="permit":
 			_refresh_expand(b)
 			continue
-		if sim.equipment(id):
+		if id in sim.CORNERS:
+			var done: bool = sim.installed(id)
+			b.disabled = done or sim.money<sim.cost_of(id)
+			b.get_node("State").text = "설치됨" if done else ""
+			b.get_node("State").visible = done
+			b.get_node("Price").visible = not done
+			b.get_node("Price/Amount").text = sim._comma(sim.cost_of(id))
+			b.get_node("Price").accessibility_name = "동전 " + sim._comma(sim.cost_of(id))
+			b.accessibility_name = sim.label_of(id) + (" 설치됨" if done else " %s원" % sim._comma(sim.cost_of(id)))
+		elif sim.equipment(id):
 			b.accessibility_name = "%s %s원" % [sim.label_of(id),sim._comma(sim.cost_of(id))]
 			b.disabled=sim.money<sim.cost_of(id)
 			b.get_node("Price/Amount").text=sim._comma(sim.cost_of(id))
@@ -684,7 +745,7 @@ func refresh() -> void:
 			b.disabled=built.has(id)
 			b.get_node("State").text="설치됨" if b.disabled else "바로 설치"
 
-func save() -> bool:
+func save(pending_reward := 0) -> bool:
 	var cfg := ConfigFile.new()
 	sim.merchant.write(cfg)
 	sim.investor.write(cfg)
@@ -696,7 +757,9 @@ func save() -> bool:
 	cfg.set_value("built","counter_deluxe",built.has("counter_deluxe"))
 	cfg.set_value("guests", "unread", sim.regular_unread)
 	cfg.set_value("stock", "slots", sim.furniture.map(func(f): return f.get("slots", [])))
-	cfg.set_value("wallet","gems",gems)
+	cfg.set_value("stock","upgrades",sim.furniture.map(sim.Upgrade.pack))
+	cfg.set_value("stock","storage",storage)
+	cfg.set_value("wallet","gems",gems+pending_reward)
 	cfg.set_value("calendar","year",sim.year)
 	cfg.set_value("calendar","contest",sim.contest.data)
 	cfg.set_value("calendar","weather",sim.weather)
@@ -726,6 +789,9 @@ func save() -> bool:
 	return cfg.save(save_path)==OK
 
 func unlocked(id: String) -> bool:
+	if sim.cheat and not id in ["permit","ticket"] and not sim.STORAGE.get(id,"") in sim.AUTO_STORAGE: return true  # 확인용 치트 (확장권·공고권은 살 수 있게)
+	if id in sim.CORNERS:
+		return sim.merchant.large_mart or (sim.merchant.mart and id in ["corner_meat","corner_produce"])
 	if id in sim.STORE_FIXTURES: return owned.has(id)  # 장사꾼 연구권 → 연구해야 열림
 	if id=="counter_deluxe": return sim.members.size()>=20
 	if sim.STORAGE.get(id,"") in sim.AUTO_STORAGE: return false  # 발주 목록에 안 나옴 (저절로 채움)
@@ -739,10 +805,6 @@ func purchase(id: String) -> void:
 	if not researching: return
 	var price := price_of(id)
 	if price<0 or gems<price: return
-	var product: bool = not THRESHOLDS.has(id) and not sim._item(id).is_empty()
-	if product and sim.needs_fixture(id):
-		sim.show_fixture_notice(id)
-		return
 	if _running(id): return
 	if labs.size() >= LAB_SLOTS:
 		sim._hint("연구는 동시에 %d개까지 할 수 있어요" % LAB_SLOTS)
@@ -830,14 +892,14 @@ func _finish_research(id: String) -> void:
 	labs = labs.filter(func(job): return job.id != id)
 	owned[id] = true
 	var product: bool = not THRESHOLDS.has(id) and not sim._item(id).is_empty()
-	if product:
-		var n: int = sim._order_amount(id, sim.FIRST_LOAD)
+	var n: int = sim._order_amount(id, sim.FIRST_LOAD) if product else 0
+	if n > 0:
 		sim.pending[id] = {"amount":n, "remaining":n, "time":sim.DELIVERY_TIME, "free":true}
 	save()
 	ShopAudio.play("unlock")
 	var title: String = sim._item(id).name if not sim._item(id).is_empty() else (sim.label_of(id) if sim.equipment(id) else ITEMS.filter(func(it): return it[0]==id).map(func(it): return it[1]).front())
 	sim._hint("%s 연구 완료!" % title)
-	if product: sim._send_truck()
+	if n > 0: sim._send_truck()
 	refresh()
 	sim._refresh_ui()
 
@@ -871,7 +933,7 @@ func reserve(cu: Dictionary) -> void:
 		var parasol: Node3D = yard.get_node("ParasolSet")
 		goal = parasol.to_global(Vector3(2.29*side,1.115,0))
 		facing = parasol.basis * Vector3(-side,0,0.32)
-		route.append_array([Vector2(15.85 + shift,3.6),Vector2(goal.x,goal.z+1.55)])
+		route.append_array([Vector2(15.85 + shift,3.6 + sim.get_parent().yard_z),Vector2(goal.x,goal.z+1.55)])
 	else:
 		goal = yard.get_node("Platform").position+Vector3(1.58,1.34,1.32 if i==2 else -1.32)
 		facing = Vector3.RIGHT
@@ -893,20 +955,24 @@ func reserve(cu: Dictionary) -> void:
 	cu.street_count = street.size()
 
 # 착공 순간 이미 야외 좌석을 이용 중인 손님의 목적지와 남은 경로도 옮긴다.
-func move_seats(shift: float) -> void:
+func move_seats(shift: float, dz: float) -> void:
 	var cells: float = shift / sim.get_parent().CELL
+	var rows: float = dz / sim.get_parent().CELL
 	for cu in sim.customers:
 		if cu.state not in ["to_seat", "rest", "return_walk"]: continue
-		cu.goal.x += shift
+		cu.goal += Vector3(shift,0,dz)
 		if cu.pos.x > 6.5: cu.pos.x += cells
+		if cu.pos.y < 6.5: cu.pos.y += rows
 		if cu.state == "to_seat":
 			for i in cu.path.size():
 				if cu.path[i].x > 6.5: cu.path[i].x += cells
+				if cu.path[i].y < 6.5: cu.path[i].y += rows
 		# 귀가 중에는 남은 경로와 복귀 경로가 같은 배열이다.
 		var count: int = cu.backtrack.size() - cu.street_count
 		if cu.end > 3: count += 1
 		for i in count:
 			cu.backtrack[i].x += cells
+			if cu.backtrack[i].y < 6.5: cu.backtrack[i].y += rows
 
 func rest_step(cu: Dictionary, dt: float) -> void:
 	if cu.state=="to_seat":
@@ -1066,23 +1132,50 @@ func _check_row(text: String, done: bool) -> Control:
 	row.add_child(label)
 	return row
 
-const BUILD_TABS := ["가구","외부 가구","장식"]
+const BUILD_TABS := ["가구","외부 가구","장식","코너"]
+var tab_titles: Array = []
 
-## 연구 창의 "편의점 확장 공사" 줄: 누르고 있으면 설치 체크리스트, 세 개 다 하면 착공
+func _stored(id: String) -> int:
+	return int(id.substr(7)) if id.begins_with("stored:") else -1
+
+## 보관함 칸: 이름·그림 아래 강화 단계, 누르면 배치 화면에서 공짜로 다시 놓기
+func _stored_state(b: Button, n: int, area: Rect2, px: int) -> void:
+	var stars: int = storage[n].get("stars",0)
+	var state: Label = sim._catalog_caption(b,("+%d"%stars) if stars>0 else "보관 중",area,px)
+	state.add_theme_color_override("font_color",UI.MUTED)
+	b.accessibility_name = sim.label_of(storage[n].kind)+" 보관함에서 꺼내기"
+	b.pressed.connect(func():
+		modal.hide()
+		sim._set_mode("edit")
+		sim.get_parent().layout.add_stored(n))
+
+# 주아체의 글자별 기준선 보정. 공용 폰트는 바꾸지 않는다.
+func expansion_font(label: Label, baseline: float) -> void:
+	var font: FontVariation = preload("res://fonts/jua_centered.tres").duplicate()
+	font.baseline_offset = baseline
+	label.add_theme_font_override("font",font)
+
+## 첫 확장에만 설치 체크리스트가 있다.
 func _expand_row(row: Control) -> void:
 	var ticket := Panel.new()
 	ticket.position = Vector2(14,10)
 	ticket.size = Vector2(44,32)
 	ticket.add_theme_stylebox_override("panel",UI.surface("ffe7a8","",8))
 	row.add_child(ticket)
-	sim._catalog_caption(ticket,"+",Rect2(0,0,44,32),19)
-	var name_label: Label = sim._catalog_caption(row,"중형마트 확장 공사" if sim.merchant.expanded else "편의점 확장 공사",Rect2(70,0,132,UI.ROW_HEIGHT),14)
+	sim._catalog_caption(ticket,"+",Rect2(1 if sim.merchant.mart else 0,0,44,32),19)
+	var name_label: Label = sim._catalog_caption(row,sim.merchant.next_store()+" 확장 공사",Rect2(70,0,132,UI.ROW_HEIGHT),14)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var b := action_button(row,Rect2(208,9,90,34),"")
 	UI.button(b,"ffd066","e9ae2e")
 	var fees: HBoxContainer = sim._price_row(b,Rect2(0,0,90,34),sim.merchant.build_cost(),"coin","",13)
 	fees.name = "Price"
 	sim._catalog_price(fees)
+	if sim.merchant.mart:
+		expansion_font(name_label,0.10)
+		expansion_font(fees.get_node("Amount"),0.04)
+		b.add_theme_font_size_override("font_size",15)
+		b.get_theme_stylebox("disabled").content_margin_left = 0.5
+		fees.add_theme_constant_override("separation",3)
 	b.pressed.connect(sim.merchant.start)
 	if not sim.merchant.expanded: _hold_checklist(b)
 	buttons.permit = b
@@ -1095,3 +1188,26 @@ func _refresh_expand(b: Button) -> void:
 	b.disabled = busy or not sim.merchant.permit or (sim.merchant.expanded and not enough)
 	b.modulate.a = 1.0 if busy or (enough and (sim.merchant.expanded or sim.merchant.fixtures_ready())) else 0.6
 	b.accessibility_name = "공사 중" if busy else b.get_node("Price").accessibility_name
+
+## 카드 이름: 글씨 크기·높이는 모두 같게, 칸을 넘는 이름은 칸 안에서 옆으로 흘러가며 보여 준다 (대표님 2026-12-18)
+func _marquee_name(parent: Control, text: String, area: Rect2, px: int) -> void:
+	var box := Control.new()
+	box.position = area.position
+	box.size = area.size
+	box.clip_contents = true
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(box)
+	var label: Label = sim._catalog_caption(box,text,Rect2(Vector2.ZERO,area.size),px)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var full := label.get_theme_font("font").get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x + 2.0
+	if full <= area.size.x:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		return
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	label.size.x = full
+	var travel := full - area.size.x
+	var tween := label.create_tween().set_loops().set_ignore_time_scale(true)
+	tween.tween_interval(1.0)
+	tween.tween_property(label,"position:x",-travel,travel/22.0)
+	tween.tween_interval(1.0)
+	tween.tween_property(label,"position:x",0.0,travel/22.0)

@@ -12,6 +12,7 @@ var effects_on := true
 var music_volume := 70    # 0~100 (설정 슬라이더)
 var effects_volume := 70
 var quality := 2         # 화질 0 낮음, 1 중간, 2 높음
+var fps := 30
 var started := false
 var night := false
 var music: Array[AudioStreamPlayer] = []
@@ -26,6 +27,8 @@ func _ready() -> void:
 		music_volume = clampi(cfg.get_value("audio","music_volume",70),0,100)
 		effects_volume = clampi(cfg.get_value("audio","effects_volume",70),0,100)
 		quality = clampi(cfg.get_value("video","quality",2),0,2)
+		fps = 60 if cfg.get_value("video","fps",30) == 60 else 30
+	Engine.max_fps = fps
 	for track in ["bgm_title","night"]:
 		music.append(_player(track,-80))
 	for id in LEVELS:
@@ -109,4 +112,5 @@ func save_settings() -> void:
 	cfg.set_value("audio","music_volume",music_volume)
 	cfg.set_value("audio","effects_volume",effects_volume)
 	cfg.set_value("video","quality",quality)
+	cfg.set_value("video","fps",fps)
 	if cfg.save(SETTINGS) != OK: push_warning("설정 저장 실패")

@@ -196,7 +196,7 @@ func open_rating() -> void:
 		when.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		when.add_theme_constant_override("outline_size",0)
 		when.add_theme_color_override("font_color", Color("8c7058"))
-		var said: Label = sim._catalog_caption(card, rv.t, Rect2(70,26,228,24), 13)
+		var said: Label = sim._speech(sim._catalog_caption(card, rv.t, Rect2(70,26,228,24), 13), 15)
 		said.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		said.add_theme_constant_override("outline_size",0)
 		said.add_theme_color_override("font_color", Color("4a3426"))
@@ -230,7 +230,8 @@ func open_records() -> void:
 		head.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var amount: HBoxContainer = sim._price_row(card, Rect2(174,2,124,21), m.sales, "coin", "", 13)
 		var best: String = m.get("best","")
-		var best_name: String = sim._item(best).name if best != "" else "—"
+		var best_name: String = sim.Corner.item_name(best)
+		if best_name.is_empty(): best_name = sim._item(best).name if best != "" else "—"
 		var info: Label = sim._catalog_caption(card, "손님 %d명  ·  인기 %s" % [m.guests, best_name], Rect2(12,23,270,19), 12)
 		info.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		info.add_theme_constant_override("outline_size",0)
