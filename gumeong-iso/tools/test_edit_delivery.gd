@@ -8,11 +8,12 @@ func run():
 	shop.sim.layout_path = "res://.godot/ed2_%s_layout.cfg" % tag
 	shop.sim.decor_path = "res://.godot/ed2_%s_decor.cfg" % tag
 	root.add_child(shop)
+	assert(shop.delivery.prep_time == 12.0)
 	shop.delivery.prep_time = 0.0  # 시험은 배송 준비 시간 없이
 	await create_timer(0.6).timeout
 	var sim = shop.sim
 	sim.money = 50000
-	var n: int = sim._order_amount("candy", 10)
+	var n := 10  # 진열장이 아직 없어 _order_amount 는 0 을 준다. 0개 주문이면 끝나는 때가 운에 달린다
 	sim.pending["candy"] = {"amount":n, "remaining":n, "time":0.5, "free":true}
 	sim._send_truck()
 	Engine.time_scale = 4.0

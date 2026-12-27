@@ -88,6 +88,7 @@ var end_time := 0.0
 var entering := false
 
 func _ready() -> void:
+	ShopAudio.start_opening()
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	cloud_pan.resize(CLOUDS.size())
 	prompt.hide()
@@ -220,16 +221,18 @@ func _draw_sky() -> void:
 		draw_texture_rect(tex, Rect2(Vector2(x,path.y) - dims / 2, dims), false)
 
 func _draw_walker(i: int, x: float, t: float, zoom: float) -> void:
-	var foot := Vector2(x, size.y * 0.88)
-	var phase: float = t * STEPS[i] * PI
+	walker(self, i, Vector2(x, size.y * 0.88), t * STEPS[i] * PI, zoom)
+
+## 걷는 동물 하나. 로딩 화면의 고양이도 이걸로 그린다
+static func walker(on: CanvasItem, i: int, foot: Vector2, phase: float, zoom: float, soft := 1.0) -> void:
 	var hop := absf(sin(phase))
 	var squash := maxf(0.0, 1.0 - hop * 4.0)
-	var stretch := 0.065 * hop - 0.11 * squash
+	var stretch := (0.065 * hop - 0.11 * squash) * soft   # soft가 작으면 덜 눌린다
 	var h: float = HEIGHTS[i]
 	var tex: Texture2D = BODIES[i] if MOVING_FEET[i] else WALKERS[i]
 	var w := h * tex.get_width() / tex.get_height()
-	draw_set_transform(foot, 0, Vector2(1, 0.22) * zoom)
-	draw_circle(Vector2.ZERO, w * 0.42, Color(0.24, 0.13, 0.09, 0.23 - hop * 0.07))
+	on.draw_set_transform(foot, 0, Vector2(1, 0.22) * zoom)
+	on.draw_circle(Vector2.ZERO, w * 0.42, Color(0.24, 0.13, 0.09, 0.23 - hop * 0.07))
 	foot.y -= hop * h * 0.095 * zoom
 	var sway := sin(phase) * 0.07
 	var body_scale := Vector2(1 - stretch, 1 + stretch) * zoom
@@ -246,10 +249,10 @@ func _draw_walker(i: int, x: float, t: float, zoom: float) -> void:
 			var offset := (hip - origin) * pixel * body_scale
 			var lift := maxf(0, cos(phase) * direction)
 			offset += Vector2(swing * 0.052, -lift * 0.028) * h * zoom
-			draw_set_transform(foot + offset.rotated(sway), sway + deg_to_rad(part[3] - swing * 20), leg_scale)
-			draw_texture(part[0], -pivot)
-	draw_set_transform(foot, sway, body_scale)
-	draw_texture_rect(tex, Rect2(-w / 2, -h, w, h), false)
+			on.draw_set_transform(foot + offset.rotated(sway), sway + deg_to_rad(part[3] - swing * 20), leg_scale)
+			on.draw_texture(part[0], -pivot)
+	on.draw_set_transform(foot, sway, body_scale)
+	on.draw_texture_rect(tex, Rect2(-w / 2, -h, w, h), false)
 
 func _draw_petals() -> void:
 	for i in 24:
@@ -268,4 +271,4 @@ func begin() -> void:
 		return
 	entering = true
 	await get_tree().create_timer(0.22).timeout
-	get_tree().change_scene_to_file("res://shop3d/shop.tscn")
+	preload("res://shop3d/loading.gd").open(self)   # 가게 그림과 팁을 보여 주며 가게를 연다

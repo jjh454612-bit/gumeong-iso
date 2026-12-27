@@ -29,11 +29,16 @@ func _display(f: Dictionary) -> Dictionary:
 	return view
 
 func furniture_position(kind: String, c: Vector2i, turn: int) -> Vector3:
+	if kind in sim.LIFTS:
+		return world_point(Vector2(c)+(Vector2(sim.footprint(kind,turn))-Vector2.ONE)*0.5)
 	if kind in sim.CORNERS:
 		return world_point(Vector2(c) + Vector2.ONE * (sim.CORNER_SIZE-1) * 0.5)
 	return super(kind,c,turn)
 
 func _build_fixture_model(f: Dictionary, parent: Node = self) -> void:
+	if f.kind in sim.LIFTS:
+		sim.transit.build(self,f,parent)
+		return
 	if f.kind in sim.CORNERS:
 		f.model = model("corners/"+sim.CORNERS[f.kind],parent)
 		return
@@ -52,11 +57,75 @@ func fill_section(f: Dictionary, start: int) -> void:
 	else:
 		super(_display(f),(start / f.width)*sim.PER_PRODUCT)
 
+var floor_switch := preload("res://shop3d/floor_switch.gd").new()
+var camera_lift := 0.0
+
+func _ready() -> void:
+	super()
+	floor_switch.setup(self)
+
+func floor_height() -> float:
+	return 6.81*(sim.current_floor-1) if sim.current_floor>0 else front.underground.basement.DEEP
+
+func floor_hit(point: Vector2) -> Vector3:
+	return Plane(Vector3.UP,floor_height()).intersects_ray(camera.project_ray_origin(point),camera.project_ray_normal(point))
+
 func _process(delta: float) -> void:
-	super(delta)
+	floor_switch.refresh()
+	if sim.merchant.floors==1 and sim.current_floor==1:
+		super(delta)
+	else:
+		_render_level(delta)
 	for f in sim.furniture:
-		if not f.has("goods") or f.base_slots == f.slots.size() or f.storage in sim.AUTO_STORAGE: continue
+		if not f.model.visible or not f.has("goods") or f.base_slots == f.slots.size() or f.storage in sim.AUTO_STORAGE: continue
 		sync_goods(f)
+
+# 기본 장면의 렌더 루프에 현재 층의 가구와 손님만 넘긴다.
+func _render_level(delta: float) -> void:
+	var fixtures := sim.furniture
+	var guests := sim.customers
+	var shown := []
+	var visible_guests := []
+	var parked := {}
+	for f in fixtures:
+		f.model.visible=sim.occupies(f,sim.current_floor)
+		if f.model.visible: shown.append(f)
+	for cu in guests:
+		var id: int=cu.node.get_instance_id()
+		if actors.has(id) and cu.has("ride_pos"): actors[id].position=world_point(cu.pos)
+		if cu.get("floor",1)==sim.current_floor:
+			visible_guests.append(cu)
+		elif cu.has("ride_pos") and sim.occupies(cu.lift,sim.current_floor):
+			visible_guests.append(cu)
+		elif actors.has(id):
+			actors[id].hide()
+			actors[id].process_mode=Node.PROCESS_MODE_DISABLED
+			parked[id]=actors[id]
+			actors.erase(id)
+	# 주인 위치를 계산할 때는 항상 1층 계산대가 필요하다.
+	var desk=sim._counter()
+	if sim.current_floor!=1 and desk!=null: shown.push_front(desk)
+	sim.furniture=shown
+	sim.customers=visible_guests
+	free_pan.y+=camera_lift
+	super._process(delta)
+	free_pan.y-=camera_lift
+	# 실내 등은 보고 있는 층 위에, 겉모습일 때는 맨 위층에 둔다 (대표님 2026-12-22: 위층이 밤에 어둡지 않게)
+	weather_fx.lighting.interior.position.y=6.81*(sim.merchant.floors-1) if front.shown_up else camera_lift
+	sim.furniture=fixtures
+	sim.customers=guests
+	actors.merge(parked)
+	clerk.visible=desk!=null and sim.current_floor==(delivery.stocker.person.get("work_floor",1) if delivery.stocker.owner_away() else 1)
+	for f in shown:
+		if f.kind in sim.LIFTS: sim.transit.animate(self,f)
+		if not is_same(f,layout.selected): f.model.position.y+=6.81*(f.get("floor",1)-1)
+	for cu in visible_guests:
+		var actor: Node3D=actors[cu.node.get_instance_id()]
+		actor.process_mode=Node.PROCESS_MODE_INHERIT
+		if cu.has("ride_pos"):
+			actor.position=cu.ride_pos
+			actor.rotation.y=cu.lift.turn*PI/2+(PI if cu.up or cu.lift.kind=="elevator" else 0.0)
+		else: actor.position.y+=floor_height()
 
 func _stars(f: Dictionary) -> void:
 	if not f.has("star_label"):

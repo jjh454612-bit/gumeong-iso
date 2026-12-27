@@ -25,5 +25,5 @@ func run():
 	d.open_research(0); await shot("research"); d.modal.hide()
 	sim._toggle_order(); await shot("order"); sim._toggle_order()
 	sim.staff.open(); await shot("staff"); sim.staff.hide()
-	sim.show_fixture_notice("drink"); await shot("notice")
+	sim.notice.warn("진열대가 부족해요","shelf"); await shot("notice")
 	quit()

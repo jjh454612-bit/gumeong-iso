@@ -146,12 +146,7 @@ func bot():
 		sim.investor.accept(1) # 광고 없이 기본 투자
 		investment += sim.money-before
 	if sim.contest.data.get("phase") == "apply" and sim.day_t > 40:
-		var selected := []
-		if sim.money >= 18000 + sim.staff.payroll():
-			for id in sim.contest.data.events:
-				if id != sim.contest.data.major and id != "무품절":
-					selected.append(id)
-					break
+		var selected := "매출" if sim.money >= 13000 + sim.contest.fee() + sim.staff.payroll() else ""
 		var before: int = sim.money
 		sim.contest.enter(sim,selected)
 		entry += before-sim.money

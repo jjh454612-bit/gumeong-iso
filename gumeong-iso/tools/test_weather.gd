@@ -10,6 +10,9 @@ func capture(label: String):
 
 func run():
 	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var prefix := "res://.godot/weather_%d_" % Time.get_ticks_usec()
+	shop.sim.layout_path = prefix+"layout.cfg"
+	shop.sim.decor_path = prefix+"decor.cfg"
 	root.add_child(shop)
 	await process_frame
 	var fx = shop.weather_fx
@@ -20,13 +23,16 @@ func run():
 	fx._process(11.0)
 	fx.footfall(Vector3.ZERO,0,1)
 	assert(fx.prints.is_empty())
-	shop.sim._spawn_customer()
+	shop.sim._new_guest("")
 	var guest = shop.sim.customers.back()
 	guest.pos = Vector2(0,shop.sim.WALK_R)
 	guest.animal = "rabbit"
+	# 무작위 손님의 속도와 경로가 남으면 1.35초 안에 세 걸음을 못 걸을 수 있다.
+	guest.pace = shop.sim._base_pace(guest)
 	guest.end = 15
+	guest.path = [Vector2(guest.end,shop.sim.WALK_R)]
 	await create_timer(1.35).timeout
-	assert(fx.prints.size() >= 5)
+	assert(fx.prints.size() >= 3)
 	await capture("snow")
 	shop.close = true
 	shop.pan = Vector3(-5,0,14)

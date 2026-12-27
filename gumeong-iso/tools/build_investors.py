@@ -112,6 +112,9 @@ def save(name,pivots):
         assert ob.name==key
         scene.collection.objects.link(ob)
         ob.location=pivot
+        if key=='Bag':
+            ob.parent=b.data.objects['ArmL']
+            ob.location=(0,0,0)
         ob.select_set(True)
         objs.append(ob)
     b.ops.export_scene.gltf(filepath=str(root/'shop3d/models'/(name+'.glb')),export_format='GLB',use_selection=True,export_cameras=False)
@@ -188,7 +191,8 @@ def owl(rich):
         disk((.809,-.344,.398),(0,0,1),.036,.766,'492720')
         for z in (.049,.625): disk((.809,-.344,z),(0,0,1),.048,.098,gold)
         oval((.809,-.344,.726),(.13,.156,.116),gold)
-        g='ArmL'
+        g='Bag'
+        piv[g]=piv['ArmL']
         x=-.843
         tube(smooth([(x,-.31,.475),(x,-.295,.588),(x,-.025,.588),(x,-.01,.475)]),.034,brown)
         oval((x,-.158,.314),(.113,.339,.206),'6f301c',p=.24)

@@ -39,6 +39,8 @@ func run():
 	await process_frame
 	var pick = sim.order_rows.candy.buttons[10]
 	assert(pick.get_node("Price/Amount").text == "500")
-	assert(pick.get_node("Price").size.x == pick.size.x)
+	# 버튼이 둘이라 한 줄: 글씨와 값을 합친 덩어리가 양옆 가운데 (대표님 2026-12-25)
+	var price = pick.get_node("Price")
+	assert(absf(pick.get_node("Quantity").position.x-(pick.size.x-price.position.x-price.size.x)) <= 1.0)
 	print("ARRANGE PASS")
 	quit()

@@ -14,13 +14,13 @@ func run():
 	shop.delivery.prep_time = 0.0  # 시험은 배송 준비 시간 없이
 	sim.set_process(false)
 	var original = sim.furniture.duplicate()
-	assert(sim._charm_bonus() == 0.0)
+	assert(is_equal_approx(sim._charm_bonus(),0.05*sim._charm_ratio()))
 	for i in 101:
-		sim.furniture.append({"kind":"fridge"})
+		sim.furniture.append({"kind":"fridge"})  # 셈만 보고 바로 되돌림
 		var score = sim.staff.attraction()
 		for expanded in [false,true]:
 			sim.merchant.expanded = expanded
-			assert(is_equal_approx(sim._charm_bonus(),minf(0.1,score * (0.0005 if expanded else 0.001))))
+			assert(is_equal_approx(sim._charm_bonus(),0.05*clampf(score / (200.0 if expanded else 100.0),0.0,1.0)))
 	sim.merchant.expanded = false
 	sim.furniture = original
 	var pen = sim._item("pen")

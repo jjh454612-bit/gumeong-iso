@@ -1,13 +1,15 @@
 extends Node3D
+const UIArt = preload("res://shop3d/ui_art.gd")
 
 const Lot := preload("res://shop3d/mart_parking.gd")
 
 const Walk := preload("res://shop3d/walk.gd")
+const Road := preload("res://shop3d/road.gd")
 const PARK := Vector3(7.8, 0, 19.22)
 const STAND := Vector3(8.75, 0, 13.75)
 const BESIDE := STAND + Vector3(-2.5, 0, 0.25)
 const DRIVER_OUT := Vector3(0.36, 0, 3.04)
-const HANDLE := Vector3(-0.12, 0, -2.34)
+const HANDLE := Vector3(0.0, 0, -2.56)
 const ASIDE := Vector3(-1.13, 0, -3.66)
 const REAR_OUT := Vector3(0.45, 0, -3.5)
 const BOSS_ARRIVAL := 12.94
@@ -24,10 +26,17 @@ var mark := Label3D.new()
 var mark_height := 0.0
 var mark_bob := 0.0
 const READY_AT := 13.45
+const MAIL_MONTH := 8   # 갈매기가 대회 신청서를 들고 오는 달에는 안 온다 (대표님 2026-12-26: 차 겹침 금지)
 var checked := -1
 var visit := -1
 var depart_at := 0.0
+var began := 0.0      # 장사꾼이 와 있어 늦게 온 만큼 (대표님 2026-12-22)
+var postponed := false
+var regular := -1    # 해마다 세 번 오는 평소 방문
+var rescue := -1     # 돈이 말라 한 번 더 온 방문 (대표님 2026-12-26)
 var leaving := false
+var rolling := false   # 차가 움직이는 중
+var aside := false     # 길가의 배달차를 비켜 나가는 중
 var waiting := false
 var panel := ColorRect.new()
 var camera: Camera3D
@@ -37,9 +46,12 @@ func restore(cfg: ConfigFile) -> void:
 	checked = cfg.get_value("investor","checked",-1)
 	visit = cfg.get_value("investor","visit",-1)
 	depart_at = cfg.get_value("investor","depart_at",0.0)
+	began = cfg.get_value("investor","began",0.0)
+	regular = cfg.get_value("investor","regular",visit)
+	rescue = cfg.get_value("investor","rescue",-1)
 
 func write(cfg: ConfigFile) -> void:
-	for key in ["checked","visit","depart_at"]:
+	for key in ["checked","visit","depart_at","began","regular","rescue"]:
 		cfg.set_value("investor",key,get(key))
 
 func month_id() -> int:
@@ -51,25 +63,56 @@ func _term(id: int) -> int:
 
 func new_month() -> void:
 	if checked >= month_id(): return
+	# 불러서 온 장사꾼이 있으면 그 차가 떠난 뒤에 뽑는다 (차 겹침 금지)
+	if sim.merchant.car and sim.merchant.busy():
+		postponed = true
+		return
+	var late: float = sim.day_t if postponed else 0.0
+	postponed = false
 	checked = month_id()
-	if sim.year < 1 or sim.month == sim.merchant.VISIT_MONTH: return
-	if visit >= 0 and _term(visit) == _term(checked): return
+	if sim.month in [sim.merchant.VISIT_MONTH,MAIL_MONTH]: return
+	if _regular_turn():
+		regular = checked
+		visit = checked
+		began = late
+		depart_at = READY_AT + sim.DAY_LEN
+	elif late < sim.DAY_LEN*0.5 and (_stuck() or _short_of_money()):
+		rescue = checked
+		visit = checked
+		began = late
+		depart_at = sim.DAY_LEN - late - READY_AT - 6.0   # 다음 달 평소 방문과 차가 겹치지 않게 그달 안에 떠난다
+
+func _regular_turn() -> bool:
+	if sim.year < 1 or (regular >= 0 and _term(regular) == _term(checked)): return false
 	var left := 0
 	for m in range(sim.month, ((sim.month - 1) / 4 + 1) * 4 + 1):
-		if m != sim.merchant.VISIT_MONTH: left += 1
-	if randf() < 1.0 / left:
-		visit = checked
-		depart_at = READY_AT + sim.DAY_LEN
+		if m not in [sim.merchant.VISIT_MONTH,MAIL_MONTH]: left += 1
+	return randf() < 1.0 / left
+
+# 달이 바뀔 때 가진 돈이 지난달 매출의 3분의 1도 안 되면 넉 달에 한 번까지 더 온다. 첫해에도 온다 (대표님 2026-12-26)
+## 물건도 없고 가장 싼 물건 열 개도 못 살 만큼 돈이 없으면 막히지 않게 그달에 꼭 온다
+func _stuck() -> bool:
+	if gone_at() > checked*sim.DAY_LEN or not sim.pending.is_empty() or sim.ITEMS.any(func(it): return sim._stock_count(it.id) > 0): return false
+	return sim.money < sim.ITEMS.map(func(it): return int(it.cost)*10).min()
+
+func _short_of_money() -> bool:
+	if rescue >= 0 and _term(rescue) == _term(checked): return false
+	if sim.records.months.size() < 2 or gone_at() > checked*sim.DAY_LEN: return false
+	return sim.money < last_month_sales()/3
 
 # 장사꾼은 부엉이 차가 완전히 떠난 뒤에 온다 (대표님 2026-12-19: 차 겹침 금지)
 func march_delay() -> float:
-	var gone := depart_at + READY_AT + (2.5 if sim.merchant.mart else 0.0)
+	var gone := began + depart_at + READY_AT + (2.5 if sim.merchant.mart else 0.0)
 	if visit == month_id(): return maxf(0, gone)
 	if visit != month_id()-1: return 0.0
 	return maxf(0, gone - sim.DAY_LEN)
 
+# 투자자 차가 완전히 떠나는 시각
+func gone_at() -> float:
+	return -1.0 if visit < 0 else visit*sim.DAY_LEN + began + depart_at + READY_AT + (2.5 if sim.merchant.mart else 0.0)
+
 func age() -> float:
-	return (month_id()-visit)*sim.DAY_LEN + sim.day_t
+	return (month_id()-visit)*sim.DAY_LEN + sim.day_t - began
 
 func hit(point: Vector2) -> bool:
 	if not waiting or sim.edit_mode: return false
@@ -80,7 +123,11 @@ func hit(point: Vector2) -> bool:
 	open()
 	return true
 
-# 투자금 = 지난달 매출 그대로 (광고면 두 배). 대표님 2026-12-18
+# 투자금 = 지난달 매출의 절반 (광고면 두 배). 대표님 2026-12-23
+func offer() -> int:
+	if rescue >= 0 and visit == rescue: return maxi(1000,last_month_sales()/4)
+	return last_month_sales()/2   # 돈이 말라 온 방문은 절반만
+
 func last_month_sales() -> int:
 	if sim.records.months.is_empty(): return int(sim.records.cur.get("sales",0))
 	return int(sim.records.months.back().sales)
@@ -94,10 +141,9 @@ func recent_sales() -> int:
 # ---------- 대화창 (대표님 2026-12-18: 게임에서 흔히 쓰는 대화창 느낌으로) ----------
 const LINE := "가게가 참 예뻐서 발길이 멈췄어요.\n이런 가게라면 저도 투자하고 싶네요.\n사장님, 제 투자를 받아 주시겠어요?"
 var shop_ref
+const Talk = preload("res://shop3d/talk.gd")
 var portrait_tex: Texture2D
-var talk: Label
-var talk_tween: Tween
-var more: Label
+var chat := Talk.new()
 var choice_box: Control
 
 func _flat(fill: Color, radius: int, edge := Color.TRANSPARENT, border := 0) -> StyleBoxFlat:
@@ -110,108 +156,14 @@ func _flat(fill: Color, radius: int, edge := Color.TRANSPARENT, border := 0) -> 
 	return s
 
 func _portrait() -> Texture2D:
-	if portrait_tex: return portrait_tex
-	var view := SubViewport.new()
-	view.size = Vector2i(320,360)
-	view.transparent_bg = true
-	view.own_world_3d = true
-	view.msaa_3d = Viewport.MSAA_4X
-	view.render_target_update_mode = SubViewport.UPDATE_ONCE
-	add_child(view)
-	var owl: Node3D = shop_ref.model("investor_owl", view)
-	owl.rotation.y = 0.35
-	var cam := Camera3D.new()
-	view.add_child(cam)
-	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.rotation_degrees = Vector3(-6,0,0)
-	var bounds := AABB()
-	var first := true
-	for part in view.find_children("*","MeshInstance3D",true,false):
-		var box: AABB = (cam.transform.inverse()*part.global_transform)*part.get_aabb()
-		bounds = box if first else bounds.merge(box)
-		first = false
-	cam.size = bounds.size.y*1.04
-	cam.position = cam.basis*(bounds.get_center()+Vector3.BACK*20)
-	cam.environment = Environment.new()
-	cam.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	cam.environment.ambient_light_color = Color.WHITE
-	cam.environment.ambient_light_energy = 0.72
-	var key := DirectionalLight3D.new()
-	key.rotation_degrees = Vector3(-40,-30,0)
-	key.light_energy = 0.5
-	view.add_child(key)
-	portrait_tex = view.get_texture()
+	if not portrait_tex: portrait_tex = Talk.portrait(shop_ref,self,"investor_owl").tex
 	return portrait_tex
-
-func _tw() -> Tween:
-	return panel.create_tween().set_ignore_time_scale(true)
 
 func open() -> void:
 	if not waiting or panel.visible: return
-	for child in panel.get_children():
-		panel.remove_child(child)
-		child.queue_free()
-	var off: float = floorf((sim.SW-360.0)*0.5)
-	var sw: float = sim.SW
-	var sh: float = sim.SH
-	var root := Control.new()
-	root.position = Vector2(-off,0)
-	root.size = Vector2(sw,sh)
-	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.add_child(root)
-	# 대화 상자: 화면 아래쪽에 넓게
-	var bh := 84.0
-	var bw := minf(sw-28, 400.0)  # 대화 상자 크기 줄임 (대표님 2026-12-19)
-	var box := Panel.new()
-	box.position = Vector2(round((sw-bw)/2), sh-bh-12)
-	box.size = Vector2(bw, bh)
-	box.add_theme_stylebox_override("panel",sim.Storefront.box(sim.Storefront.PAPER,18,4,Color("4a3426")))
-	root.add_child(box)
-	var inner := Panel.new()
-	inner.position = Vector2(5,5)
-	inner.size = box.size-Vector2(10,10)
-	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	inner.add_theme_stylebox_override("panel",_flat(Color.TRANSPARENT,14,Color("ead8bd"),2))
-	box.add_child(inner)
-	box.gui_input.connect(func(e: InputEvent):
-		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT: _skip())
-	# 부엉이 얼굴: 상자 왼쪽에 서서 위로 솟음
-	var face := TextureRect.new()
-	face.texture = _portrait()
-	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	face.size = Vector2(124,140)
-	face.position = Vector2(box.position.x-21, box.position.y-face.size.y+56)  # 왼쪽 끝을 상자에 맞춤 (대표님 2026-12-19)
-	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# 상자 왼쪽 끝 밖으로 나온 팔은 잘라 낸다 (대표님 2026-12-19)
-	var frame := Control.new()
-	frame.clip_contents = true
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	frame.position = Vector2(box.position.x, face.position.y-20)
-	frame.size = Vector2(face.size.x+40, box.position.y-frame.position.y+20)
-	root.add_child(frame)
-	root.move_child(frame, 0)
-	face.position -= frame.position
-	frame.add_child(face)
-	# 이름표
-	var tag := Panel.new()
-	tag.size = Vector2(96,24)
-	tag.position = Vector2(box.position.x, box.position.y-12)  # 이름표는 부엉이 밑 (대표님 2026-12-19)
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tag.add_theme_stylebox_override("panel",_flat(Color("4a3426"),12))
-	root.add_child(tag)
-	var name_label: Label = sim._catalog_caption(tag,"부엉이 투자자",Rect2(0,0,96,24),12)
-	name_label.add_theme_color_override("font_color",Color("ffe9b8"))
-	# 대사: 한 글자씩
-	talk = sim._catalog_caption(box,LINE,Rect2(28,16,box.size.x-56,bh-24),15)
-	sim._speech(talk,15)
-	talk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	talk.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	talk.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
-	talk.visible_ratio = 0.0
-	more = sim._catalog_caption(box,"▼",Rect2(box.size.x-28,bh-26,20,20),12)
-	more.add_theme_color_override("font_color",Color("c07a3a"))
-	more.hide()
+	chat.build(sim,panel,_portrait(),"부엉이 투자자",-21.0)
+	var box := chat.box
+	var root := chat.root
 	# 고르기: 오른쪽에 쌓아서
 	choice_box = Control.new()
 	choice_box.size = Vector2(122, 88)
@@ -224,20 +176,17 @@ func open() -> void:
 		var button: Button = sim.decor.action_button(choice_box,Rect2(0,i*32,122,28),"")
 		# 색은 대화 상자와 같은 크림·갈색 (대표님 2026-12-19)
 		var ink := Color("4a3426")
-		var fills := [Color("fff7ea"),Color("fdebc8"),Color("f3dcb4")] if i == 0 else [Color("ffe3a8"),Color("ffeabb"),Color("f5cf86")]
-		button.add_theme_stylebox_override("normal",sim.Storefront.box(fills[0],11,2,ink))
-		button.add_theme_stylebox_override("hover",sim.Storefront.box(fills[1],11,2,ink))
-		button.add_theme_stylebox_override("pressed",sim.Storefront.box(fills[2],11,1,ink))
-		for k in ["font_color","font_hover_color","font_pressed_color"]: button.add_theme_color_override(k,ink)
+		if i == 0: UIArt.segment(button,true)
+		else: UIArt.button(button)
 		choices.append(button)
 		button.name = "Receive" if i == 0 else "Double"
-		var title: Label = sim._catalog_caption(button,"받을게요" if i == 0 else "▶ 광고 x2",Rect2(9,0,56,28),10)
+		var title: Label = sim._catalog_caption(button,"받을게요" if i == 0 else "▶ 광고 x2",Rect2(9,0,56,24),10)
 		title.add_theme_color_override("font_color",ink)
 		title.name = "Title"
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		# 금액은 버튼 안 작은 흰 칸에 (대표님 2026-12-19: 글씨 줄이고 게임과 어울리게)
 		var tag_box := Panel.new()
-		tag_box.position = Vector2(64,4)
+		tag_box.position = Vector2(64,2)
 		tag_box.size = Vector2(52,20)
 		tag_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tag_box.add_theme_stylebox_override("panel",_flat(Color.TRANSPARENT,10))  # 금액 뒤 칸은 없앰 (대표님 2026-12-19)
@@ -245,65 +194,29 @@ func open() -> void:
 		var price: HBoxContainer = sim._price_row(tag_box,Rect2(0,0,52,20),0,"coin","",10)
 		price.name = "Price"
 		sim._catalog_price(price,12)
+		price.bind_button(button,title)
 		button.pressed.connect(accept.bind(i+1))
 	var later := Button.new()
-	sim.Storefront.button(later)
+	UIArt.segment(later,true)
 	later.name = "Later"
 	later.position = Vector2(60,66)
 	later.size = Vector2(62,22)
 	choice_box.add_child(later)
+	choice_box.visibility_changed.connect(func():
+		if choice_box.is_visible_in_tree(): UIArt.CornerText.center(choice_box))
 	sim._catalog_caption(later,"거절하기",Rect2(0,0,62,22),10).add_theme_color_override("font_color",sim.Storefront.MUTED)
 	later.pressed.connect(decline)
 	panel.show()
 	refresh_prices()
 	mark.hide()
-	# 등장: 상자는 아래에서, 얼굴은 옆에서
-	var box_y := box.position.y
-	box.position.y += 40
-	box.modulate.a = 0
-	face.position.x -= 50
-	face.modulate.a = 0
-	tag.modulate.a = 0
-	var t := _tw().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_property(box,"position:y",box_y,0.28)
-	t.tween_property(box,"modulate:a",1.0,0.15)
-	t.tween_property(face,"position:x",face.position.x+50,0.32).set_delay(0.06)
-	t.tween_property(face,"modulate:a",1.0,0.15).set_delay(0.06)
-	t.tween_property(tag,"modulate:a",1.0,0.15).set_delay(0.18)
-	t.chain().tween_callback(_type)
-
-func _type() -> void:
-	if not is_instance_valid(talk): return
-	talk_tween = _tw()
-	talk_tween.tween_property(talk,"visible_ratio",1.0,LINE.length()*0.035)
-	talk_tween.tween_callback(_done)
-
-func _skip() -> void:
-	if not is_instance_valid(talk) or talk.visible_ratio >= 1.0: return
-	if talk_tween: talk_tween.kill()
-	talk.visible_ratio = 1.0
-	_done()
-
-func _done() -> void:
-	if not is_instance_valid(more) or choice_box.visible: return
-	more.show()
-	var blink := more.create_tween().set_ignore_time_scale(true).set_loops()
-	blink.tween_property(more,"position:y",more.position.y+3,0.35)
-	blink.tween_property(more,"position:y",more.position.y,0.35)
-	choice_box.show()
-	var bx := choice_box.position.x
-	choice_box.position.x += 30
-	choice_box.modulate.a = 0
-	var t := _tw().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	t.tween_property(choice_box,"position:x",bx,0.25)
-	t.tween_property(choice_box,"modulate:a",1.0,0.15)
+	chat.enter(LINE,func(): chat.slide(choice_box))
 
 func refresh_prices() -> void:
 	if not panel.visible: return
-	var sales := last_month_sales()
+	var amount := offer()
 	for i in choices.size():
 		var button := choices[i]
-		var value: String = sim._comma(sales*(i+1))
+		var value: String = sim._comma(amount*(i+1))
 		var row: Node = button.find_child("Price",true,false)
 		row.get_node("Amount").text = value
 		row.accessibility_name = "동전 " + value
@@ -352,7 +265,7 @@ func accept(multiplier: int) -> void:
 	if not waiting or not panel.visible or age() >= depart_at: return
 	panel.hide()
 	depart_at = age()
-	sim.money += last_month_sales()*multiplier
+	sim.money += offer()*multiplier
 	sim._refresh_money_label()
 	tick(0)
 	sim._save_stock()
@@ -365,8 +278,9 @@ func setup(shop) -> void:
 	panel.color = sim.Storefront.DIM
 	panel.hide()
 	sim.decor.modal.get_parent().add_child(panel)
+	panel.gui_input.connect(func(e: InputEvent): if Talk.tapped(e): chat.skip())
 	sim.center_overlay(panel)
-	car = shop.model("luxury_sedan", self)
+	car = shop.model("owl_limo", self)
 	shop.weather_fx.lighting.add_headlights(car,["fffdee"],["ff4635"])
 	shop.weather_fx.track_car(car, shop.weather_fx.lighting._aabb_of(car).size.z*0.36)
 	driver_door = car.get_node("Door")
@@ -412,12 +326,19 @@ func _notification(what: int) -> void:
 			sim._save_stock()
 
 func tick(dt: float) -> void:
+	if postponed and not sim.merchant.busy():
+		new_month()
+		sim._save_stock()
 	var elapsed := age()
+	if dt > 0.0 and dt < 1.0 and visit >= 0 and elapsed >= 0.0 and elapsed <= dt+0.001 and not _road_clear():
+		began += elapsed   # 움직이는 차가 있으면 조금 뒤에 온다
+		elapsed = -1.0
 	leaving = elapsed >= depart_at
 	var duration := READY_AT + (2.5 if sim.merchant.mart else 0.0)
 	waiting = elapsed >= duration and not leaving
 	if not waiting: panel.hide()
-	car.visible = visit >= 0 and elapsed < depart_at + duration
+	car.visible = visit >= 0 and elapsed >= 0.0 and elapsed < depart_at + duration
+	rolling = false
 	if not car.visible:
 		aide.hide()
 		boss.hide()
@@ -427,11 +348,26 @@ func tick(dt: float) -> void:
 	# 뒷문을 닫은 뒤 보도를 걷는 구간만 늘린다.
 	if sim.merchant.mart and t > 12.3:
 		t = remap(t, 12.3, duration, 12.3, READY_AT)
+	if leaving and dt > 0.0 and dt < 1.0 and t < 3.2 and t+dt >= 3.2:   # 이제 막 나갈 참
+		aside = shop_ref.delivery != null and shop_ref.delivery.van.visible
+		if not _road_clear():
+			depart_at += 3.2001-t
+			t = 3.2001
+	rolling = t < 3.2
 	var travel := 49.0 * pow(1.0 - minf(t / 3.2, 1.0), 2)
 	if sim.merchant.mart:
 		travel = Lot.drive(car, Lot.SEDAN, 1.0-minf(t/3.2,1.0), not leaving, true) / Lot.SIZE
 	else:
 		car.position = PARK + Vector3.RIGHT * (-travel if leaving else travel)
+		car.rotation.y = 0.0
+		if leaving and aside:   # 배달차가 서 있으면 바깥 차선으로 비켜 나간다
+			var go := 1.0-minf(t/3.2,1.0)   # 조금 후진했다가 나간다
+			var shift: float = 2.4*smoothstep(0.0,0.25,go) if go < 0.25 else 2.4-51.4*((go-0.25)/0.75)**2
+			car.position.x = PARK.x+shift
+			travel = -shift
+			var out := 0.0 if go < 0.25 else 1.0-smoothstep(-0.6,2.4,shift)
+			car.position.z += 4.1*out
+			car.rotation.y = 0.3*sin(PI*out)
 	for wheel in wheels:
 		wheel.rotation.z = (travel if sim.merchant.mart or leaving else -travel) / wheel.position.y
 	driver_door.rotation.y = -1.18 * (smoothstep(3.35, 3.9, t) - smoothstep(4.6, 5.12, t))
@@ -440,6 +376,9 @@ func tick(dt: float) -> void:
 	_pose_aide(t, dt)
 	_pose_boss(t, dt)
 	_pose_mark(dt)
+
+func _road_clear() -> bool:
+	return shop_ref == null or not shop_ref.traffic or Road.clear(shop_ref,car,Lot.SEDAN if sim.merchant.mart else PARK.x,sim.merchant.mart)
 
 func _exit_seat(owl: Node3D, seat: Vector3, outside: Vector3, progress: float) -> void:
 	owl.position = car.position + car.basis * seat.lerp(outside, progress)
@@ -450,7 +389,7 @@ func _pose_aide(t: float, dt: float) -> void:
 	aide.visible = t >= 3.79
 	if not aide.visible: return
 	var before := aide.position
-	_exit_seat(aide, Vector3(-0.52, 0.65, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
+	_exit_seat(aide, Vector3(-0.52, 0.85, 1.12), DRIVER_OUT, smoothstep(3.79, 4.6, t))
 	if t < 5.14:
 		aide.rotation.y = (PI if leaving else -PI) * 0.5 * smoothstep(4.6, 5.14, t)
 	elif t < 9.45:
@@ -492,7 +431,7 @@ func _pose_boss(t: float, dt: float) -> void:
 	boss.visible = t >= 10.64
 	if not boss.visible: return
 	var before := boss.position
-	_exit_seat(boss, Vector3(1.02, 0.65, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
+	_exit_seat(boss, Vector3(1.02, 0.85, -1.12), REAR_OUT, smoothstep(10.64, 11.56, t))
 	var progress := smoothstep(11.72, BOSS_ARRIVAL, t)
 	if sim.merchant.mart:
 		progress = clampf(inverse_lerp(11.72, 13.18, t), 0, 1)

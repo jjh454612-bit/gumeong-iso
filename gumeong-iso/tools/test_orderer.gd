@@ -1,32 +1,55 @@
 extends SceneTree
-# 발주 담당 확인: 계산대 없는 직원을 두고 진열 칸을 비운 뒤 자동 발주가 10개씩 되는지 본다.
+
 func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
-	var s = load("res://shop3d/shop.tscn").instantiate()
-	root.add_child(s)
-	for i in 30: await process_frame
-	var sim = s.sim
-	var staff = sim.staff
+	seed(1)
+	var prefix := "res://.godot/orderer_%d_" % Time.get_ticks_usec()
+	var shop = load("res://shop3d/shop.tscn").instantiate()
+	var sim = shop.sim
+	sim.layout_path = prefix+"layout.cfg"
+	sim.decor_path = prefix+"decor.cfg"
+	shop.tutorial.save_file = prefix+"tips.cfg"
+	root.add_child(shop)
+	for i in 6: await process_frame
+	sim.goals.daily.popped = true
+	var f: Dictionary = sim.make_fixture("shelf")
+	f.cell = Vector2i(1,3)
+	sim.furniture.append(f)
+	shop.build_fixture(f)
+	sim._rebuild_nav()
+	assert(sim.validate() == "")
 	sim.money = 100000
-	sim.pending.clear()
 	var person := {"look":sim.STAFF_CANDIDATES[0],"title":"시험","stats":[50,50,50,50,50],"progress":1.0}
-	staff.workers = [person]
-	print("계산대 수 ", staff.desks().size(), " 발주 담당? ", staff.is_orderer(person))
-	var target := ""
-	for f in sim.furniture:
-		if not f.has("slots"): continue
-		for j in f.slots.size():
-			if f.want[j] != "" and target == "": target = f.want[j]
-	for f in sim.furniture:
-		if not f.has("slots"): continue
-		for j in f.slots.size():
-			if f.want[j] == target: f.slots[j] = ""
-	print("비운 물품 ", target, " 재고 ", sim._stock_count(target))
-	var before: int = sim.money
-	staff.order_timer = 0.0
-	staff.tick_orders(0.1)
-	print("발주됨? ", sim.pending.has(target), " 수량 ", sim.pending.get(target,{}).get("amount",0), " 쓴 돈 ", before - sim.money)
-	staff.workers = []
+	sim.staff.workers.append(person)
+	assert(sim.staff.is_orderer(person))
+	# 밤에 마지막 하나가 팔려 묶음이 풀린다. 나머지 한 묶음은 이미 사용 중.
+	sim.day_t = 90.0
+	sim.decor.owned.pen = true
+	sim.decor.owned.note = true
+	sim._set_section(f,0,"pen")
+	sim._set_section(f,f.width,"note")
+	f.slots.fill("note")
+	for j in f.width: f.slots[j] = ""
+	f.slots[0] = "pen"
+	sim.units_sold.candy = 1
+	sim.units_sold.pen = 4
+	sim._take_product({"shelf":f},0)
+	sim._complete_sale(sim._item("pen"),Vector2(f.cell))
+	assert(f.want[0] == "" and sim._max_count("pen") == f.width)
+	sim.staff.tick_orders(2)
+	assert(sim.pending.is_empty() and shop.town.is_night())
+	sim.save_layout()
+	await shop.town._travel(shop.town._enter_home)
+	assert(shop.town.at_home())
+	shop.town.go_shop()
+	for i in 32*30:
+		await process_frame
+		if not shop.town.moving and sim.pending.has("pen"): break
+	assert(not shop.town.at_home() and not sim.staff.away(person))
+	assert(sim.pending.has("pen") and sim.pending.pen.amount == mini(10,f.width))
+	sim.staff.tick_orders(2)
+	assert(sim._max_count("candy") == 0 and not sim.pending.has("candy"))
+	print("ORDERER OK")
 	quit()

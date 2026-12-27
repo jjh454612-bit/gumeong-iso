@@ -124,12 +124,7 @@ func setup(game, yard: Node3D, env: Environment, light: DirectionalLight3D) -> v
 	for point in [Vector2(-15,14),Vector2(-2,15.2),Vector2(11,15),
 			Vector2(1.5,19),Vector2(-13.6,3.8),Vector2(18,6.7)]:
 		add_pool(point)
-	# 바깥쪽은 촘촘한 격자 대신 넓은 간격으로 배치해 비 오는 날에도
-	# 웅덩이가 화면을 덮지 않게 한다.
-	for x in range(-45,46,18):
-		for z in range(-45,46,18):
-			if abs(x)<21 and z>-13 and z<23: continue
-			add_pool(Vector2(x+rng.randf_range(-1,1),z+rng.randf_range(-1,1)))
+	# 웅덩이는 가게 앞과 길가에만. 먼 풀밭에는 두지 않는다 (대표님 2026-12-26: 무거워짐)
 
 func precipitation(is_snow: bool) -> MultiMeshInstance3D:
 	var field := MultiMeshInstance3D.new()
@@ -223,6 +218,12 @@ func _trim_prints() -> void:
 	while prints.size() > MAX_PRINTS:
 		prints.pop_front().queue_free()
 
+var cellar := false:
+	set(on):
+		cellar = on
+		sun.light_cull_mask = 0xFFFFF & ~2 if on else 0xFFFFF
+		update_light()
+
 func update_light() -> void:
 	var h: float = sim.hour()
 	var morning := 1.0-smoothstep(9.0,12.0,h)
@@ -240,7 +241,12 @@ func update_light() -> void:
 	sun.light_energy = sun_power*(1.0-overcast*0.42)*lerpf(1.0+dusk*0.55,0.33,night)
 	sky.ambient_light_energy = ambient_power*lerpf(1.0-dusk*0.19,0.38,night)
 	lighting.update(sky.background_color,dusk,night)
+	if cellar:   # 지하는 밤낮과 날씨가 없다
+		sky.ambient_light_color = Color("fff4e4")
+		sky.ambient_light_energy = ambient_power
+		sky.background_color = Color("39343a")
 	grass.set_shader_parameter("horizon",sky.background_color)
+	grass.set_shader_parameter("grown",get_parent().site_width)
 	reflection = Color.WHITE.lerp(Color("ffac8a"),dusk).lerp(Color("5869aa"),night)
 	for field in [drops,flakes]:
 		field.material_override.set_shader_parameter("tint",Color.WHITE.lerp(reflection,0.52))
@@ -250,6 +256,7 @@ func _process(dt: float) -> void:
 	var snowing: bool = sim.weather == "snow"
 	rain = move_toward(rain,float(raining),dt*1.4)
 	flurry = move_toward(flurry,float(snowing),dt)
+	ShopAudio.set_rain(rain)
 	wet = move_toward(wet,float(raining),dt/(5.0 if raining else (4.0 if snowing else 13.0)))
 	snow = move_toward(snow,float(snowing),dt/(10.0 if snowing else (5.0 if raining else 24.0)))
 	drops.visible = rain>0

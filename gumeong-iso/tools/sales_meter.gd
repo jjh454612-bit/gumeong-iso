@@ -135,55 +135,17 @@ func play():
 		break
 	for it in ITEMS:
 		var id = it.id
-		var proactive := measuring_contest and "--early" in OS.get_cmdline_user_args() and (year>1 or month>=8)
-		if not decor.unlocked(id) or pending.has(id) or _stock_count(id)>(5 if proactive else 0): continue
+		if not decor.unlocked(id) or pending.has(id) or _stock_count(id)>0: continue
 		if needs_fixture(id) or _affordable(id)<10: continue
 		_order(id)
-		_place_order(id,20 if not proactive and _affordable(id)>=20 else 10)
+		_place_order(id,20 if _affordable(id)>=20 else 10)
 	outlay += before-money
 
-var measuring_contest := false
-var last_month := 0
-var samples := []
-
-func measure_contest():
-	var d = contest.data
-	if d.get("phase") == "apply":
-		print("AUG ",year," ",money," ",decor.gems," ",d.events)
-		samples.append([year,money,decor.gems,d.events,d.major])
-		assert(contest.enter(self,[d.events[0]]))
-		contest.window.hide()
-		get_tree().paused = false
-	elif d.get("phase") == "result":
-		var ranks := {}
-		for id in d.events: ranks[id] = contest.rank_of(id)
-		print("DEC ",year," ",d.stats," ",d.orders," ",ranks)
-		samples.append([d.stats.duplicate(),d.orders,ranks])
-		d.phase = "closed"
-		contest.window.hide()
-		get_tree().paused = false
-	if month != last_month:
-		last_month = month
-		print("MONTH ",year," ",month," ",money)
-		if year == 3 and month == 3:
-			var file = FileAccess.open("res://.godot/contest_%d%s.json"%[run_seed,"_early" if "--early" in OS.get_cmdline_user_args() else ""],FileAccess.WRITE)
-			file.store_string(JSON.stringify(samples))
-			file.close()
-			get_tree().quit()
-	if elapsed>=next_action:
-		next_action += 1
-		play()
-
 func _process(dt: float) -> void:
-	if not measuring_contest and contest.data.get("phase") == "apply":
-		contest.enter(self,[])
+	if contest.data.get("phase") == "apply":
+		contest.enter(self,"")
 		contest.window.hide()
 		get_tree().paused = false
-	if measuring_contest:
-		elapsed += dt
-		super(dt)
-		measure_contest()
-		return
 	var m = month
 	var y = year
 	elapsed += dt

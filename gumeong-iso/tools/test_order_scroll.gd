@@ -56,6 +56,8 @@ func run():
 	sc.scroll_vertical = 0
 	await process_frame
 	if pick_id == "": pick_id = "candy"
+	# 고정 프레임 시험에서도 실제 시간 기준의 드래그 직후 차단이 끝나야 한다.
+	while Time.get_ticks_msec() < sim.order_block_until: await process_frame
 	print("누를 물품 ", pick_id, " 자리 ", sim._max_count(pick_id))
 	btn = sim.order_rows[pick_id].hit
 	sc.ensure_control_visible(btn)

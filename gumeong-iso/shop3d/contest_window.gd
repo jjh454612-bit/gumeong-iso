@@ -1,27 +1,22 @@
 extends ColorRect
 
-const FEE_X := 202
-const FEE_WIDTH := 96
+const UIArt = preload("res://shop3d/ui_art.gd")
+const INNER := 234.0
 const INK := "4a3426"
+const CornerText = preload("res://shop3d/corner_text.gd")
 const MUTED := "8c7058"
 const GREEN := "2f8a74"
-const DETAILS := {
-	"동네 순이익":"매출에서 판매 원가와 급여 차감", "발주":"유료 발주 횟수",
-	"단골":"새로 만난 단골 수", "사탕 판매왕":"판매한 사탕 수",
-	"무품절":"진열 상품이 소진되지 않은 날", "평상 손님":"평상에 앉은 손님 수",
-	"야간 매출":"저녁 7시 이후 매출", "신상품 판매":"9월부터 처음 판매한 상품 수량",
-	"고객 만족":"만족한 구매 손님 비율", "계산 속도":"4초 이내 결제한 손님 수",
-	"비 오는 날 매출":"비 오는 날 매출"
-}
+const RED := "c94f45"
+# 부문마다 그림. 설명 글은 넣지 않는다 (대표님 2026-12-24)
+const CARDS := {"매출":"coin","물건":"ramen","손님":"menu_guest"}
 var sim
 var contest
-var page: Panel
-var selected := []
+var page: Control
+var selected := ""
 var checks := {}
 var buttons := {}
 var submit: Button
 var note: Label
-var totals: Control
 
 func setup(game) -> void:
 	sim = game
@@ -31,11 +26,6 @@ func setup(game) -> void:
 	theme = sim.mode_btn.theme
 	color = sim.Storefront.DIM
 	sim.center_overlay(self)
-	page = sim._dialog(self,Vector2(336,396))
-	var ratio := minf(1.0,(sim.SH-sim.SAFE-8)/468)
-	page.scale = Vector2.ONE*ratio
-	page.position = ((size-page.size*ratio)/2).round()
-	page.position.y = maxf(page.position.y,sim.SAFE)
 
 func label(parent: Control, title: String, area: Rect2, px := 14, ink := INK) -> Label:
 	var l: Label = sim._catalog_caption(parent,title,area,px)
@@ -59,9 +49,11 @@ func button(area: Rect2, title: String, art: String, action: Callable, px := 16)
 	b.text = title
 	b.add_theme_font_size_override("font_size",px)
 	match art:
-		"gold": sim.Storefront.button(b,"ffd066","e9ae2e")
-		"mint": sim.Storefront.button(b,"e3f4ee","bfe3d6")
-		_: sim.Storefront.button(b)
+		"gold":
+			UIArt.button(b)
+			UIArt.orange_text(b)
+		"mint": UIArt.segment(b,true)
+		_: UIArt.segment(b,art != "off")
 	page.add_child(b)
 	b.pressed.connect(action)
 	return b
@@ -71,123 +63,180 @@ func clear(parent: Control) -> void:
 		parent.remove_child(child)
 		child.queue_free()
 
-func show_form(tab := 0) -> void:
+## 대회 상태에 맞는 종이: 신청서, 종목 발표, 결과
+func show_form() -> void:
 	get_tree().paused = true
 	show()
 	move_to_front()
-	clear(page)
-	var apply: bool = contest.data.phase == "apply"
-	label(page,"대회 참가 신청" if apply else "대회 결과",Rect2(17,1,175,56),19).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	label(page,"%d년  ·  동네 상인회"%contest.data.year,Rect2(192,1,127,56),12,MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	if apply: application()
-	else: results(tab)
+	if page:
+		remove_child(page)
+		page.queue_free()
+	page = Control.new()
+	add_child(page)
+	UIArt.place(page,sim.SH,INNER)
+	var phase: String = contest.data.phase
+	var heading := label(page,{"apply":"대회 참가 신청","result":"대회 결과"}.get(phase,"이번 대회 종목"),Rect2(17,1,200,56),18)
+	match phase:
+		"apply": application()
+		"result": results()
+		_: letter()
+	UIArt.dress(page,heading)
+	CornerText.center(page)
+
+func picture(id: String) -> Texture2D:
+	return load(sim._icon_path(id))   # 슬러시·잡지는 기계 그림으로
+
+func left(l: Label) -> Label:
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return l
 
 func application() -> void:
-	selected.clear()
+	selected = ""
 	checks.clear()
 	buttons.clear()
-	label(page,"참가할 종목 하나를 골라 주세요",Rect2(13,57,FEE_X,26),14,GREEN)
-	label(page,"참가비",Rect2(13+FEE_X,57,FEE_WIDTH,26),14)
-	for i in 3:
-		var id: String = contest.data.events[i]
-		var diamond: bool = id == contest.data.major
+	left(label(page,contest.title(),Rect2(18,24,170,24),14,GREEN))
+	note = label(page,"",Rect2(196,24,170,24),12,MUTED)
+	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	note.set_meta("live_text",true)
+	for i in contest.DIVISIONS.size():
+		var id: String = contest.DIVISIONS[i]
 		var b := Button.new()
-		b.position = Vector2(13,87+i*58)
-		b.size = Vector2(310,54)
+		b.position = Vector2(16,51+i*50)
+		b.size = Vector2(352,46)
 		b.toggle_mode = true
-		sim.Storefront.button(b,"fffdf8","ebddc6",sim.Storefront.TEXT,16)
-		b.add_theme_stylebox_override("hover_pressed",sim.Storefront.surface("e3f4ee","bfe3d6",16))
-		b.add_theme_stylebox_override("pressed",sim.Storefront.surface("e3f4ee","bfe3d6",16))
+		b.texture_filter = UIArt.FILTER
+		var picked := UIArt.card_box()
+		picked.tint = Color(0.84,0.96,0.86)
+		for state in ["normal","hover","focus","disabled"]: b.add_theme_stylebox_override(state,UIArt.card_box())
+		for state in ["pressed","hover_pressed"]: b.add_theme_stylebox_override(state,picked)
 		page.add_child(b)
-		checks[id] = label(b,"○",Rect2(8,0,28,54),17,MUTED)
-		label(b,id,Rect2(42,3,154,24),16).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		label(b,DETAILS[id],Rect2(42,27,256,23),12,MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-		price(b,Rect2(FEE_X,3,FEE_WIDTH,24),contest.fee(id),diamond)
-		b.accessibility_name = id+" 참가비 "+currency(contest.fee(id),diamond)
+		UIArt.badge(b,"contest:"+id,picture(CARDS[id]))
+		left(label(b,id+" 부문",Rect2(UIArt.NAME_X,0,190,46),16))
+		checks[id] = label(b,"○",Rect2(312,0,28,46),17,MUTED)
+		b.accessibility_name = id+" 부문"
 		b.toggled.connect(toggle_event.bind(id))
 		buttons[id] = b
-	note = label(page,"",Rect2(13,292,310,24),12,MUTED)
-	totals = Control.new()
-	page.add_child(totals)
-	totals.position = Vector2(13,261)
-	totals.size = Vector2(310,26)
-	button(Rect2(13,343,153,40),"취소","plain",close)
-	submit = button(Rect2(170,343,153,40),"참가","gold",enter)
+	label(page,"참가비",Rect2(18,202,60,22),12,MUTED)
+	price(page,Rect2(78,202,84,22),contest.fee(),false)
+	label(page,"1등 상금",Rect2(204,202,60,22),12,MUTED)
+	price(page,Rect2(264,202,92,22),contest.prize(1),false)
+	CornerText.caption(button(Rect2(28,227,162,31),"취소","plain",close))
+	submit = button(Rect2(194,227,162,31),"참가","gold",enter)
+	CornerText.caption(submit)
+	sim.notice.explain(submit,func():
+		if sim.money < contest.fee(): return "돈이 부족해요"
+		return "부문을 골라 주세요" if selected == "" else "","coin" if sim.money < contest.fee() else "menu_goal")
 	update_total()
 
-# 대회는 한 해에 한 종목만 (대표님): 하나를 고르면 다른 건 풀림
+# 대회는 한 해에 한 부문만 (대표님): 하나를 고르면 다른 건 풀림
 func toggle_event(on: bool, id: String) -> void:
-	selected.clear()
-	if on: selected.append(id)
+	selected = id if on else ""
 	for other in checks:
-		var picked: bool = other in selected
 		if other != id: buttons[other].set_pressed_no_signal(false)
-		checks[other].text = "●" if picked else "○"
+		checks[other].text = "●" if other == selected else "○"
 	update_total()
 
 func update_total() -> void:
-	var diamond := int(contest.data.major in selected)
-	clear(totals)
-	# 고른 종목의 참가비 하나만 (동전 또는 다이아)
-	if not selected.is_empty():
-		price(totals,Rect2(FEE_X,0,FEE_WIDTH,26),contest.fee(selected[0]),diamond==1)
-	var enough: bool = contest.affordable(sim,selected)
-	note.text = "" if enough else "참가비가 부족해요"
-	submit.disabled = selected.is_empty() or not enough
+	var enough: bool = sim.money >= contest.fee()
+	note.text = sim._comma(contest.shops())+"곳 참가" if enough else "참가비가 부족해요"
+	note.add_theme_color_override("font_color",Color(MUTED if enough else RED))
+	submit.disabled = selected == "" or not enough
+	UIArt.dim(submit)
+	if submit.has_node("Caption"):   # 글씨 색이 바뀌면 다시 맞춤
+		var c: Label = submit.get_node("Caption")
+		var ink: Color = submit.get_theme_color("font_disabled_color" if submit.disabled else "font_color")
+		if c.get_meta("ink_color",Color.TRANSPARENT) != ink:
+			c.set_meta("ink_color",ink)
+			c.set_meta("ink_outline",submit.get_theme_constant("outline_size"))
+			CornerText.center(submit,[c])
 
 func enter() -> void:
-	if not selected.is_empty() and contest.enter(sim,selected): dismiss()
+	if selected != "" and contest.enter(sim,selected): dismiss()
 
 func close() -> void:
-	if contest.data.phase == "apply": contest.enter(sim,[])
-	elif contest.data.phase == "result":
-		contest.data.phase = "closed"
-		sim._save_stock()
+	match contest.data.phase:
+		"apply": contest.enter(sim,"")
+		"mail":
+			contest.data.phase = "registered"
+			sim._save_stock()
+		"result":
+			contest.data.phase = "closed"
+			sim._save_stock()
 	dismiss()
 
 func dismiss() -> void:
 	hide()
 	get_tree().paused = false
 
-func results(tab: int) -> void:
-	var events: Array = contest.data.scores.keys()
-	tab = clampi(tab,0,events.size()-1)
-	var id: String = events[tab]
-	var diamond: bool = id == contest.data.major
-	if events.size() == 1:
-		# 한 종목만 참가하므로 탭 대신 종목 이름
-		label(page,id,Rect2(13,57,310,36),17,GREEN)
-	else:
-		var width := 314.0/events.size()
-		for i in events.size():
-			button(Rect2(13+i*width,57,width-4,36),events[i],"mint" if i==tab else "plain",show_form.bind(i),12)
-	var table := Panel.new()
-	table.position = Vector2(13,97)
-	table.size = Vector2(310,168)
-	table.add_theme_stylebox_override("panel",sim.Storefront.surface("fffdf8","ebddc6",16))
-	page.add_child(table)
-	label(page,"순위",Rect2(24,103,41,21),12,MUTED)
-	label(page,"가게",Rect2(66,103,134,21),12,MUTED)
-	label(page,"기록",Rect2(209,103,102,21),12,MUTED)
-	var rows: Array = contest.ranking(id)
-	for i in rows.size():
-		var y := 127+i*26
-		var mine: bool = rows[i][1]=="우리 가게"
-		var ink := GREEN if mine else INK
-		label(page,str(i+1),Rect2(24,y,41,26),15,ink)
-		label(page,rows[i][1],Rect2(66,y,134,26),16 if mine else 14,ink)
-		if id in contest.CASH:
-			price(page,Rect2(209,y,102,26),rows[i][0],false)
-		else:
-			label(page,str(rows[i][0])+("%" if id=="고객 만족" else ""),Rect2(209,y,102,26),15,ink)
+## 기록 한 칸: 돈이면 동전 그림과 숫자, 아니면 단위를 붙인 글씨
+func record(area: Rect2, amount: int, px := 14, ink := INK) -> void:
+	if contest.cash(): price(page,area,amount,false,px)
+	else: label(page,sim._comma(amount)+contest.unit(),area,px,ink)
+
+func row(y: float, tall: float) -> Control:
+	var r := UIArt.list_row(page,y)
+	r.position.x = 16
+	r.size = Vector2(352,tall)
+	return r
+
+func event_picture() -> String:
+	var id: String = contest.data.event
+	if id.begins_with("i:"): return id.substr(2)
+	return CARDS[contest.data.division]
+
+func prizes(y: float) -> void:
 	for i in 3:
-		var x := 13+105*i
-		label(page,"%d등 보상"%(i+1),Rect2(x,270,100,20),11,MUTED)
-		price(page,Rect2(x,290,100,24),contest.prize(id,i+1),diamond,13)
-	var place: int = contest.rank_of(id)
-	label(page,"우리 가게  %d등"%place,Rect2(13,334,153,25),15,GREEN)
-	if place <= 3:
-		price(page,Rect2(13,357,153,26),contest.prize(id,place),diamond)
+		var x := 16+119*i
+		label(page,"%d등 상금"%(i+1),Rect2(x,y,114,15),11,MUTED)
+		price(page,Rect2(x,y+15,114,20),contest.prize(i+1),false,13)
+
+## 갈매기가 가져온 발표 편지. 참가 중에 우편함을 누르면 지금 기록도 볼 수 있다
+func letter() -> void:
+	label(page,"%s  ·  %s 부문  ·  %s곳 참가"%[contest.title(),contest.data.division,sim._comma(contest.shops())],Rect2(16,24,352,24),12,MUTED)
+	row(51,82)
+	UIArt.picture(page,UIArt.CIRCLE,Rect2(34,62,60,60))
+	UIArt.fitted(page,"contest_big:"+event_picture(),picture(event_picture()),Rect2(42,70,44,44))
+	label(page,contest.name_of(),Rect2(104,51,252,82),21,GREEN)
+	row(137,46)
+	if sim.month < 9:
+		label(page,"대회 기간",Rect2(28,137,160,46),14)
+		label(page,"9월 ~ 12월",Rect2(196,137,160,46),16,GREEN)
 	else:
-		label(page,"입상하지 못했어요",Rect2(13,357,153,26),12)
-	button(Rect2(170,343,153,40),"확인","gold",close)
+		label(page,"지금까지 기록",Rect2(28,137,160,46),14)
+		record(Rect2(196,137,160,46),contest.score(),16,GREEN)
+	prizes(188)
+	CornerText.caption(button(Rect2(111,227,162,31),"확인","gold",close))
+
+## 건너뛴 등수 자리: 위아래 줄 사이에 세로 점 세 개 (대표님 2026-12-24)
+const GAP := 15
+func gap(y: float) -> void:
+	for x in [48,151,300]:
+		for i in 3: label(page,"●",Rect2(x-5,y+i*5,10,5),3,MUTED)
+
+func results() -> void:
+	label(page,contest.name_of(),Rect2(16,24,352,30),17,GREEN)
+	row(57,126)
+	label(page,"순위",Rect2(28,60,41,17),11,MUTED)
+	label(page,"가게",Rect2(76,60,150,17),11,MUTED)
+	label(page,"기록",Rect2(246,60,108,17),11,MUTED)
+	var list: Array = contest.rows()
+	# 등수를 건너뛰면 점이 들어갈 만큼 줄을 조금 좁힌다
+	var skips: bool = list[-1][0]>5
+	var tall := 17 if skips else 20
+	var y := 78
+	for i in list.size():
+		if i and list[i][0]>list[i-1][0]+1:
+			gap(y)
+			y += GAP
+		var mine: bool = list[i][3]
+		var ink := GREEN if mine else INK
+		label(page,sim._comma(list[i][0]),Rect2(28,y,41,tall),14,ink)
+		label(page,list[i][1],Rect2(76,y,150,tall),15 if mine else 13,ink)
+		record(Rect2(246,y,108,tall),list[i][2],13,ink)
+		y += tall
+	prizes(186)
+	var place: int = contest.rank_of()
+	var won := place <= 3
+	label(page,"%s곳 중 %s등"%[sim._comma(contest.shops()),sim._comma(place)],Rect2(16,224,174,17) if won else Rect2(16,227,174,31),14 if won else 16,GREEN)
+	if won: price(page,Rect2(16,241,174,19),contest.prize(place),false,13)
+	CornerText.caption(button(Rect2(194,227,162,31),"확인","gold",close))

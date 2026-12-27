@@ -19,9 +19,7 @@ func run():
 		if FileAccess.file_exists(path): DirAccess.remove_absolute(path)
 	sim.core = "--core" in OS.get_cmdline_user_args()
 	sim.levels = "--levels" in OS.get_cmdline_user_args()
-	sim.measuring_contest = "--contest" in OS.get_cmdline_user_args()
-	if sim.measuring_contest: sim.run_seed = int(OS.get_cmdline_user_args()[0])
-	if sim.core or sim.levels or sim.measuring_contest: seed(sim.run_seed)
+	if sim.core or sim.levels: seed(sim.run_seed)
 	root.add_child(shop)
 	# 냉장고 문을 열어 배송을 마치려면 매장 처리가 필요하다.
 	shop.weather_fx.set_process(false)

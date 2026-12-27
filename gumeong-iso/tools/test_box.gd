@@ -87,8 +87,10 @@ func run():
 	assert(not shop.delivery.running and stocker.boxes.size()==3)
 	assert(sim._stock_count(key)==3 and sim.pending[key].remaining==7)
 	var counter = sim.make_fixture("counter")
-	counter.cell = Vector2i(6,2)
 	sim.furniture.append(counter)
+	for y in range(sim.first_row,sim.ROWS): for x in sim.COLS:
+		if sim.validate() != "" or counter.cell == Vector2i.ZERO: counter.cell = Vector2i(x,y)
+	print("둘째 계산대 ",counter.cell," ",sim.validate())
 	shop.build_fixture(counter)
 	assert(sim.validate()=="")
 	sim.staff.workers.append({"title":"test","look":"bear","stats":[0,0,0,100,0]})

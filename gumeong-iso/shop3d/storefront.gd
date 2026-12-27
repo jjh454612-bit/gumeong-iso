@@ -37,12 +37,12 @@ static func awning(c: Control) -> void:
 
 static func sheet(c: Control) -> void:
 	skin(c,PAPER,16,4)
-	awning(c)
+
 
 # 공통 창 스타일
 const TEXT := Color("4a3426")
 const MUTED := Color("8c7058")
-const DIM := Color("281c1473")
+const DIM := Color("1e140fb3")   # 창 뒤를 더 어둡게 (제미나이: 팝업과 배경 경계가 헐거움, 2026-12-21)
 const GAP := 4
 const ROW_HEIGHT := 52
 const ROW_STEP := ROW_HEIGHT + GAP

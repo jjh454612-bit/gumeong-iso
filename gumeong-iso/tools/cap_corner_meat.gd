@@ -110,12 +110,12 @@ func run() -> void:
 			await wait(0.4)
 			await snap("06_강화")
 			win.hide()
-			win.info(f)
-			win.corner_info.actions[1].pressed.emit()
+			win.open(f)
+			win._attempt(true)
 			await wait(1.3)
 			await snap("07_강화성공")
 			await wait(1.5)
-			assert(win.corner_info!=null and f.stars==8)
+			assert(f.stars==8)
 			# 실제 강화 추첨에서 실패하는 시드를 골라 실패 연출과 보정도 확인한다.
 			var draw := 0
 			while true:
@@ -123,11 +123,11 @@ func run() -> void:
 				if randi_range(0,99)>=sim.Upgrade.chance(f): break
 				draw += 1
 			seed(draw)
-			win.corner_info.actions[0].pressed.emit()
+			win._attempt(false)
 			await wait(1.3)
 			await snap("08_강화실패")
 			await wait(1.5)
-			assert(win.corner_info!=null and f.stars==8 and f.pity==2)
+			assert(f.stars==8 and f.pity==2)
 			win.hide()
 	shop.queue_free()
 	await process_frame

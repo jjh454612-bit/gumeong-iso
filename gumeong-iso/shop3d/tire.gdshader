@@ -3,8 +3,9 @@ render_mode depth_draw_never;
 // 눈 위 바퀴 자국 (대표님 2026-12-17): 바퀴가 지나간 자리는 눈이 밀려 아스팔트가 드러남. 시간이 지나면 다시 덮임
 uniform float fade;
 uniform float snow;
-// 불투명 패스에 그려진 도로의 질감과 그림자를 그대로 사용한다.
-uniform sampler2D road : hint_screen_texture, repeat_disable, filter_nearest;
+// 드러난 자리는 도로와 같은 색·거칠기로 칠해 빛과 그림자를 똑같이 받는다.
+// 이미 그린 화면을 다시 읽으면(hint_screen_texture) 휴대폰에서 건물·손님이 통째로 사라진다 (대표님 2026-12-27)
+uniform vec3 asphalt : source_color = vec3(0.349,0.388,0.451);   // yard.glb 도로 596373
 #include "res://shop3d/snow.gdshaderinc"
 varying vec2 ground;
 void vertex(){
@@ -23,9 +24,9 @@ void fragment(){
 	ridge *= smoothstep(0.22,0.67,grain);
 
 	vec3 ice = mix(vec3(0.48,0.61,0.75),vec3(0.78,0.87,0.94),1.0-scatter);
-	ALBEDO = mix(ice,vec3(1.0),ridge)*(1.0-bare);
-	EMISSION = texture(road,SCREEN_UV).rgb*bare + vec3(0.12*ridge);
-	ROUGHNESS = 0.86;
+	ALBEDO = mix(mix(ice,vec3(1.0),ridge),asphalt,bare);
+	EMISSION = vec3(0.12*ridge*(1.0-bare));
+	ROUGHNESS = mix(0.86,0.72,bare);
 	float cover = smoothstep(0.0,0.2,snow*1.23-snow_drift(ground));
 	ALPHA = fade*cover*max(pressed,0.76*ridge)*(1.0-smoothstep(0.85,1.0,across));
 }

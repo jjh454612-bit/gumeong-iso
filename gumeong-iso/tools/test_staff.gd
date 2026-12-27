@@ -14,11 +14,13 @@ func make_shop() -> void:
 	sim.layout_path = path+"_layout.cfg"
 	sim.decor_path = path+"_decor.cfg"
 	root.add_child(shop)
+	sim.merchant.roomy = true   # 예전 7×7칸에 짜 둔 배치
+	sim.merchant.apply_size(sim)
 	sim.set_process(false)
 	staff = sim.staff
 	staff.view.set_process(false)
 	sim.weather = "sun"
-	sim.day_t = 48
+	sim.day_t = 40
 	sim._tick_calendar(0)
 	shop.weather_fx._process(0.1)
 
@@ -39,7 +41,8 @@ func check_rates() -> void:
 		menu = root.get_texture().get_image()
 	staff.board.get_node("staff_help").pressed.emit()
 	var expected := []
-	for rates in staff.RATES:
+	for level in staff.RATES.size():
+		var rates: Array = staff.rates(level)
 		for j in range(rates.size()-1,-1,-1):
 			if rates[j]: expected.append_array([staff.GRADES[j],"%d%%"%rates[j]])
 	var actual := []
@@ -55,7 +58,10 @@ func check_rates() -> void:
 		pair.blit_rect(menu,Rect2i(Vector2i.ZERO,size),Vector2i.ZERO)
 		pair.blit_rect(rates,Rect2i(Vector2i.ZERO,size),Vector2i(size.x,0))
 		assert(pair.save_png("res://outputs/staff_rates.png")==OK)
-	staff.board.find_children("*","Button",true,false)[0].pressed.emit()
+	for x in staff.board.get_children():
+		if x is TextureButton and x.accessibility_name=="닫기":
+			x.pressed.emit()
+			break
 	assert(staff.board.has_node("staff_help") and staff.applicants.is_empty())
 
 func fixture(kind: String, cell: Vector2i, turn := 0) -> void:
@@ -68,6 +74,14 @@ func fixture(kind: String, cell: Vector2i, turn := 0) -> void:
 		sim._set_section(f,20,"note")
 	if f.has("slots"): f.slots = f.want.duplicate()
 	shop.build_fixture(f)
+
+# 설득은 만족도만큼의 확률이라 원하는 결과가 나오는 무작위 번호로 맞춘다
+func fix_luck(rate: float, agree: bool) -> void:
+	for i in 1000:
+		seed(i)
+		if (randf()<rate)==agree:
+			seed(i)
+			return
 
 func run() -> void:
 	make_shop()
@@ -82,18 +96,19 @@ func run() -> void:
 		for i in 100:
 			var stats: Array = staff.generate(r)
 			assert(stats.min()>=0 and stats.max()<=100 and staff.grade(stats)==r)
-	sim.money = 35000
+	sim.money = 65000
 	sim.decor.gems = 45
 	sim._refresh_money_label()
 	sim.decor._refresh_gem_label()
 	sim.decor.owned = {"fridge":true,"freezer":true,"note":true}
+	sim.decor.guide.done.staff_open = true   # 잠금 해제 후의 모집·면접 검사
 	sim._menu_pick("직원 고용")
 	assert(staff.visible)
 	for i in [0,1,2]:
 		assert(staff.post_index==i)
 		var recruit = staff.board.find_child("Recruit",true,false)
 		assert(recruit.accessibility_name.begins_with(staff.POST_TITLES[i]))
-		assert(recruit.get_node("Price/Amount").text==str(staff.PRICE[i]))
+		assert(recruit.get_node("Price/Amount").text==sim._comma(staff.PRICE[i]))
 		if "--cards" in OS.get_cmdline_user_args(): await shot("recruit_%d"%i)
 		staff.board.find_child("Next",true,false).pressed.emit()
 	assert(staff.post_index==0)
@@ -124,9 +139,9 @@ func run() -> void:
 	await shot("menu")
 	await check_rates()
 	staff.board.find_child("Recruit",true,false).pressed.emit()
-	assert(sim.money==34500 and staff.applicants.size()==3)
+	assert(sim.money==63000 and staff.applicants.size()==3)
 	staff.post(0)
-	assert(sim.money==34500)
+	assert(sim.money==63000)
 	for p in staff.applicants: p.stay = staff.STAY
 	staff.view._process(0.05)
 	staff.close_results()
@@ -146,12 +161,12 @@ func run() -> void:
 	fixture("fridge",Vector2i(5,1))
 	fixture("fridge",Vector2i(6,1))
 	fixture("freezer",Vector2i(0,2),1)
-	assert(staff.attraction()==13) # 계산대 2 + 진열대 1+1 + 냉장고 4+2 + 냉동고 3
+	assert(staff.attraction()==10) # 계산대 2 + 진열대 1 + 냉장고 4 + 냉동고 3 (같은 가구는 한 번만)
 	for item in sim.decor.ITEMS:
 		sim.decor.owned[item[0]]=true
 		sim.decor.built[item[0]]=true
 	sim.decor.refresh()
-	assert(staff.attraction()==56) # 집기 13 + 야외 장식 25 + 벽 장식 18
+	assert(staff.attraction()==53) # 집기 10 + 야외 장식 25 + 벽 장식 18
 	sim._set_mode("edit")
 	shop.layout.add_fixture("counter")
 	shop.layout.check(Vector2i(5,4))
@@ -165,7 +180,7 @@ func run() -> void:
 	p0.look = "seaotter_rose"
 	p0.stats = [89,95,79,86,83]
 	staff.applicants[1].look = "dog_honey"
-	staff.applicants[1].stats = [60,60,60,60,60]
+	staff.applicants[1].stats = [90,90,90,90,90]  # 매력도가 모자라 끝까지 둘러보는 지원자
 	staff.applicants[2].look = "rabbit_ash"
 	staff.applicants[2].stats = [100,99,97,90,89]
 	assert(staff.need(p0)==70)
@@ -196,8 +211,6 @@ func run() -> void:
 	staff.decide(p0,true)
 	assert(staff.workers.is_empty() and not staff.results_ready)
 	staff.hide()
-	for i in 600: staff.view._process(0.05)
-	assert(not staff.results_ready and staff.applicants.size()==3)
 	for i in 1000:
 		staff.view._process(0.05)
 		if staff.finished(): break
@@ -207,16 +220,18 @@ func run() -> void:
 		staff.view._process(0.05)
 		if staff.results_ready: break
 		assert(staff.view.leaving.any(func(a): return a.cell!=sim.DOOR))
+		assert(staff.view.leaving.all(func(a): return not a.interview or a.bar != null))   # 막대를 띄운 채 나간다
 	assert(staff.results_ready and staff.visible and staff.view.actors.is_empty())
 	await shot("result")
-	staff.board.find_children("*","Button",true,false)[0].pressed.emit()
-	assert(staff.selected==p0)
-	staff.board.find_children("*","Button",true,false)[0].pressed.emit()
-	assert(staff.selected.is_empty() and staff.results_ready)
-	staff.board.find_children("*","Button",true,false)[1].pressed.emit()
-	assert(staff.workers.size()==1 and sim.decor.gems==2 and staff.payroll()==24000)
-	assert(staff.applicants.size()==2 and staff.visible)
-	staff.close_results()
+	# 만족도가 모자란 만큼 다이아로 설득하고, 한 번 방문에 한 명만 고용한다 (대표님 2026-12-19)
+	assert(p0.progress<1.0 and staff.applicants.size()==3)
+	var fee: int = staff.persuade_cost(p0)
+	assert(fee==100-roundi(p0.progress*100))
+	sim.decor.gems = fee+2
+	fix_luck(p0.progress,true)
+	staff.decide(p0,true)
+	assert(staff.workers==[p0] and sim.decor.gems==2 and staff.payroll()==36000)
+	assert(staff.applicants.is_empty() and not staff.results_ready and not staff.visible)
 	for i in 500:
 		staff.view._process(0.05)
 		if not p0.has("returning"): break
@@ -258,8 +273,12 @@ func run() -> void:
 	previous = sim.money
 	sim.day_t = sim.DAY_LEN-0.1
 	sim._tick_calendar(0.2)
-	assert(sim.money==previous-24000)
+	assert(sim.money==previous-36000)
 	staff.post(0)
+	assert(staff.applicants.is_empty())   # 구멍가게 알바는 한 명까지
+	sim.merchant.expanded = true
+	staff.post(0)
+	sim.merchant.expanded = false
 	var balance = sim.money
 	var saved = staff.applicants.duplicate(true)
 	shop.free()
@@ -272,16 +291,17 @@ func run() -> void:
 	assert(staff.payroll()==0 and staff.idle_desk().is_empty())
 	var willing = staff.applicants[0]
 	willing.stats = [40,40,40,40,40]
+	for i in [1,2]: staff.applicants[i].stats = [100,100,100,100,100]
 	var gems = sim.decor.gems
-	for i in 300: staff.view._process(0.05)
-	assert(willing.progress==1.0)
+	for i in 300:
+		staff.view._process(0.05)
+		if willing.progress==1.0: break
+	assert(willing.progress==1.0 and not staff.finished())   # 마음에 들면 먼저 결정하고 나간다
 	var elapsed: float = willing.stay
 	shop.free()
 	make_shop()
 	assert(not staff.results_ready and staff.applicants.size()==3)
 	assert(absf(staff.applicants[0].stay-elapsed)<1.1 and staff.applicants[0].progress==1.0)
-	var refused = staff.applicants[1]
-	refused.stats = [100,100,100,100,100]
 	for i in 1000:
 		staff.view._process(0.05)
 		if staff.finished(): break
@@ -295,12 +315,25 @@ func run() -> void:
 	assert(staff.workers==[willing] and sim.decor.gems==gems)
 	shop.free()
 	make_shop()
-	assert(staff.results_ready and staff.applicants.size()==2 and staff.workers.size()==1)
-	refused = staff.applicants[0]
+	assert(not staff.results_ready and staff.applicants.is_empty() and staff.workers.size()==1)
+	# 다이아가 모자라면 설득하지 못하고, 거절당하면 다이아를 쓰고 그 지원자만 돌아간다
+	sim.money = 35000
+	staff.post(0)
+	for p in staff.applicants:
+		p.progress = 0.5
+		p.stay = staff.STAY
+	staff.view._process(0.05)
+	assert(staff.results_ready)
+	var refused = staff.applicants[0]
 	sim.decor.gems = 0
 	staff.decide(refused,true)
 	assert(staff.applicants.has(refused) and sim.decor.gems==0)
-	assert(staff.status.text=="다이아가 부족해요")
+	assert(sim.notice.said=="다이아가 부족해요")
+	sim.decor.gems = 50
+	fix_luck(0.5,false)
+	staff.decide(refused,true)
+	assert(not staff.applicants.has(refused) and staff.applicants.size()==2 and sim.decor.gems==0)
+	assert(staff.workers.size()==1 and staff.results_ready)
 	staff.close_results()
 	shop.free()
 	make_shop()

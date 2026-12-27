@@ -4,7 +4,9 @@ uniform float snow;
 uniform float wet;
 uniform bool lawn;
 uniform vec4 ramp;
+uniform vec4 stairs;   // 지하철역 계단 구멍
 uniform vec4 horizon : source_color;
+uniform float grown = 0.0; // 가게가 넓어진 만큼 흐려지는 자리도 밖으로 민다
 varying vec3 world;
 varying float slope;
 #include "res://shop3d/snow.gdshaderinc"
@@ -15,6 +17,7 @@ void vertex(){
 }
 void fragment(){
 	if (lawn && all(greaterThan(world.xz,ramp.xy)) && all(lessThan(world.xz,ramp.zw))) discard;
+	if (lawn && all(greaterThan(world.xz,stairs.xy)) && all(lessThan(world.xz,stairs.zw))) discard;
 	vec2 p = world.xz + world.y*0.37;
 	float drift = snow_drift(p);
 	float cover = smoothstep(0.0,0.2,snow*1.23-drift-(1.0-slope)*0.94);
@@ -27,7 +30,7 @@ void fragment(){
 	ROUGHNESS = mix(0.34,0.89,cover);
 	ALPHA = max(cover,damp)*smoothstep(0.12,0.49,slope);
 	if (lawn) {
-		float haze = smoothstep(20.0,52.0,length(vec2(world.x,min(world.z,0.0))))*0.86;
+		float haze = smoothstep(20.0+grown*1.5,52.0+grown*2.5,length(vec2(world.x-grown*0.5,min(world.z,0.0))))*0.86;
 		float blend = haze/max(0.001, mix(ALPHA,1.0,haze));
 		ALBEDO *= 1.0-blend;
 		EMISSION = mix(EMISSION,horizon.rgb,blend);

@@ -1,9 +1,9 @@
-﻿extends RefCounted
+extends RefCounted
 
 const LEFT := -12.44
 const CELL := 21.6 / 7
 const RIGHT := 10.8 + CELL + 1.64
-const REAR := -10.8 - 2 * CELL - 1.997
+var REAR := -10.8 - 2 * CELL - 1.997   # 편의점 깊이에 맞춰 install에서 정한다
 const PILLAR := RIGHT - 1.29
 const PANEL := PILLAR - 1.07
 const FRONT := 12.79
@@ -21,7 +21,8 @@ var face: Node3D
 var poses: Array[Transform3D] = []
 var colors: Array[Color] = []
 
-func install(rise: Node3D) -> void:
+func install(rise: Node3D, depth := 2*CELL) -> void:
+	REAR = -10.8 - depth - 1.997
 	face = Node3D.new()
 	face.name = "ConvenienceExterior"
 	rise.add_child(face)
@@ -32,7 +33,7 @@ func install(rise: Node3D) -> void:
 	var side := Node3D.new()
 	base.add_child(side)
 	side.position = Vector3(RIGHT - 0.4, 0, 10.8)
-	side.rotation.y = PI / 2
+	side.basis = Basis(Vector3.FORWARD, Vector3.UP, Vector3.RIGHT)
 	face = side
 	_side()
 	var batch := MultiMesh.new()
@@ -52,7 +53,7 @@ func install(rise: Node3D) -> void:
 	base.add_child(parts)
 
 # 각 층의 바깥선까지 앞뒤 조각을 뻗고, 그 사이에 양옆 조각을 끼운다.
-# 원본 앞 간판 받침이 오른벽보다 넓어 그 끝에서도 띠를 한 번 꺾는다.
+# 간판 받침도 이 외곽선 안에 들어가므로 오른쪽 띠를 한 번에 잇는다.
 func _band() -> void:
 	_band_layer(5.47, 1.39, -0.48, 0.0, CREAM)
 	_band_layer(5.47, 0.91, 0.0, 0.075, GREEN)
@@ -62,22 +63,18 @@ func _band() -> void:
 func _band_layer(y: float, h: float, inner: float, outer: float, tint: String) -> void:
 	var l := LEFT - outer
 	var r := RIGHT + outer
-	var tip := RIGHT + 0.175 + outer
 	var back := REAR - outer
 	var front := 12.99 + outer
-	var turn := 11.59 - outer
 	var d := outer - inner
 	var z0 := back + d
 	var z1 := front - d
 	_box((l+r)/2, y, back+d/2, r-l, h, d, tint)
 	_box(l+d/2, y, (z0+z1)/2, d, h, z1-z0, tint)
-	_box(r-d/2, y, (z0+turn)/2, d, h, turn-z0, tint)
-	_box((r-d+tip)/2, y, turn+d/2, tip-r+d, h, d, tint)
-	_box(tip-d/2, y, (turn+d+z1)/2, d, h, z1-turn-d, tint)
+	_box(r-d/2, y, (z0+z1)/2, d, h, z1-z0, tint)
 	if tint == CREAM:
-		_box((l+tip)/2, y, front-d/2, tip-l, h, d, tint)
+		_box((l+r)/2, y, front-d/2, r-l, h, d, tint)
 	else:
-		for span in [[l,-3.35],[4.05,tip]]:
+		for span in [[l,-3.35],[4.05,r]]:
 			_box((span[0]+span[1])/2, y, front-d/2, span[1]-span[0], h, d, tint)
 
 func _box(x: float, y: float, z: float, w: float, h: float, d: float, tint: String, angle := 0.0) -> void:
@@ -118,54 +115,62 @@ func _sign(x: float, z: float) -> void:
 	for i in 4:
 		_disc(x-2.95+i*0.38,5.99-absf(i-1.5)*0.18,z+0.21,0.16,ORANGE)
 
-# 기둥의 가장 넓은 몰딩보다 바깥에 줄눈 면을 맞춘다.
-func _plinth() -> void:
-	var base := face
-	# 유리 아래 두 단은 안쪽으로 후퇴하고, 양쪽 기둥은 네 단으로 감싼다.
-	_bricks(-11.2, -1.74, 11.91, 2, 0.12)
-	_bricks(1.74, PILLAR, 11.91, 2, 0.12)
-	_bricks(LEFT, -11.2, FRONT, 4, 0.52, true)
-	_bricks(PILLAR, RIGHT, FRONT, 4, 0.52, true)
-	for dir in [-1,1]:
-		var side := Node3D.new()
-		base.add_child(side)
-		face = side
-		side.rotation.y = dir * PI/2
-		var edge := RIGHT if dir > 0 else -LEFT
-		var a := -FRONT if dir > 0 else REAR
-		var b := -REAR if dir > 0 else FRONT
-		_bricks(a+0.52, b-0.52, edge, 4, 0.52, false, Vector2(0.52, 0.52))
-		# 앞 기둥에서 창 아래로 돌아가는 짧은 면
-		var x := -11.2 if dir > 0 else -PILLAR
-		if dir > 0:
-			_bricks(-FRONT+0.52, -11.91, x, 4, 0.16, false, Vector2(0.52, 0))
-		else:
-			_bricks(11.91, FRONT-0.52, x, 4, 0.16, false, Vector2(0, 0.52))
-	var back := Node3D.new()
-	base.add_child(back)
-	face = back
-	back.rotation.y = PI
-	_bricks(-RIGHT, -LEFT, -REAR, 4, 0.52, true)
-	face = base
+# 앞뒤 면이 줄눈 바탕과 윗마감의 모서리를 맡고, 옆면은 그 사이를 채운다.
+const BASE_DEPTH := 0.52
+const BRICK_DEPTH := 0.045
+const LIP := 0.08
+const WINDOW := 11.91
+const JAMB := -11.2
+enum End { FLUSH, CORNER, RETURN, INSIDE }
 
-func _bricks(left: float, right: float, z: float, rows: int, depth: float, corner := false, extension := Vector2.ZERO) -> void:
-	_box((right+left)/2, rows*0.19, z-depth/2, right-left, rows*0.38, depth, "e6c5a2")
-	var lip := 0.08 if corner else 0.0
-	_box((left+right)/2, rows*0.38, z+(0.08-depth)/2, right-left+2*lip, 0.07, depth+0.08, "95543c")
-	# 모서리에서는 벽돌 표면만 연장해 줄눈 바탕과 윗마감이 겹치지 않게 한다.
-	left -= extension.x
-	right += extension.y
+func _plinth() -> void:
+	var base := face.basis
+	_bricks(JAMB, -1.735, WINDOW, 2, 0.12, End.INSIDE, End.FLUSH)
+	_bricks(1.735, PILLAR, WINDOW, 2, 0.12, End.FLUSH, End.INSIDE)
+	_bricks(LEFT, JAMB, FRONT, 4, BASE_DEPTH, End.CORNER, End.CORNER)
+	_bricks(PILLAR, RIGHT, FRONT, 4, BASE_DEPTH, End.CORNER, End.CORNER)
+	# 직각 회전에서도 양쪽이 같은 좌표를 쓰도록 축을 직접 지정한다.
+	face.basis = Basis(Vector3.FORWARD, Vector3.UP, Vector3.RIGHT)
+	_bricks(-FRONT, -REAR, RIGHT, 4, BASE_DEPTH, End.RETURN, End.RETURN)
+	_bricks(-FRONT, -WINDOW, JAMB, 4, 0.16, End.RETURN, End.FLUSH)
+	face.basis = Basis(Vector3.BACK, Vector3.UP, Vector3.LEFT)
+	_bricks(REAR, FRONT, -LEFT, 4, BASE_DEPTH, End.RETURN, End.RETURN)
+	_bricks(WINDOW, FRONT, -PILLAR, 4, 0.16, End.FLUSH, End.RETURN)
+	face.basis = Basis(Vector3.LEFT, Vector3.UP, Vector3.FORWARD)
+	_bricks(-RIGHT, -LEFT, -REAR, 4, BASE_DEPTH, End.CORNER, End.CORNER)
+	face.basis = base
+
+func _bricks(left: float, right: float, z: float, rows: int, depth: float, start: End, finish: End) -> void:
+	var l := left + (BASE_DEPTH if start == End.RETURN else 0.0)
+	var r := right - (BASE_DEPTH if finish == End.RETURN else 0.0)
+	var top := rows * 0.38
+	var under := top - 0.035
+	_box((l+r)/2, under/2, z-depth/2, r-l, under, depth, "e6c5a2")
+	if start == End.CORNER: l -= LIP
+	if finish == End.CORNER: r += LIP
+	# 후퇴한 창 밑에서는 기둥 옆 벽돌의 바깥 면에 맞닿는다.
+	if start == End.INSIDE: l += BRICK_DEPTH
+	if finish == End.INSIDE: r -= BRICK_DEPTH
+	_box((l+r)/2, top, z+(LIP-depth)/2, r-l, 0.07, depth+LIP, "95543c")
+
 	var count := maxi(1, roundi((right-left)/0.98))
 	var pitch := (right-left)/count
+	var side := start == End.RETURN or finish == End.RETURN
 	for row in rows:
-		for i in count + row%2:
-			var start := left + (i - (row%2)*0.5)*pitch
-			var a := maxf(left, start) + 0.0175
-			var b := minf(right, start+pitch) - 0.0175
-			if corner:
-				if i == 0: a = left-0.045
-				if i == count+row%2-1: b = right+0.045
-			_box((a+b)/2, 0.19+row*0.38, z+0.0225, b-a, 0.34, 0.045, SHADES[(i*7+row+i/3)%4])
+		# 긴 벽돌이 모서리의 작은 정사각형을 차지하고 반 장은 그 면에서 끝난다.
+		var cover := End.CORNER if row%2 == 0 else End.RETURN
+		var half := (row + int(side)) % 2
+		var first := left - BRICK_DEPTH if start == cover else left
+		var last := right + BRICK_DEPTH if finish == cover else right
+		if start == End.INSIDE: first += BRICK_DEPTH
+		if finish == End.INSIDE: last -= BRICK_DEPTH
+		var bottom := 0.02 + row*0.38
+		var height := minf(0.34, under-bottom)
+		for i in count + half:
+			var x := left + (i - half*0.5)*pitch
+			var a := first if i == 0 else x+0.0175
+			var b := last if i == count+half-1 else x+pitch-0.0175
+			_box((a+b)/2, bottom+height/2, z+BRICK_DEPTH/2, b-a, height, BRICK_DEPTH, SHADES[(i*7+row+i/3)%4])
 
 func _poster(x: float, z: float, art: Texture2D, paper: String) -> void:
 	_box(x,2.78,z,1.96,2.45,0.15,"945537")
@@ -193,7 +198,10 @@ func _front() -> void:
 	_poster(-10.1,12.03,preload("res://art/blender_ui/icecream.png"),"68c9c1")
 	_poster(PANEL,12.03,preload("res://art/blender_ui/cupramen.png"),"ffa755")
 	for x in [-5.7,5.6,9.2]:
-		_box(x,2.46,11.72,0.14,3.13,0.13,"50867b")
+		# 창살의 양 끝을 유리창 위아래 가로틀에 맞춘다.
+		var bottom := 0.90625
+		var top := 3.99375
+		_box(x,(bottom+top)/2,11.72,0.14,top-bottom,0.13,"50867b")
 
 func _side() -> void:
 	_sign(8.1,0.57)

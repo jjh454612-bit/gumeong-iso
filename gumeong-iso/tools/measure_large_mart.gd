@@ -70,10 +70,7 @@ func act():
 		investment += sim.money - cash
 		sim.add_income("투자자", sim.decor.gems - gems)
 	if sim.contest.data.get("phase") == "apply" and sim.day_t > 40:
-		var gems: int = sim.decor.gems
-		if sim.contest.enter(sim, [sim.contest.data.major]):
-			spent += gems - sim.decor.gems
-			print("ENTRY ", sim.contest.data.major, " fee=", spent)
+		if sim.contest.enter(sim, "매출"): print("ENTRY fee=", sim.contest.fee())
 	# 발주 담당이 놓친 품절 상품은 기존 월별 측정처럼 보충한다.
 	for it in sim.ITEMS:
 		var id: String = it.id
@@ -137,7 +134,7 @@ func run():
 			finish(1)
 			return
 		if sim.contest.data.get("phase") == "result":
-			print("CONTEST ",sim.contest.data.entered," rank=",sim.contest.rank_of(sim.contest.data.entered))
+			print("CONTEST ",sim.contest.name_of()," rank=",sim.contest.rank_of())
 			sim.contest.window.close()
 		if month != sim.month:
 			var book: Dictionary = sim.records.months.back()

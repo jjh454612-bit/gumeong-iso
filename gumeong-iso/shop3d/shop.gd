@@ -9,8 +9,10 @@ var sim := preload("res://shop3d/simulation.gd").new()
 var weather_fx := preload("res://shop3d/weather.gd").new()
 var front := preload("res://shop3d/front.gd").new()
 var post := preload("res://shop3d/post.gd").new()
+var traffic := preload("res://shop3d/traffic.gd").new()
 var tutorial := preload("res://shop3d/tutorial.gd").new()
 var delivery := preload("res://shop3d/delivery.gd").new()
+var town := preload("res://shop3d/town.gd").new()
 var layout := preload("res://shop3d/layout.gd").new()
 var clerk: Node3D
 var actors := {}
@@ -52,6 +54,7 @@ func apply_quality(level: int) -> void:
 func _ready() -> void:
 	preload("res://shop3d/tail_motion.gd").new().attach(courier, "raccoon")
 	apply_quality(ShopAudio.quality)
+	preload("res://shop3d/auto_quality.gd").new().setup(self)
 	for part in $Store.find_children("*", "MeshInstance3D"):
 		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for part in [$Store/Floor, $Store/LeftWall, $Store/BackWall]: indoor_surface(part)
@@ -97,10 +100,18 @@ void fragment() {
 	weather_fx.setup(sim, $Yard, $Environment.environment, $Sun)
 	add_child(sim.investor)
 	sim.investor.setup(self)
+	sim.regular_talk.setup(sim)
 	add_child(sim.merchant)
 	sim.merchant.setup(self)
+	sim.side.setup(sim)
+	add_child(town)
+	town.setup(self)
 	front.setup(self)
 	post.setup(self)
+	add_child(sim.decor.outdoor)
+	sim.decor.outdoor.setup(self)
+	post.dress(sim.decor.built.has("Mailbox"))
+	traffic.setup(self)
 	warm_up.call_deferred()
 	_far_ground()
 	tutorial.setup.call_deferred(sim)
@@ -114,7 +125,7 @@ func move_right_yard(width: float) -> void:
 	# 바닥 끝에서 편의점 외장재는 2.73, 마트 설비는 1.88 돌출된다.
 	# 벽 바로 옆에 붙이되 겹치지 않게 0.4쯤만 띄운다 (대표님 2026-12-18).
 	var offset := width + (1.8 if width > sim.merchant.EXTRA_COLS * CELL else 2.6)
-	if width <= 0.0: offset = 0.0
+	if width <= 0.0: offset = width
 	# 우편함 앞끝(z=11.69)이 인도(z=10.8)를 넘지 않도록 좌석도 함께 뒤로 옮긴다.
 	var dz := (-1.1 if width > 0.0 else 0.0) - yard_z
 	var shift := offset - yard_shift
@@ -131,6 +142,7 @@ func move_right_yard(width: float) -> void:
 	$Yard/Flowerpot_001.position = Vector3(offset + 10.0,0,8.9) if width > 0.0 else Vector3(13.85,0,11.75)
 	post.position.x = offset
 	if post.mailbox: post.place_mailbox()
+	sim.decor.outdoor.apply()
 	if close and previous_view.z > 0:
 		pan += Vector3(shift, 0, dz)
 	frame_shop()
@@ -208,7 +220,7 @@ func _build_fixture_model(f: Dictionary, parent: Node = self) -> void:
 		for start in range(0,f.slots.size(),sim.PER_PRODUCT):
 			if f.want[start]!="": fill_section(f,start)
 		return
-	f.model = model("furniture/counter_deluxe" if deluxe else f.kind,parent)
+	f.model = model("furniture/counter_deluxe" if deluxe else "store/레일계산대" if f.kind==sim.BELT else f.kind,parent)
 	if f.kind in ["fridge","freezer"]:
 		f.goods = []
 		f.goods.resize(f.slots.size())
@@ -227,19 +239,18 @@ func ensure_cold_item(f: Dictionary, j: int) -> void:
 	if f.goods[j] != null: return
 	var item: Node3D
 	if f.kind=="freezer":
-		item = model("icecream",f.model)
+		item = _batch(f.model,"icecream").new_slot()
 		var side := -1 if j < 10 else 1
 		item.position=Vector3(side*(0.51+0.53*(j%2)),1.392,(floori(j/2.0)%5-2)*0.34)
 		item.scale*=0.72
 	elif f.kind=="fridge":
-		item = model("drink",f.model)
+		item = _batch(f.model,"drink").new_slot()
 		var row := floori(j/4.0)
 		var x := (-0.59 if j%4<2 else 0.59) + (-0.24 if j%2==0 else 0.24)
 		item.position=Vector3(x,0.572+row*0.63,0.70)
 		item.scale.y=0.91
-		block(item,Vector3(0,0.21,0.144),Vector3(0.19,0.12,0.026),["ee6041","ffb924","5baa53","4ba8db","d96185"][row])
+		_batch(f.model,"drink",["ee6041","ffb924","5baa53","4ba8db","d96185"][row]).watch(item)   # 병에 붙은 색 딱지
 	else: return
-	_shadows_off(item)
 	item.visible = f.slots[j] != ""
 	f.goods[j] = item
 
@@ -262,12 +273,55 @@ func _top_markers(root: Node3D, count: int) -> Array:
 		marks.append(m)
 	return marks
 
+## 가구 하나 안의 같은 물건 묶음. tag가 있으면 그 색 딱지 묶음
+func _batch(root: Node3D, id: String, tag := "") -> GoodsBatch:
+	if not root.has_meta(&"batches"): root.set_meta(&"batches",{})
+	var batches: Dictionary = root.get_meta(&"batches")
+	var old = batches.get(id+tag)
+	if is_instance_valid(old) and not old.is_queued_for_deletion(): return old
+	var batch := GoodsBatch.new()
+	if tag == "":
+		var shape := _shape(id)
+		batch.setup(shape[0],shape[1])
+	else:
+		var cube := BoxMesh.new()
+		cube.size = Vector3(0.19,0.12,0.026)
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(tag)
+		cube.material = mat
+		batch.setup(cube,Transform3D(Basis.IDENTITY,Vector3(0,0.21,0.144)))
+	root.add_child(batch)
+	batches[id+tag] = batch
+	return batch
+
+## 물건 모델의 모양과 그 위치 (물건은 모두 한 부위)
+var shapes := {}
+func _shape(id: String) -> Array:
+	if not shapes.has(id):
+		var sample: Node3D = load("res://shop3d/models/"+id+".glb").instantiate()
+		var part: MeshInstance3D = sample.find_children("*","MeshInstance3D",true,false)[0]
+		var at := part.transform
+		var up := part.get_parent()
+		while up != sample and up is Node3D:
+			at = up.transform*at
+			up = up.get_parent()
+		if part == sample: at = Transform3D.IDENTITY
+		shapes[id] = [part.mesh,at]
+		sample.free()
+	return shapes[id]
+
 func fill_section(f: Dictionary,start: int) -> void:
+	var batch: GoodsBatch
 	for j in range(start,mini(f.slots.size(),start+sim.PER_PRODUCT)):
 		var cell := floori(j/2.0)
 		var row := floori(cell/7.0)
 		var n := 6 if row==2 else 7
-		var item := model(f.want[j],f.model)
+		if batch == null:
+			var shape := _shape(f.want[j])
+			batch = GoodsBatch.new()
+			batch.setup(shape[0],shape[1])
+			f.model.add_child(batch)
+		var item := batch.new_slot()
 		item.position=Vector3((cell%7-(n-1)*0.5)*2.48/n,0.26+row*0.871,0.35-0.42*(j%2))
 		if f.has("markers"):
 			var marker: Node3D = f.markers[j]
@@ -278,13 +332,14 @@ func fill_section(f: Dictionary,start: int) -> void:
 		f.goods[j]=item
 
 const Variants = preload("res://shop3d/guest_variants.gd")
+const GoodsBatch = preload("res://shop3d/goods_batch.gd")
 
-func model(guest_id: String, parent: Node = self) -> Node3D:
+func model(guest_id: String, parent: Node = self, outfit := -1) -> Node3D:
 	var id := Variants.model_id(guest_id)
 	if not cache.has(id):
 		cache[id] = load("res://shop3d/models/" + id + ".glb")
 	var instance: Node3D = cache[id].instantiate()
-	Variants.dress(instance, guest_id)
+	Variants.dress(instance, guest_id, outfit)
 	parent.add_child(instance)
 	if instance.has_node("Tail"):
 		preload("res://shop3d/tail_motion.gd").new().attach(instance, id)
@@ -329,8 +384,19 @@ func take_drink(cu: Dictionary,j: int) -> void:
 	tween.tween_property(bottle,"position",end,0.43).set_trans(Tween.TRANS_SINE)
 	tween.tween_callback(bottle.queue_free)
 
+## 계산대 뒤 직원 자리. 레일 계산대는 두 칸 가운데라, 제 칸에 온 뒤 옆으로 반 칸 옮겨 선다
+func stand_behind(from: Vector3, desk: Dictionary, delta: float, up := 0.0) -> Vector3:
+	var spot := cell_position(desk.cell-sim._ffront(desk))+Vector3.UP*up
+	if desk.kind!=sim.BELT: return spot
+	var dir: Vector2i = sim._ffront(desk)
+	var middle := spot-Vector3(dir.y,0,-dir.x)*CELL*0.5+Vector3(dir.x,0,dir.y)*0.45
+	return from.move_toward(middle,delta*4.1) if from.distance_to(middle)<CELL else middle
+
 func furniture_position(kind:String,c:Vector2i,turn:int) -> Vector3:
 	var p:=cell_position(c)
+	if kind==sim.BELT:
+		var side: Vector2i=sim.DIRS[turn]
+		return p-Vector3(side.y,0,-side.x)*CELL*0.5
 	if kind=="shelf" or kind=="fridge":
 		var back:=0.67*1.38 if kind=="shelf" else 1.025
 		var direction: Vector2i=sim.DIRS[turn]
@@ -340,7 +406,7 @@ func furniture_position(kind:String,c:Vector2i,turn:int) -> Vector3:
 
 # 공사 중에도 완공될 부지 전체를 화면에 담는다.
 func _yard_depth() -> float:
-	return site_width * sim.merchant.EXTRA_ROWS / sim.merchant.EXTRA_COLS
+	return maxf(0.0,sim.merchant.extra(sim.merchant.stage()+int(sim.merchant.remaining > 0 and not sim.merchant.adding_floor)).y)
 
 # 처음 화면에 나올 때 끊기지 않게 (대표님: 발주 트럭 들어올 때 뚝 끊김).
 # 그래픽 카드는 처음 그리는 모양·재질에서 셰이더를 만드느라 한 번 멈춘다.
@@ -401,7 +467,7 @@ func frame_shop() -> void:
 	if sim.edit_mode and layout.visible:
 		layout.fit_shop()
 		return
-	orbit_distance = minf(orbit_distance, far_dist())
+	orbit_distance = minf(orbit_distance, max_dist())
 	var extra := site_width + _yard_depth()
 	if extra > 0.0:
 		# 기본 사선 구도에서 간판 돌출부와 양쪽 모서리까지 화면 폭에 넣는다.
@@ -417,7 +483,7 @@ func show_completed_shop() -> void:
 	close = false
 	orbit_yaw = 45.0
 	orbit_pitch = 38.0
-	orbit_distance = far_dist()
+	orbit_distance = max_dist()
 	front.wanted_up = true
 	frame_shop()
 
@@ -425,6 +491,10 @@ func show_completed_shop() -> void:
 func far_dist() -> float:
 	var screen := get_viewport().get_visible_rect().size
 	return 36.0 if screen.x > screen.y else 59.0
+
+## 층이 높으면 건물 전체가 들어오게 더 멀리 뺄 수 있다.
+func max_dist() -> float:
+	return far_dist() + maxi(sim.merchant.floors-1,0)*5.5 + (8.0 if sim.merchant.adding_floor else 0.0)   # 크레인까지 보이게
 
 func toggle_zoom() -> void:
 	close = not close
@@ -442,8 +512,18 @@ func world_point(p: Vector2) -> Vector3:
 func floor_hit(point: Vector2) -> Vector3:
 	return Plane(Vector3.UP, 0).intersects_ray(camera.project_ray_origin(point), camera.project_ray_normal(point))
 
+## 만지던 중에 대화나 창이 뜨면 손 뗀 것을 놓친다. 남은 손가락 때문에 다음 손길에 시점이 돌지 않게 잊는다 (대표님 2026-12-26)
+func drop_touch() -> void:
+	touch_points.clear()
+	pinch_distance = 0.0
+	orbiting = false
+	panning = false
+
 func _unhandled_input(event: InputEvent) -> void:
-	if sim.investor.panel.visible or sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible: return
+	if town.dept: return
+	if sim.investor.panel.visible or sim.regular_talk.visible or sim.staff.visible or sim.order_panel.visible or sim.decor.modal.visible or sim.regulars.visible or sim.merchant.panel.visible:
+		drop_touch()
+		return
 	if sim.edit_mode:
 		if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 			layout.zoom_edit(-2.0 if event.button_index==MOUSE_BUTTON_WHEEL_UP else 2.0)
@@ -452,12 +532,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
-			orbit_distance = clampf(orbit_distance-2.2,18.0,far_dist())
+			orbit_distance = clampf(orbit_distance-2.2,18.0,max_dist())
 			close = orbit_distance < 31.0
 			frame_shop()
 			return
 		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
-			orbit_distance = clampf(orbit_distance+2.2,18.0,far_dist())
+			orbit_distance = clampf(orbit_distance+2.2,18.0,max_dist())
 			close = orbit_distance < 31.0
 			frame_shop()
 			return
@@ -476,6 +556,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
+			if event.index == 0: drop_touch()   # 첫 손가락이면 남은 것은 모두 지난 손길
 			press = event.position
 			moved = not touch_points.is_empty()
 			touch_points[event.index] = event.position
@@ -484,18 +565,19 @@ func _unhandled_input(event: InputEvent) -> void:
 				pinch_distance=ps[0].distance_to(ps[1])
 				twist_angle=(ps[1]-ps[0]).angle()
 			return
-		touch_points.erase(event.index)
+		if not touch_points.erase(event.index): return   # 창에서 시작한 손길
 		if touch_points.is_empty() and not moved and press.distance_to(event.position)<7:
 			focus_tap(event.position)
 		return
 	if event is InputEventScreenDrag:
+		if not touch_points.has(event.index): return
 		if press.distance_to(event.position)>6: moved = true
 		touch_points[event.index]=event.position
 		if touch_points.size()>=2:
 			var ps=touch_points.values()
 			var d:float=ps[0].distance_to(ps[1])
 			if pinch_distance>0:
-				orbit_distance=clampf(orbit_distance-(d-pinch_distance)*0.055,18.0,far_dist())
+				orbit_distance=clampf(orbit_distance-(d-pinch_distance)*0.055,18.0,max_dist())
 				close=orbit_distance<31.0
 				frame_shop()
 			pinch_distance=d
@@ -511,6 +593,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 func focus_tap(point: Vector2) -> void:
+	if sim.current_floor==0: return   # 지하에는 누를 것이 없다
+	if delivery.stocker.cleaner.hit(point): return
 	if sim.staff.hit(point): return
 	if sim.investor.hit(point) or sim.merchant.hit(point): return
 	if post.hit(point): return
@@ -553,7 +637,7 @@ func fly_reward(cell: Vector2, counter: Label, amount: int, color: Color, arrive
 	# 돈·다이아 칸의 그림은 칸 왼쪽에 걸쳐 있도록 한 단계 위(칸)로 옮겨 두었다
 	var target: TextureRect = counter.get_parent().get_node_or_null("Icon")
 	if target == null: target = counter.get_parent().get_parent().get_node("Icon")
-	var origin := camera.unproject_position(world_point(cell) + Vector3.UP * 3.3)
+	var origin := camera.unproject_position(world_point(cell) + Vector3.UP * (3.3 + (get("camera_lift") if sim.current_floor==0 else 0.0)))
 	if counter == sim.gem_label: origin.y -= 30
 	var row := Control.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -611,9 +695,12 @@ func popup(t: String, cell: Vector2i, color: Color) -> void:
 func _process(delta: float) -> void:
 	elapsed += delta
 	$HUD/Controls.visible = false
+	var desk = sim._counter()
 	if not delivery.stocker.owner_away():
-		clerk.position = cell_position(sim._owner_cell())
-		clerk.rotation.y = sim._counter().turn*PI/2 + 0.22
+		clerk.visible = desk!=null
+	if desk!=null and not delivery.stocker.owner_away():
+		clerk.position = stand_behind(clerk.position,desk,delta)
+		clerk.rotation.y = desk.turn*PI/2 + 0.22
 		var walk = clerk.get_node("Walk")
 		walk.advance(0,delta)
 		if not sim.checkout.is_empty() and sim.checkout[0].state=="pay":
@@ -643,16 +730,20 @@ func _process(delta: float) -> void:
 			var angle: float = 1.44*smoothstep(0,1,f.openness)
 			f.doors[0].rotation.y = angle if f.doors.size()==1 else -angle
 			if f.doors.size()==2: f.doors[1].rotation.y = angle
-	$Yard/SandwichBoard.position.x=board_x
-	$Yard/Flowerpot.visible=sim.decor.built.has("Flowerpot") and left_clear
-	$Yard/RightPot.visible=sim.decor.built.has("Flowerpot") and right_clear
+	var moved: Dictionary = sim.decor.outdoor.spots   # 직접 옮긴 것은 그 자리에 둔다
+	if not moved.has("SandwichBoard"): $Yard/SandwichBoard.position.x=board_x
+	$Yard/Flowerpot.visible=sim.decor.built.has("Flowerpot") and (left_clear or moved.has("Flowerpot"))
+	$Yard/RightPot.visible=sim.decor.built.has("Flowerpot") and (right_clear or moved.has("RightPot"))
 	var active := {}
 	for cu in sim.customers:
 		var id: int = cu.node.get_instance_id()
 		active[id] = true
 		var pos := world_point(cu.pos)
+		if cu.get("via","") == "subway": pos.y = front.bus_line.height(pos)
+		if cu.get("floor",1) == 1 and not cu.has("gate") and cu.state in ["enter","in","exit"]: pos = front.through(pos,cu.state=="exit")
 		if not actors.has(id):
-			actors[id] = model(cu.animal)
+			if not cu.has("outfit"): cu.outfit = Variants.pick_outfit(cu.animal)   # 올 때마다 옷 색이 바뀐다 (대표님 2026-12-22)
+			actors[id] = model(cu.animal,self,cu.outfit)
 			actors[id].position = pos
 			if not cu.path.is_empty():
 				var dir := world_point(cu.path[0])-pos
@@ -668,9 +759,16 @@ func _process(delta: float) -> void:
 		var sit := 0.0
 		var eating: bool = cu.state == "use" and cu.use.kind == "snack_table"
 		var seconds: float = cu.get("rest_time",0.0)
-		if eating or cu.state=="rest":
+		var gaming: bool = cu.state == "use" and cu.use.kind == "arcade"
+		if eating or gaming or cu.state=="rest":
 			var seat: Vector3
-			if eating:
+			if gaming:
+				seconds = sim.play.seconds(cu)-cu.wait
+				sit = smoothstep(0.0,0.55,minf(seconds,cu.wait))
+				seat = cu.use.model.transform*sim.play.SEAT
+				heading = cu.use.model.position-seat
+				heading.y = 0
+			elif eating:
 				seconds = sim.MEAL_SECONDS - cu.wait
 				sit = smoothstep(0.0,0.55,minf(seconds,cu.wait))
 				var table: Node3D = cu.use.model
@@ -704,9 +802,11 @@ func _process(delta: float) -> void:
 		var walking := travel > 0.00001
 		if not walking:
 			if cu.state == "pick": heading = cell_position(cu.shelf.cell) - pos
-			if cu.state == "pay": heading = cell_position(cu.get("register",sim._counter()).cell) - pos
-			if cu.state == "topay" and cu.path.is_empty() and cu.get("rank",0)>0 and cu.rank-1 < sim.places.size():   # 줄 자리를 다시 짜는 순간엔 비어 있을 수 있음
-				heading = cell_position(sim.places[cu.rank-1]) - pos
+			if cu.state == "browse" and cu.path.is_empty(): heading = cu.look
+			if cu.state == "use" and sim.play.GAMES.has(cu.use.kind): heading = cu.use.model.position-pos
+			if cu.state == "pay" and desk!=null: heading = cell_position(cu.get("register",desk).cell) - pos
+			if cu.state == "topay" and cu.path.is_empty() and cu.get("ahead")!=null:   # 줄 선 손님은 앞사람을 본다
+				heading = cell_position(cu.ahead) - pos
 		if heading.length_squared() > 0.000001:
 			var turn_rate := 8.0 if cu.state in ["pass","away","enter","to_seat","return_walk"] else 17.0
 			actor.rotation.y = lerp_angle(actor.rotation.y,atan2(heading.x,heading.z),1.0-exp(-turn_rate*delta))
@@ -721,6 +821,7 @@ func _process(delta: float) -> void:
 			actors.erase(id)
 	if sim.edit_mode: return
 	var focus := Vector3(site_width*.5,0.55,-_yard_depth()*.5)
+	if sim.merchant.adding_floor and front.shown_up: focus += Vector3(0,8.0,-3.0)   # 크레인 꼭대기까지
 	if close:
 		# 배송 트럭·알바를 따라가지 않고 대표님이 둔 자리에 그대로 (2026-12-17)
 		focus = pan + Vector3.UP*1.5
@@ -730,6 +831,10 @@ func _process(delta: float) -> void:
 	# 낮게 눕히면 화면 아랫단이 땅 밑에서 시작해 잘려 보인다 (대표님). 정사영이라 뒤로 물러나도 크기는 같으니,
 	# 화면 아래 끝이 땅 위에 오도록 필요한 만큼 물러나고 그만큼 그림자 거리도 늘린다.
 	var reach:=maxf(orbit_distance,camera.size*0.5/maxf(tan(pitch),0.05)+3.0)
+	# 높은 건물 앞 모서리가 카메라에 뚫려 보이지 않게 건물 바깥까지 물러난다 (대표님 2026-12-22)
+	if sim.merchant.large_mart:
+		var half:=Vector2(13.0+site_width*.5,16.0+_yard_depth()*.5)
+		reach=maxf(reach,(absf(sin(yaw))*half.x+absf(cos(yaw))*half.y)*cos(pitch)+(sim.merchant.floors*6.81+9.0)*sin(pitch)+Vector2(free_pan.x,free_pan.z).length()+4.0)
 	$Sun.directional_shadow_max_distance=70.0+(reach-orbit_distance)
 	var desired:=target+Vector3(cos(pitch)*sin(yaw),sin(pitch),cos(pitch)*cos(yaw))*reach
 	camera.position=camera.position.lerp(desired,1.0-exp(-7*delta))

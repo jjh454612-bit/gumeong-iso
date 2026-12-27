@@ -107,31 +107,108 @@ static func colors_for(id: String) -> Dictionary:
 		return LOOKS["mallard"][3].merged(colors,true)
 	return colors
 
-static func dress(actor: Node3D, id: String) -> void:
+# 옷 색 (대표님 2026-12-22: 털·무늬는 그 손님 그대로, 옷·모자·목도리만 올 때마다 바뀌게).
+# 동물마다 옷인 색 → 역할. M 겉옷, L 밝은 무늬, D 진한 부분·바지, A 넥타이·리본
+const CLOTHES := {
+	"dog":{"3368B3":"M"},
+	"gcat":{"E983A4":"M","FFC2D6":"L","B93868":"D","C53268":"A","FFABBF":"L"},
+	"rabbit":{"DE6159":"M"},
+	"bear":{"78C6F3":"M","BB3347":"A","9F283B":"D"},
+	"hamster":{"309457":"M","338451":"D"},
+	"sheep":{"CE6895":"M","FFBACA":"L","B12C66":"D"},
+	"deer":{"317B61":"M","91CC94":"L","A72D45":"A"},
+	"horse":{"FFCC46":"M","477CA6":"D","86B3D1":"L"},
+	"lion":{"B73849":"M","F17852":"L"},
+	"tiger":{"235594":"M","72C4EF":"L"},
+	"cheetah":{"168C87":"M","FF774B":"A"},
+	"elephant":{"347FA7":"M","69C9CD":"L","225983":"D"},
+	"turtle":{"D4AF78":"M","9A6841":"D"},
+	"pig":{"D84249":"D","E66459":"M","FF7570":"L"},
+	"otter":{"204577":"M","263D6B":"D","375683":"D","DF3A44":"A","FB504A":"A"},
+	"seaotter":{"63BDAF":"M","476F99":"D","709AC2":"L"},
+	"fennec":{"C8B37A":"M","9C804A":"D","DECA93":"L","EDD39A":"L"},
+	"arcticfox":{"539CD9":"M","81C4F4":"L","2C456C":"D","415E85":"D"},
+	"chick":{"F44338":"M","E32A31":"D","BE2238":"D"},
+	"hen":{"CB4853":"M","FFC541":"A"},
+	"duck":{"335C9C":"M","ED4C3C":"A"},
+	"wdog":{"304776":"M","203056":"D"},
+	"wcat":{"BD3635":"M","AE202A":"D"},
+	"squirrel":{"578A51":"M","96BF76":"L"},
+	"rhino":{"FFCB43":"M","FFF1B9":"L","4976A0":"D"},
+	"gibbon":{"E4493E":"M","A92E33":"D"},
+	"giraffe":{"6CB4DE":"M","A2D8F6":"L","99603D":"D"},
+}
+# 서로 어울리는 색 묶음: M 겉옷, L 밝은 무늬, D 진한 부분, A 넥타이·모자·목도리
+const OUTFITS := [
+	{"M":"4F86C6","L":"B9DCF5","D":"2F4F80","A":"F2B441"},   # 파랑과 노랑
+	{"M":"E2685C","L":"FFC9B5","D":"9C3540","A":"3F7F8C"},   # 산호와 청록
+	{"M":"F0B73F","L":"FFE9A8","D":"40608F","A":"D9534F"},   # 노랑과 남색
+	{"M":"4FA27A","L":"BFE6C4","D":"2B634F","A":"F4A24C"},   # 초록과 주황
+	{"M":"9A7BC8","L":"DECDF3","D":"5B4486","A":"F3C24F"},   # 보라와 노랑
+	{"M":"EE92AE","L":"FFD9E2","D":"A64A70","A":"6E8FD0"},   # 분홍과 하늘
+	{"M":"3E9AA3","L":"B5E6E2","D":"235B69","A":"F47C5D"},   # 청록과 산호
+	{"M":"F08C4A","L":"FFD7A8","D":"99502F","A":"3E7CA8"},   # 주황과 파랑
+	{"M":"7FBF9E","L":"DDF3DC","D":"4A7D8C","A":"E8758A"},   # 연두와 분홍
+	{"M":"C9434F","L":"FFD9C2","D":"3A4A68","A":"F3C65B"},   # 빨강과 남색
+	{"M":"7CB7E3","L":"DCF0FB","D":"4A6FA3","A":"EC6F66"},   # 하늘과 빨강
+	{"M":"41527F","L":"A9BCE3","D":"2A3556","A":"F0A7B5"},   # 남색과 분홍
+	{"M":"B3C654","L":"EAF2B8","D":"647A35","A":"8565B4"},   # 연두와 보라
+	{"M":"B25A86","L":"F3C3DB","D":"6E3158","A":"5DAF9B"},   # 자주와 민트
+	{"M":"EBDCB9","L":"FFF7E3","D":"8A6B52","A":"C5524E"},   # 크림과 빨강
+	{"M":"6C7A89","L":"CCD6DE","D":"3F4A57","A":"F5B94A"},   # 회색과 노랑
+]
+static var dice := RandomNumberGenerator.new()   # 가게 계산의 무작위와 섞이지 않게 따로
+
+## 이번에 입을 옷. 털과 비슷해서 안 보이는 색은 빼고 고른다. -1은 원래 옷
+static func pick_outfit(id: String) -> int:
+	var clothes: Dictionary = CLOTHES.get(model_id(id),{})
+	var fur := []
+	for key in FUR.get(model_id(id),[]): fur.append(Color(colors_for(id).get(key,key) if LOOKS.has(id) else key))
+	var choices := [-1]
+	for i in OUTFITS.size():
+		var main := Color(OUTFITS[i].M)
+		if clothes.is_empty() or fur.all(func(c): return Vector3(c.r-main.r,c.g-main.g,c.b-main.b).length() > 0.28): choices.append(i)
+	return choices[dice.randi_range(0,choices.size()-1)]
+
+const FUR := {"dog":["E9AD69"],"gcat":["A1A3AE"],"rabbit":["FFF4EA"],"bear":["AC653F"],"hamster":["DF9245"],"sheep":["FFF7E7"],"deer":["CF834D"],"horse":["D99154"],"lion":["FFC462","AE592B"],"tiger":["FF9B32"],"cheetah":["FFCB56"],"elephant":["95B8D3"],"turtle":["86BC47"],"pig":["FFACA9"],"otter":["986044"],"seaotter":["A68B7B"],"fennec":["F7C47A"],"arcticfox":["FCFDFF"],"chick":["FFE057"],"hen":["FFFBF3"],"duck":["FFFEF6"],"wdog":["FFFAEA"],"wcat":["FFF4E6"],"squirrel":["D88B43"],"rhino":["A1ADBD"],"gibbon":["D9AB76"],"giraffe":["F7BE58","BA692D"]}
+
+const ColorSheet = preload("res://shop3d/color_sheet.gd")
+static var paints := {}   # 손님+옷 → 재질 (같은 차림은 함께 쓴다)
+
+static func dress(actor: Node3D, id: String, outfit := -1) -> void:
 	if actor.has_node("Body"):
 		actor.set_meta(&"guest_id", id)
-	if not LOOKS.has(id): return
-	var look: Array = LOOKS[id]
-	var colors := colors_for(id)
-	for part in actor.get_children():
-		if not part is MeshInstance3D: continue
-		for i in part.mesh.get_surface_count():
-			var source: Material = part.mesh.surface_get_material(i)
-			var key := source.resource_name
-			if not colors.has(key): continue
-			if part.name == &"Body" and ((id == "spotdog" and key == "E9AD69") or (id == "creamcat" and key == "FFF4E6")):
-				var coat := ShaderMaterial.new()
-				coat.shader = preload("res://shop3d/guest_coat.gdshader")
-				coat.set_shader_parameter("base",Color(colors[key]))
-				coat.set_shader_parameter("spotted",id == "spotdog")
-				coat.set_shader_parameter("patch_color",Color("393640" if id == "spotdog" else "FFF9ED"))
-				part.set_surface_override_material(i,coat)
-			else:
-				var mat: StandardMaterial3D = source.duplicate()
-				mat.albedo_color = Color(colors[key])
-				part.set_surface_override_material(i,mat)
-	if look[2] != "":
-		accessory(actor,look[2],look[4],look[0])
+	if actor.has_meta(&"color_names") and actor.has_node("Body") and (outfit >= 0 or LOOKS.has(id)):
+		var key := "%s|%d" % [id,outfit]
+		if not paints.has(key): paints[key] = _paint(actor,id,outfit)
+		for part in actor.get_children():
+			if not part is MeshInstance3D: continue
+			part.set_surface_override_material(0,paints[key][1] if part.name == &"Body" else paints[key][0])
+	if LOOKS.has(id) and LOOKS[id][2] != "":
+		accessory(actor,LOOKS[id][2],OUTFITS[outfit].A if outfit >= 0 else LOOKS[id][4],LOOKS[id][0])
+
+## 색표에 이 손님의 털과 옷 색을 적어 재질을 만든다. 얼룩무늬 손님은 몸통만 무늬 재질
+static func _paint(actor: Node3D, id: String, outfit: int) -> Array:
+	var names: PackedStringArray = actor.get_meta(&"color_names")
+	var colors: PackedColorArray = actor.get_meta(&"colors").duplicate()   # 복사하지 않으면 다음 손님 색까지 바뀐다
+	var look: Dictionary = colors_for(id) if LOOKS.has(id) else {}
+	var clothes: Dictionary = CLOTHES.get(model_id(id),{})
+	for i in names.size():
+		if look.has(names[i]): colors[i] = Color(look[names[i]])
+		if outfit >= 0 and clothes.has(names[i]): colors[i] = Color(OUTFITS[outfit][clothes[names[i]]])
+	var table: ImageTexture = ColorSheet.make(colors)
+	var mat: StandardMaterial3D = actor.get_node("Body").mesh.surface_get_material(0).duplicate()
+	mat.albedo_texture = table
+	var body: Material = mat
+	if id in ["spotdog","creamcat"]:
+		body = ShaderMaterial.new()
+		body.shader = preload("res://shop3d/guest_coat.gdshader")
+		body.set_shader_parameter("table",table)
+		body.set_shader_parameter("count",float(names.size()))
+		body.set_shader_parameter("coat",float(names.find("E9AD69" if id == "spotdog" else "FFF4E6")))
+		body.set_shader_parameter("spotted",id == "spotdog")
+		body.set_shader_parameter("patch_color",Color("393640" if id == "spotdog" else "FFF9ED"))
+	return [mat,body]
 
 static func can_hire(id: String) -> bool:
 	var kind := model_id(id)
@@ -162,10 +239,10 @@ static func set_employed(actor: Node3D, employed: bool) -> bool:
 		return false
 	apron = scene.instantiate()
 	apron.name = "StaffApron"
-	# The optional scarf and overalls share the apron surface. Keep them for dismissal.
+	# 손가방은 걷기 적용 후 어깨와 팔 아래에 있으므로 하위 노드까지 찾는다.
 	var covered: Array[Node3D] = []
-	for style in ["scarf", "bib"]:
-		var item := parent.get_node_or_null(style) as Node3D
+	for style in ["scarf", "bib", "Bag"]:
+		var item := parent.find_child(style, true, false) as Node3D
 		if item != null and item.visible:
 			item.hide()
 			covered.append(item)
@@ -173,47 +250,80 @@ static func set_employed(actor: Node3D, employed: bool) -> bool:
 	body.add_child(apron)
 	return true
 
-static func piece(parent: Node3D, color: String, pos: Vector3, radii: Vector3, tilt := 0.0) -> void:
-	var node := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radial_segments = 24
-	mesh.rings = 12
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(color)
-	mesh.material = mat
-	node.mesh = mesh
-	node.position = pos
-	node.rotation.z = tilt
-	node.scale = radii * 2
-	parent.add_child(node)
+# 모자·목도리도 한 덩어리. 색 번호 0은 천, 1·2는 장식
+static var accessories := {}
+static func piece(list: Array, color: int, pos: Vector3, radii: Vector3, tilt := 0.0) -> void:
+	list.append([color,Transform3D(Basis(Vector3.BACK,tilt)*Basis.from_scale(radii*2),pos)])
+
+static func _join(list: Array) -> ArrayMesh:
+	var ball := SphereMesh.new()
+	ball.radial_segments = 24
+	ball.rings = 12
+	var source := ball.get_mesh_arrays()
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var indices := PackedInt32Array()
+	for item in list:
+		var base := points.size()
+		points.append_array(item[1]*source[Mesh.ARRAY_VERTEX])
+		var lean: Basis = item[1].basis.inverse().transposed()
+		for n in source[Mesh.ARRAY_NORMAL]:
+			normals.append((lean*n).normalized())
+			uvs.append(Vector2((item[0]+0.5)/3.0,0.5))
+		for i in source[Mesh.ARRAY_INDEX]: indices.append(base+i)
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	return mesh
 
 static func accessory(actor: Node3D, style: String, color: String, kind: String) -> void:
-	var item := Node3D.new()
+	var item := MeshInstance3D.new()
 	item.name = style
 	actor.add_child(item)
+	var list := []
+	var trim := ["FFFFFF","FFFFFF"]
 	match style:
 		"cap","beret":
 			item.position = Vector3(-0.13,3.12 if kind=="lion" else 2.77,0.13)
 			item.rotation.z = 0.15
-			piece(item,color,Vector3.ZERO,Vector3(.585,.255,.535))
-			piece(item,color,Vector3(0,.257,0),Vector3(.084,.078,.084))
+			piece(list,0,Vector3.ZERO,Vector3(.585,.255,.535))
+			piece(list,0,Vector3(0,.257,0),Vector3(.084,.078,.084))
 			if style == "cap":
-				piece(item,color,Vector3(0,-.096,.408),Vector3(.535,.057,.422))
-				piece(item,"FFF2C2",Vector3(0,.044,.519),Vector3(.114,.099,.029))
+				piece(list,0,Vector3(0,-.096,.408),Vector3(.535,.057,.422))
+				piece(list,1,Vector3(0,.044,.519),Vector3(.114,.099,.029))
+				trim[0] = "FFF2C2"
 		"scarf":
-			piece(item,color,Vector3(0,1.015,0),Vector3(.693,.15,.619))
-			piece(item,color,Vector3(.235,.761,.54),Vector3(.125,.304,.068),.28)
-			piece(item,"FFE9AE",Vector3(.297,.585,.574),Vector3(.116,.032,.042),.28)
+			piece(list,0,Vector3(0,1.015,0),Vector3(.693,.15,.619))
+			piece(list,0,Vector3(.235,.761,.54),Vector3(.125,.304,.068),.28)
+			piece(list,1,Vector3(.297,.585,.574),Vector3(.116,.032,.042),.28)
+			trim[0] = "FFE9AE"
 		"bow":
 			item.position = Vector3(.43,2.75,.75) if kind == "sheep" else Vector3(.54,2.623,.472)
 			item.rotation.z = -.32
 			for s in [-1,1]:
-				piece(item,color,Vector3(s*.168,0,0),Vector3(.179,.16,.104),s*.32)
-			piece(item,"FFE0A0",Vector3(0,0,.063),Vector3(.098,.104,.086))
+				piece(list,0,Vector3(s*.168,0,0),Vector3(.179,.16,.104),s*.32)
+			piece(list,1,Vector3(0,0,.063),Vector3(.098,.104,.086))
+			trim[0] = "FFE0A0"
 		"bib":
-			piece(item,color,Vector3(0,.56,0),Vector3(.63,.35,.565))
+			piece(list,0,Vector3(0,.56,0),Vector3(.63,.35,.565))
 			for s in [-1,1]:
-				piece(item,color,Vector3(s*.272,.923,.461),Vector3(.075,.302,.061),-s*.28)
-				piece(item,"FFCA59",Vector3(s*.24,.835,.546),Vector3(.05,.05,.03))
-			piece(item,color,Vector3(0,.65,.505),Vector3(.362,.292,.076))
-			piece(item,"FFE7AC",Vector3(0,.629,.578),Vector3(.178,.105,.03))
+				piece(list,0,Vector3(s*.272,.923,.461),Vector3(.075,.302,.061),-s*.28)
+				piece(list,1,Vector3(s*.24,.835,.546),Vector3(.05,.05,.03))
+			piece(list,0,Vector3(0,.65,.505),Vector3(.362,.292,.076))
+			piece(list,2,Vector3(0,.629,.578),Vector3(.178,.105,.03))
+			trim = ["FFCA59","FFE7AC"]
+	if not accessories.has(style): accessories[style] = _join(list)
+	item.mesh = accessories[style]
+	var key := style+color
+	if not paints.has(key):
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = ColorSheet.make([Color(color),Color(trim[0]),Color(trim[1])])
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		paints[key] = mat
+	item.material_override = paints[key]

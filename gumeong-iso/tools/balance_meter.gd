@@ -70,7 +70,7 @@ func _place_order(id: String, option: int) -> void:
 func _tick_calendar(dt: float) -> void:
 	var old_month := month
 	var before := money
-	var settlement: bool = month == 12 and day_t + dt >= DAY_LEN and contest.data.get("phase") == "registered"
+	var settlement: bool = month == 12 and day_t + dt >= DAY_LEN and contest.data.get("phase") in ["mail","registered"]
 	super(dt)
 	if month != old_month: wages += staff.payroll()
 	if settlement: prize += money - before

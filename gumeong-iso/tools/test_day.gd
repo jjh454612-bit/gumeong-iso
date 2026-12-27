@@ -6,15 +6,16 @@ func _initialize():
 func run():
 	var shop = load("res://shop3d/shop.tscn").instantiate()
 	var sim = shop.sim
-	sim.layout_path = "res://.godot/day_layout.cfg"
-	sim.decor_path = "res://.godot/day_decor.cfg"
+	sim.layout_path = "res://.godot/day_%d_layout.cfg" % Time.get_ticks_usec()
+	sim.decor_path = "res://.godot/day_%d_decor.cfg" % Time.get_ticks_usec()
 	root.add_child(shop)
 	sim.set_process(false)
+	sim.year = 1
 	sim.month = 12
-	sim._tick_calendar(149.5)
+	sim._tick_calendar(sim.DAY_LEN-0.5)
 	assert(sim.month==12 and sim.day_bar.value==0.5)
 	sim._tick_calendar(0.5)
-	assert(sim.year==2 and sim.month==1 and sim.hour()==9 and sim.day_bar.value==150)
+	assert(sim.year==2 and sim.month==1 and sim.hour()==9 and sim.day_bar.value==sim.DAY_LEN)
 	sim.year=1
 	sim.month=3
 	sim.weather="sun"
@@ -35,8 +36,10 @@ func run():
 	shop._process(2)
 	shop.camera.size = 65
 	for label in ["morning","evening","night"]:
-		sim.day_t = {"morning":6.25,"evening":112.5,"night":137.5}[label]
+		sim.day_t = {"morning":5.0,"evening":64.0,"night":110.0}[label]
 		sim._tick_calendar(0)
+		var hour: float = sim.hour()
+		assert({"morning":hour>=9 and hour<12,"evening":hour>=16 and hour<20,"night":hour>=20}[label])
 		fx._process(0.1)
 		assert(fx.lighting.bulbs[0].visible == (label=="night"))
 		print(label," ",sim.clock_label.text," ",sim.day_bar.value)

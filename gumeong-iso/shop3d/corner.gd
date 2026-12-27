@@ -76,14 +76,14 @@ const SALE_RATES := {
 	"corner_dairy":0.40, "corner_home":0.35, "corner_bakery":0.45, "corner_snacks":0.50,
 }
 const CHANCE := [80,70,60,50,40,30,20,12,7,3]
-const COINS := [10000,20000,35000,50000,75000,100000,150000,200000,300000,500000]
+const COINS := [15000,30000,50000,80000,120000,170000,250000,350000,500000,800000]   # 빠듯하게 1.5배쯤 (대표님 2026-12-25)
 const GEMS := [5,8,12,16,22,30,45,70,100,150]
 const MAX_LEVEL := 10
 const SALE_RATE := 0.30  # SALE_RATES에 없는 코너의 기본값. 손님 한 명의 결제마다 코너별로 한 번 추첨
 # 설치비: 중형마트에서 먼저 열리는 정육·채소과일은 10만, 대형마트 코너는 15만 (2026-12-20).
 # 대형마트 결제가 1년 약 280건이라 코너 하나가 1년에 약 15만 원(매출 50만·원가 60%·D급 월급 뺀 값)을 번다 → 약 1년에 회수.
-const BUILD_COST := {"corner_meat":100000, "corner_produce":100000}
-const BUILD_COST_DEFAULT := 150000
+const BUILD_COST := {"corner_meat":200000, "corner_produce":200000}   # 두 배로 (대표님 2026-12-25)
+const BUILD_COST_DEFAULT := 300000
 const BASE_CHARM := 25
 const CHARM_STEP := 3
 
@@ -93,8 +93,16 @@ static func capacity(level: int) -> int:
 static func cost(item: Dictionary) -> int:
 	return roundi(item.price * 0.6)
 
-static func price(item: Dictionary, level: int) -> int:
-	return roundi(item.price * (1.0 + 0.05 * level))
+# 가격 조절 (대표님 2026-12-21): 5%씩 -30~+30%. 1% 올리면 팔릴 확률 1.5% 줄고, 내리면 늘어남
+const PRICE_STEP := 5
+const PRICE_RANGE := 30
+const PRICE_SENSITIVITY := 0.015
+
+static func price(item: Dictionary, level: int, pct := 0) -> int:
+	return roundi(item.price * (1.0 + 0.05 * level) * (1.0 + pct / 100.0))
+
+static func sale_rate(f: Dictionary) -> float:
+	return SALE_RATES.get(f.kind,SALE_RATE) * maxf(0.0, 1.0 - PRICE_SENSITIVITY * f.get("price_pct",0))
 
 static func item_name(id: String) -> String:
 	for items in GOODS.values():
@@ -104,14 +112,17 @@ static func item_name(id: String) -> String:
 
 static func restore(f: Dictionary, data := {}) -> void:
 	f.employee = data.get("employee",{})
+	f.price_pct = clampi(snappedi(int(data.get("price_pct",0)),PRICE_STEP),-PRICE_RANGE,PRICE_RANGE)
 	f.stock = {}
 	f.shipments = {}
+	f.begun = {}   # 한 번이라도 들여온 물건
 	var limit := capacity(f.stars)
 	for item in GOODS[f.kind]:
 		var id: String = item.id
 		f.stock[id] = clampi(data.get("stock",{}).get(id,0),0,limit)
 		var shipment: Dictionary = data.get("shipments",{}).get(id,{})
 		var qty := clampi(shipment.get("qty",0),0,limit-f.stock[id])
+		if data.get("begun",{}).has(id) or f.stock[id] > 0 or qty > 0: f.begun[id] = true
 		if qty > 0:
 			f.shipments[id] = {"qty":qty,"time":maxf(0.0,shipment.time)}
 
@@ -132,26 +143,32 @@ static func tick(sim, dt: float) -> void:
 					f.shipments.erase(id)
 					changed = true
 				continue
-			if f.employee.is_empty() or f.stock[id] * 10 > limit: continue
-			var qty := mini(10,limit-f.stock[id])
+			if not sim.staff.manned(f) or f.stock[id] * 10 > limit: continue
+			# 중형마트에서 코너를 막 열었을 때 첫 물건은 다섯 개만: 열자마자 돈이 바닥나지 않게 (대표님 2026-12-24)
+			var batch := 10 if f.begun.has(id) or sim.merchant.large_mart else 5
+			var qty := mini(batch,limit-f.stock[id])
 			var total := qty * cost(item)
 			if sim.money < total: continue
 			sim.money -= total
+			sim.records.order(total)
+			sim.notice.spend(total,"발주")
+			f.begun[id] = true
 			f.shipments[id] = {"qty":qty,"time":sim.DELIVERY_TIME}
 			changed = true
 	if changed:
 		sim._refresh_ui()
 		sim._save_stock()
 
-static func checkout(sim, cell: Vector2) -> void:
+## rolled: 직접 들른 코너. 이미 살지 말지 정했으니 다시 뽑지 않는다 (stalls.gd)
+static func checkout(sim, cell: Vector2, visited := 1, rolled := []) -> void:
 	if not (sim.merchant.large_mart or sim.merchant.mart or sim.cheat): return  # 중형마트에서 여는 정육·채소과일도 판다
 	for f in sim.furniture:
-		if not GOODS.has(f.kind) or f.employee.is_empty() or randf() >= SALE_RATES.get(f.kind,SALE_RATE): continue
-		var available: Array = GOODS[f.kind].filter(func(item): return f.stock[item.id] > 0)
+		if f.get("floor",1)>visited or not GOODS.has(f.kind) or f.kind in rolled or not sim.staff.manned(f) or randf() >= sale_rate(f): continue
+		var available: Array = GOODS[f.kind].filter(func(item): return f.stock[item.id]-f.get("held",{}).get(item.id,0) > 0)
 		if available.is_empty(): continue
 		var item: Dictionary = available.pick_random()
 		f.stock[item.id] -= 1
-		sim._complete_sale({"id":item.id,"cost":cost(item),"corner_price":price(item,f.stars)},cell)
+		sim._complete_sale({"id":item.id,"cost":cost(item),"corner_price":price(item,f.stars,f.get("price_pct",0))},cell)
 		sim._refresh_money_label()
 
 static func build_cost(kind: String) -> int:

@@ -36,7 +36,7 @@ func run():
 		await create_timer(0.5).timeout
 		await RenderingServer.frame_post_draw
 		assert(root.get_texture().get_image().save_png("res://outputs/order.png") == OK)
-	sim.order_rows.pen.buttons[20].pressed.emit()
+	sim.order_rows.pen.buttons[0].pressed.emit()
 	assert(sim.money == 200 and sim.pending.pen.amount == 20)
 	sim._order("pen")
 	assert(sim.selected_product == "")

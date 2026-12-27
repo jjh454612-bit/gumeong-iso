@@ -46,19 +46,21 @@ func run() -> void:
 	load_shop()
 	await process_frame
 	seed(101)
-	assert(sim.merchant.large_mart and sim.cost_of(KIND)==100000)  # 정육 설치비 10만 (2026-12-20)
-	assert(U.MAX_STARS==5 and U.price(sim.make_fixture("shelf"))==1000)
+	assert(sim.merchant.large_mart and sim.cost_of(KIND)==200000)  # 정육 설치비 10만 (2026-12-20)
+	assert(U.MAX_STARS==5 and U.price(sim.make_fixture("shelf"))==300)
 	for kind in sim.CORNERS:
 		if kind == KIND: continue
 		var inert: Dictionary = sim.make_fixture(kind)
 		assert(U.eligible(inert) and inert.has("stock") and inert.stock.size()==sim.Corner.GOODS[kind].size())  # 8개 코너 모두 영업 (2026-12-20)
 	var base: int = staff.attraction()
 	sim._set_mode("edit")
+	assert(not shop.layout.add_fixture(KIND))   # 연구해야 열린다
+	sim.decor.owned[KIND] = true
 	assert(shop.layout.add_fixture(KIND))
 	f = sim.furniture.back()
 	assert(not shop.layout.add_fixture(KIND))
 	shop.layout.confirm()
-	assert(not sim.edit_mode and sim.money==2900000)
+	assert(not sim.edit_mode and sim.money==2800000)
 	sim.set_process(false)
 	shop._process(2.0)
 	staff.view._process(0.05)
@@ -75,7 +77,7 @@ func run() -> void:
 	f.stock.chicken = 2
 	C.tick(sim,10)
 	for i in 100: C.checkout(sim,Vector2.ZERO)
-	assert(sim.money==2900000 and f.shipments.is_empty() and f.stock.chicken==2)
+	assert(sim.money==2800000 and f.shipments.is_empty() and f.stock.chicken==2)
 	assert(f.vacancy.visible)
 	tap(f.vacancy.get_global_rect().get_center())
 	assert(staff.visible and staff.recruit_kind==KIND)
@@ -87,7 +89,7 @@ func run() -> void:
 	assert(staff.visible and staff.recruit_kind==KIND and not w.visible)
 	print("PASS 미고용, 클릭, 전용 목록, 4×4, 단가")
 	staff.post(0)
-	assert(staff.applicants.size()==3 and sim.money==2899500)
+	assert(staff.applicants.size()==3 and sim.money==2798000)
 	await reload_shop()
 	assert(staff.interview_kind()==KIND)
 	for p in staff.applicants: p.stats = [30,30,30,30,30]
@@ -103,7 +105,7 @@ func run() -> void:
 	var person: Dictionary = staff.applicants[0]
 	staff.decide(person,true)
 	assert(staff.applicants.is_empty() and is_same(person,f.employee))
-	assert(staff.workers.is_empty() and staff.payroll()==1800 and not staff.is_orderer(person))
+	assert(staff.workers.is_empty() and staff.payroll()==2500 and not staff.is_orderer(person))
 	staff.view._process(0.05)
 	assert(staff.view.actors.has(person.title))
 	print("PASS 공고 복원, 면접, 설득 거절, 한 명 채용, 월급 분리")
@@ -125,8 +127,8 @@ func run() -> void:
 	assert(U.attempt(sim,f,false,80)=="아깝다!" and U.chance(f)==82)
 	assert(U.attempt(sim,f,false,99)=="아깝다!" and U.chance(f)==84)
 	assert(U.attempt(sim,f,false,83)=="강화 성공!" and f.pity==0)
-	assert(sim.money==1970000 and U.chance(f)==70)
-	assert(U.attempt(sim,f,true,99)=="강화 성공!" and sim.decor.gems==892 and sim.money==1970000)
+	assert(sim.money==1955000 and U.chance(f)==70)
+	assert(U.attempt(sim,f,true,99)=="강화 성공!" and sim.decor.gems==892 and sim.money==1955000)
 	assert(U.attempt(sim,f,false,99)=="아깝다!")
 	f.stock.beef = 0
 	C.tick(sim,0)
@@ -136,13 +138,14 @@ func run() -> void:
 	var balance: int = sim.money
 	await reload_shop()
 	assert(saved==U.pack(f) and sim.money==balance and sim.decor.gems==892)
-	assert(f.stars==2 and f.pity==2 and f.employee==person and staff.payroll()==1800)
+	assert(f.stars==2 and f.pity==2 and f.employee==person and staff.payroll()==2500)
 	C.tick(sim,sim.DELIVERY_TIME-1.75)
 	assert(f.stock.beef==10 and f.shipments.is_empty() and sim.money==balance)
 	print("PASS 강화 성공, 실패 누적, 확정 비용, 재고·배송 시간·직원 저장 복원")
 	for id in f.stock: f.stock[id] = 0
 	f.stock.chicken = 10
 	sim.weather = "rain"
+	sim.month = 6   # 대회는 5월부터 기록을 센다
 	sim.merchant.large_mart = false
 	var was_mart: bool = sim.merchant.mart
 	sim.merchant.mart = false  # 편의점 이하에서는 코너가 팔지 않는다(중형마트부터 판매, 2026-12-20)
@@ -178,7 +181,7 @@ func run() -> void:
 	revenue += 3300
 	assert(f.stock.chicken==9 and sim.units_sold.chicken==201)
 	assert(sim.money==balance+revenue and sim.records.cur.sales==sales+revenue)
-	assert(sim.contest.data.stats["비 오는 날 매출"]==revenue)
+	assert(sim.contest.base("rain")==revenue)
 	assert(sim.records.cur.sold.chicken==1)
 	print("PASS 대형마트 결제, 판매가 +10%, 손님 수·기록·대회 매출")
 	for level in range(2,10):

@@ -1,7 +1,10 @@
 ﻿extends SceneTree
 
 func _initialize() -> void:
-	var sim = preload("res://shop3d/simulation.gd").new()
+	run.call_deferred()   # 소리 같은 공용 부품이 준비된 뒤에 불러온다
+
+func run() -> void:
+	var sim = load("res://shop3d/simulation.gd").new()
 	sim.furniture = [
 		{"kind":"shelf", "cell":Vector2i(2, 1), "turn":1, "slots":[]},
 		{"kind":"counter", "cell":Vector2i(1, 4), "turn":0},

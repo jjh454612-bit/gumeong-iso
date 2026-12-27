@@ -39,7 +39,7 @@ func _update_customer(cu: Dictionary, dt: float) -> bool:
 func _tick_calendar(dt: float) -> void:
 	var previous := month
 	var before := decor.gems
-	var settling: bool = month == 12 and contest.data.get("phase") == "registered"
+	var settling: bool = month == 12 and contest.data.get("phase") in ["mail","registered"]
 	super(dt)
 	# 3월분은 2월 마감 직후 새 달 장부에, 대회 상금은 12월 결과 창에서 지급된다.
 	if previous == 2 and month == 3:

@@ -405,7 +405,11 @@ for kind,skin in batch.items():
     sheep,deer,tiger,lion,elephant,cheetah=[kind==k for k in fur]
     cat=tiger or cheetah
     dark='613529' if tiger else '41272A'
-    parts={k:([],[],[]) for k in origins if k!='Tail' or kind!='gibbon'}
+    pivots=origins.copy()
+    if kind=='gibbon':
+        del pivots['Tail']
+        pivots['Bag']=(0,0,0)
+    parts={k:([],[],[]) for k in pivots}
     group='Body'
     if 'animals4' in sys.argv:
         animals4.build(kind,select_part,grid,ball,tube,patch)
@@ -418,7 +422,7 @@ for kind,skin in batch.items():
         outfit()
     for name,(verts,faces,colors) in parts.items():
         me=b.data.meshes.new(name)
-        origin=Vector(origins[name])
+        origin=Vector(pivots[name])
         me.from_pydata([Vector(v)-origin for v in verts],[],faces)
         mats=list(dict.fromkeys(colors))
         for c in mats: me.materials.append(material(c))

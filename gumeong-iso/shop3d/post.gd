@@ -1,10 +1,12 @@
 extends Node3D
 
 const Lot := preload("res://shop3d/mart_parking.gd")
+const Road := preload("res://shop3d/road.gd")
 # 우편함과 갈매기 집배원 (대표님).
 # 가게 앞에 막대 우편함이 늘 서 있고, 8월이 되면 갈매기 집배원이 우편차로 와서
 # 우편함에 대회 참가 신청서를 넣고 간다. 그러면 우편함 위에 느낌표가 뜨고,
 # 우편함을 누르면 신청서가 열린다. 8월이 지나도록 안 열면 그해 대회는 넘어간다.
+# 참가하면 갈매기가 한 번 더 와서 이번 종목을 알려 준다.
 
 const DIR := "res://shop3d/models/works/"
 # 평상 앞 잔디에 세우고 오른쪽 좌석 진입로를 비워 둔다.
@@ -75,20 +77,50 @@ func setup(game) -> void:
 # contest.start_day(8월)에서 부름
 func place_mailbox() -> void:
 	mailbox.position = MAILBOX_AT + Vector3.BACK * shop.yard_z
+	var moved = sim.decor.outdoor.spots.get("Mailbox")
+	if moved is Vector3: mailbox.position.x = moved.y
 	mark.position = mailbox.position + Vector3.UP * 4.1
 
+## 다이아로 연 빨간 우편함을 세우면 예전 우편함은 사라지고 그 자리에 선다 (대표님 2026-12-26)
+var fancy := false
+func dress(on: bool) -> void:
+	if on == fancy or not mailbox: return
+	fancy = on
+	var next: Node3D = shop.get_node("Yard/Mailbox").duplicate() if on else load(DIR + "Mailbox.glb").instantiate()
+	next.rotation = Vector3.ZERO
+	next.show()
+	mailbox.free()
+	mailbox = next
+	add_child(mailbox)
+	place_mailbox()
+
 func deliver() -> void:
-	if stage != "": return
+	if stage not in ["","queued"]: return
+	if not _curb_free() or not _road_clear():
+		stage = "queued"
+		return
 	stage = "coming"
 	stage_t = 0.0
 	truck.show()
 	gull.visible = true
 	_deliver_step(0.0)
 
+## 장사꾼이나 투자자 차가 서 있거나 곧 오면 떠난 뒤에 온다 (대표님 2026-12-26: 차 겹침 금지). 마트 주차장은 자리가 따로 있다
+const VISIT := 14.0   # 갈매기가 와서 떠날 때까지
+func _curb_free() -> bool:
+	var m = sim.merchant
+	if m.mart: return true
+	if m.came >= 0 or (m.car and m.car.visible) or sim.investor.car.visible: return false
+	if sim.month == m.VISIT_MONTH and m.skip_month != sim.investor.month_id() and sim.day_t < sim.DAY_LEN*0.5+6: return false
+	return m._now() >= sim.investor.gone_at() and sim.day_t < sim.DAY_LEN-VISIT
+
+func _road_clear() -> bool: return not shop.traffic or Road.clear(shop,truck,position.x+(Lot.MAIL if sim.merchant.mart else PARK.x))
+
 func has_mail() -> bool:
-	return sim.contest.data.get("phase", "") == "apply" and stage in ["", "step_out", "going"]
+	return sim.contest.data.get("phase", "") in ["apply","mail"] and stage in ["", "step_out", "going"]
 
 func _process(dt: float) -> void:
+	if stage == "queued": deliver()
 	_deliver_step(dt)
 	var mail := has_mail()
 	mark.visible = mail and not sim.edit_mode
@@ -97,11 +129,17 @@ func _process(dt: float) -> void:
 		mark.position.y = MAILBOX_AT.y + 4.1 + sin(bob * 4.0) * 0.18
 		mark.scale = Vector3.ONE * (1.0 + 0.08 * sin(bob * 8.0))
 	# 8월이 지나도록 안 열었으면 그해 대회는 넘어감
-	if sim.contest.data.get("phase", "") == "apply" and sim.month != 8:
-		sim.contest.enter(sim, [])
+	if sim.contest.data.get("phase", "") == "apply" and sim.month != 8 and stage in ["","queued"]:
+		sim.contest.enter(sim, "")
+	# 참가비를 내고 조금 뒤 갈매기가 다시 와서 이번 종목을 알려 준다 (대표님 2026-12-24)
+	if sim.contest.data.get("phase", "") == "waiting" and stage == "":
+		sim.contest.data.wait -= dt
+		if sim.contest.data.wait <= 0.0:
+			sim.contest.reveal(sim)
+			deliver()
 
 func _deliver_step(dt: float) -> void:
-	if stage == "": return
+	if stage in ["","queued"]: return
 	stage_t += dt
 	match stage:
 		"coming", "going":
@@ -118,7 +156,7 @@ func _deliver_step(dt: float) -> void:
 			var returning := stage == "step_out"
 			var t := minf(stage_t, WALK_TIME)
 			_walk_to_box(WALK_TIME - t if returning else t, returning, dt)
-			if t >= WALK_TIME:
+			if t >= WALK_TIME and (not returning or _road_clear()):   # 움직이는 차가 있으면 타고 기다린다
 				stage_t = 0.0
 				stage = "going" if returning else "drop"
 		"drop":
@@ -201,6 +239,7 @@ func hit(point: Vector2) -> bool:
 	var radius := maxf(18.0, shop.get_viewport().get_visible_rect().size.y * 1.6 / shop.camera.size)
 	if point.distance_to(center) > radius:
 		if not mark.visible or point.distance_to(shop.camera.unproject_position(mark.global_position)) > radius: return false
-	if not has_mail(): return true
+	# 편지가 없어도 참가 중이면 종목과 지금 기록을 다시 볼 수 있다
+	if not has_mail() and sim.contest.data.get("phase", "") != "registered": return true
 	sim.contest.window.show_form()
 	return true

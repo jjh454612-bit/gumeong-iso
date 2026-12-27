@@ -10,8 +10,8 @@ func run():
 	await create_timer(0.8).timeout
 	var d = shop.sim.decor
 	for id in d.WALL_SCALE: d.owned[id] = true
-	var slots := {"wall_calendar":Vector2i(0,2),"wall_clock":Vector2i(0,4),"pendulum_clock":Vector2i(1,2),"wood_window":Vector2i(1,4)}
-	for id in slots: d.place_wall(id, slots[id])
+	var slots := {"wall_calendar":Vector3(0,-3,3.6),"wall_clock":Vector3(0,3,3.6),"pendulum_clock":Vector3(1,-3,2.86),"wood_window":Vector3(1,3,3.14)}
+	for id in slots: d.hang_wall(id, slots[id])
 	if d.get("modal"): d.modal.hide()
 	await create_timer(1.0).timeout
 	await RenderingServer.frame_post_draw

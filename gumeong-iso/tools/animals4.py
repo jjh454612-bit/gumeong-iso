@@ -179,6 +179,7 @@ def build(kind, part, grid, ball, tube, patch):
             tube(trim,[(s*.559,-.3,1.129),(s*.552,.113,1.156),(s*.32,.421,1.13),(0,.46,1.02)],.073)
             tube(cream,[(s*.238,.483,1.13),(s*.251,.523,.91)],.016)
             ball(cream,s*.251,.523,.91,.03)
+        part('Bag')
         tube('995230',[chest(-.948+1.81*i/16,1.146-.569*i/16,.038) for i in range(17)],.036,12)
         # Leather satchel with a rounded flap and brass stud
         def bag(t,z):

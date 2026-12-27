@@ -1,100 +1,121 @@
 extends RefCounted
 
 const Corner = preload("res://shop3d/corner.gd")
-const Upgrade = preload("res://shop3d/upgrade.gd")
 const UI = preload("res://shop3d/storefront.gd")
+const CornerText = preload("res://shop3d/corner_text.gd")
+const PriceSlider = preload("res://shop3d/price_slider.gd")
+const UIArt = preload("res://shop3d/ui_art.gd")
+const Upgrade = preload("res://shop3d/upgrade.gd")
 
+# 정보 창에는 강화 버튼을 넣지 않는다 (대표님 2026-12-19, 2026-12-21 다시 강조)
 var rows := {}
-var actions: Array[Button] = []
 
 func build(window, f: Dictionary) -> void:
 	var sim = window.sim
 	var card: Panel = window.card
-	# 코너 이름이 길면(채소·과일 코너) 별과 매력도를 이름 뒤로 민다.
-	var x := 124.0
-	for l in card.find_children("*","Label",true,false):
-		if l.text == sim.label_of(f.kind):
-			var font: Font = l.get_theme_font("font")
-			var width: float = font.get_string_size(l.text,HORIZONTAL_ALIGNMENT_LEFT,-1,l.get_theme_font_size("font_size")).x
-			x = maxf(x,roundf(l.position.x+width+12))
-			break
-	window._star_row(card,Vector2(x,15),25,20,f.stars)
+	# 제미나이 그림 부품으로 다시 짬 (대표님 2026-12-21): 코너 이름은 창 위 명찰판, 첫 줄은 별과 매력도
+	var star_box := UIArt.stars(card,Vector2(12,12),22,26,f.stars,Upgrade.MAX_STARS)
+	star_box.accessibility_name = "%d강" % f.stars
 	var charm: int = sim.staff.fixture_charm(f)
-	var heart: Label = window._label(card,"♥ %d"%charm,Rect2(x+139,17,50,24),14,Color("e46a8a"))
-	heart.add_theme_stylebox_override("normal",UI.surface("fdebf0","",8))
-	heart.accessibility_name = "매력도 %d"%charm
-	var list: Panel = window._panel(card,Rect2(14,56,286,198),UI.surface("fffdf8","ebddc6",14))
+	var chip: Panel = window._panel(card,Rect2(150,10,104,26),UIArt.info_row())   # X와 떨어지게 왼쪽 묶음 끝에 (제미나이 평가)
+	chip.texture_filter = UIArt.FILTER
+	window._label(chip,"매력도",Rect2(10,0,50,26),12,UI.MUTED,HORIZONTAL_ALIGNMENT_LEFT)
+	window._label(chip,"%d"%charm,Rect2(50,0,44,26),14,UI.TEXT,HORIZONTAL_ALIGNMENT_RIGHT).accessibility_name = "매력도 %d"%charm
+	var list: Panel = window._panel(card,Rect2(12,42,256,158),UIArt.info_row())
+	list.texture_filter = UIArt.FILTER
 	var items: Array = Corner.GOODS[f.kind]
 	# 줄 높이를 정수로 맞춰야 글씨 위아래 여백이 픽셀 단위로 똑같다.
-	var step := floorf(182.0/items.size())
-	var top := 8.0 + floorf((182.0-step*items.size())/2.0)
+	var step := floorf(144.0/items.size())
+	var top := 7.0 + floorf((144.0-step*items.size())/2.0)
 	for i in items.size():
 		var item: Dictionary = items[i]
 		var y := top + step*i
-		var left := 12
+		var left := 10
 		if ResourceLoader.exists(sim.HUD_ART+item.id+".png"):
-			sim._art(list,item.id,Rect2(left,y+step/2-9,18,18)).texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-			left += 21
-		window._label(list,item.name,Rect2(left,y,104-left,step),14,UI.TEXT,HORIZONTAL_ALIGNMENT_LEFT)
-		var bar: ProgressBar = sim.staff.view.meter(list,Rect2(104,y+step/2-6,113,12),0,"87b752")
-		var count: Label = window._label(list,"",Rect2(218,y,56,step),16,UI.TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
+			sim._art(list,item.id,Rect2(left,y+step/2-8,16,16)).texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+			left += 19
+		window._label(list,item.name,Rect2(left,y,94-left,step),13,UI.TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+		var bar: ProgressBar = sim.staff.view.meter(list,Rect2(94,y+step/2-5,100,10),0,"87b752")
+		var count: Label = window._label(list,"",Rect2(196,y,50,step),14,UI.TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
 		count.set_meta("live_text",true)
 		rows[item.id] = [bar,count]
-	var panel: Panel = window._panel(card,Rect2(310,56,124,198),UI.surface("f4e8d6","",14))
+	var panel := Control.new()
+	panel.position = Vector2(276,42)
+	panel.size = Vector2(104,158)
+	panel.mouse_filter = Control.MOUSE_FILTER_PASS
+	card.add_child(panel)
 	var p: Dictionary = f.employee
+	# 알바 사진은 가구 사진과 같은 사진틀 (코드로 그린 동그라미 대신)
+	var photo := UIArt.picture(panel,UIArt.PHOTO,Rect2(4,0,96,97))
 	if p.is_empty():
-		var hire: Button = sim.decor.action_button(panel,Rect2(16,80,92,38),"")
+		var hire: Button = UIArt.button(sim.decor.action_button(panel,Rect2(8,116,88,32),""))
 		hire.name = "Hire"
-		window._label(hire,"고용",Rect2(0,0,92,38),14,UI.INK)
+		window._label(hire,"고용",Rect2(0,0,88,32),14,UI.INK)
 		hire.accessibility_name = sim.label_of(f.kind)+" 직원 고용"
 		hire.pressed.connect(func(): window.hide(); sim.staff.recruit(f))
+		window._label(photo,"빈 자리",Rect2(0,0,96,90),12,UI.MUTED)
 	else:
-		# 창 카드 안에서 clip_children를 또 쓰면 얼굴이 안 그려져서, 얼굴 그림 자체를 동그랗게 깎는다.
-		var photo: Panel = window._panel(panel,Rect2(22,28,80,80),window._flat(UI.PAPER,40,Color.TRANSPARENT,0))
-		sim.staff.face(photo,p,Rect2(-2,1,84,84))
-		var pic: TextureRect = photo.get_child(photo.get_child_count()-1)
-		pic.material = _round_mask()
-		window._panel(photo,Rect2(0,0,80,80),window._flat(Color.TRANSPARENT,40,UI.INK,2))
-		window._label(panel,p.title,Rect2(0,116,124,26),18)
-		var rank: int = sim.staff.grade(p.stats)
-		var grade: Label = window._label(panel,sim.staff.KOREAN_GRADES[rank]+"등급",Rect2(28,148,68,22),14)
-		grade.add_theme_stylebox_override("normal",UI.surface(sim.staff.GRADE_COLORS[rank],"",9))
+		sim.staff.face(photo,p,Rect2(14,7,68,73))
+		window._label(panel,p.title,Rect2(0,101,104,22),16)
+		sim.staff.grade_badge(panel,Rect2(18,128,68,26),sim.staff.grade(p.stats))
 		var profile := Button.new()
 		profile.flat = true
 		profile.size = panel.size
 		profile.accessibility_name = p.title+" 직원 카드"
 		profile.pressed.connect(func(): window.hide(); sim.staff.card(p))
 		panel.add_child(profile)
-	if f.stars == Corner.MAX_LEVEL:
-		var done: Panel = window._panel(card,Rect2(14,266,420,46),UI.surface("fff1c4","e8c25a",14))
-		window._label(done,"최고 단계 달성",Rect2(0,0,420,46),17)
-	else:
-		for sure in [false,true]:
-			var b: Button = sim.decor.action_button(card,Rect2(229 if sure else 14,266,205,46),"")
-			if sure: UI.button(b,"8fe0ff","56b9df")
-			var title := "확정 강화" if sure else "강화  %d%%"%Upgrade.chance(f)
-			window._label(b,title,Rect2(4,0,96,46),14,UI.INK)
-			var amount := Upgrade.gem_price(f) if sure else Upgrade.price(f)
-			window._amount(b,Rect2(100,0,101,46),amount,"diamond" if sure else "coin")
-			b.accessibility_name = title + b.get_node("Price").accessibility_name
-			b.pressed.connect(window._info_attempt.bind(sure))
-			actions.append(b)
+	# 코너 전체 가격 조절 (대표님 2026-12-21): 5%씩 -30~+30%, 옆에 숫자
+	var price: Panel = window._panel(card,Rect2(12,206,368,34),UIArt.info_row())
+	price.texture_filter = UIArt.FILTER
+	window._label(price,"가격",Rect2(12,0,40,34),14,UI.TEXT,HORIZONTAL_ALIGNMENT_LEFT)
+	var slider := PriceSlider.new(f.get("price_pct",0))
+	slider.position = Vector2(54,5)
+	slider.size = Vector2(250,24)
+	price.add_child(slider)
+	var pct: Label = window._label(price,PriceSlider.text_of(slider.value),Rect2(306,0,50,34),15,UI.TEXT,HORIZONTAL_ALIGNMENT_RIGHT)
+	pct.set_meta("live_text",true)
+	price.mouse_filter = Control.MOUSE_FILTER_PASS
+	slider.changed.connect(func(v: int):
+		f.price_pct = v
+		pct.text = PriceSlider.text_of(v)
+		CornerText.center(price,[pct])
+		slider.accessibility_name = "가격 조절 "+pct.text
+		sim.decor.save())
+	slider.accessibility_name = "가격 조절 "+pct.text
 	refresh(sim,f)
+	CornerText.center(price,[pct])
+	UIArt.dress(card,window.heading,UIArt.PAD_WIDE)
+
+# 재고 막대 색: 많이 남음 초록, 중간 노랑, 적게 남음 빨강 (대표님 2026-12-21)
+const STOCK_COLORS := [[0.5,"87b752"],[0.25,"f0c043"],[0.0,"e5675a"]]
 
 func refresh(sim, f: Dictionary) -> void:
 	var limit := Corner.capacity(f.stars)
+	var changed := []
 	for id in rows:
 		var count: int = f.stock[id]
-		rows[id][0].value = float(count)/limit
-		rows[id][1].text = "%d/%d"%[count,limit]
-	if not actions.is_empty():
-		actions[0].disabled = sim.money < Upgrade.price(f)
-		actions[1].disabled = sim.decor.gems < Upgrade.gem_price(f)
+		var ratio := float(count)/limit
+		rows[id][0].value = ratio
+		var text := "%d/%d"%[count,limit]
+		if rows[id][1].text != text:
+			rows[id][1].text = text
+			changed.append(rows[id][1])
+		var tint: String = STOCK_COLORS[-1][1]
+		for c in STOCK_COLORS:
+			if ratio >= c[0]:
+				tint = c[1]
+				break
+		var fill = rows[id][0].get_theme_stylebox("fill")
+		if fill.tint != Color(tint):
+			fill.tint = Color(tint)
+			rows[id][0].queue_redraw()
+	# 바뀐 재고 숫자만 글자 외곽 기준으로 다시 맞춘다
+	if not changed.is_empty(): CornerText.center(changed[0].get_parent(),changed)
 
-# 얼굴 그림(84칸, 왼쪽 -2·위 1 어긋남) 안에서 사진 동그라미(반지름 40) 밖을 지운다.
+# 얼굴 그림(72칸, 왼쪽 -2·위 1 어긋남) 안에서 사진 동그라미(반지름 34) 밖을 지운다.
 static func _round_mask() -> ShaderMaterial:
 	var shader := Shader.new()
-	shader.code = "shader_type canvas_item;\nvoid fragment(){\n\tvec2 p = UV*84.0 - vec2(42.0,39.0);\n\tfloat d = length(p);\n\tCOLOR = texture(TEXTURE,UV);\n\tCOLOR.a *= clamp(40.0-d,0.0,1.0);\n}\n"
+	shader.code = "shader_type canvas_item;\nvoid fragment(){\n\tvec2 p = UV*72.0 - vec2(36.0,33.0);\n\tfloat d = length(p);\n\tCOLOR = texture(TEXTURE,UV);\n\tCOLOR.a *= clamp(34.0-d,0.0,1.0);\n}\n"
 	var material := ShaderMaterial.new()
 	material.shader = shader
 	return material
